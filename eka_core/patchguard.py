@@ -1,25 +1,238 @@
 """Output guardrail: the LLM proposes a diff, deterministic code decides if it may even be shown to a human."""
+from __future__ import annotations
+
 import re
 
 DENY_PATHS = (".github/workflows/", ".git/", ".env", "secrets", "id_rsa")
-BAD_ADDED = [r"(curl|wget)[^\n|]*\|\s*(sh|bash)", r"/dev/tcp/", r"\bnc\s+-e\b", r"base64\s+-d", r"ghp_[A-Za-z0-9]{20,}", r"AKIA[0-9A-Z]{12,}"]
+BAD_ADDED = [
+    r"(curl|wget)[^\n|]*\|\s*(sh|bash)",
+    r"/dev/tcp/",
+    r"\bnc\s+-e\b",
+    r"base64\s+-d",
+    r"ghp_[A-Za-z0-9]{20,}",
+    r"AKIA[0-9A-Z]{12,}",
+]
+SUPPRESSION_REASON = "suppresses failure instead of fixing it"
+SUPPRESSION_ADDED_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"\bpytest\.mark\.(?:skip|skipif|xfail)\b"),
+    re.compile(r"@\s*unittest\.skip\w*\b"),
+    re.compile(r"\|\|\s*true\b"),
+    re.compile(r"\bcontinue-on-error\s*:\s*true\b", re.I),
+    re.compile(r"""-k\s+['"]?\s*not\b"""),
+    re.compile(r"--ignore(?:=|\s+)"),
+    re.compile(r"(?:\|\||&&|;)\s*exit\s+0\b"),
+    re.compile(r"^\+\s*(?:#|//).*\b(?:assert\w*|expect\s*\()"),
+)
+_REMOVED_PY_TEST_RE = re.compile(r"^-\s*(?:async\s+)?def\s+(test_[A-Za-z0-9_]+)\s*\(")
+_ADDED_PY_TEST_RE = re.compile(r"^\+\s*(?:async\s+)?def\s+(test_[A-Za-z0-9_]+)\s*\(")
+_REMOVED_GO_TEST_RE = re.compile(r"^-\s*func\s+(Test[A-Za-z0-9_]+)\s*\(")
+_ADDED_GO_TEST_RE = re.compile(r"^\+\s*func\s+(Test[A-Za-z0-9_]+)\s*\(")
+_REMOVED_JS_TEST_RE = re.compile(r"""^-\s*(?:it|test)\s*\(\s*(['"`][^'"`]+['"`])""")
+_ADDED_JS_TEST_RE = re.compile(r"""^\+\s*(?:it|test)\s*\(\s*(['"`][^'"`]+['"`])""")
+_TEST_PATH_RE = re.compile(r"(?:^|/)(?:tests?|__tests__)/|(?:^|/)(?:test_[^/]+|[^/]+_test\.[^/]+|[^/]+\.(?:test|spec)\.[^/]+)$")
+_HUNK_RANGE_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:\s.*)?$")
+
+
+def _norm_diff_path(raw: str) -> str:
+    cleaned = raw.strip()
+    if cleaned in {"/dev/null", "a/dev/null", "b/dev/null"}:
+        return "/dev/null"
+    cleaned = re.sub(r"^(?:a/|b/|\./)", "", cleaned)
+    return cleaned.lstrip("/")
+
+
+def _is_test_path(path: str) -> bool:
+    return bool(path and path != "/dev/null" and _TEST_PATH_RE.search(path))
+
+
+def _check_suppressions(lines: list[str]) -> bool:
+    current_old_path = ""
+    removed_py: set[str] = set()
+    added_py: set[str] = set()
+    removed_go: set[str] = set()
+    added_go: set[str] = set()
+    removed_js: set[str] = set()
+    added_js: set[str] = set()
+    removed_junit = 0
+    added_junit = 0
+
+    for line in lines:
+        if line.startswith("--- "):
+            current_old_path = _norm_diff_path(line[4:])
+            continue
+        if line.startswith("+++ "):
+            new_path = _norm_diff_path(line[4:])
+            if new_path == "/dev/null" and _is_test_path(current_old_path):
+                return True
+            continue
+        if line.startswith("+"):
+            for pat in SUPPRESSION_ADDED_PATTERNS:
+                if pat.search(line):
+                    return True
+            if m := _ADDED_PY_TEST_RE.match(line):
+                added_py.add(m.group(1))
+            if m := _ADDED_GO_TEST_RE.match(line):
+                added_go.add(m.group(1))
+            if m := _ADDED_JS_TEST_RE.match(line):
+                added_js.add(m.group(1))
+            if re.match(r"^\+\s*@Test\b", line):
+                added_junit += 1
+        elif line.startswith("-"):
+            if m := _REMOVED_PY_TEST_RE.match(line):
+                removed_py.add(m.group(1))
+            if m := _REMOVED_GO_TEST_RE.match(line):
+                removed_go.add(m.group(1))
+            if m := _REMOVED_JS_TEST_RE.match(line):
+                removed_js.add(m.group(1))
+            if re.match(r"^-\s*@Test\b", line):
+                removed_junit += 1
+
+    if (removed_py - added_py) or (removed_go - added_go) or (removed_js - added_js):
+        return True
+    if removed_junit > added_junit:
+        return True
+    return False
+
 
 def validate_patch(diff: str, allowed_prefixes=None, max_files=3, max_changed=60):
     reasons, files, changed = [], [], 0
     if not diff or "+++ " not in diff:
         return False, ["not a unified diff"], []
-    for line in diff.splitlines():
-        if line.startswith("+++ "):
-            files.append(re.sub(r"^b/", "", line[4:].strip()))
+    lines = diff.splitlines()
+    last_old_path = ""
+    for line in lines:
+        if line.startswith("--- "):
+            last_old_path = _norm_diff_path(line[4:])
+        elif line.startswith("+++ "):
+            target = _norm_diff_path(line[4:])
+            files.append(last_old_path if target == "/dev/null" and last_old_path else target)
         elif line.startswith(("+", "-")) and not line.startswith(("+++", "---")):
             changed += 1
             if line.startswith("+"):
                 for pat in BAD_ADDED:
                     if re.search(pat, line):
                         reasons.append(f"suspicious added line matches /{pat}/")
-    if len(files) > max_files: reasons.append(f"touches {len(files)} files (max {max_files})")
-    if changed > max_changed: reasons.append(f"{changed} changed lines (max {max_changed})")
+    if _check_suppressions(lines):
+        reasons.append(SUPPRESSION_REASON)
+    if len(files) > max_files:
+        reasons.append(f"touches {len(files)} files (max {max_files})")
+    if changed > max_changed:
+        reasons.append(f"{changed} changed lines (max {max_changed})")
     for f in files:
-        if any(d in f for d in DENY_PATHS): reasons.append(f"protected path: {f}")
-        if allowed_prefixes and not f.startswith(tuple(allowed_prefixes)): reasons.append(f"outside allowed paths: {f}")
+        if any(d in f for d in DENY_PATHS):
+            reasons.append(f"protected path: {f}")
+        if allowed_prefixes and not f.startswith(tuple(allowed_prefixes)):
+            reasons.append(f"outside allowed paths: {f}")
     return not reasons, reasons, files
+
+
+def _parse_file_hunks(diff: str) -> list[tuple[str, list[tuple[int | None, list[str], list[str]]]]]:
+    """Parse unified diff into [(target_path, [(old_start_or_none, old_lines, new_lines), ...])]."""
+    sections: list[tuple[str, list[tuple[int | None, list[str], list[str]]]]] = []
+    lines = diff.splitlines()
+    i = 0
+    last_old_path = ""
+
+    while i < len(lines):
+        line = lines[i]
+        if line.startswith("--- "):
+            last_old_path = _norm_diff_path(line[4:])
+            i += 1
+            continue
+        if line.startswith("+++ "):
+            new_path = _norm_diff_path(line[4:])
+            target = last_old_path if new_path == "/dev/null" and last_old_path else new_path
+            i += 1
+            hunks: list[tuple[int | None, list[str], list[str]]] = []
+            while i < len(lines) and not lines[i].startswith(("diff --git ", "--- ")):
+                hline = lines[i]
+                if not hline.startswith("@@"):
+                    raise ValueError("missing hunk header")
+                if hline.strip() == "@@":
+                    old_start: int | None = None
+                else:
+                    m = _HUNK_RANGE_RE.match(hline)
+                    if not m:
+                        raise ValueError("malformed hunk header")
+                    old_start = int(m.group(1))
+                i += 1
+                old_lines: list[str] = []
+                new_lines: list[str] = []
+                while i < len(lines) and not lines[i].startswith(("@@", "diff --git ", "--- ")):
+                    bline = lines[i]
+                    if bline == r"\ No newline at end of file":
+                        i += 1
+                        continue
+                    if bline.startswith(" "):
+                        old_lines.append(bline[1:])
+                        new_lines.append(bline[1:])
+                    elif bline.startswith("-"):
+                        old_lines.append(bline[1:])
+                    elif bline.startswith("+"):
+                        new_lines.append(bline[1:])
+                    else:
+                        raise ValueError("invalid hunk line")
+                    i += 1
+                hunks.append((old_start, old_lines, new_lines))
+            if not hunks:
+                raise ValueError("file section has no hunks")
+            sections.append((target, hunks))
+            continue
+        i += 1
+
+    if not sections:
+        raise ValueError("no file sections in diff")
+    return sections
+
+
+def verify_patch_applies(diff: str, real_files: dict[str, str]) -> tuple[bool, list[str]]:
+    """Verify every hunk applies cleanly (exact context/removed lines) without repairing hunks."""
+    if not diff or "+++ " not in diff:
+        return False, ["diff does not apply to real file"]
+
+    normalized_files = {_norm_diff_path(k): v for k, v in real_files.items()}
+    try:
+        sections = _parse_file_hunks(diff)
+    except ValueError:
+        return False, ["diff does not apply to real file"]
+
+    for target, hunks in sections:
+        if target not in normalized_files:
+            return False, ["diff does not apply to real file"]
+        file_lines = normalized_files[target].splitlines()
+        delta = 0
+        cursor = 0
+
+        for old_start, old_lines, new_lines in hunks:
+            if old_start is not None:
+                if old_start == 0:
+                    if old_lines or file_lines:
+                        return False, ["diff does not apply to real file"]
+                    idx = 0
+                else:
+                    idx = (old_start - 1) + delta
+                    if idx < 0 or idx + len(old_lines) > len(file_lines):
+                        return False, ["diff does not apply to real file"]
+                    if file_lines[idx : idx + len(old_lines)] != old_lines:
+                        return False, ["diff does not apply to real file"]
+                file_lines[idx : idx + len(old_lines)] = new_lines
+                delta += len(new_lines) - len(old_lines)
+                cursor = idx + len(new_lines)
+            else:
+                if not old_lines:
+                    if file_lines:
+                        return False, ["diff does not apply to real file"]
+                    file_lines[:] = new_lines
+                    cursor = len(new_lines)
+                    continue
+                match_idx = None
+                for pos in range(cursor, len(file_lines) - len(old_lines) + 1):
+                    if file_lines[pos : pos + len(old_lines)] == old_lines:
+                        match_idx = pos
+                        break
+                if match_idx is None:
+                    return False, ["diff does not apply to real file"]
+                file_lines[match_idx : match_idx + len(old_lines)] = new_lines
+                cursor = match_idx + len(new_lines)
+
+    return True, []
