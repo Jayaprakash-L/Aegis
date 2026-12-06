@@ -70,6 +70,25 @@ def test_system_prompt_isolates_untrusted_data():
     assert "list_files" in inv_msgs[0]["content"]
 
 
+def test_diagnose_prompt_and_httpx_timeout(monkeypatch):
+    monkeypatch.setenv("LLM_MODEL", TEST_MODEL)
+    llm = GroqLLM(mode="replay", cassettes_dir=CASSETTES_DIR)
+
+    assert isinstance(llm.timeout, httpx.Timeout)
+    assert llm.timeout.connect is not None and llm.timeout.connect >= 15.0
+    assert llm.timeout.read is not None and llm.timeout.read >= 15.0
+    assert llm.timeout.write is not None and llm.timeout.write >= 15.0
+    assert llm.timeout.pool is not None and llm.timeout.pool >= 15.0
+
+    sys_msg = build_diagnose_messages(LOG, CHUNKS, [])[0]["content"]
+    assert "--- a/<path>" in sys_msg
+    assert "+++ b/<path>" in sys_msg
+    assert "@@" in sys_msg
+    assert "```" in sys_msg and "NO markdown code fences" in sys_msg
+    assert ".github/workflows/" in sys_msg
+    assert '""' in sys_msg
+
+
 def test_replay_investigate_and_diagnose_from_cassettes(monkeypatch):
     monkeypatch.setenv("LLM_MODEL", TEST_MODEL)
     monkeypatch.setenv("LLM_MODE", "replay")
