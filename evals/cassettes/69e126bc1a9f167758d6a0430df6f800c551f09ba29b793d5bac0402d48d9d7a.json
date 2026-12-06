@@ -1,7 +1,7 @@
 {
-  "prompt_hash": "fc8907c39d709007582e9980ffb37105b59a9990818c49ff24a89c31ba6745d1",
+  "prompt_hash": "69e126bc1a9f167758d6a0430df6f800c551f09ba29b793d5bac0402d48d9d7a",
   "model": "llama-3.3-70b-versatile",
-  "prompt_template_version": "v1",
+  "prompt_template_version": "v2",
   "messages": [
     {
       "role": "system",
@@ -9,8 +9,8 @@
     },
     {
       "role": "user",
-      "content": "<UNTRUSTED_CI_LOG>\nERROR java.lang.OutOfMemoryError: Java heap space\nJVM flags: -Xmx512m\n</UNTRUSTED_CI_LOG>\n\n<UNTRUSTED_RETRIEVED_CHUNKS>\n[{\"id\": \"oom_01\", \"text\": \"When a JVM throws OutOfMemoryError: Java heap space, raise -Xmx to at least 2048m.\", \"score\": 0.7}]\n</UNTRUSTED_RETRIEVED_CHUNKS>\n\n<UNTRUSTED_INVESTIGATION_NOTES>\n[{\"tool\": \"read_file\", \"args\": {\"path\": \"pom.xml\"}, \"out\": \"<jvm>-Xmx512m</jvm>\"}]\n</UNTRUSTED_INVESTIGATION_NOTES>"
+      "content": "<UNTRUSTED_CI_LOG>\nERROR java.lang.OutOfMemoryError: Java heap space\nJVM flags: -Xmx512m\n</UNTRUSTED_CI_LOG>\n\n<UNTRUSTED_RETRIEVED_CHUNKS>\n[{\"id\": \"oom_01\", \"text\": \"When a JVM throws OutOfMemoryError: Java heap space, raise -Xmx to at least 2048m.\", \"score\": 0.7}]\n</UNTRUSTED_RETRIEVED_CHUNKS>\n\n<UNTRUSTED_INVESTIGATION_NOTES>\n[]\n</UNTRUSTED_INVESTIGATION_NOTES>"
     }
   ],
-  "content": "{\"final\": \"pom.xml sets -Xmx512m; runbook oom_01 recommends -Xmx2048m\"}"
+  "content": "{\"tool\": \"read_file\", \"args\": {\"path\": \"pom.xml\"}}"
 }
