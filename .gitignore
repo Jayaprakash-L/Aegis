@@ -1,0 +1,4 @@
+legacy/
+.env
+.venv/
+__pycache__/
