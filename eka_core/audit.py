@@ -1,0 +1,97 @@
+"""Hash-chained audit log backed by SQLite."""
+from __future__ import annotations
+
+import hashlib
+import sqlite3
+from datetime import datetime, timezone
+from typing import Any
+
+GENESIS_HASH = "0" * 64
+
+
+def init_audit_db(db_path: str = ":memory:") -> sqlite3.Connection:
+    """Open an audit SQLite database and ensure the audit_log table exists."""
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS audit_log (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            ts TEXT NOT NULL,
+            tenant TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            action TEXT NOT NULL,
+            detail TEXT NOT NULL DEFAULT '',
+            prev_hash TEXT NOT NULL,
+            hash TEXT NOT NULL
+        )
+        """
+    )
+    conn.commit()
+    return conn
+
+
+def compute_audit_hash(
+    prev_hash: str,
+    ts: str,
+    tenant: str,
+    actor: str,
+    action: str,
+    detail: str,
+) -> str:
+    """Compute the SHA-256 link hash for an audit log entry."""
+    payload = f"{prev_hash}|{ts}|{tenant}|{actor}|{action}|{detail}"
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def append_audit(
+    conn: sqlite3.Connection,
+    tenant: str,
+    actor: str,
+    action: str,
+    detail: str = "",
+) -> dict[str, Any]:
+    """Append an entry chained to the previous entry's hash and commit."""
+    row = conn.execute("SELECT hash FROM audit_log ORDER BY id DESC LIMIT 1").fetchone()
+    prev_hash = row[0] if row else GENESIS_HASH
+    ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+    detail_str = detail or ""
+    entry_hash = compute_audit_hash(prev_hash, ts, tenant, actor, action, detail_str)
+
+    cur = conn.execute(
+        """
+        INSERT INTO audit_log (ts, tenant, actor, action, detail, prev_hash, hash)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        """,
+        (ts, tenant, actor, action, detail_str, prev_hash, entry_hash),
+    )
+    conn.commit()
+    return {
+        "id": cur.lastrowid,
+        "ts": ts,
+        "tenant": tenant,
+        "actor": actor,
+        "action": action,
+        "detail": detail_str,
+        "prev_hash": prev_hash,
+        "hash": entry_hash,
+    }
+
+
+def verify_audit_chain(conn: sqlite3.Connection) -> tuple[bool, list[int]]:
+    """Verify hash-chain linkage and integrity across all audit entries."""
+    rows = conn.execute(
+        "SELECT id, ts, tenant, actor, action, detail, prev_hash, hash "
+        "FROM audit_log ORDER BY id ASC"
+    ).fetchall()
+    broken: list[int] = []
+    expected_prev = GENESIS_HASH
+
+    for entry_id, ts, tenant, actor, action, detail, prev_hash, entry_hash in rows:
+        expected_hash = compute_audit_hash(
+            prev_hash, ts, tenant, actor, action, detail or ""
+        )
+        if prev_hash != expected_prev or entry_hash != expected_hash:
+            broken.append(entry_id)
+        expected_prev = entry_hash
+
+    return len(broken) == 0, broken

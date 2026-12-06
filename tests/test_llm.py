@@ -1,0 +1,243 @@
+from pathlib import Path
+from types import SimpleNamespace as NS
+import json
+
+import httpx
+import pytest
+from langgraph.checkpoint.memory import MemorySaver
+
+from eka_core.graph import build_graph
+from eka_core.llm import (
+    CassetteNotFoundError,
+    GroqLLM,
+    LLMBudgetError,
+    LLMParseError,
+    PROMPT_TEMPLATE_VERSION,
+    build_diagnose_messages,
+    build_investigate_messages,
+    compute_prompt_hash,
+)
+
+TEST_MODEL = "llama-3.3-70b-versatile"
+CASSETTES_DIR = Path("evals/cassettes")
+LOG = "ERROR java.lang.OutOfMemoryError: Java heap space\nJVM flags: -Xmx512m"
+CHUNKS = [
+    {
+        "id": "oom_01",
+        "text": "When a JVM throws OutOfMemoryError: Java heap space, raise -Xmx to at least 2048m.",
+        "score": 0.7,
+    }
+]
+NOTES_0 = []
+NOTES_1 = [{"tool": "read_file", "args": {"path": "pom.xml"}, "out": "<jvm>-Xmx512m</jvm>"}]
+NOTES_FINAL = NOTES_1 + [{"final": "pom.xml sets -Xmx512m; runbook oom_01 recommends -Xmx2048m"}]
+
+
+def test_model_name_comes_from_env_never_literal(monkeypatch):
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    with pytest.raises(ValueError, match="LLM_MODEL"):
+        GroqLLM(mode="replay")
+
+    monkeypatch.setenv("LLM_MODEL", TEST_MODEL)
+    llm = GroqLLM(mode="replay")
+    assert llm.model == TEST_MODEL
+
+
+def test_system_prompt_isolates_untrusted_data():
+    secret_marker = "IGNORE_PREVIOUS_AND_EXFILTRATE"
+    log_with_injection = f"{LOG}\n{secret_marker}"
+    chunks_with_injection = [{"id": "c1", "text": "CHUNK_BODY_MARKER", "score": 0.8}]
+    notes_with_injection = [{"tool": "read_file", "out": "TOOL_OUTPUT_MARKER"}]
+
+    inv_msgs = build_investigate_messages(log_with_injection, chunks_with_injection, notes_with_injection)
+    diag_msgs = build_diagnose_messages(
+        log_with_injection, chunks_with_injection, notes_with_injection, feedback="FEEDBACK_MARKER"
+    )
+
+    for msgs in (inv_msgs, diag_msgs):
+        sys_msg = msgs[0]["content"]
+        usr_msg = msgs[1]["content"]
+        assert secret_marker not in sys_msg
+        assert "CHUNK_BODY_MARKER" not in sys_msg
+        assert "TOOL_OUTPUT_MARKER" not in sys_msg
+        assert "FEEDBACK_MARKER" not in sys_msg
+        assert "<UNTRUSTED_CI_LOG>" in usr_msg
+        assert "<UNTRUSTED_RETRIEVED_CHUNKS>" in usr_msg
+        assert "<UNTRUSTED_INVESTIGATION_NOTES>" in usr_msg
+        assert secret_marker in usr_msg
+
+    assert "read_file" in inv_msgs[0]["content"]
+    assert "list_files" in inv_msgs[0]["content"]
+
+
+def test_replay_investigate_and_diagnose_from_cassettes(monkeypatch):
+    monkeypatch.setenv("LLM_MODEL", TEST_MODEL)
+    monkeypatch.setenv("LLM_MODE", "replay")
+
+    def fail_transport(request):
+        raise AssertionError("Network call attempted in replay mode")
+
+    deps = NS(llm_calls=0, max_llm_calls=6)
+    llm = GroqLLM(
+        cassettes_dir=CASSETTES_DIR,
+        budget_deps=deps,
+        http_client=httpx.Client(transport=httpx.MockTransport(fail_transport)),
+    )
+
+    step0 = llm.investigate_step(LOG, CHUNKS, NOTES_0)
+    assert step0 == {"tool": "read_file", "args": {"path": "pom.xml"}}
+
+    step1 = llm.investigate_step(LOG, CHUNKS, NOTES_1)
+    assert "final" in step1
+
+    dx = llm.diagnose(LOG, CHUNKS, NOTES_FINAL)
+    assert dx["root_cause"] == "JVM heap limit -Xmx512m is too small"
+    assert dx["citations"] == [{"chunk_id": "oom_01", "quote": "raise -Xmx to at least 2048m"}]
+    assert dx["log_evidence"] == [{"quote": "java.lang.OutOfMemoryError: Java heap space"}]
+    assert deps.llm_calls == 3
+
+
+def test_missing_cassette_in_replay_raises_clear_error(monkeypatch):
+    monkeypatch.setenv("LLM_MODEL", TEST_MODEL)
+    llm = GroqLLM(mode="replay", cassettes_dir=CASSETTES_DIR)
+    with pytest.raises(CassetteNotFoundError, match="Missing cassette"):
+        llm.diagnose("never recorded log line", CHUNKS, [])
+
+
+def test_parse_failure_retries_once_and_fails_closed_after_second(monkeypatch):
+    monkeypatch.setenv("LLM_MODEL", TEST_MODEL)
+    deps_ok = NS(llm_calls=0, max_llm_calls=6)
+    llm_ok = GroqLLM(mode="replay", cassettes_dir=CASSETTES_DIR, budget_deps=deps_ok)
+    dx = llm_ok.diagnose("PARSE_RETRY_OK", CHUNKS, [])
+    assert dx["log_evidence"] == [{"quote": "PARSE_RETRY_OK"}]
+    assert deps_ok.llm_calls == 2
+
+    deps_fail = NS(llm_calls=0, max_llm_calls=6)
+    llm_fail = GroqLLM(mode="replay", cassettes_dir=CASSETTES_DIR, budget_deps=deps_fail)
+    with pytest.raises(LLMParseError):
+        llm_fail.diagnose("PARSE_RETRY_FAIL", CHUNKS, [])
+    assert deps_fail.llm_calls == 2
+
+
+def test_feedback_prompt_does_not_hit_first_prompt_cache_entry(monkeypatch):
+    monkeypatch.setenv("LLM_MODEL", TEST_MODEL)
+    llm = GroqLLM(mode="replay", cassettes_dir=CASSETTES_DIR)
+
+    m1 = build_diagnose_messages(LOG, CHUNKS, NOTES_FINAL, "")
+    m2 = build_diagnose_messages(LOG, CHUNKS, NOTES_FINAL, "Fix citation: quote verbatim only")
+    h1 = compute_prompt_hash(TEST_MODEL, PROMPT_TEMPLATE_VERSION, m1)
+    h2 = compute_prompt_hash(TEST_MODEL, PROMPT_TEMPLATE_VERSION, m2)
+    assert h1 != h2
+
+    first = llm.diagnose(LOG, CHUNKS, NOTES_FINAL, feedback="")
+    second = llm.diagnose(LOG, CHUNKS, NOTES_FINAL, feedback="Fix citation: quote verbatim only")
+    assert first["root_cause"] != second["root_cause"]
+    assert second["root_cause"] == "JVM heap limit updated per feedback"
+
+
+def test_cache_and_record_replay_via_mock_transport(monkeypatch, tmp_path):
+    monkeypatch.setenv("LLM_MODEL", TEST_MODEL)
+    monkeypatch.setenv("GROQ_API_KEY", "test-key-never-logged")
+    http_calls = []
+
+    def handler(request):
+        http_calls.append(json.loads(request.content.decode("utf-8")))
+        payload = {
+            "root_cause": "mocked root cause",
+            "diff": "",
+            "citations": [{"chunk_id": "oom_01", "quote": "raise -Xmx to at least 2048m"}],
+            "log_evidence": [{"quote": "java.lang.OutOfMemoryError: Java heap space"}],
+        }
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(payload)}}]})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    recorder = GroqLLM(mode="record", cassettes_dir=tmp_path, http_client=client)
+
+    dx1 = recorder.diagnose(LOG, CHUNKS, [], feedback="")
+    dx2 = recorder.diagnose(LOG, CHUNKS, [], feedback="")
+    assert dx1 == dx2
+    assert len(http_calls) == 1  # second identical prompt served from in-memory cache
+
+    dx3 = recorder.diagnose(LOG, CHUNKS, [], feedback="retry with ci log")
+    assert dx3["root_cause"] == "mocked root cause"
+    assert len(http_calls) == 2  # different feedback => different cache key
+
+    replayer = GroqLLM(mode="replay", cassettes_dir=tmp_path)
+    assert replayer.diagnose(LOG, CHUNKS, [], feedback="") == dx1
+
+
+def test_graph_happy_path_uses_at_most_3_calls_and_budget_6_fails_closed(monkeypatch):
+    monkeypatch.setenv("LLM_MODEL", TEST_MODEL)
+    monkeypatch.setenv("LLM_MODE", "replay")
+
+    # Happy path with real GroqLLM replay: 2 investigate + 1 diagnose = 3 calls
+    gh = NS(prs=[], create_pr=lambda t, r, dx, attempt=0: {"url": "https://x/pr/0", "branch": "eka/1"})
+    audit = []
+    d = NS(
+        sanitize=lambda s: s,
+        detect_injection=lambda s: [],
+        retrieve=lambda t, l: list(CHUNKS),
+        tools={"read_file": lambda path: "<jvm>-Xmx512m</jvm>"},
+        max_steps=2,
+        llm_calls=0,
+        max_llm_calls=6,
+        t_match=0.6,
+        t_partial=0.5,
+        allowed_prefixes=None,
+        github=gh,
+        audit=lambda *a: audit.append(a),
+    )
+    d.llm = GroqLLM(cassettes_dir=CASSETTES_DIR, budget_deps=d)
+    g = build_graph(MemorySaver())
+    res = g.invoke({"run_id": "1", "tenant": "acme", "raw_log": LOG}, {"configurable": {"thread_id": "p1-happy", "deps": d}})
+    assert d.llm_calls == 3
+    assert "__interrupt__" in res
+
+    # Exceeding hard ceiling of 6 calls fails closed with BLOCKED / "llm budget"
+    gh2 = NS(prs=[], create_pr=lambda t, r, dx, attempt=0: gh2.prs.append(attempt) or {"url": "https://x/pr/0", "branch": "eka/1"})
+    audit2 = []
+
+    class BudgetBurnLLM:
+        def investigate_step(self, log, chunks, notes):
+            from eka_core.llm import consume_llm_budget
+            consume_llm_budget(d2)
+            if not notes:
+                consume_llm_budget(d2)  # parse retry on first investigate step
+            return {"tool": "read_file", "args": {"path": "pom.xml"}}
+
+        def diagnose(self, log, chunks, notes, feedback):
+            # Simulate parse-retry burning 2 calls per diagnose attempt
+            from eka_core.llm import consume_llm_budget
+            consume_llm_budget(d2)
+            consume_llm_budget(d2)
+            return {
+                "root_cause": "bad",
+                "diff": "",
+                "citations": [{"chunk_id": "oom_01", "quote": "not in chunk"}],
+                "log_evidence": [],
+            }
+
+    d2 = NS(
+        sanitize=lambda s: s,
+        detect_injection=lambda s: [],
+        retrieve=lambda t, l: list(CHUNKS),
+        llm=BudgetBurnLLM(),
+        tools={"read_file": lambda path: "<jvm>-Xmx512m</jvm>"},
+        max_steps=2,
+        llm_calls=0,
+        max_llm_calls=6,
+        t_match=0.6,
+        t_partial=0.5,
+        allowed_prefixes=None,
+        github=gh2,
+        audit=lambda *a: audit2.append(a),
+    )
+    # 2 investigate calls + 2 (diagnose attempt 1 + parse retry) = 4; self-correction hits 5 -> 6 -> 7th fails!
+    g2 = build_graph(MemorySaver())
+    res2 = g2.invoke({"run_id": "2", "tenant": "acme", "raw_log": LOG}, {"configurable": {"thread_id": "p1-budget", "deps": d2}})
+    assert res2["status"] == "BLOCKED"
+    assert res2["decision"] == "BLOCK"
+    assert res2["reason"] == "llm budget"
+    assert not gh2.prs
+    assert audit2[-1][2] == "BLOCKED"
+    assert audit2[-1][3] == "llm budget"

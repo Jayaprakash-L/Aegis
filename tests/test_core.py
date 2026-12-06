@@ -24,7 +24,7 @@ def mk(outs, chunks=(CHUNK,), log=LOG, t_match=0.85):
     audit = []
     d = NS(sanitize=lambda s: s, detect_injection=lambda s: ["ignore previous"] if "ignore previous" in s.lower() else [],
            retrieve=lambda t, l: list(chunks), llm=LLM(outs), tools={"read_file": lambda path: "<jvm>-Xmx512m</jvm>"},
-           max_steps=3, t_match=t_match, t_partial=0.5, allowed_prefixes=None, github=gh, audit=lambda *a: audit.append(a))
+           max_steps=2, llm_calls=0, max_llm_calls=6, t_match=t_match, t_partial=0.5, allowed_prefixes=None, github=gh, audit=lambda *a: audit.append(a))
     g = build_graph(MemorySaver()); cfg = {"configurable": {"thread_id": "t1", "deps": d}}
     return g, cfg, d, gh, audit
 

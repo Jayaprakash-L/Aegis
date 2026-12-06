@@ -3,21 +3,12 @@
   * only `open_pr` can write, and only after verify -> policy -> (human interrupt)
   * the run is checkpointed per thread_id, so approval / CI result can arrive minutes or days later
 All collaborators come from config['configurable']['deps'] so tests inject stubs and prod injects real ones."""
-import operator
-from typing import Annotated, Any, TypedDict
 from langgraph.graph import StateGraph, START, END
 from langgraph.types import interrupt
 from .grounding import verify_grounding
+from .llm import LLMBudgetError, LLMError, consume_llm_budget
 from .patchguard import validate_patch
-
-class RunState(TypedDict, total=False):
-    run_id: str; tenant: str; raw_log: str; log: str
-    injection: list; chunks: list; top_score: float
-    notes: list; diagnosis: dict; feedback: str
-    grounding: dict; patch_ok: bool; decision: str; reason: str
-    status: str; approval: dict; pr: dict; ci: dict
-    diag_attempts: int; ci_attempts: int
-    trace: Annotated[list, operator.add]          # every node appends -> streamed to the UI
+from .state import RunState
 
 def _t(node, kind, detail, **extra):
     return {"node": node, "kind": kind, "detail": detail, **extra}
@@ -37,11 +28,25 @@ def retrieve(s, config):
     top = max((c["score"] for c in chunks), default=0.0)
     return {"chunks": chunks, "top_score": top, "trace": [_t("retrieve", "ok", f"{len(chunks)} chunks, top score {top:.2f}", chunks=[c["id"] for c in chunks])]}
 
+def _call_llm(d, fn, *args):
+    before = int(getattr(d, "llm_calls", 0))
+    if before >= int(getattr(d, "max_llm_calls", 6)):
+        raise LLMBudgetError("llm budget")
+    result = fn(*args)
+    if int(getattr(d, "llm_calls", 0)) == before:
+        consume_llm_budget(d)
+    return result
+
 def investigate(s, config):
     """ReAct loop, bounded. Allow-list of READ tools; anything else is refused and traced."""
     d, notes, trace = D(config), [], []
     for step in range(d.max_steps):
-        act = d.llm.investigate_step(s["log"], s["chunks"], notes)
+        try:
+            act = _call_llm(d, d.llm.investigate_step, s["log"], s["chunks"], notes)
+        except LLMError as exc:
+            reason = str(exc) or "llm error"
+            return {"notes": notes, "status": "BLOCKED", "decision": "BLOCK", "reason": reason,
+                    "trace": trace + [_t("investigate", "block", reason)]}
         if "final" in act:
             notes.append({"final": act["final"]}); break
         name, args = act["tool"], act.get("args", {})
@@ -52,10 +57,22 @@ def investigate(s, config):
         trace.append(_t("investigate", "tool", f"{name}({args})", output=out[:300]))
     return {"notes": notes, "trace": trace or [_t("investigate", "ok", "no tool needed")]}
 
+def route_after_investigate(s):
+    return "finalize" if s.get("status") == "BLOCKED" else "diagnose"
+
 def diagnose(s, config):
-    dx = D(config).llm.diagnose(s["log"], s["chunks"], s.get("notes", []), s.get("feedback", ""))
+    d = D(config)
+    try:
+        dx = _call_llm(d, d.llm.diagnose, s["log"], s["chunks"], s.get("notes", []), s.get("feedback", ""))
+    except LLMError as exc:
+        reason = str(exc) or "llm error"
+        return {"status": "BLOCKED", "decision": "BLOCK", "reason": reason,
+                "trace": [_t("diagnose", "block", reason)]}
     n = s.get("diag_attempts", 0) + 1
     return {"diagnosis": dx, "diag_attempts": n, "feedback": "", "trace": [_t("diagnose", "ok", dx.get("root_cause", "")[:160], attempt=n)]}
+
+def route_after_diagnose(s):
+    return "finalize" if s.get("status") == "BLOCKED" else "verify"
 
 def verify(s, config):
     d = D(config); dx = s["diagnosis"]
@@ -128,7 +145,9 @@ def build_graph(checkpointer):
         g.add_node(n, f)
     g.add_edge(START, "intake_guard")
     g.add_conditional_edges("intake_guard", lambda s: "finalize" if s.get("injection") else "retrieve", {"finalize": "finalize", "retrieve": "retrieve"})
-    g.add_edge("retrieve", "investigate"); g.add_edge("investigate", "diagnose"); g.add_edge("diagnose", "verify")
+    g.add_edge("retrieve", "investigate")
+    g.add_conditional_edges("investigate", route_after_investigate, {"diagnose": "diagnose", "finalize": "finalize"})
+    g.add_conditional_edges("diagnose", route_after_diagnose, {"verify": "verify", "finalize": "finalize"})
     g.add_conditional_edges("verify", route_after_verify, {"policy": "policy", "diagnose": "diagnose", "finalize": "finalize"})
     g.add_conditional_edges("policy", route_after_policy, {"open_pr": "open_pr", "approval": "approval", "finalize": "finalize"})
     g.add_conditional_edges("approval", route_after_approval, {"open_pr": "open_pr", "finalize": "finalize"})
