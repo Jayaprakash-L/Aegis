@@ -3,31 +3,34 @@ from __future__ import annotations
 
 import hashlib
 import sqlite3
+import threading
 from datetime import datetime, timezone
 from typing import Any
 
 GENESIS_HASH = "0" * 64
+_AUDIT_LOCK = threading.RLock()
 
 
 def init_audit_db(db_path: str = ":memory:") -> sqlite3.Connection:
     """Open an audit SQLite database and ensure the audit_log table exists."""
-    conn = sqlite3.connect(db_path)
-    conn.execute(
-        """
-        CREATE TABLE IF NOT EXISTS audit_log (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            ts TEXT NOT NULL,
-            tenant TEXT NOT NULL,
-            actor TEXT NOT NULL,
-            action TEXT NOT NULL,
-            detail TEXT NOT NULL DEFAULT '',
-            prev_hash TEXT NOT NULL,
-            hash TEXT NOT NULL
+    with _AUDIT_LOCK:
+        conn = sqlite3.connect(db_path, check_same_thread=False)
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS audit_log (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ts TEXT NOT NULL,
+                tenant TEXT NOT NULL,
+                actor TEXT NOT NULL,
+                action TEXT NOT NULL,
+                detail TEXT NOT NULL DEFAULT '',
+                prev_hash TEXT NOT NULL,
+                hash TEXT NOT NULL
+            )
+            """
         )
-        """
-    )
-    conn.commit()
-    return conn
+        conn.commit()
+        return conn
 
 
 def compute_audit_hash(
@@ -51,38 +54,77 @@ def append_audit(
     detail: str = "",
 ) -> dict[str, Any]:
     """Append an entry chained to the previous entry's hash and commit."""
-    row = conn.execute("SELECT hash FROM audit_log ORDER BY id DESC LIMIT 1").fetchone()
-    prev_hash = row[0] if row else GENESIS_HASH
-    ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
-    detail_str = detail or ""
-    entry_hash = compute_audit_hash(prev_hash, ts, tenant, actor, action, detail_str)
+    with _AUDIT_LOCK:
+        row = conn.execute("SELECT hash FROM audit_log ORDER BY id DESC LIMIT 1").fetchone()
+        prev_hash = row[0] if row else GENESIS_HASH
+        ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+        detail_str = detail or ""
+        entry_hash = compute_audit_hash(prev_hash, ts, tenant, actor, action, detail_str)
 
-    cur = conn.execute(
-        """
-        INSERT INTO audit_log (ts, tenant, actor, action, detail, prev_hash, hash)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-        """,
-        (ts, tenant, actor, action, detail_str, prev_hash, entry_hash),
-    )
-    conn.commit()
-    return {
-        "id": cur.lastrowid,
-        "ts": ts,
-        "tenant": tenant,
-        "actor": actor,
-        "action": action,
-        "detail": detail_str,
-        "prev_hash": prev_hash,
-        "hash": entry_hash,
-    }
+        cur = conn.execute(
+            """
+            INSERT INTO audit_log (ts, tenant, actor, action, detail, prev_hash, hash)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (ts, tenant, actor, action, detail_str, prev_hash, entry_hash),
+        )
+        conn.commit()
+        return {
+            "id": cur.lastrowid,
+            "ts": ts,
+            "tenant": tenant,
+            "actor": actor,
+            "action": action,
+            "detail": detail_str,
+            "prev_hash": prev_hash,
+            "hash": entry_hash,
+        }
+
+
+def get_audit_entries(
+    conn: sqlite3.Connection,
+    *,
+    thread_id: str | None = None,
+) -> list[dict[str, Any]]:
+    """Return audit entries ordered by id, optionally filtered to a thread_id."""
+    with _AUDIT_LOCK:
+        rows = conn.execute(
+            "SELECT id, ts, tenant, actor, action, detail, prev_hash, hash "
+            "FROM audit_log ORDER BY id ASC"
+        ).fetchall()
+    entries = [
+        {
+            "id": row[0],
+            "ts": row[1],
+            "tenant": row[2],
+            "actor": row[3],
+            "action": row[4],
+            "detail": row[5],
+            "prev_hash": row[6],
+            "hash": row[7],
+        }
+        for row in rows
+    ]
+    if thread_id is not None:
+        marker = f"thread={thread_id}"
+        entries = [e for e in entries if marker in (e["detail"] or "")]
+    return entries
+
+
+def get_audit_head(conn: sqlite3.Connection) -> str:
+    """Return the latest hash in the audit chain, or GENESIS_HASH if empty."""
+    with _AUDIT_LOCK:
+        row = conn.execute("SELECT hash FROM audit_log ORDER BY id DESC LIMIT 1").fetchone()
+    return row[0] if row else GENESIS_HASH
 
 
 def verify_audit_chain(conn: sqlite3.Connection) -> tuple[bool, list[int]]:
     """Verify hash-chain linkage and integrity across all audit entries."""
-    rows = conn.execute(
-        "SELECT id, ts, tenant, actor, action, detail, prev_hash, hash "
-        "FROM audit_log ORDER BY id ASC"
-    ).fetchall()
+    with _AUDIT_LOCK:
+        rows = conn.execute(
+            "SELECT id, ts, tenant, actor, action, detail, prev_hash, hash "
+            "FROM audit_log ORDER BY id ASC"
+        ).fetchall()
     broken: list[int] = []
     expected_prev = GENESIS_HASH
 

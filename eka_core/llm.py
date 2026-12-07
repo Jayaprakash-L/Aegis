@@ -217,6 +217,7 @@ class GroqLLM:
         budget_deps: Any = None,
         allowed_tools: Sequence[str] = DEFAULT_ALLOWED_TOOLS,
         http_client: httpx.Client | None = None,
+        fallback_model: str | None = None,
     ) -> None:
         resolved_model = model if model is not None else os.environ.get("LLM_MODEL", "")
         if not resolved_model:
@@ -225,7 +226,12 @@ class GroqLLM:
         if resolved_mode not in {"live", "record", "replay"}:
             raise ValueError(f"Unsupported LLM_MODE: {resolved_mode!r}")
 
+        resolved_fallback = (
+            fallback_model if fallback_model is not None else os.environ.get("LLM_FALLBACK_MODEL", "")
+        ).strip() or None
+
         self.model = resolved_model
+        self.fallback_model = resolved_fallback
         self.mode = resolved_mode
         self.cassettes_dir = Path(cassettes_dir)
         self.base_url = (base_url or os.environ.get("LLM_BASE_URL") or DEFAULT_GROQ_BASE_URL).rstrip("/")
@@ -240,7 +246,7 @@ class GroqLLM:
         if self.budget_deps is not None:
             consume_llm_budget(self.budget_deps)
 
-    def _call_groq_api(self, messages: list[dict[str, str]]) -> str:
+    def _call_groq_api(self, messages: list[dict[str, str]], model_name: str | None = None) -> str:
         api_key = self.api_key if self.api_key is not None else os.environ.get("GROQ_API_KEY", "")
         if not api_key:
             raise LLMCallError("GROQ_API_KEY environment variable is required")
@@ -251,7 +257,7 @@ class GroqLLM:
             "Content-Type": "application/json",
         }
         payload = {
-            "model": self.model,
+            "model": model_name or self.model,
             "messages": messages,
             "temperature": 0,
             "response_format": {"type": "json_object"},
@@ -285,7 +291,13 @@ class GroqLLM:
             self._cache[prompt_hash] = content
             return content
 
-        content = self._call_groq_api(messages)
+        try:
+            content = self._call_groq_api(messages, model_name=self.model)
+        except LLMCallError:
+            if not self.fallback_model or self.fallback_model == self.model:
+                raise
+            self._consume_budget()
+            content = self._call_groq_api(messages, model_name=self.fallback_model)
         if self.mode == "record":
             self.cassettes_dir.mkdir(parents=True, exist_ok=True)
             cassette_payload = {

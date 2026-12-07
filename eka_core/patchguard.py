@@ -39,7 +39,11 @@ class PatchBuildError(ValueError):
     """Raised when structured edits cannot be converted cleanly into a unified diff."""
 
 
-def edits_to_diff(edits: list[dict[str, Any]], real_files: dict[str, str]) -> str:
+def edits_to_diff(
+    edits: list[dict[str, Any]],
+    real_files: dict[str, str],
+    max_files: int = 3,
+) -> str:
     """Convert structured {path, old, new} edits into a unified diff against real_files."""
     if not edits:
         return ""
@@ -54,9 +58,11 @@ def edits_to_diff(edits: list[dict[str, Any]], real_files: dict[str, str]) -> st
         path = _norm_diff_path(str(raw_path))
         if not path or path not in working or not old or working[path].count(old) != 1:
             raise PatchBuildError("edit target not found uniquely in real file")
-        working[path] = working[path].replace(old, new, 1)
         if path not in touched:
             touched.append(path)
+            if len(touched) > max_files:
+                raise PatchBuildError(f"touches {len(touched)} files (max {max_files})")
+        working[path] = working[path].replace(old, new, 1)
 
     diff_blocks: list[str] = []
     for path in touched:

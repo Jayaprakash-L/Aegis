@@ -11,6 +11,7 @@ from eka_core.llm import (
     CassetteNotFoundError,
     GroqLLM,
     LLMBudgetError,
+    LLMCallError,
     LLMParseError,
     PROMPT_TEMPLATE_VERSION,
     build_diagnose_messages,
@@ -261,3 +262,43 @@ def test_graph_happy_path_uses_at_most_3_calls_and_budget_6_fails_closed(monkeyp
     assert not gh2.prs
     assert audit2[-1][2] == "BLOCKED"
     assert audit2[-1][3] == "llm budget"
+
+
+def test_env_configured_model_fallback_on_429_and_provider_error(monkeypatch):
+    monkeypatch.setenv("LLM_MODEL", "primary-from-env")
+    monkeypatch.setenv("LLM_FALLBACK_MODEL", "fallback-from-env")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    seen_models = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        seen_models.append(body["model"])
+        if body["model"] == "primary-from-env":
+            return httpx.Response(429, json={"error": {"message": "rate limited"}})
+        payload = {
+            "root_cause": "fallback succeeded",
+            "edits": [],
+            "citations": [{"chunk_id": "oom_01", "quote": "raise -Xmx to at least 2048m"}],
+            "log_evidence": [{"quote": "java.lang.OutOfMemoryError: Java heap space"}],
+        }
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(payload)}}]})
+
+    deps = NS(llm_calls=0, max_llm_calls=6)
+    llm = GroqLLM(
+        mode="live",
+        budget_deps=deps,
+        http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+    dx = llm.diagnose(LOG, CHUNKS, [])
+    assert dx["root_cause"] == "fallback succeeded"
+    assert seen_models == ["primary-from-env", "fallback-from-env"]
+    assert deps.llm_calls == 2
+
+    # Without LLM_FALLBACK_MODEL, 429 fails closed with LLMCallError
+    monkeypatch.delenv("LLM_FALLBACK_MODEL", raising=False)
+    llm_no_fb = GroqLLM(
+        mode="live",
+        http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+    with pytest.raises(LLMCallError):
+        llm_no_fb.diagnose(LOG, CHUNKS, [])

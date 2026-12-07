@@ -89,6 +89,7 @@ def init_store(db_path: str = ":memory:") -> sqlite3.Connection:
                 saved_llm_calls INTEGER NOT NULL DEFAULT 0,
                 diagnosis_json TEXT NOT NULL DEFAULT '{}',
                 pr_branch TEXT NOT NULL DEFAULT '',
+                audit_head TEXT NOT NULL DEFAULT '',
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL
             );
@@ -339,6 +340,7 @@ def create_run_record(
     saved_llm_calls: int = 0,
     diagnosis: dict[str, Any] | None = None,
     pr_branch: str = "",
+    audit_head: str = "",
     now: datetime | None = None,
 ) -> None:
     """Persist a run record in the runs table."""
@@ -348,9 +350,9 @@ def create_run_record(
             """
             INSERT INTO runs (
                 thread_id, source, repo, failure_id, fingerprint, status,
-                llm_calls, saved_llm_calls, diagnosis_json, pr_branch, created_at, updated_at
+                llm_calls, saved_llm_calls, diagnosis_json, pr_branch, audit_head, created_at, updated_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 thread_id,
@@ -363,6 +365,7 @@ def create_run_record(
                 int(saved_llm_calls),
                 json.dumps(diagnosis or {}, ensure_ascii=False),
                 pr_branch,
+                audit_head,
                 ts,
                 ts,
             ),
@@ -379,6 +382,7 @@ def update_run_record(
     saved_llm_calls: int | None = None,
     diagnosis: dict[str, Any] | None = None,
     pr_branch: str | None = None,
+    audit_head: str | None = None,
     now: datetime | None = None,
 ) -> None:
     """Update mutable fields on an existing run record."""
@@ -399,10 +403,39 @@ def update_run_record(
     if pr_branch is not None:
         fields.append("pr_branch = ?")
         params.append(pr_branch)
+    if audit_head is not None:
+        fields.append("audit_head = ?")
+        params.append(audit_head)
     params.append(thread_id)
     with _DB_LOCK:
         conn.execute(f"UPDATE runs SET {', '.join(fields)} WHERE thread_id = ?", params)
         conn.commit()
+
+
+def has_seen_failure(
+    conn: sqlite3.Connection,
+    source: str,
+    repo: str,
+    failure_id: str,
+) -> bool:
+    """Return True if failure_id was already ingested into runs, failures, or normal_logs."""
+    with _DB_LOCK:
+        if conn.execute(
+            "SELECT 1 FROM runs WHERE source = ? AND repo = ? AND failure_id = ? LIMIT 1",
+            (source, repo, failure_id),
+        ).fetchone():
+            return True
+        if conn.execute(
+            "SELECT 1 FROM failures WHERE source = ? AND repo = ? AND failure_id = ? LIMIT 1",
+            (source, repo, failure_id),
+        ).fetchone():
+            return True
+        if conn.execute(
+            "SELECT 1 FROM normal_logs WHERE source = ? AND project = ? AND log_id = ? LIMIT 1",
+            (source, repo, failure_id),
+        ).fetchone():
+            return True
+    return False
 
 
 def get_run_record(conn: sqlite3.Connection, thread_id: str) -> dict[str, Any] | None:

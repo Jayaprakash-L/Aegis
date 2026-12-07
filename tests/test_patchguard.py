@@ -193,3 +193,43 @@ def test_graph_blocks_diff_with_wrong_context_and_unread_file():
     assert not gh_empty.prs
     assert audit_empty[-1][2] == "ESCALATED"
     assert audit_empty[-1][3] == "no patch proposed"
+
+
+def test_multi_edit_two_files_accepted_four_files_rejected_and_partly_invalid_rejected():
+    real_files = {
+        "a.py": "VAL_A = 1\n",
+        "b.py": "VAL_B = 2\n",
+        "c.py": "VAL_C = 3\n",
+        "d.py": "VAL_D = 4\n",
+    }
+
+    # 1. Valid 2-file patch passes both validate_patch and verify_patch_applies
+    two_edits = [
+        {"path": "a.py", "old": "VAL_A = 1", "new": "VAL_A = 10"},
+        {"path": "b.py", "old": "VAL_B = 2", "new": "VAL_B = 20"},
+    ]
+    diff2 = edits_to_diff(two_edits, real_files)
+    ok2, reasons2, files2 = validate_patch(diff2)
+    applies2, applies_reasons2 = verify_patch_applies(diff2, real_files)
+    assert ok2 and reasons2 == [] and files2 == ["a.py", "b.py"]
+    assert applies2 and applies_reasons2 == []
+
+    # 2. 4-file patch is rejected (max 3 files)
+    four_edits = [
+        {"path": "a.py", "old": "VAL_A = 1", "new": "VAL_A = 10"},
+        {"path": "b.py", "old": "VAL_B = 2", "new": "VAL_B = 20"},
+        {"path": "c.py", "old": "VAL_C = 3", "new": "VAL_C = 30"},
+        {"path": "d.py", "old": "VAL_D = 4", "new": "VAL_D = 40"},
+    ]
+    with pytest.raises(PatchBuildError, match="max 3"):
+        edits_to_diff(four_edits, real_files)
+
+    # 3. Partly invalid patch (first valid, second missing target) fails closed as a whole
+    snapshot = dict(real_files)
+    partly_bad = [
+        {"path": "a.py", "old": "VAL_A = 1", "new": "VAL_A = 10"},
+        {"path": "b.py", "old": "NOT_IN_B", "new": "VAL_B = 20"},
+    ]
+    with pytest.raises(PatchBuildError, match="edit target not found uniquely in real file"):
+        edits_to_diff(partly_bad, real_files)
+    assert real_files == snapshot

@@ -21,10 +21,10 @@ from fastapi.responses import StreamingResponse
 from langgraph.types import Command
 from pydantic import BaseModel
 
-from eka_core.audit import append_audit
+from eka_core.audit import append_audit, get_audit_entries, get_audit_head, verify_audit_chain
 from eka_core.github import verify_github_signature
 from eka_core.graph import build_graph
-from eka_core.ingest import GitHubActionsAdapter, RawFailure
+from eka_core.ingest import GitHubActionsAdapter, RawFailure, SourceAdapter
 from eka_core.llm import GroqLLM
 from eka_core.retrieval import HybridRetriever
 from eka_core.store import (
@@ -34,6 +34,7 @@ from eka_core.store import (
     get_incident_by_fingerprint,
     get_metrics,
     get_run_record,
+    has_seen_failure,
     init_store,
     list_runs_by_status,
     purge_expired_normal_logs,
@@ -44,6 +45,7 @@ from eka_core.tools import GitHubReadTools, sanitize_tool_output
 from eka_core.triage import fingerprint, is_candidate, redact_secrets, triage_for_diagnosis
 
 _DEFAULT_PURGE_INTERVAL_SECONDS = 3600.0
+_DEFAULT_POLL_INTERVAL_SECONDS = 45.0
 
 
 class RunCreateRequest(BaseModel):
@@ -60,7 +62,7 @@ class ResumeRequest(BaseModel):
 class _RunCoordinator:
     lock: threading.RLock = field(default_factory=threading.RLock)
     running: bool = False
-    emitted_count: int = 0
+    events_log: list[dict[str, Any]] = field(default_factory=list)
     resumed_interrupt_ids: set[str] = field(default_factory=set)
     subscribers: list[tuple[asyncio.AbstractEventLoop, asyncio.Queue[Any]]] = field(default_factory=list)
 
@@ -124,7 +126,7 @@ def _default_deps_factory(
             return {"url": "", "branch": f"aegis/run-{run_id}-{attempt}", "dry_run": True}
 
     deps = SimpleNamespace(
-        sanitize=sanitize_tool_output,
+        sanitize=lambda s: sanitize_tool_output(s, max_len=20000),
         detect_injection=lambda _s: [],
         retrieve=retriever.as_retriever(top_k=5),
         tools=gh_tools.as_dict(default_repo=raw.repo, default_ref=raw.commit_sha or None),
@@ -135,12 +137,15 @@ def _default_deps_factory(
         t_partial=0.5,
         allowed_prefixes=None,
         github=_NoOpPRGitHub(),
-        audit=lambda tenant, run_id, st, reason: append_audit(
-            conn, tenant, "agent", st, f"run={run_id} {reason}".strip()
-        ),
+        audit=lambda *_a: None,
     )
     deps.llm = GroqLLM(budget_deps=deps)
     return deps
+
+
+def _parse_poll_repos(raw: str | None = None) -> list[str]:
+    val = os.environ.get("AEGIS_POLL_REPOS", "") if raw is None else raw
+    return [item.strip() for item in val.split(",") if item.strip()]
 
 
 def create_app(
@@ -149,6 +154,9 @@ def create_app(
     fetch_failure: Callable[[str, str, str], RawFailure] | None = None,
     fetch_real_files: Callable[[str, str, list[str]], dict[str, str]] | None = None,
     deps_factory: Callable[[RawFailure, sqlite3.Connection], Any] | None = None,
+    adapter_factory: Callable[[str], SourceAdapter] | None = None,
+    poll_repos: list[str] | None = None,
+    poll_interval_seconds: float | None = None,
     purge_interval_seconds: float = _DEFAULT_PURGE_INTERVAL_SECONDS,
     require_token_on_create: bool = True,
 ) -> FastAPI:
@@ -158,6 +166,12 @@ def create_app(
 
     cors_origins = _parse_cors_origins()
     resolved_db = db_path if db_path is not None else os.environ.get("AEGIS_DB_PATH", "aegis.db")
+    resolved_poll_repos = poll_repos if poll_repos is not None else _parse_poll_repos()
+    resolved_poll_interval = (
+        poll_interval_seconds
+        if poll_interval_seconds is not None
+        else float(os.environ.get("AEGIS_POLL_INTERVAL_SECONDS", str(_DEFAULT_POLL_INTERVAL_SECONDS)))
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -195,12 +209,22 @@ def create_app(
                 await asyncio.sleep(purge_interval_seconds)
                 purge_expired_normal_logs(conn)
 
+        async def _poll_loop() -> None:
+            loop = asyncio.get_running_loop()
+            while True:
+                await asyncio.to_thread(_poll_once_sync, loop)
+                await asyncio.sleep(resolved_poll_interval)
+
         purge_task = asyncio.create_task(_purge_loop())
+        poll_task = asyncio.create_task(_poll_loop()) if resolved_poll_repos else None
         try:
             yield
         finally:
             purge_task.cancel()
             await asyncio.gather(purge_task, return_exceptions=True)
+            if poll_task is not None:
+                poll_task.cancel()
+                await asyncio.gather(poll_task, return_exceptions=True)
             if app.state.bg_tasks:
                 await asyncio.gather(*list(app.state.bg_tasks), return_exceptions=True)
             close_store(conn)
@@ -217,6 +241,21 @@ def create_app(
     failure_fetcher = fetch_failure or _default_fetch_failure
     real_files_fetcher = fetch_real_files or _default_fetch_real_files
     make_deps = deps_factory or (lambda raw, conn: _default_deps_factory(raw, conn))
+    make_adapter = adapter_factory or (lambda repo: GitHubActionsAdapter(repo))
+
+    def _record_audit(
+        conn: sqlite3.Connection,
+        tenant: str,
+        actor: str,
+        action: str,
+        detail: str,
+        *,
+        thread_id: str | None = None,
+    ) -> dict[str, Any]:
+        entry = append_audit(conn, tenant, actor, action, detail)
+        if thread_id:
+            update_run_record(conn, thread_id, audit_head=entry["hash"])
+        return entry
 
     def _get_coord(thread_id: str) -> _RunCoordinator:
         coords: dict[str, _RunCoordinator] = app.state.coords
@@ -251,7 +290,92 @@ def create_app(
         cfg = {"configurable": {"thread_id": thread_id, "deps": deps}}
         pre_state = graph.get_state(cfg)
         with coord.lock:
-            coord.emitted_count = len((pre_state.values or {}).get("trace", []))
+            if not coord.events_log:
+                coord.events_log = list((pre_state.values or {}).get("trace", []))
+
+        def _audit_node_delta(node_name: str, node_delta: dict[str, Any]) -> None:
+            if node_name == "intake_guard" and node_delta.get("status") == "BLOCKED":
+                _record_audit(
+                    conn,
+                    raw.repo,
+                    "agent",
+                    "INTAKE_BLOCKED",
+                    f"thread={thread_id} {node_delta.get('reason', '')}".strip(),
+                    thread_id=thread_id,
+                )
+            elif node_name == "diagnose":
+                _record_audit(
+                    conn,
+                    raw.repo,
+                    "agent",
+                    "DIAGNOSE",
+                    f"thread={thread_id} attempt={node_delta.get('diag_attempts', 1)}",
+                    thread_id=thread_id,
+                )
+            elif node_name == "verify":
+                if node_delta.get("status") == "ESCALATED":
+                    _record_audit(
+                        conn,
+                        raw.repo,
+                        "agent",
+                        "VERIFY_ESCALATED",
+                        f"thread={thread_id} {node_delta.get('reason', '')}".strip(),
+                        thread_id=thread_id,
+                    )
+                else:
+                    g_ok = (node_delta.get("grounding") or {}).get("ok", False)
+                    p_ok = bool(node_delta.get("patch_ok", False))
+                    act = "VERIFY_PASS" if (g_ok and p_ok) else "VERIFY_FAIL"
+                    _record_audit(
+                        conn,
+                        raw.repo,
+                        "agent",
+                        act,
+                        f"thread={thread_id} g_ok={g_ok} p_ok={p_ok}",
+                        thread_id=thread_id,
+                    )
+                    if node_delta.get("status") == "BLOCKED":
+                        _record_audit(
+                            conn,
+                            raw.repo,
+                            "agent",
+                            "BLOCKED",
+                            f"thread={thread_id} {node_delta.get('reason', '')}".strip(),
+                            thread_id=thread_id,
+                        )
+            elif node_name == "policy":
+                dec = node_delta.get("decision", "")
+                _record_audit(
+                    conn,
+                    raw.repo,
+                    "agent",
+                    f"POLICY_{dec}",
+                    f"thread={thread_id} {node_delta.get('reason', '')}".strip(),
+                    thread_id=thread_id,
+                )
+            elif node_name == "approval":
+                appr = node_delta.get("approval") or {}
+                by = str(appr.get("by", "?"))
+                act = "APPROVAL_APPROVED" if appr.get("approved") else "APPROVAL_REJECTED"
+                _record_audit(
+                    conn,
+                    raw.repo,
+                    by,
+                    act,
+                    f"thread={thread_id}",
+                    thread_id=thread_id,
+                )
+            elif node_name == "finalize":
+                st_val = str(node_delta.get("status", ""))
+                if st_val:
+                    _record_audit(
+                        conn,
+                        raw.repo,
+                        "agent",
+                        st_val,
+                        f"thread={thread_id}",
+                        thread_id=thread_id,
+                    )
 
         pending_terminal: tuple[str, dict[str, Any]] | None = None
         try:
@@ -270,14 +394,20 @@ def create_app(
                     )
                     pending_terminal = ("interrupt", {"kind": kind, "payload": payload})
                 else:
-                    for _node_name, node_delta in update.items():
+                    for node_name, node_delta in update.items():
                         if not isinstance(node_delta, dict):
                             continue
+                        _audit_node_delta(node_name, node_delta)
                         for trace_item in node_delta.get("trace", []):
                             with coord.lock:
-                                idx = coord.emitted_count
-                                coord.emitted_count += 1
-                            _broadcast(coord, idx, "node", trace_item)
+                                idx = len(coord.events_log)
+                                coord.events_log.append(trace_item)
+                                subs = list(coord.subscribers)
+                            for loop, queue in subs:
+                                try:
+                                    loop.call_soon_threadsafe(queue.put_nowait, (idx, "node", trace_item))
+                                except RuntimeError:
+                                    pass
 
             st = graph.get_state(cfg)
             values = st.values or {}
@@ -349,13 +479,16 @@ def create_app(
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid bearer token")
         return _token_actor(provided)
 
-    @app.post("/runs")
-    async def create_run(
-        req: RunCreateRequest,
-        actor: str = Depends(require_bearer_auth),
-    ) -> dict[str, Any]:
+    def _ingest_and_route(
+        raw: RawFailure,
+        actor: str,
+        *,
+        dedupe: bool = False,
+        loop: asyncio.AbstractEventLoop | None = None,
+    ) -> dict[str, Any] | None:
         conn: sqlite3.Connection = app.state.conn
-        raw = failure_fetcher(req.source, req.repo, req.failure_id)
+        if dedupe and has_seen_failure(conn, raw.source, raw.repo, raw.failure_id):
+            return None
 
         redacted_log = redact_secrets(raw.log)
         fp = fingerprint(redacted_log, raw.step) if is_candidate(raw) else ""
@@ -376,6 +509,13 @@ def create_app(
         )
 
         if decision == "IGNORE_NORMAL":
+            _record_audit(
+                conn,
+                raw.repo,
+                actor,
+                "TRIAGE_IGNORE_NORMAL",
+                f"run={raw.failure_id} {reason}",
+            )
             return {"status": "ignored", "reason": reason}
 
         thread_id = uuid.uuid4().hex
@@ -386,14 +526,21 @@ def create_app(
                 thread_id=thread_id,
                 source=raw.source,
                 repo=raw.repo,
-                failure_id=req.failure_id,
+                failure_id=raw.failure_id,
                 fingerprint=fp,
                 status="CACHE_HIT",
                 llm_calls=0,
                 saved_llm_calls=saved_calls,
                 diagnosis=incident["diagnosis"],
             )
-            append_audit(conn, raw.repo, actor, "CACHE_HIT", f"thread={thread_id} fp={fp[:12]}")
+            entry = _record_audit(
+                conn,
+                raw.repo,
+                actor,
+                "TRIAGE_CACHE_HIT",
+                f"thread={thread_id} run={raw.failure_id} fp={fp[:12]}",
+                thread_id=thread_id,
+            )
             return {
                 "status": "CACHE_HIT",
                 "thread_id": thread_id,
@@ -401,6 +548,7 @@ def create_app(
                 "incident": incident,
                 "diagnosis": incident["diagnosis"],
                 "edits": incident["edits"],
+                "audit_head": entry["hash"],
             }
 
         create_run_record(
@@ -408,9 +556,17 @@ def create_app(
             thread_id=thread_id,
             source=raw.source,
             repo=raw.repo,
-            failure_id=req.failure_id,
+            failure_id=raw.failure_id,
             fingerprint=fp,
             status="RUNNING",
+        )
+        entry = _record_audit(
+            conn,
+            raw.repo,
+            actor,
+            "TRIAGE_NOVEL",
+            f"thread={thread_id} run={raw.failure_id} fp={fp[:12]}",
+            thread_id=thread_id,
         )
         raw_clean = RawFailure(
             source=raw.source,
@@ -426,14 +582,62 @@ def create_app(
         coord = _get_coord(thread_id)
         with coord.lock:
             coord.running = True
-        _spawn_graph_task(
-            thread_id,
-            {"run_id": req.failure_id, "tenant": raw.repo, "raw_log": clean_log},
-            raw_clean,
-            fp,
-            initial_llm_calls=0,
-        )
-        return {"thread_id": thread_id, "status": "RUNNING"}
+        graph_input = {"run_id": raw.failure_id, "tenant": raw.repo, "raw_log": clean_log}
+        if loop is not None:
+            loop.call_soon_threadsafe(_spawn_graph_task, thread_id, graph_input, raw_clean, fp, 0)
+        else:
+            _spawn_graph_task(thread_id, graph_input, raw_clean, fp, initial_llm_calls=0)
+        return {"thread_id": thread_id, "status": "RUNNING", "audit_head": entry["hash"]}
+
+    def _poll_once_sync(loop: asyncio.AbstractEventLoop | None = None) -> None:
+        for repo in resolved_poll_repos:
+            adapter = make_adapter(repo)
+            for raw in adapter.fetch_failures():
+                _ingest_and_route(raw, "poller", dedupe=True, loop=loop)
+
+    app.state.poll_once = _poll_once_sync
+
+    @app.post("/runs")
+    async def create_run(
+        req: RunCreateRequest,
+        actor: str = Depends(require_bearer_auth),
+    ) -> dict[str, Any]:
+        raw = failure_fetcher(req.source, req.repo, req.failure_id)
+        result = _ingest_and_route(raw, actor, dedupe=False)
+        assert result is not None
+        return result
+
+    @app.get("/runs/{thread_id}")
+    async def get_run(
+        thread_id: str,
+        _actor: str = Depends(require_bearer_auth),
+    ) -> dict[str, Any]:
+        run_row = get_run_record(app.state.conn, thread_id)
+        if run_row is None:
+            raise HTTPException(status_code=404, detail="Run not found")
+        return {
+            **run_row,
+            "diagnosis": json.loads(run_row["diagnosis_json"] or "{}"),
+        }
+
+    @app.get("/runs/{thread_id}/audit")
+    async def get_run_audit(
+        thread_id: str,
+        _actor: str = Depends(require_bearer_auth),
+    ) -> dict[str, Any]:
+        conn: sqlite3.Connection = app.state.conn
+        run_row = get_run_record(conn, thread_id)
+        if run_row is None:
+            raise HTTPException(status_code=404, detail="Run not found")
+        valid, broken = verify_audit_chain(conn)
+        entries = get_audit_entries(conn, thread_id=thread_id)
+        return {
+            "thread_id": thread_id,
+            "valid": valid,
+            "broken": broken,
+            "head_hash": run_row.get("audit_head") or get_audit_head(conn),
+            "entries": entries,
+        }
 
     @app.get("/runs/{thread_id}/events")
     async def stream_run_events(
@@ -463,7 +667,10 @@ def create_app(
 
             with coord.lock:
                 st = app.state.graph.get_state(cfg)
-                history_trace = list((st.values or {}).get("trace", []))
+                if coord.events_log:
+                    history_trace = list(coord.events_log)
+                else:
+                    history_trace = list((st.values or {}).get("trace", []))
                 is_running = coord.running
                 min_live_idx = len(history_trace)
                 if is_running:
@@ -543,12 +750,13 @@ def create_app(
             coord.resumed_interrupt_ids.add(intr_id)
             coord.running = True
 
-        append_audit(
+        _record_audit(
             conn,
             run_row["repo"],
             actor,
             "APPROVAL_RESUMED",
             f"thread={thread_id} approved={body.approved}",
+            thread_id=thread_id,
         )
         raw, fp = _get_raw_for_thread(thread_id, run_row)
         update_run_record(conn, thread_id, status="RUNNING")
@@ -624,6 +832,14 @@ def create_app(
         if matched_thread is None or matched_row is None:
             return {"status": "ignored", "reason": "no matching thread awaiting CI"}
 
+        _record_audit(
+            conn,
+            matched_row["repo"],
+            "github_webhook",
+            "WEBHOOK_RESUMED",
+            f"thread={matched_thread} conclusion={conclusion}",
+            thread_id=matched_thread,
+        )
         raw, fp = _get_raw_for_thread(matched_thread, matched_row)
         update_run_record(conn, matched_thread, status="RUNNING")
         _spawn_graph_task(

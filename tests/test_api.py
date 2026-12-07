@@ -384,3 +384,231 @@ def test_metrics_match_sqlite_and_startup_purge(monkeypatch, tmp_path):
         assert metrics["llm_calls_used"] == 0
         assert metrics["llm_calls_saved"] == 3
         assert metrics["normal_logs_purged"] == 1
+
+
+def test_redacted_log_contract_and_grounding_match(monkeypatch, tmp_path):
+    secret = "ghp_secretTokenValue1234567890"
+    raw_log = f"ERROR: auth failed near token {secret} during check"
+    expected_redacted = "ERROR: auth failed near token [REDACTED_GH_TOKEN] during check"
+
+    seen_llm_logs: list[str] = []
+    monkeypatch.setenv("AEGIS_API_TOKEN", TOKEN)
+    monkeypatch.setenv("AEGIS_CORS_ORIGINS", "http://localhost:5173")
+
+    class CaptureLLM:
+        def investigate_step(self, log, chunks, notes):
+            return {"final": "ok"} if notes else {"tool": "read_file", "args": {"path": "pom.xml"}}
+
+        def diagnose(self, log, chunks, notes, feedback):
+            seen_llm_logs.append(log)
+            return {
+                "root_cause": "auth token mismatch",
+                "edits": [{"path": "pom.xml", "old": "<jvm>-Xmx512m</jvm>", "new": "<jvm>-Xmx2048m</jvm>"}],
+                "citations": [{"chunk_id": "runbook:jvm.md#1", "quote": "raise -Xmx to at least 2048m."}],
+                "log_evidence": [{"quote": expected_redacted}],
+            }
+
+    def fetch_failure(source, repo, failure_id):
+        return RawFailure(
+            source=source,
+            project=repo,
+            failure_id=failure_id,
+            log=raw_log,
+            repo=repo,
+            commit_sha="sha1",
+            step="test",
+            status="failure",
+        )
+
+    def deps_factory(raw, conn):
+        return NS(
+            sanitize=lambda s: s,
+            detect_injection=lambda _s: [],
+            retrieve=lambda _t, _l: [CHUNK],
+            llm=CaptureLLM(),
+            tools={"read_file": lambda path: "<jvm>-Xmx512m</jvm>\n"},
+            max_steps=2,
+            llm_calls=0,
+            max_llm_calls=6,
+            t_match=0.85,
+            t_partial=0.5,
+            allowed_prefixes=None,
+            github=NS(create_pr=lambda *a, **k: {"url": "", "branch": "aegis/run-1"}),
+            audit=lambda *_a: None,
+        )
+
+    app = create_app(
+        db_path=str(tmp_path / "redacted.db"),
+        fetch_failure=fetch_failure,
+        deps_factory=deps_factory,
+    )
+    with TestClient(app) as client:
+        r = client.post(
+            "/runs",
+            json={"source": "github_actions", "repo": "acme/service", "failure_id": "red-1"},
+            headers=_auth_headers(),
+        )
+        tid = r.json()["thread_id"]
+        events = _parse_sse(client.get(f"/runs/{tid}/events", headers=_auth_headers()).text)
+
+        assert seen_llm_logs == [expected_redacted]
+        assert secret not in seen_llm_logs[0]
+        verify_events = [data for ev, data in events if ev == "node" and data["node"] == "verify"]
+        assert verify_events and verify_events[0]["kind"] == "ok"
+
+
+def test_audit_endpoint_chains_state_changes_and_exposes_head_hash(monkeypatch, tmp_path):
+    app, db_path = _make_stub_app(monkeypatch, tmp_path, t_match=0.85)
+    with TestClient(app) as client:
+        assert client.get("/runs/missing/audit").status_code == 401
+
+        r = client.post(
+            "/runs",
+            json={"source": "github_actions", "repo": "acme/service", "failure_id": "101"},
+            headers=_auth_headers(),
+        )
+        tid = r.json()["thread_id"]
+        _ = client.get(f"/runs/{tid}/events", headers=_auth_headers())
+
+        client.post(f"/runs/{tid}/resume", json={"approved": True}, headers=_auth_headers())
+        events2 = _parse_sse(client.get(f"/runs/{tid}/events", headers=_auth_headers()).text)
+        branch = events2[-1][1]["payload"]["branch"]
+
+        wh_body = json.dumps(
+            {
+                "action": "completed",
+                "repository": {"full_name": "acme/service"},
+                "workflow_run": {"id": 999, "head_branch": branch, "conclusion": "success"},
+            }
+        ).encode("utf-8")
+        client.post(
+            "/webhooks/github",
+            content=wh_body,
+            headers={"X-Hub-Signature-256": _sign_webhook(wh_body), "X-GitHub-Event": "workflow_run"},
+        )
+        _ = client.get(f"/runs/{tid}/events", headers=_auth_headers())
+
+        audit_resp = client.get(f"/runs/{tid}/audit", headers=_auth_headers())
+        assert audit_resp.status_code == 200
+        audit_data = audit_resp.json()
+        assert audit_data["valid"] is True
+        assert audit_data["broken"] == []
+        actions = [e["action"] for e in audit_data["entries"]]
+        for expected_action in (
+            "TRIAGE_NOVEL",
+            "DIAGNOSE",
+            "VERIFY_PASS",
+            "POLICY_CONFIRM",
+            "APPROVAL_RESUMED",
+            "APPROVAL_APPROVED",
+            "WEBHOOK_RESUMED",
+            "VERIFIED",
+        ):
+            assert expected_action in actions
+
+        run_obj = client.get(f"/runs/{tid}", headers=_auth_headers()).json()
+        assert run_obj["audit_head"] == audit_data["head_hash"]
+        assert run_obj["audit_head"] == audit_data["entries"][-1]["hash"]
+
+        # Tampering an audit row breaks chain verification
+        conn = init_store(db_path)
+        conn.execute("UPDATE audit_log SET detail = 'TAMPERED' WHERE id = ?", (audit_data["entries"][0]["id"],))
+        conn.commit()
+        conn.close()
+        tampered = client.get(f"/runs/{tid}/audit", headers=_auth_headers()).json()
+        assert tampered["valid"] is False
+        assert audit_data["entries"][0]["id"] in tampered["broken"]
+
+
+def test_background_poller_feeds_triage_and_deduplicates_failure_ids(monkeypatch, tmp_path):
+    monkeypatch.setenv("AEGIS_API_TOKEN", TOKEN)
+    monkeypatch.setenv("AEGIS_CORS_ORIGINS", "http://localhost:5173")
+    monkeypatch.setenv("AEGIS_POLL_REPOS", "acme/service")
+
+    poll_batches = [
+        [
+            RawFailure(
+                source="github_actions",
+                project="acme/service",
+                failure_id="poll-1",
+                log="All green",
+                repo="acme/service",
+                commit_sha="sha1",
+                step="test",
+                status="success",
+            ),
+            RawFailure(
+                source="github_actions",
+                project="acme/service",
+                failure_id="poll-2",
+                log=LOG,
+                repo="acme/service",
+                commit_sha="sha2",
+                step="test",
+                status="failure",
+            ),
+        ],
+        [
+            RawFailure(
+                source="github_actions",
+                project="acme/service",
+                failure_id="poll-2",
+                log=LOG,
+                repo="acme/service",
+                commit_sha="sha2",
+                step="test",
+                status="failure",
+            ),
+        ],
+    ]
+    batch_idx = {"i": 0}
+
+    class StubAdapter:
+        def fetch_failures(self, since=None):
+            idx = batch_idx["i"]
+            if idx < len(poll_batches):
+                batch_idx["i"] += 1
+                return poll_batches[idx]
+            return []
+
+    class StubLLM:
+        def investigate_step(self, log, chunks, notes):
+            return {"final": "ok"} if notes else {"tool": "read_file", "args": {"path": "pom.xml"}}
+
+        def diagnose(self, log, chunks, notes, feedback):
+            return dict(GOOD_DX)
+
+    def deps_factory(raw, conn):
+        return NS(
+            sanitize=lambda s: s,
+            detect_injection=lambda _s: [],
+            retrieve=lambda _t, _l: [CHUNK],
+            llm=StubLLM(),
+            tools={"read_file": lambda path: "<jvm>-Xmx512m</jvm>\n"},
+            max_steps=2,
+            llm_calls=0,
+            max_llm_calls=6,
+            t_match=0.85,
+            t_partial=0.5,
+            allowed_prefixes=None,
+            github=NS(create_pr=lambda *a, **k: {"url": "", "branch": "aegis/run-poll"}),
+            audit=lambda *_a: None,
+        )
+
+    app = create_app(
+        db_path=str(tmp_path / "poll.db"),
+        adapter_factory=lambda _repo: StubAdapter(),
+        deps_factory=deps_factory,
+        poll_interval_seconds=0.05,
+    )
+    with TestClient(app) as client:
+        for _ in range(20):
+            if batch_idx["i"] >= 2:
+                break
+            time.sleep(0.05)
+        time.sleep(0.05)
+
+        metrics = client.get("/metrics", headers=_auth_headers()).json()
+        total_runs = sum(metrics["runs_by_status"].values())
+        assert total_runs == 1  # poll-1 ignored (normal), poll-2 deduplicated across 2 batches
+
