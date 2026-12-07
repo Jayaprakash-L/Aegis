@@ -96,10 +96,16 @@ class GitHubReadTools:
         headers = self._headers(accept=accept)
         try:
             if self.http_client is not None:
-                resp = self.http_client.get(url, headers=headers, params=params, timeout=self.timeout)
+                resp = self.http_client.get(
+                    url,
+                    headers=headers,
+                    params=params,
+                    timeout=self.timeout,
+                    follow_redirects=True,
+                )
             else:
-                with httpx.Client(timeout=self.timeout) as client:
-                    resp = client.get(url, headers=headers, params=params)
+                with httpx.Client(timeout=self.timeout, follow_redirects=True) as client:
+                    resp = client.get(url, headers=headers, params=params, follow_redirects=True)
             resp.raise_for_status()
             return resp
         except httpx.HTTPError as exc:

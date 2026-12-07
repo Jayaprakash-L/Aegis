@@ -117,3 +117,52 @@ def test_github_actions_adapter_handles_zipped_run_logs(monkeypatch):
     assert failures[0].failure_id == "200"
     assert failures[0].step == "Build"
     assert "Error: build timed out" in failures[0].log
+
+
+def test_github_actions_adapter_follows_302_blob_redirect(monkeypatch):
+    monkeypatch.setenv("GITHUB_TOKEN", "test-tok")
+    blob_url = "https://productionresultssa10.blob.core.windows.net/logs/job.txt?sig=fake"
+    seen_hosts = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_hosts.append(request.url.host)
+        if request.url.path == "/repos/acme/service/actions/runs":
+            return httpx.Response(
+                200,
+                json={
+                    "workflow_runs": [
+                        {"id": 300, "name": "CI", "conclusion": "failure", "head_sha": "sha-300"}
+                    ]
+                },
+            )
+        if request.url.path == "/repos/acme/service/actions/runs/300/jobs":
+            return httpx.Response(
+                200,
+                json={
+                    "jobs": [
+                        {
+                            "id": 901,
+                            "name": "test",
+                            "conclusion": "failure",
+                            "steps": [{"name": "Run tests", "conclusion": "failure"}],
+                        }
+                    ]
+                },
+            )
+        if request.url.path == "/repos/acme/service/actions/jobs/901/logs":
+            assert request.headers.get("Authorization") == "Bearer test-tok"
+            return httpx.Response(302, headers={"Location": blob_url})
+        if str(request.url) == blob_url:
+            assert "Authorization" not in request.headers
+            return httpx.Response(200, text="ERROR: redirect log retrieved\n")
+        raise AssertionError(f"Unexpected URL: {request.url}")
+
+    adapter = GitHubActionsAdapter(
+        "acme/service",
+        http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+    failures = adapter.fetch_failures()
+    assert len(failures) == 1
+    assert failures[0].failure_id == "300:901"
+    assert failures[0].log == "ERROR: redirect log retrieved\n"
+    assert "productionresultssa10.blob.core.windows.net" in seen_hosts
