@@ -89,6 +89,10 @@ def init_store(db_path: str = ":memory:") -> sqlite3.Connection:
                 saved_llm_calls INTEGER NOT NULL DEFAULT 0,
                 diagnosis_json TEXT NOT NULL DEFAULT '{}',
                 pr_branch TEXT NOT NULL DEFAULT '',
+                pr_head_sha TEXT NOT NULL DEFAULT '',
+                pr_url TEXT NOT NULL DEFAULT '',
+                orig_workflow TEXT NOT NULL DEFAULT '',
+                orig_jobs_json TEXT NOT NULL DEFAULT '[]',
                 audit_head TEXT NOT NULL DEFAULT '',
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL
@@ -336,6 +340,10 @@ def create_run_record(
     saved_llm_calls: int = 0,
     diagnosis: dict[str, Any] | None = None,
     pr_branch: str = "",
+    pr_head_sha: str = "",
+    pr_url: str = "",
+    orig_workflow: str = "",
+    orig_jobs: list[str] | tuple[str, ...] | None = None,
     audit_head: str = "",
     now: datetime | None = None,
 ) -> None:
@@ -346,9 +354,11 @@ def create_run_record(
             """
             INSERT INTO runs (
                 thread_id, source, repo, failure_id, fingerprint, status,
-                llm_calls, saved_llm_calls, diagnosis_json, pr_branch, audit_head, created_at, updated_at
+                llm_calls, saved_llm_calls, diagnosis_json, pr_branch,
+                pr_head_sha, pr_url, orig_workflow, orig_jobs_json,
+                audit_head, created_at, updated_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 thread_id,
@@ -361,6 +371,10 @@ def create_run_record(
                 int(saved_llm_calls),
                 json.dumps(diagnosis or {}, ensure_ascii=False),
                 pr_branch,
+                pr_head_sha,
+                pr_url,
+                orig_workflow,
+                json.dumps(list(orig_jobs or ()), ensure_ascii=False),
                 audit_head,
                 ts,
                 ts,
@@ -377,6 +391,8 @@ def update_run_record(
     saved_llm_calls: int | None = None,
     diagnosis: dict[str, Any] | None = None,
     pr_branch: str | None = None,
+    pr_head_sha: str | None = None,
+    pr_url: str | None = None,
     audit_head: str | None = None,
     now: datetime | None = None,
 ) -> None:
@@ -398,6 +414,12 @@ def update_run_record(
     if pr_branch is not None:
         fields.append("pr_branch = ?")
         params.append(pr_branch)
+    if pr_head_sha is not None:
+        fields.append("pr_head_sha = ?")
+        params.append(pr_head_sha)
+    if pr_url is not None:
+        fields.append("pr_url = ?")
+        params.append(pr_url)
     if audit_head is not None:
         fields.append("audit_head = ?")
         params.append(audit_head)

@@ -24,8 +24,10 @@ from pydantic import BaseModel
 
 from eka_core.audit import append_audit, get_audit_entries, get_audit_head, verify_audit_chain
 from eka_core.github import verify_github_signature
+from eka_core.github_write import GitHubPRClient, ci_run_matches_expected
 from eka_core.graph import build_graph
-from eka_core.ingest import GitHubActionsAdapter, RawFailure, SourceAdapter
+from eka_core.grounding import verify_grounding
+from eka_core.ingest import GitHubActionsAdapter, RawFailure, SourceAdapter, _decode_log_bytes
 from eka_core.llm import GroqLLM, resolve_llm_mode
 from eka_core.retrieval import HybridRetriever
 from eka_core.store import (
@@ -114,6 +116,36 @@ def _default_fetch_real_files(repo: str, ref: str, paths: list[str]) -> dict[str
     return out
 
 
+def _default_ci_runs_fetcher(
+    repo: str,
+    head_sha: str,
+    tools: GitHubReadTools | None = None,
+) -> list[dict[str, Any]]:
+    resp = (tools or GitHubReadTools())._get(
+        f"/repos/{repo}/actions/runs",
+        params={"head_sha": head_sha, "status": "completed", "per_page": 20},
+    )
+    return list(resp.json().get("workflow_runs") or [])
+
+
+def _default_ci_jobs_fetcher(
+    repo: str,
+    run_id: int | str,
+    tools: GitHubReadTools | None = None,
+) -> list[dict[str, Any]]:
+    resp = (tools or GitHubReadTools())._get(f"/repos/{repo}/actions/runs/{run_id}/jobs")
+    return list(resp.json().get("jobs") or [])
+
+
+def _default_ci_log_fetcher(
+    repo: str,
+    job_id: int | str,
+    tools: GitHubReadTools | None = None,
+) -> str:
+    resp = (tools or GitHubReadTools())._get(f"/repos/{repo}/actions/jobs/{job_id}/logs")
+    return _decode_log_bytes(resp.content)
+
+
 def _default_deps_factory(
     raw: RawFailure,
     conn: sqlite3.Connection,
@@ -124,10 +156,6 @@ def _default_deps_factory(
 ) -> Any:
     active_retriever = retriever or HybridRetriever(runbooks_dir=runbooks_dir)
     gh_tools = GitHubReadTools()
-
-    class _NoOpPRGitHub:
-        def create_pr(self, tenant: str, run_id: str, diagnosis: dict[str, Any], attempt: int = 0) -> dict[str, Any]:
-            return {"url": "", "branch": f"aegis/run-{run_id}-{attempt}", "dry_run": True}
 
     deps = SimpleNamespace(
         sanitize=lambda s: sanitize_tool_output(s, max_len=max(len(str(s)), 4000)),
@@ -140,7 +168,7 @@ def _default_deps_factory(
         t_match=0.85,
         t_partial=0.5,
         allowed_prefixes=None,
-        github=_NoOpPRGitHub(),
+        github=GitHubPRClient(),
         audit=lambda *_a: None,
     )
     deps.llm = GroqLLM(budget_deps=deps)
@@ -160,6 +188,10 @@ def create_app(
     fetch_real_files: Callable[[str, str, list[str]], dict[str, str]] | None = None,
     deps_factory: Callable[[RawFailure, sqlite3.Connection], Any] | None = None,
     adapter_factory: Callable[[str], SourceAdapter] | None = None,
+    ci_runs_fetcher: Callable[[str, str], list[dict[str, Any]]] | None = None,
+    ci_jobs_fetcher: Callable[[str, int | str], list[dict[str, Any]]] | None = None,
+    ci_log_fetcher: Callable[[str, int | str], str] | None = None,
+    github_read_tools: GitHubReadTools | None = None,
     poll_repos: list[str] | None = None,
     poll_interval_seconds: float | None = None,
     purge_interval_seconds: float = _DEFAULT_PURGE_INTERVAL_SECONDS,
@@ -215,6 +247,7 @@ def create_app(
         app.state.coords = {}
         app.state.raw_by_thread = {}
         app.state.bg_tasks = set()
+        app.state.loop = asyncio.get_running_loop()
 
         async def _purge_loop() -> None:
             while True:
@@ -228,7 +261,8 @@ def create_app(
                 await asyncio.sleep(resolved_poll_interval)
 
         purge_task = asyncio.create_task(_purge_loop())
-        poll_task = asyncio.create_task(_poll_loop()) if resolved_poll_repos else None
+        poll_enabled = bool(resolved_poll_repos) or os.environ.get("AEGIS_POLL_CI", "") == "1"
+        poll_task = asyncio.create_task(_poll_loop()) if poll_enabled else None
         try:
             yield
         finally:
@@ -256,6 +290,15 @@ def create_app(
         lambda raw, conn: _default_deps_factory(raw, conn, retriever=app.state.retriever)
     )
     make_adapter = adapter_factory or (lambda repo: GitHubActionsAdapter(repo))
+    fetch_ci_runs = ci_runs_fetcher or (
+        lambda repo, head_sha: _default_ci_runs_fetcher(repo, head_sha, tools=github_read_tools)
+    )
+    fetch_ci_jobs = ci_jobs_fetcher or (
+        lambda repo, run_id: _default_ci_jobs_fetcher(repo, run_id, tools=github_read_tools)
+    )
+    fetch_ci_log = ci_log_fetcher or (
+        lambda repo, job_id: _default_ci_log_fetcher(repo, job_id, tools=github_read_tools)
+    )
 
     def _record_audit(
         conn: sqlite3.Connection,
@@ -302,6 +345,30 @@ def create_app(
         if not hasattr(deps, "max_llm_calls"):
             deps.max_llm_calls = 6
         cfg = {"configurable": {"thread_id": thread_id, "deps": deps}}
+        if hasattr(deps.github, "context_provider") and getattr(deps.github, "context_provider") is None:
+            def _pr_ctx() -> dict[str, Any]:
+                cur_state = graph.get_state(cfg)
+                cur_vals = cur_state.values or {}
+                dx_cur = cur_vals.get("diagnosis") or {}
+                chunks_cur = cur_vals.get("chunks") or []
+                log_cur = cur_vals.get("log") or ""
+                verified_quotes = verify_grounding(dx_cur, chunks_cur, log_cur).verified if dx_cur else []
+                notes_files = {}
+                for note in cur_vals.get("notes") or []:
+                    if isinstance(note, dict) and note.get("tool") == "read_file":
+                        p = (note.get("args") or {}).get("path", "")
+                        if p:
+                            notes_files[p] = str(note.get("out", ""))
+                run_now = get_run_record(conn, thread_id) or {}
+                return {
+                    "fingerprint": fp,
+                    "audit_head": run_now.get("audit_head") or get_audit_head(conn),
+                    "verified_quotes": verified_quotes,
+                    "real_files": notes_files,
+                    "allowed_prefixes": getattr(deps, "allowed_prefixes", None),
+                }
+
+            deps.github.context_provider = _pr_ctx
         pre_state = graph.get_state(cfg)
         with coord.lock:
             if not coord.events_log:
@@ -389,6 +456,23 @@ def create_app(
                     f"thread={thread_id}",
                     thread_id=thread_id,
                 )
+            elif node_name == "open_pr":
+                pr_data = node_delta.get("pr") or {}
+                update_run_record(
+                    conn,
+                    thread_id,
+                    pr_branch=str(pr_data.get("branch", "")),
+                    pr_head_sha=str(pr_data.get("head_sha", "")),
+                    pr_url=str(pr_data.get("url", "")),
+                )
+                _record_audit(
+                    conn,
+                    raw.repo,
+                    "agent",
+                    "OPEN_PR",
+                    f"thread={thread_id} branch={pr_data.get('branch', '')} dry_run={bool(pr_data.get('dry_run'))}",
+                    thread_id=thread_id,
+                )
             elif node_name == "finalize":
                 st_val = str(node_delta.get("status", ""))
                 if st_val:
@@ -447,6 +531,8 @@ def create_app(
                     llm_calls=used_calls,
                     diagnosis=dx,
                     pr_branch=str(pr_info.get("branch", "")),
+                    pr_head_sha=str(pr_info.get("head_sha", "")),
+                    pr_url=str(pr_info.get("url", "")),
                 )
                 if final_status == "VERIFIED" and fp and dx:
                     save_incident(
@@ -468,6 +554,8 @@ def create_app(
                     llm_calls=used_calls,
                     diagnosis=dx,
                     pr_branch=str(pr_info.get("branch", "")),
+                    pr_head_sha=str(pr_info.get("head_sha", "")),
+                    pr_url=str(pr_info.get("url", "")),
                 )
         except Exception as exc:
             update_run_record(conn, thread_id, status="FAILED")
@@ -486,6 +574,15 @@ def create_app(
         fp: str,
         initial_llm_calls: int = 0,
     ) -> None:
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            app_loop: asyncio.AbstractEventLoop | None = getattr(app.state, "loop", None)
+            if app_loop is not None:
+                app_loop.call_soon_threadsafe(_spawn_graph_task, thread_id, graph_input, raw, fp, initial_llm_calls)
+                return
+            _run_graph_sync(thread_id, graph_input, raw, fp, initial_llm_calls)
+            return
         task = asyncio.create_task(
             asyncio.to_thread(_run_graph_sync, thread_id, graph_input, raw, fp, initial_llm_calls)
         )
@@ -583,6 +680,8 @@ def create_app(
             failure_id=raw.failure_id,
             fingerprint=fp,
             status="RUNNING",
+            orig_workflow=raw.workflow_id or raw.workflow_name or raw.step,
+            orig_jobs=list(raw.job_names),
         )
         entry = _record_audit(
             conn,
@@ -614,13 +713,120 @@ def create_app(
             _spawn_graph_task(thread_id, graph_input, raw_clean, fp, initial_llm_calls=0)
         return {"thread_id": thread_id, "status": "RUNNING", "audit_head": entry["hash"]}
 
+    def _try_resume_await_ci(
+        row: dict[str, Any],
+        candidate_run: dict[str, Any],
+        candidate_jobs: list[dict[str, Any]],
+        *,
+        inline_log: str = "",
+        actor: str = "ci",
+        loop: asyncio.AbstractEventLoop | None = None,
+    ) -> tuple[bool, str]:
+        tid = row["thread_id"]
+        cand_sha = str(candidate_run.get("head_sha") or "")
+        cand_wf_name = str(candidate_run.get("name") or "")
+        cand_wf_id = str(candidate_run.get("workflow_id") or "")
+        cand_conclusion = str(candidate_run.get("conclusion") or "failure").lower()
+        cand_job_names = [str(j.get("name") or "") for j in candidate_jobs if j.get("name")]
+
+        matched, reason = ci_run_matches_expected(
+            expected_head_sha=str(row.get("pr_head_sha") or ""),
+            expected_workflow=str(row.get("orig_workflow") or ""),
+            expected_jobs=json.loads(row.get("orig_jobs_json") or "[]"),
+            candidate_head_sha=cand_sha,
+            candidate_workflow_name=cand_wf_name,
+            candidate_workflow_id=cand_wf_id,
+            candidate_job_names=cand_job_names,
+        )
+        if not matched:
+            logger.info("Ignoring CI run for thread=%s: %s", tid, reason)
+            return False, reason
+
+        coord = _get_coord(tid)
+        cfg = {"configurable": {"thread_id": tid}}
+        with coord.lock:
+            if coord.running:
+                return False, "run is currently executing"
+            st = app.state.graph.get_state(cfg)
+            if not st.interrupts:
+                return False, "run is not interrupted"
+            intr = st.interrupts[0]
+            kind, intr_payload = _extract_interrupt_payload(intr)
+            if kind != "await_ci" or intr_payload.get("branch") != row["pr_branch"]:
+                return False, "branch or interrupt kind mismatch"
+            intr_id = str(getattr(intr, "id", "") or f"await_ci:{len((st.values or {}).get('trace', []))}")
+            if intr_id in coord.resumed_interrupt_ids:
+                return False, "interrupt already resumed"
+            coord.resumed_interrupt_ids.add(intr_id)
+            coord.running = True
+
+        ci_log_tail = ""
+        if cand_conclusion != "success":
+            raw_ci_log = inline_log
+            if not raw_ci_log:
+                failing_job = next(
+                    (
+                        j
+                        for j in candidate_jobs
+                        if str(j.get("conclusion") or "").lower() in {"failure", "timed_out", "startup_failure"}
+                        and j.get("id") is not None
+                    ),
+                    None,
+                )
+                if failing_job is not None:
+                    raw_ci_log = fetch_ci_log(row["repo"], failing_job["id"])
+            ci_log_tail = redact_secrets(raw_ci_log)[-1500:]
+
+        conn: sqlite3.Connection = app.state.conn
+        audit_action = "WEBHOOK_RESUMED" if actor == "github_webhook" else "CI_RESUMED"
+        _record_audit(
+            conn,
+            row["repo"],
+            actor,
+            audit_action,
+            f"thread={tid} conclusion={cand_conclusion} sha={cand_sha[:12]}",
+            thread_id=tid,
+        )
+        raw, fp = _get_raw_for_thread(tid, row)
+        update_run_record(conn, tid, status="RUNNING")
+        cmd = Command(resume={"conclusion": cand_conclusion, "log": ci_log_tail})
+        if loop is not None:
+            loop.call_soon_threadsafe(_spawn_graph_task, tid, cmd, raw, fp, int(row["llm_calls"]))
+        else:
+            _spawn_graph_task(tid, cmd, raw, fp, initial_llm_calls=int(row["llm_calls"]))
+        return True, cand_conclusion
+
+    def _poll_ci_once_sync(loop: asyncio.AbstractEventLoop | None = None) -> int:
+        conn: sqlite3.Connection = app.state.conn
+        resumed = 0
+        for row in list_runs_by_status(conn, "AWAITING_CI"):
+            head_sha = str(row.get("pr_head_sha") or "")
+            if not head_sha:
+                continue
+            for run in fetch_ci_runs(row["repo"], head_sha):
+                run_id = run.get("id")
+                jobs = fetch_ci_jobs(row["repo"], run_id) if run_id is not None else []
+                ok, _reason = _try_resume_await_ci(
+                    row,
+                    run,
+                    jobs,
+                    actor="ci_poller",
+                    loop=loop,
+                )
+                if ok:
+                    resumed += 1
+                    break
+        return resumed
+
     def _poll_once_sync(loop: asyncio.AbstractEventLoop | None = None) -> None:
         for repo in resolved_poll_repos:
             adapter = make_adapter(repo)
             for raw in adapter.fetch_failures():
                 _ingest_and_route(raw, "poller", dedupe=True, loop=loop)
+        _poll_ci_once_sync(loop=loop)
 
     app.state.poll_once = _poll_once_sync
+    app.state.poll_ci_once = _poll_ci_once_sync
 
     @app.post("/runs")
     async def create_run(
@@ -822,58 +1028,44 @@ def create_app(
         conclusion = str(wf.get("conclusion") or "failure")
         repo = str((payload.get("repository") or {}).get("full_name") or "")
         ci_log = str(payload.get("log") or "")
+        wf_run_id = wf.get("id")
 
         conn: sqlite3.Connection = app.state.conn
         candidates = list_runs_by_status(conn, "AWAITING_CI")
         matched_thread: str | None = None
-        matched_row: dict[str, Any] | None = None
+        last_reason = "no matching thread awaiting CI"
         for row in candidates:
             if row["pr_branch"] != branch:
                 continue
             if repo and row["repo"] != repo:
                 continue
-            tid = row["thread_id"]
-            coord = _get_coord(tid)
-            cfg = {"configurable": {"thread_id": tid}}
-            with coord.lock:
-                if coord.running:
-                    continue
-                st = app.state.graph.get_state(cfg)
-                if not st.interrupts:
-                    continue
-                intr = st.interrupts[0]
-                kind, intr_payload = _extract_interrupt_payload(intr)
-                if kind != "await_ci" or intr_payload.get("branch") != branch:
-                    continue
-                intr_id = str(getattr(intr, "id", "") or f"await_ci:{len((st.values or {}).get('trace', []))}")
-                if intr_id in coord.resumed_interrupt_ids:
-                    continue
-                coord.resumed_interrupt_ids.add(intr_id)
-                coord.running = True
-                matched_thread = tid
-                matched_row = row
+            inline_jobs = payload.get("jobs") if payload.get("jobs") is not None else wf.get("jobs")
+            if inline_jobs is not None:
+                cand_jobs = list(inline_jobs)
+            elif wf_run_id is not None:
+                try:
+                    cand_jobs = fetch_ci_jobs(row["repo"], wf_run_id)
+                except Exception as exc:
+                    logger.info("Failed to fetch jobs for CI run %s: %s", wf_run_id, exc)
+                    cand_jobs = []
+            else:
+                cand_jobs = []
+
+            ok, reason = _try_resume_await_ci(
+                row,
+                wf,
+                cand_jobs,
+                inline_log=ci_log,
+                actor="github_webhook",
+            )
+            if ok:
+                matched_thread = row["thread_id"]
                 break
+            last_reason = reason
 
-        if matched_thread is None or matched_row is None:
-            return {"status": "ignored", "reason": "no matching thread awaiting CI"}
+        if matched_thread is None:
+            return {"status": "ignored", "reason": last_reason}
 
-        _record_audit(
-            conn,
-            matched_row["repo"],
-            "github_webhook",
-            "WEBHOOK_RESUMED",
-            f"thread={matched_thread} conclusion={conclusion}",
-            thread_id=matched_thread,
-        )
-        raw, fp = _get_raw_for_thread(matched_thread, matched_row)
-        update_run_record(conn, matched_thread, status="RUNNING")
-        _spawn_graph_task(
-            matched_thread,
-            Command(resume={"conclusion": conclusion, "log": ci_log}),
-            raw,
-            fp,
-            initial_llm_calls=int(matched_row["llm_calls"]),
-        )
         return {
             "status": "resumed",
             "thread_id": matched_thread,

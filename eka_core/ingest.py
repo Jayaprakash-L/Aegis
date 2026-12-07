@@ -25,6 +25,9 @@ class RawFailure:
     commit_sha: str
     step: str
     status: str = "failure"
+    workflow_name: str = ""
+    workflow_id: str = ""
+    job_names: tuple[str, ...] = ()
 
 
 class SourceAdapter(Protocol):
@@ -108,8 +111,11 @@ class GitHubActionsAdapter:
 
             run_id = run["id"]
             commit_sha = str(run.get("head_sha") or "")
+            wf_name = str(run.get("name") or "")
+            wf_id = str(run.get("workflow_id") or "")
             jobs_resp = self.tools._get(f"/repos/{self.repo}/actions/runs/{run_id}/jobs")
             jobs = jobs_resp.json().get("jobs", [])
+            all_job_names = tuple(str(j.get("name")) for j in jobs if j.get("name"))
             failed_jobs = [
                 j for j in jobs if str(j.get("conclusion") or "").lower() in _FAILURE_CONCLUSIONS
             ]
@@ -128,6 +134,9 @@ class GitHubActionsAdapter:
                             commit_sha=commit_sha,
                             step=_extract_failed_step(job, run),
                             status=str(job.get("conclusion") or conclusion).lower(),
+                            workflow_name=wf_name,
+                            workflow_id=wf_id,
+                            job_names=all_job_names,
                         )
                     )
             else:
@@ -140,8 +149,11 @@ class GitHubActionsAdapter:
                         log=log_text,
                         repo=self.repo,
                         commit_sha=commit_sha,
-                        step=str(run.get("name") or ""),
+                        step=wf_name,
                         status=conclusion,
+                        workflow_name=wf_name,
+                        workflow_id=wf_id,
+                        job_names=all_job_names,
                     )
                 )
         return failures

@@ -94,6 +94,9 @@ def _make_stub_app(
             commit_sha="sha101",
             step="test",
             status="failure",
+            workflow_name="CI",
+            workflow_id="11",
+            job_names=("build",),
         )
     }
     files_map = real_files if real_files is not None else {"pom.xml": "<jvm>-Xmx512m</jvm>\n"}
@@ -126,7 +129,11 @@ def _make_stub_app(
             prs=[],
             create_pr=lambda tenant, run_id, dx, attempt=0: (
                 gh.prs.append(attempt)
-                or {"url": f"https://example.invalid/pr/{attempt}", "branch": f"aegis/run-{run_id}-{attempt}"}
+                or {
+                    "url": f"https://example.invalid/pr/{attempt}",
+                    "branch": f"aegis/run-{run_id}-{attempt}",
+                    "head_sha": f"pr-sha-{attempt}",
+                }
             ),
         )
         d = NS(
@@ -323,7 +330,15 @@ def test_novel_run_streams_events_resumes_approval_double_resume_409_and_webhook
             {
                 "action": "completed",
                 "repository": {"full_name": "acme/service"},
-                "workflow_run": {"id": 999, "head_branch": branch, "conclusion": "success"},
+                "workflow_run": {
+                    "id": 999,
+                    "name": "CI",
+                    "workflow_id": 11,
+                    "head_branch": branch,
+                    "head_sha": "pr-sha-0",
+                    "conclusion": "success",
+                    "jobs": [{"name": "build"}],
+                },
             }
         ).encode("utf-8")
         good_wh = client.post(
@@ -490,7 +505,15 @@ def test_audit_endpoint_chains_state_changes_and_exposes_head_hash(monkeypatch, 
             {
                 "action": "completed",
                 "repository": {"full_name": "acme/service"},
-                "workflow_run": {"id": 999, "head_branch": branch, "conclusion": "success"},
+                "workflow_run": {
+                    "id": 999,
+                    "name": "CI",
+                    "workflow_id": 11,
+                    "head_branch": branch,
+                    "head_sha": "pr-sha-0",
+                    "conclusion": "success",
+                    "jobs": [{"name": "build"}],
+                },
             }
         ).encode("utf-8")
         client.post(
@@ -867,4 +890,346 @@ def test_sqlite_saver_concurrent_update_run_and_audit_no_operational_error(tmp_p
     valid, broken = verify_audit_chain(conn)
     assert valid is True and broken == []
     close_store(conn)
+
+
+def test_await_ci_ignores_wrong_sha_workflow_and_missing_jobs(monkeypatch, tmp_path):
+    app, _db = _make_stub_app(monkeypatch, tmp_path, t_match=0.85)
+    with TestClient(app) as client:
+        r = client.post(
+            "/runs",
+            json={"source": "github_actions", "repo": "acme/service", "failure_id": "101"},
+            headers=_auth_headers(),
+        )
+        tid = r.json()["thread_id"]
+        _ = client.get(f"/runs/{tid}/events", headers=_auth_headers())
+        client.post(f"/runs/{tid}/resume", json={"approved": True}, headers=_auth_headers())
+        events = _parse_sse(client.get(f"/runs/{tid}/events", headers=_auth_headers()).text)
+        branch = events[-1][1]["payload"]["branch"]
+
+        def post_wh(run_fields):
+            payload = json.dumps(
+                {
+                    "action": "completed",
+                    "repository": {"full_name": "acme/service"},
+                    "workflow_run": {"id": 900, "head_branch": branch, "conclusion": "success", **run_fields},
+                }
+            ).encode("utf-8")
+            return client.post(
+                "/webhooks/github",
+                content=payload,
+                headers={"X-Hub-Signature-256": _sign_webhook(payload), "X-GitHub-Event": "workflow_run"},
+            )
+
+        # 1. Wrong head_sha -> ignored
+        resp_sha = post_wh({"head_sha": "wrong-sha", "name": "CI", "workflow_id": 11, "jobs": [{"name": "build"}]})
+        assert resp_sha.status_code == 200
+        assert resp_sha.json()["status"] == "ignored"
+        assert client.get(f"/runs/{tid}", headers=_auth_headers()).json()["status"] == "AWAITING_CI"
+
+        # 2. Wrong workflow -> ignored
+        resp_wf = post_wh({"head_sha": "pr-sha-0", "name": "Lint", "workflow_id": 99, "jobs": [{"name": "build"}]})
+        assert resp_wf.status_code == 200
+        assert resp_wf.json()["status"] == "ignored"
+        assert client.get(f"/runs/{tid}", headers=_auth_headers()).json()["status"] == "AWAITING_CI"
+
+        # 3. Missing required original job -> ignored
+        resp_jobs = post_wh({"head_sha": "pr-sha-0", "name": "CI", "workflow_id": 11, "jobs": [{"name": "docs"}]})
+        assert resp_jobs.status_code == 200
+        assert resp_jobs.json()["status"] == "ignored"
+        assert client.get(f"/runs/{tid}", headers=_auth_headers()).json()["status"] == "AWAITING_CI"
+
+        # 4. Matching head_sha, workflow, and job -> VERIFIED
+        resp_ok = post_wh({"head_sha": "pr-sha-0", "name": "CI", "workflow_id": 11, "jobs": [{"name": "build"}, {"name": "extra"}]})
+        assert resp_ok.status_code == 200
+        assert resp_ok.json()["status"] == "resumed"
+        events_done = _parse_sse(client.get(f"/runs/{tid}/events", headers=_auth_headers()).text)
+        assert events_done[-1] == ("done", {"status": "VERIFIED"})
+        assert client.get(f"/runs/{tid}", headers=_auth_headers()).json()["status"] == "VERIFIED"
+
+
+def test_await_ci_failure_redacts_log_retries_once_and_escalates_on_second_failure(monkeypatch, tmp_path):
+    import httpx
+    from eka_core.tools import GitHubReadTools
+
+    monkeypatch.setenv("AEGIS_API_TOKEN", TOKEN)
+    monkeypatch.setenv("AEGIS_CORS_ORIGINS", "http://localhost:5173")
+    monkeypatch.setenv("GITHUB_WEBHOOK_SECRET", WEBHOOK_SECRET)
+
+    seen_diagnose_inputs: list[dict] = []
+    secret = "ghp_ciSecretToken9876543210"
+
+    def transport_handler(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if path == "/repos/acme/service/actions/runs/7001/jobs":
+            return httpx.Response(200, json={"jobs": [{"id": 8801, "name": "build", "conclusion": "failure"}]})
+        if path == "/repos/acme/service/actions/jobs/8801/logs":
+            return httpx.Response(200, text=f"CI failed with token {secret} at step verify")
+        if path == "/repos/acme/service/actions/runs/7002/jobs":
+            return httpx.Response(200, json={"jobs": [{"id": 8802, "name": "build", "conclusion": "failure"}]})
+        if path == "/repos/acme/service/actions/jobs/8802/logs":
+            return httpx.Response(200, text=f"Second CI failure with token {secret}")
+        return httpx.Response(404, json={"message": "not found"})
+
+    gh_read = GitHubReadTools(
+        http_client=httpx.Client(transport=httpx.MockTransport(transport_handler), base_url="https://api.github.com")
+    )
+
+    class RetryLLM:
+        def investigate_step(self, log, chunks, notes):
+            return {"final": "ok"} if notes else {"tool": "read_file", "args": {"path": "pom.xml"}}
+
+        def diagnose(self, log, chunks, notes, feedback):
+            seen_diagnose_inputs.append({"log": log, "feedback": feedback})
+            if not feedback:
+                return dict(GOOD_DX)
+            return {
+                "root_cause": "follow-up heap fix",
+                "edits": [{"path": "pom.xml", "old": "<jvm>-Xmx512m</jvm>", "new": "<jvm>-Xmx4096m</jvm>"}],
+                "citations": [{"chunk_id": "runbook:jvm.md#1", "quote": "raise -Xmx to at least 2048m."}],
+                "log_evidence": [{"quote": "java.lang.OutOfMemoryError: Java heap space"}],
+            }
+
+    def fetch_failure(source, repo, failure_id):
+        return RawFailure(
+            source=source,
+            project=repo,
+            failure_id=failure_id,
+            log=LOG,
+            repo=repo,
+            commit_sha="sha-retry",
+            step="test",
+            status="failure",
+            workflow_name="CI",
+            workflow_id="11",
+            job_names=("build",),
+        )
+
+    def deps_factory(raw, conn):
+        from eka_core.audit import append_audit
+
+        gh = NS(
+            prs=[],
+            create_pr=lambda tenant, run_id, dx, attempt=0: (
+                gh.prs.append(attempt)
+                or {
+                    "url": f"https://example.invalid/pr/{attempt}",
+                    "branch": f"aegis/fix-retry-{attempt}",
+                    "head_sha": f"retry-sha-{attempt}",
+                }
+            ),
+        )
+        return NS(
+            sanitize=lambda s: s,
+            detect_injection=lambda _s: [],
+            retrieve=lambda _t, _l: [CHUNK],
+            llm=RetryLLM(),
+            tools={"read_file": lambda path: "<jvm>-Xmx512m</jvm>\n"},
+            max_steps=2,
+            llm_calls=0,
+            max_llm_calls=6,
+            t_match=0.6,
+            t_partial=0.5,
+            allowed_prefixes=None,
+            github=gh,
+            audit=lambda tenant, run_id, st, reason: append_audit(conn, tenant, "agent", st, f"run={run_id} {reason}".strip()),
+        )
+
+    app = create_app(
+        db_path=str(tmp_path / "retry.db"),
+        fetch_failure=fetch_failure,
+        fetch_real_files=lambda repo, ref, paths: {"pom.xml": "<jvm>-Xmx512m</jvm>\n"},
+        deps_factory=deps_factory,
+        github_read_tools=gh_read,
+    )
+    with TestClient(app) as client:
+        r = client.post(
+            "/runs",
+            json={"source": "github_actions", "repo": "acme/service", "failure_id": "retry-1"},
+            headers=_auth_headers(),
+        )
+        tid = r.json()["thread_id"]
+        events1 = _parse_sse(client.get(f"/runs/{tid}/events", headers=_auth_headers()).text)
+        assert events1[-1][0] == "interrupt"
+        assert events1[-1][1]["kind"] == "await_ci"
+        branch0 = events1[-1][1]["payload"]["branch"]
+
+        # First CI failure (no log in webhook payload -> fetched via github_read_tools + redacted)
+        wh1 = json.dumps(
+            {
+                "action": "completed",
+                "repository": {"full_name": "acme/service"},
+                "workflow_run": {
+                    "id": 7001,
+                    "name": "CI",
+                    "workflow_id": 11,
+                    "head_branch": branch0,
+                    "head_sha": "retry-sha-0",
+                    "conclusion": "failure",
+                },
+            }
+        ).encode("utf-8")
+        res1 = client.post(
+            "/webhooks/github",
+            content=wh1,
+            headers={"X-Hub-Signature-256": _sign_webhook(wh1), "X-GitHub-Event": "workflow_run"},
+        )
+        assert res1.status_code == 200
+        assert res1.json()["status"] == "resumed"
+
+        events2 = _parse_sse(client.get(f"/runs/{tid}/events", headers=_auth_headers()).text)
+        assert events2[-1][0] == "interrupt"
+        assert events2[-1][1]["kind"] == "await_ci"
+        branch1 = events2[-1][1]["payload"]["branch"]
+        assert branch1 != branch0
+        assert len(seen_diagnose_inputs) == 2
+        feedback = seen_diagnose_inputs[1]["feedback"]
+        assert "CI failed on your patch. Log tail:" in feedback
+        assert "[REDACTED_GH_TOKEN]" in feedback
+        assert secret not in feedback
+
+        # Second CI failure -> ESCALATED_CI_FAILED
+        wh2 = json.dumps(
+            {
+                "action": "completed",
+                "repository": {"full_name": "acme/service"},
+                "workflow_run": {
+                    "id": 7002,
+                    "name": "CI",
+                    "workflow_id": 11,
+                    "head_branch": branch1,
+                    "head_sha": "retry-sha-1",
+                    "conclusion": "failure",
+                },
+            }
+        ).encode("utf-8")
+        res2 = client.post(
+            "/webhooks/github",
+            content=wh2,
+            headers={"X-Hub-Signature-256": _sign_webhook(wh2), "X-GitHub-Event": "workflow_run"},
+        )
+        assert res2.status_code == 200
+        assert res2.json()["status"] == "resumed"
+
+        events3 = _parse_sse(client.get(f"/runs/{tid}/events", headers=_auth_headers()).text)
+        assert events3[-1] == ("done", {"status": "ESCALATED_CI_FAILED"})
+        assert client.get(f"/runs/{tid}", headers=_auth_headers()).json()["status"] == "ESCALATED_CI_FAILED"
+
+
+def test_ci_polling_fallback_resumes_await_ci_without_webhook(monkeypatch, tmp_path):
+    import httpx
+    from eka_core.tools import GitHubReadTools
+
+    monkeypatch.setenv("AEGIS_API_TOKEN", TOKEN)
+    monkeypatch.setenv("AEGIS_CORS_ORIGINS", "http://localhost:5173")
+
+    poll_state = {"ready": False, "branch": "", "head_sha": ""}
+
+    def transport_handler(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if path == "/repos/acme/service/actions/runs":
+            if not poll_state["ready"]:
+                return httpx.Response(200, json={"workflow_runs": []})
+            return httpx.Response(
+                200,
+                json={
+                    "workflow_runs": [
+                        {
+                            "id": 8080,
+                            "name": "CI",
+                            "workflow_id": 11,
+                            "status": "completed",
+                            "conclusion": "success",
+                            "head_branch": poll_state["branch"],
+                            "head_sha": poll_state["head_sha"],
+                        }
+                    ]
+                },
+            )
+        if path == "/repos/acme/service/actions/runs/8080/jobs":
+            return httpx.Response(200, json={"jobs": [{"id": 91, "name": "build", "conclusion": "success"}]})
+        return httpx.Response(404, json={"message": "not found"})
+
+    gh_read = GitHubReadTools(
+        http_client=httpx.Client(transport=httpx.MockTransport(transport_handler), base_url="https://api.github.com")
+    )
+
+    def fetch_failure(source, repo, failure_id):
+        return RawFailure(
+            source=source,
+            project=repo,
+            failure_id=failure_id,
+            log=LOG,
+            repo=repo,
+            commit_sha="sha-poll",
+            step="test",
+            status="failure",
+            workflow_name="CI",
+            workflow_id="11",
+            job_names=("build",),
+        )
+
+    class StubLLM:
+        def investigate_step(self, log, chunks, notes):
+            return {"final": "ok"} if notes else {"tool": "read_file", "args": {"path": "pom.xml"}}
+
+        def diagnose(self, log, chunks, notes, feedback):
+            return dict(GOOD_DX)
+
+    def deps_factory(raw, conn):
+        from eka_core.audit import append_audit
+
+        return NS(
+            sanitize=lambda s: s,
+            detect_injection=lambda _s: [],
+            retrieve=lambda _t, _l: [CHUNK],
+            llm=StubLLM(),
+            tools={"read_file": lambda path: "<jvm>-Xmx512m</jvm>\n"},
+            max_steps=2,
+            llm_calls=0,
+            max_llm_calls=6,
+            t_match=0.6,
+            t_partial=0.5,
+            allowed_prefixes=None,
+            github=NS(
+                create_pr=lambda tenant, run_id, dx, attempt=0: {
+                    "url": "https://example.invalid/pr/poll",
+                    "branch": f"aegis/fix-poll-{attempt}",
+                    "head_sha": f"poll-sha-{attempt}",
+                }
+            ),
+            audit=lambda tenant, run_id, st, reason: append_audit(conn, tenant, "agent", st, f"run={run_id} {reason}".strip()),
+        )
+
+    app = create_app(
+        db_path=str(tmp_path / "poll_ci.db"),
+        fetch_failure=fetch_failure,
+        fetch_real_files=lambda repo, ref, paths: {"pom.xml": "<jvm>-Xmx512m</jvm>\n"},
+        deps_factory=deps_factory,
+        github_read_tools=gh_read,
+    )
+    with TestClient(app) as client:
+        r = client.post(
+            "/runs",
+            json={"source": "github_actions", "repo": "acme/service", "failure_id": "poll-ci-1"},
+            headers=_auth_headers(),
+        )
+        tid = r.json()["thread_id"]
+        events1 = _parse_sse(client.get(f"/runs/{tid}/events", headers=_auth_headers()).text)
+        assert events1[-1][0] == "interrupt"
+        assert events1[-1][1]["kind"] == "await_ci"
+        run_obj = client.get(f"/runs/{tid}", headers=_auth_headers()).json()
+        poll_state["branch"] = run_obj["pr_branch"]
+        poll_state["head_sha"] = run_obj["pr_head_sha"]
+
+        assert app.state.poll_ci_once() == 0
+        assert client.get(f"/runs/{tid}", headers=_auth_headers()).json()["status"] == "AWAITING_CI"
+
+        poll_state["ready"] = True
+        assert app.state.poll_ci_once() == 1
+        events2 = _parse_sse(client.get(f"/runs/{tid}/events", headers=_auth_headers()).text)
+        assert events2[-1] == ("done", {"status": "VERIFIED"})
+        assert client.get(f"/runs/{tid}", headers=_auth_headers()).json()["status"] == "VERIFIED"
+        audit_actions = [e["action"] for e in client.get(f"/runs/{tid}/audit", headers=_auth_headers()).json()["entries"]]
+        assert "CI_RESUMED" in audit_actions
+
 
