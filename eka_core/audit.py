@@ -4,17 +4,44 @@ from __future__ import annotations
 import hashlib
 import sqlite3
 import threading
+from contextlib import contextmanager
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Iterator
 
 GENESIS_HASH = "0" * 64
-_AUDIT_LOCK = threading.RLock()
+DB_LOCK = threading.RLock()
 
 
-def init_audit_db(db_path: str = ":memory:") -> sqlite3.Connection:
-    """Open an audit SQLite database and ensure the audit_log table exists."""
-    with _AUDIT_LOCK:
-        conn = sqlite3.connect(db_path, check_same_thread=False)
+@contextmanager
+def sqlite_tx(conn: sqlite3.Connection) -> Iterator[None]:
+    """Serialize SQLite access across threads and avoid nested transaction errors."""
+    with DB_LOCK:
+        if conn.in_transaction:
+            sp = "aegis_sp"
+            conn.execute(f"SAVEPOINT {sp}")
+            try:
+                yield
+            except Exception:
+                conn.execute(f"ROLLBACK TO SAVEPOINT {sp}")
+                conn.execute(f"RELEASE SAVEPOINT {sp}")
+                raise
+            else:
+                conn.execute(f"RELEASE SAVEPOINT {sp}")
+        else:
+            try:
+                yield
+            except Exception:
+                if conn.in_transaction:
+                    conn.rollback()
+                raise
+            else:
+                if conn.in_transaction:
+                    conn.commit()
+
+
+def ensure_audit_table(conn: sqlite3.Connection) -> None:
+    """Create the audit_log table if it does not exist."""
+    with sqlite_tx(conn):
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS audit_log (
@@ -29,7 +56,13 @@ def init_audit_db(db_path: str = ":memory:") -> sqlite3.Connection:
             )
             """
         )
-        conn.commit()
+
+
+def init_audit_db(db_path: str = ":memory:") -> sqlite3.Connection:
+    """Open an audit SQLite database and ensure the audit_log table exists."""
+    with DB_LOCK:
+        conn = sqlite3.connect(db_path, check_same_thread=False)
+        ensure_audit_table(conn)
         return conn
 
 
@@ -53,8 +86,8 @@ def append_audit(
     action: str,
     detail: str = "",
 ) -> dict[str, Any]:
-    """Append an entry chained to the previous entry's hash and commit."""
-    with _AUDIT_LOCK:
+    """Append an entry chained to the previous entry's hash and commit safely."""
+    with sqlite_tx(conn):
         row = conn.execute("SELECT hash FROM audit_log ORDER BY id DESC LIMIT 1").fetchone()
         prev_hash = row[0] if row else GENESIS_HASH
         ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
@@ -68,7 +101,6 @@ def append_audit(
             """,
             (ts, tenant, actor, action, detail_str, prev_hash, entry_hash),
         )
-        conn.commit()
         return {
             "id": cur.lastrowid,
             "ts": ts,
@@ -87,7 +119,7 @@ def get_audit_entries(
     thread_id: str | None = None,
 ) -> list[dict[str, Any]]:
     """Return audit entries ordered by id, optionally filtered to a thread_id."""
-    with _AUDIT_LOCK:
+    with DB_LOCK:
         rows = conn.execute(
             "SELECT id, ts, tenant, actor, action, detail, prev_hash, hash "
             "FROM audit_log ORDER BY id ASC"
@@ -113,14 +145,14 @@ def get_audit_entries(
 
 def get_audit_head(conn: sqlite3.Connection) -> str:
     """Return the latest hash in the audit chain, or GENESIS_HASH if empty."""
-    with _AUDIT_LOCK:
+    with DB_LOCK:
         row = conn.execute("SELECT hash FROM audit_log ORDER BY id DESC LIMIT 1").fetchone()
     return row[0] if row else GENESIS_HASH
 
 
 def verify_audit_chain(conn: sqlite3.Connection) -> tuple[bool, list[int]]:
     """Verify hash-chain linkage and integrity across all audit entries."""
-    with _AUDIT_LOCK:
+    with DB_LOCK:
         rows = conn.execute(
             "SELECT id, ts, tenant, actor, action, detail, prev_hash, hash "
             "FROM audit_log ORDER BY id ASC"

@@ -189,21 +189,6 @@ def create_app(
             raise RuntimeError("AEGIS_API_TOKEN environment variable is required")
 
         conn = init_store(resolved_db)
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS audit_log (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                ts TEXT NOT NULL,
-                tenant TEXT NOT NULL,
-                actor TEXT NOT NULL,
-                action TEXT NOT NULL,
-                detail TEXT NOT NULL DEFAULT '',
-                prev_hash TEXT NOT NULL,
-                hash TEXT NOT NULL
-            )
-            """
-        )
-        conn.commit()
         purge_expired_normal_logs(conn)
 
         retriever = HybridRetriever(runbooks_dir=resolved_runbook_dir)

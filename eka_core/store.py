@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 import sqlite3
-import threading
 from collections import defaultdict
 from collections.abc import Sequence
 from datetime import datetime, timedelta, timezone
@@ -18,8 +17,9 @@ from langgraph.checkpoint.base import (
 )
 from langgraph.checkpoint.memory import InMemorySaver
 
+from .audit import DB_LOCK as _DB_LOCK, ensure_audit_table, sqlite_tx
+
 DEFAULT_NORMAL_LOG_TTL_HOURS = 24
-_DB_LOCK = threading.RLock()
 
 
 def _utc_now(now: datetime | None = None) -> datetime:
@@ -135,10 +135,11 @@ def init_store(db_path: str = ":memory:") -> sqlite3.Connection:
             );
             """
         )
-        conn.execute(
-            "INSERT OR IGNORE INTO store_stats (key, value) VALUES ('normal_logs_purged', 0)"
-        )
-        conn.commit()
+        with sqlite_tx(conn):
+            conn.execute(
+                "INSERT OR IGNORE INTO store_stats (key, value) VALUES ('normal_logs_purged', 0)"
+            )
+        ensure_audit_table(conn)
         return conn
 
 
@@ -161,7 +162,7 @@ def save_normal_log(
     """Store a redacted normal log with a TTL expiry timestamp."""
     ts = _utc_now(now)
     expires = ts + timedelta(hours=ttl_hours)
-    with _DB_LOCK:
+    with sqlite_tx(conn):
         cur = conn.execute(
             """
             INSERT INTO normal_logs (source, project, log_id, redacted_log, created_at, expires_at)
@@ -169,7 +170,6 @@ def save_normal_log(
             """,
             (source, project, log_id, redacted_log, _fmt_iso(ts), _fmt_iso(expires)),
         )
-        conn.commit()
         return int(cur.lastrowid)
 
 
@@ -180,7 +180,7 @@ def purge_expired_normal_logs(
 ) -> int:
     """Delete expired rows from normal_logs only and record purged count; incidents are never deleted."""
     cutoff = _fmt_iso(_utc_now(now))
-    with _DB_LOCK:
+    with sqlite_tx(conn):
         cur = conn.execute("DELETE FROM normal_logs WHERE expires_at <= ?", (cutoff,))
         deleted = int(cur.rowcount or 0)
         if deleted > 0:
@@ -188,7 +188,6 @@ def purge_expired_normal_logs(
                 "UPDATE store_stats SET value = value + ? WHERE key = 'normal_logs_purged'",
                 (deleted,),
             )
-        conn.commit()
         return deleted
 
 
@@ -209,7 +208,7 @@ def save_failure(
 ) -> int:
     """Store a triaged failure record."""
     ts = _fmt_iso(_utc_now(now))
-    with _DB_LOCK:
+    with sqlite_tx(conn):
         cur = conn.execute(
             """
             INSERT INTO failures (
@@ -232,7 +231,6 @@ def save_failure(
                 ts,
             ),
         )
-        conn.commit()
         return int(cur.lastrowid)
 
 
@@ -256,7 +254,7 @@ def save_incident(
         stored_dx["chunks"] = list(chunks)
     resolved_edits = edits if edits is not None else stored_dx.get("edits", [])
 
-    with _DB_LOCK:
+    with sqlite_tx(conn):
         cur = conn.execute(
             """
             INSERT INTO incidents (
@@ -284,7 +282,6 @@ def save_incident(
                 int(llm_calls),
             ),
         )
-        conn.commit()
         return int(cur.lastrowid)
 
 
@@ -319,12 +316,11 @@ def get_incident_by_fingerprint(
 
 def increment_incident_hit(conn: sqlite3.Connection, fingerprint: str) -> None:
     """Increment hit_count for an incident matched by cache lookup."""
-    with _DB_LOCK:
+    with sqlite_tx(conn):
         conn.execute(
             "UPDATE incidents SET hit_count = hit_count + 1 WHERE fingerprint = ?",
             (fingerprint,),
         )
-        conn.commit()
 
 
 def create_run_record(
@@ -345,7 +341,7 @@ def create_run_record(
 ) -> None:
     """Persist a run record in the runs table."""
     ts = _fmt_iso(_utc_now(now))
-    with _DB_LOCK:
+    with sqlite_tx(conn):
         conn.execute(
             """
             INSERT INTO runs (
@@ -370,7 +366,6 @@ def create_run_record(
                 ts,
             ),
         )
-        conn.commit()
 
 
 def update_run_record(
@@ -407,9 +402,8 @@ def update_run_record(
         fields.append("audit_head = ?")
         params.append(audit_head)
     params.append(thread_id)
-    with _DB_LOCK:
+    with sqlite_tx(conn):
         conn.execute(f"UPDATE runs SET {', '.join(fields)} WHERE thread_id = ?", params)
-        conn.commit()
 
 
 def has_seen_failure(
@@ -539,7 +533,7 @@ class SqliteSaver(InMemorySaver):
         metadata: CheckpointMetadata,
         new_versions: ChannelVersions,
     ) -> RunnableConfig:
-        with _DB_LOCK:
+        with sqlite_tx(self.conn):
             result = super().put(config, checkpoint, metadata, new_versions)
             thread_id = config["configurable"]["thread_id"]
             checkpoint_ns = config["configurable"]["checkpoint_ns"]
@@ -574,7 +568,6 @@ class SqliteSaver(InMemorySaver):
                     parent_id,
                 ),
             )
-            self.conn.commit()
             return result
 
     def put_writes(
@@ -584,7 +577,7 @@ class SqliteSaver(InMemorySaver):
         task_id: str,
         task_path: str = "",
     ) -> None:
-        with _DB_LOCK:
+        with sqlite_tx(self.conn):
             super().put_writes(config, writes, task_id, task_path)
             thread_id = config["configurable"]["thread_id"]
             checkpoint_ns = config["configurable"].get("checkpoint_ns", "")
@@ -611,12 +604,10 @@ class SqliteSaver(InMemorySaver):
                         stored_path,
                     ),
                 )
-            self.conn.commit()
 
     def delete_thread(self, thread_id: str) -> None:
-        with _DB_LOCK:
+        with sqlite_tx(self.conn):
             super().delete_thread(thread_id)
             self.conn.execute("DELETE FROM lg_checkpoints WHERE thread_id = ?", (thread_id,))
             self.conn.execute("DELETE FROM lg_writes WHERE thread_id = ?", (thread_id,))
             self.conn.execute("DELETE FROM lg_blobs WHERE thread_id = ?", (thread_id,))
-            self.conn.commit()

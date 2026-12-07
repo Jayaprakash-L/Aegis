@@ -71,6 +71,8 @@ def test_system_prompt_isolates_untrusted_data():
 
     assert "read_file" in inv_msgs[0]["content"]
     assert "list_files" in inv_msgs[0]["content"]
+    assert "requirements.txt" in inv_msgs[0]["content"]
+    assert "MUST call read_file" in inv_msgs[0]["content"]
 
 
 def test_diagnose_prompt_and_httpx_timeout(monkeypatch):

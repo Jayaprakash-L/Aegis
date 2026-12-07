@@ -13,8 +13,18 @@ import pytest
 from fastapi.testclient import TestClient
 
 from api.main import create_app
+from eka_core.audit import append_audit, verify_audit_chain
+from eka_core.graph import build_graph
 from eka_core.ingest import RawFailure
-from eka_core.store import init_store, save_incident, save_normal_log
+from eka_core.store import (
+    SqliteSaver,
+    close_store,
+    create_run_record,
+    init_store,
+    save_incident,
+    save_normal_log,
+    update_run_record,
+)
 from eka_core.triage import compact_log, fingerprint
 
 TOKEN = "test-aegis-api-token-123"
@@ -783,4 +793,78 @@ def test_compacted_log_contract_and_llm_unavailable_allows_retry_and_not_blocked
         ev2 = _parse_sse(client.get(f"/runs/{tid2}/events", headers=_auth_headers()).text)
         assert ev2[-1] == ("done", {"status": "ESCALATED"})
         assert seen_llm_logs == [expected_compacted, expected_compacted]
+
+
+def test_sqlite_saver_concurrent_update_run_and_audit_no_operational_error(tmp_path):
+    import threading
+
+    db_file = str(tmp_path / "test.db")
+    conn = init_store(db_file)
+    saver = SqliteSaver(conn)
+    graph = build_graph(saver)
+    tid = "concurrent-tx-thread"
+    create_run_record(
+        conn,
+        thread_id=tid,
+        source="github_actions",
+        repo="acme/service",
+        failure_id="tx-1",
+        status="RUNNING",
+    )
+
+    class StubLLM:
+        def investigate_step(self, log, chunks, notes):
+            return {"final": "ok"} if notes else {"tool": "read_file", "args": {"path": "pom.xml"}}
+
+        def diagnose(self, log, chunks, notes, feedback):
+            return dict(GOOD_DX)
+
+    deps = NS(
+        sanitize=lambda s: s,
+        detect_injection=lambda _s: [],
+        retrieve=lambda _t, _l: [CHUNK],
+        llm=StubLLM(),
+        tools={"read_file": lambda path: "<jvm>-Xmx512m</jvm>"},
+        max_steps=2,
+        llm_calls=0,
+        max_llm_calls=6,
+        t_match=0.6,
+        t_partial=0.5,
+        allowed_prefixes=None,
+        github=NS(create_pr=lambda *a, **k: {"url": "", "branch": "b"}),
+        audit=lambda tenant, run_id, st, reason: append_audit(conn, tenant, "agent", st, f"thread={tid}"),
+    )
+    errors = []
+
+    def writer_worker():
+        try:
+            for i in range(25):
+                update_run_record(conn, tid, llm_calls=i)
+                append_audit(conn, "acme/service", "worker", f"TICK_{i}", f"thread={tid}")
+        except Exception as exc:
+            errors.append(exc)
+
+    t = threading.Thread(target=writer_worker)
+    t.start()
+    cfg = {"configurable": {"thread_id": tid, "deps": deps}}
+    for _update in graph.stream(
+        {"run_id": "tx-1", "tenant": "acme/service", "raw_log": LOG},
+        cfg,
+        stream_mode="updates",
+    ):
+        update_run_record(conn, tid, status="STREAMING")
+        append_audit(conn, "acme/service", "stream", "UPDATE", f"thread={tid}")
+    t.join()
+
+    # Also verify savepoint path when caller already holds an open transaction on conn
+    conn.execute("BEGIN")
+    assert conn.in_transaction
+    update_run_record(conn, tid, status="AWAITING_CI")
+    append_audit(conn, "acme/service", "outer", "SAVEPOINT_OK", f"thread={tid}")
+    conn.commit()
+
+    assert errors == []
+    valid, broken = verify_audit_chain(conn)
+    assert valid is True and broken == []
+    close_store(conn)
 
