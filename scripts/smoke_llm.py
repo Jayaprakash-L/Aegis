@@ -15,7 +15,7 @@ if str(_ROOT) not in sys.path:
 
 from eka_core.grounding import verify_grounding
 from eka_core.llm import GroqLLM
-from eka_core.patchguard import validate_patch
+from eka_core.patchguard import validate_patch, verify_patch_applies
 
 _HEADING_RE = re.compile(r"(?m)^(?=#{1,6}\s+)")
 
@@ -46,22 +46,48 @@ def build_runbook_chunks(runbook_path: Path) -> list[dict[str, Any]]:
     ]
 
 
+def parse_file_mappings(entries: list[str]) -> dict[str, str]:
+    """Parse --file REPO_PATH=LOCAL_PATH entries into {repo_path: file_text}."""
+    real_files: dict[str, str] = {}
+    for entry in entries:
+        if "=" not in entry:
+            raise ValueError(f"Expected REPO_PATH=LOCAL_PATH for --file, got {entry!r}")
+        repo_path, local_path = entry.split("=", 1)
+        clean_repo_path = re.sub(r"^(?:a/|b/|\./)", "", repo_path.strip()).lstrip("/")
+        if not clean_repo_path:
+            raise ValueError(f"Empty repository path in --file {entry!r}")
+        real_files[clean_repo_path] = Path(local_path.strip()).read_text(encoding="utf-8")
+    return real_files
+
+
 def run_smoke(
     log_path: Path,
     runbook_path: Path,
     llm: GroqLLM | None = None,
+    file_mappings: list[str] | None = None,
 ) -> dict[str, Any]:
     """Run one diagnose call in LLM_MODE=record and evaluate grounding + patch guards."""
     log_text = log_path.read_text(encoding="utf-8")
     chunks = build_runbook_chunks(runbook_path)
     client = llm or GroqLLM(mode="record")
     diagnosis = client.diagnose(log_text, chunks, notes=[])
+    real_files = parse_file_mappings(file_mappings or [])
+    diff = diagnosis.get("diff", "")
     grounding = verify_grounding(diagnosis, chunks, log_text)
-    patch_ok, patch_reasons, patch_files = validate_patch(diagnosis.get("diff", ""))
+    patch_ok, patch_reasons, patch_files = validate_patch(diff)
+    applies_ok, applies_reasons = verify_patch_applies(diff, real_files)
+    unread_files = [f for f in patch_files if f not in real_files]
+    unread_blocked = bool(unread_files)
     return {
         "diagnosis": diagnosis,
         "grounding": grounding,
         "patch": {"ok": patch_ok, "reasons": patch_reasons, "files": patch_files},
+        "verify_patch_applies": {"ok": applies_ok, "reasons": applies_reasons},
+        "unread_file_rule": {
+            "ok": not unread_blocked,
+            "unread_files": unread_files,
+            "reason": "patch targets unread file" if unread_blocked else "",
+        },
     }
 
 
@@ -70,9 +96,17 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Smoke test one Groq diagnose call in record mode.")
     parser.add_argument("log_path", type=Path, help="Path to CI log file")
     parser.add_argument("runbook_path", type=Path, help="Path to markdown runbook file")
+    parser.add_argument(
+        "--file",
+        dest="files",
+        action="append",
+        default=[],
+        metavar="REPO_PATH=LOCAL_PATH",
+        help="Optional real file mapping for patch apply and unread-file checks",
+    )
     args = parser.parse_args(argv)
 
-    result = run_smoke(args.log_path, args.runbook_path)
+    result = run_smoke(args.log_path, args.runbook_path, file_mappings=args.files)
     g = result["grounding"]
     p = result["patch"]
 
@@ -84,6 +118,10 @@ def main(argv: list[str] | None = None) -> int:
     print("failed:", json.dumps(g.failed, indent=2, ensure_ascii=False))
     print("\n=== VALIDATE_PATCH ===")
     print(json.dumps(p, indent=2, ensure_ascii=False))
+    print("\n=== VERIFY_PATCH_APPLIES ===")
+    print(json.dumps(result["verify_patch_applies"], indent=2, ensure_ascii=False))
+    print("\n=== UNREAD_FILE_RULE ===")
+    print(json.dumps(result["unread_file_rule"], indent=2, ensure_ascii=False))
     return 0
 
 

@@ -43,6 +43,7 @@ def test_hybrid_retrieval_ranks_relevant_chunk_with_07_03_weights(tmp_path):
     )
 
     retriever = HybridRetriever(runbooks_dir=tmp_path, use_chroma=False)
+    assert retriever.backend == "in-memory"
     query = "ERROR java.lang.OutOfMemoryError: Java heap space -Xmx512m"
     results = retriever.retrieve(query, top_k=3)
 
@@ -90,6 +91,7 @@ def test_chroma_used_when_available(monkeypatch, tmp_path):
     monkeypatch.setitem(sys.modules, "chromadb", fake_chroma)
 
     retriever = HybridRetriever(runbooks_dir=tmp_path, use_chroma=True)
+    assert retriever.backend == "chroma"
     res = retriever.retrieve("timeout-minutes", top_k=1)
     assert calls == {"upsert": 1, "query": 1}
     assert res[0]["score"] == pytest.approx(0.7 * 0.8 + 0.3 * 1.0, abs=1e-4)

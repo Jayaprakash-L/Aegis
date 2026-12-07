@@ -3,11 +3,14 @@ from __future__ import annotations
 
 import hashlib
 import importlib
+import logging
 import math
 import re
 from collections import Counter
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
+
+logger = logging.getLogger(__name__)
 
 _HEADING_RE = re.compile(r"(?m)^(?=#{1,6}\s+)")
 _TOKEN_RE = re.compile(r"[a-z0-9_.\-]+")
@@ -115,6 +118,8 @@ class HybridRetriever:
         self._df: Counter[str] = Counter()
         self._avgdl: float = 0.0
         self._chroma = _try_init_chroma_collection("eka_runbooks") if use_chroma else None
+        self.backend: str = "chroma" if self._chroma is not None else "in-memory"
+        logger.info("HybridRetriever active backend: %s", self.backend)
 
         initial: list[dict[str, Any]] = []
         if runbooks_dir is not None:
@@ -231,3 +236,10 @@ class HybridRetriever:
             )
         scored.sort(key=lambda item: item["score"], reverse=True)
         return scored[:top_k]
+
+    def as_retriever(self, top_k: int = 5) -> Callable[[str, str], list[dict[str, Any]]]:
+        """Return a (tenant, log) callable compatible with graph.py deps.retrieve."""
+        def _retrieve(_tenant: str, log: str) -> list[dict[str, Any]]:
+            return self.retrieve(log, top_k=top_k)
+
+        return _retrieve

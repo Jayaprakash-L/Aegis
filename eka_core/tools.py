@@ -43,12 +43,15 @@ def _validate_repo(repo: str) -> str:
 
 
 def _clean_repo_path(path: str, *, allow_empty: bool = False) -> str:
-    stripped = (path or "").strip().lstrip("/")
-    if not stripped:
+    raw = (path or "").strip()
+    if not raw:
         if allow_empty:
             return ""
         raise GitHubToolError("Path must not be empty")
-    parts = PurePosixPath(stripped).parts
+    if raw.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:", raw):
+        raise GitHubToolError(f"Absolute path is not allowed: {path!r}")
+    normalized = raw.replace("\\", "/")
+    parts = PurePosixPath(normalized).parts
     if ".." in parts:
         raise GitHubToolError(f"Path traversal is not allowed: {path!r}")
     return "/".join(parts)
@@ -70,6 +73,7 @@ class GitHubReadTools:
         self.timeout = timeout
         self.http_client = http_client
         self.sanitize = sanitize or sanitize_tool_output
+        self.read_files: dict[str, str] = {}
 
     def _headers(self, accept: str = "application/vnd.github+json") -> dict[str, str]:
         headers = {
@@ -124,7 +128,9 @@ class GitHubReadTools:
             decoded = content
         else:
             raise GitHubToolError(f"Unsupported file encoding {encoding!r} for {clean_path!r}")
-        return self._finalize(decoded)
+        result = self._finalize(decoded)
+        self.read_files[clean_path] = result
+        return result
 
     def list_files(self, repo: str, path: str = "", ref: str | None = None) -> str:
         """List files and subdirectories in a repository path at an optional git ref."""
@@ -176,12 +182,35 @@ class GitHubReadTools:
             diff_text = compare_resp.text
         return self._finalize(diff_text)
 
-    def as_dict(self) -> dict[str, Callable[..., str]]:
+    def as_dict(
+        self,
+        default_repo: str | None = None,
+        default_ref: str | None = None,
+        default_branch: str | None = None,
+    ) -> dict[str, Callable[..., str]]:
         """Return read-only tool mapping suitable for graph deps.tools."""
+        if default_repo is None:
+            return {
+                "read_file": self.read_file,
+                "list_files": self.list_files,
+                "git_diff_since_last_green": self.git_diff_since_last_green,
+            }
+
+        def _read_file(path: str, repo: str = default_repo, ref: str | None = default_ref) -> str:
+            return self.read_file(repo, path, ref)
+
+        def _list_files(path: str = "", repo: str = default_repo, ref: str | None = default_ref) -> str:
+            return self.list_files(repo, path, ref)
+
+        def _git_diff(branch: str | None = default_branch, repo: str = default_repo) -> str:
+            if not branch:
+                raise GitHubToolError("Branch name must not be empty")
+            return self.git_diff_since_last_green(repo, branch)
+
         return {
-            "read_file": self.read_file,
-            "list_files": self.list_files,
-            "git_diff_since_last_green": self.git_diff_since_last_green,
+            "read_file": _read_file,
+            "list_files": _list_files,
+            "git_diff_since_last_green": _git_diff,
         }
 
 

@@ -1,16 +1,21 @@
 import base64
 import inspect
+from types import SimpleNamespace as NS
 
 import httpx
 import pytest
+from langgraph.checkpoint.memory import MemorySaver
 
 import eka_core.tools as tools_mod
+from eka_core.graph import build_graph
+from eka_core.retrieval import HybridRetriever
 from eka_core.tools import (
     GitHubReadTools,
     GitHubToolError,
     git_diff_since_last_green,
     list_files,
     read_file,
+    sanitize_tool_output,
 )
 
 
@@ -124,13 +129,81 @@ def test_validation_and_http_failures_fail_closed(monkeypatch):
 
     tools = GitHubReadTools(http_client=httpx.Client(transport=httpx.MockTransport(error_handler)))
 
-    with pytest.raises(GitHubToolError, match="path traversal|Path traversal"):
+    with pytest.raises(GitHubToolError, match="Path traversal"):
         tools.read_file("acme/service", "../.env")
+    with pytest.raises(GitHubToolError, match="Path traversal"):
+        tools.list_files("acme/service", "src/../../secrets")
+    with pytest.raises(GitHubToolError, match="Absolute path"):
+        tools.read_file("acme/service", "/etc/passwd")
+    with pytest.raises(GitHubToolError, match="Absolute path"):
+        tools.read_file("acme/service", r"C:\Windows\win.ini")
+    with pytest.raises(GitHubToolError, match="Absolute path"):
+        tools.list_files("acme/service", "/root")
     with pytest.raises(GitHubToolError, match="Invalid repository"):
         tools.read_file("invalid-repo", "pom.xml")
     with pytest.raises(GitHubToolError) as exc_info:
         tools.read_file("acme/service", "missing.txt")
     assert secret not in str(exc_info.value)
+
+
+def test_p2_retrieval_and_tools_wired_into_graph_deps(monkeypatch, tmp_path):
+    monkeypatch.setenv("GITHUB_TOKEN", "tok")
+    (tmp_path / "jvm.md").write_text(
+        "# Heap\nWhen a JVM throws OutOfMemoryError: Java heap space, raise -Xmx to at least 2048m.\n",
+        encoding="utf-8",
+    )
+    retriever = HybridRetriever(runbooks_dir=tmp_path, use_chroma=False)
+    pom_b64 = base64.b64encode(b"<jvm>-Xmx512m</jvm>").decode("ascii")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/repos/acme/service/contents/pom.xml":
+            return httpx.Response(200, json={"type": "file", "encoding": "base64", "content": pom_b64})
+        raise AssertionError(f"Unexpected path: {request.url.path}")
+
+    gh_tools = GitHubReadTools(http_client=httpx.Client(transport=httpx.MockTransport(handler)))
+
+    class StubLLM:
+        def investigate_step(self, log, chunks, notes):
+            if not notes:
+                return {"tool": "read_file", "args": {"path": "pom.xml"}}
+            return {"final": "pom.xml sets -Xmx512m"}
+
+        def diagnose(self, log, chunks, notes, feedback):
+            return {
+                "root_cause": "heap too small",
+                "diff": "--- a/pom.xml\n+++ b/pom.xml\n@@\n-<jvm>-Xmx512m</jvm>\n+<jvm>-Xmx2048m</jvm>\n",
+                "citations": [{"chunk_id": "runbook:jvm.md#1", "quote": "raise -Xmx to at least 2048m"}],
+                "log_evidence": [{"quote": "java.lang.OutOfMemoryError: Java heap space"}],
+            }
+
+    gh_pr = NS(prs=[], create_pr=lambda *a, **kw: {"url": "https://x/pr/0", "branch": "eka/1"})
+    audit = []
+    deps = NS(
+        sanitize=sanitize_tool_output,
+        detect_injection=lambda s: [],
+        retrieve=retriever.as_retriever(top_k=3),
+        llm=StubLLM(),
+        tools=gh_tools.as_dict(default_repo="acme/service", default_ref="main"),
+        max_steps=2,
+        llm_calls=0,
+        max_llm_calls=6,
+        t_match=0.99,
+        t_partial=0.1,
+        allowed_prefixes=None,
+        github=gh_pr,
+        audit=lambda *a: audit.append(a),
+    )
+
+    graph = build_graph(MemorySaver())
+    res = graph.invoke(
+        {"run_id": "p2-1", "tenant": "acme", "raw_log": "ERROR java.lang.OutOfMemoryError: Java heap space"},
+        {"configurable": {"thread_id": "p2-wire", "deps": deps}},
+    )
+    assert "pom.xml" in gh_tools.read_files
+    assert res["chunks"][0]["id"] == "runbook:jvm.md#1"
+    assert res["grounding"]["ok"] is True
+    assert res["patch_ok"] is True
+    assert "__interrupt__" in res
 
 
 def test_tools_module_is_strictly_read_only():
