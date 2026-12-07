@@ -6,6 +6,13 @@ from dataclasses import dataclass, field
 def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", s or "").strip().lower()
 
+
+def _body_text(text: str) -> str:
+    return "\n".join(
+        line for line in (text or "").splitlines()
+        if not line.lstrip().startswith("#")
+    )
+
 @dataclass
 class Grounding:
     ok: bool
@@ -15,17 +22,18 @@ class Grounding:
 def verify_grounding(diagnosis: dict, chunks: list, log_text: str, min_quote: int = 12) -> Grounding:
     """diagnosis['citations'] = [{chunk_id, quote}]  (runbook / past-incident evidence)
        diagnosis['log_evidence'] = [{quote}]          (lines of the real failing log)"""
-    by_id = {c["id"]: _norm(c["text"]) for c in chunks}
+    by_id = {c["id"]: _norm(_body_text(c["text"])) for c in chunks}
     log_n, verified, failed = _norm(log_text), [], []
     for c in diagnosis.get("citations", []):
-        q = _norm(c.get("quote", ""))
+        raw_q = c.get("quote", "")
+        q = _norm(raw_q)
         src = by_id.get(c.get("chunk_id"))
         if src is None:
             failed.append(f"chunk {c.get('chunk_id')!r} was not retrieved")
-        elif len(q) < min_quote or q not in src:
-            failed.append(f"quote not found verbatim in chunk {c.get('chunk_id')!r}: {c.get('quote','')[:60]!r}")
+        elif raw_q.lstrip().startswith("#") or len(q.split()) < 6 or len(q) < min_quote or q not in src:
+            failed.append(f"quote not found verbatim in chunk {c.get('chunk_id')!r}: {raw_q[:60]!r}")
         else:
-            verified.append(("runbook", c["chunk_id"], c["quote"]))
+            verified.append(("runbook", c["chunk_id"], raw_q))
     for e in diagnosis.get("log_evidence", []):
         q = _norm(e.get("quote", ""))
         if len(q) < min_quote or q not in log_n:

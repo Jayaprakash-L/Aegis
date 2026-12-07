@@ -6,8 +6,8 @@ from eka_core.grounding import verify_grounding
 
 LOG = "ERROR java.lang.OutOfMemoryError: Java heap space\nJVM flags: -Xmx512m"
 CHUNK = {"id": "oom_01", "text": "When a JVM throws OutOfMemoryError: Java heap space, raise -Xmx to at least 2048m.", "score": 0.7}
-DIFF = "--- a/pom.xml\n+++ b/pom.xml\n@@\n-<jvm>-Xmx512m</jvm>\n+<jvm>-Xmx2048m</jvm>\n"
-GOOD = {"root_cause": "heap too small", "diff": DIFF,
+EDITS = [{"path": "pom.xml", "old": "<jvm>-Xmx512m</jvm>", "new": "<jvm>-Xmx2048m</jvm>"}]
+GOOD = {"root_cause": "heap too small", "edits": EDITS,
         "citations": [{"chunk_id": "oom_01", "quote": "raise -Xmx to at least 2048m"}],
         "log_evidence": [{"quote": "java.lang.OutOfMemoryError: Java heap space"}]}
 
@@ -59,7 +59,7 @@ def test_self_correction_can_succeed():
     assert r["grounding"]["ok"] and "__interrupt__" in r
 
 def test_patch_touching_workflows_is_blocked():
-    evil = {**GOOD, "diff": "--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@\n-a\n+b\n"}
+    evil = {**GOOD, "edits": [{"path": ".github/workflows/ci.yml", "old": "a", "new": "b"}]}
     g, cfg, d, gh, _ = mk([evil]); r = run(g, cfg); assert r["status"] == "BLOCKED" and not gh.prs
 
 def test_ci_failure_triggers_retry_then_escalates():

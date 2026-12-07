@@ -8,7 +8,7 @@ from langgraph.graph import StateGraph, START, END
 from langgraph.types import interrupt
 from .grounding import verify_grounding
 from .llm import LLMBudgetError, LLMError, consume_llm_budget
-from .patchguard import validate_patch, verify_patch_applies
+from .patchguard import PatchBuildError, edits_to_diff, validate_patch, verify_patch_applies
 from .state import RunState
 
 def _t(node, kind, detail, **extra):
@@ -86,21 +86,53 @@ def _read_files_from_notes(notes):
     return files
 
 def verify(s, config):
-    d = D(config); dx = s["diagnosis"]; diff = dx.get("diff", "")
+    d = D(config); dx = s["diagnosis"]
     g = verify_grounding(dx, s["chunks"], s["log"])
-    p_ok, p_reasons, files = validate_patch(diff, d.allowed_prefixes)
+    edits = dx.get("edits")
+    if edits is None:
+        edits = []
     read_files = _read_files_from_notes(s.get("notes", []))
-    if files and any(f not in read_files for f in files):
-        p_ok = False
-        p_reasons.append("patch targets unread file")
-    elif p_ok:
-        a_ok, a_reasons = verify_patch_applies(diff, read_files)
-        if not a_ok:
-            p_ok = False
-            p_reasons.extend(a_reasons)
+
+    if not edits:
+        if not g.ok and s["diag_attempts"] < 2:
+            t = [_t("verify", "fail", "grounding+patch checks", verified=len(g.verified), failed=g.failed, patch=[])]
+            return {
+                "grounding": {"ok": g.ok, "failed": g.failed, "n": len(g.verified)},
+                "patch_ok": False,
+                "feedback": ("Fix these citation problems, quote verbatim only: " + "; ".join(g.failed)) if g.failed else "Provide verbatim citations.",
+                "trace": t,
+            }
+        if g.ok:
+            t = [_t("verify", "escalated", "no patch proposed", verified=len(g.verified), failed=g.failed, patch=[])]
+            return {
+                "grounding": {"ok": g.ok, "failed": g.failed, "n": len(g.verified)},
+                "patch_ok": False,
+                "status": "ESCALATED",
+                "reason": "no patch proposed",
+                "trace": t,
+            }
+        p_ok, p_reasons = False, ["no patch proposed"]
+    else:
+        edit_paths = [re.sub(r"^(?:a/|b/|\./)", "", str(e.get("path", "")).strip()).lstrip("/") for e in edits]
+        if any(p not in read_files for p in edit_paths):
+            p_ok, p_reasons = False, ["patch targets unread file"]
+        else:
+            try:
+                diff = edits_to_diff(edits, read_files)
+            except PatchBuildError as exc:
+                p_ok, p_reasons = False, [str(exc)]
+            else:
+                dx = {**dx, "diff": diff}
+                p_ok, p_reasons, _files = validate_patch(diff, d.allowed_prefixes)
+                if p_ok:
+                    a_ok, a_reasons = verify_patch_applies(diff, read_files)
+                    if not a_ok:
+                        p_ok = False
+                        p_reasons.extend(a_reasons)
+
     t = [_t("verify", "ok" if g.ok and p_ok else "fail", "grounding+patch checks",
             verified=len(g.verified), failed=g.failed, patch=p_reasons)]
-    out = {"grounding": {"ok": g.ok, "failed": g.failed, "n": len(g.verified)}, "patch_ok": p_ok, "trace": t}
+    out = {"diagnosis": dx, "grounding": {"ok": g.ok, "failed": g.failed, "n": len(g.verified)}, "patch_ok": p_ok, "trace": t}
     if not g.ok and s["diag_attempts"] < 2:                              # one self-correction round
         out["feedback"] = ("Fix these citation problems, quote verbatim only: " + "; ".join(g.failed)) if g.failed else "Provide verbatim citations."
     elif not (g.ok and p_ok):                                            # out of retries: hard stop, fail closed

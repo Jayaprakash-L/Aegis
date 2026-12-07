@@ -171,7 +171,7 @@ def test_p2_retrieval_and_tools_wired_into_graph_deps(monkeypatch, tmp_path):
         def diagnose(self, log, chunks, notes, feedback):
             return {
                 "root_cause": "heap too small",
-                "diff": "--- a/pom.xml\n+++ b/pom.xml\n@@\n-<jvm>-Xmx512m</jvm>\n+<jvm>-Xmx2048m</jvm>\n",
+                "edits": [{"path": "pom.xml", "old": "<jvm>-Xmx512m</jvm>", "new": "<jvm>-Xmx2048m</jvm>"}],
                 "citations": [{"chunk_id": "runbook:jvm.md#1", "quote": "raise -Xmx to at least 2048m"}],
                 "log_evidence": [{"quote": "java.lang.OutOfMemoryError: Java heap space"}],
             }

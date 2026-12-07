@@ -81,12 +81,13 @@ def test_diagnose_prompt_and_httpx_timeout(monkeypatch):
     assert llm.timeout.pool is not None and llm.timeout.pool >= 15.0
 
     sys_msg = build_diagnose_messages(LOG, CHUNKS, [])[0]["content"]
-    assert "--- a/<path>" in sys_msg
-    assert "+++ b/<path>" in sys_msg
-    assert "@@" in sys_msg
-    assert "```" in sys_msg and "NO markdown code fences" in sys_msg
+    assert PROMPT_TEMPLATE_VERSION == "v4"
+    assert "edits" in sys_msg
+    assert "exact substring copied from a file the agent read" in sys_msg
+    assert "never write a unified diff" in sys_msg
+    assert "SINGLE line of the CI log" in sys_msg
     assert ".github/workflows/" in sys_msg
-    assert '""' in sys_msg
+    assert "[]" in sys_msg
 
 
 def test_replay_investigate_and_diagnose_from_cassettes(monkeypatch):
@@ -163,7 +164,7 @@ def test_cache_and_record_replay_via_mock_transport(monkeypatch, tmp_path):
         http_calls.append(json.loads(request.content.decode("utf-8")))
         payload = {
             "root_cause": "mocked root cause",
-            "diff": "",
+            "edits": [],
             "citations": [{"chunk_id": "oom_01", "quote": "raise -Xmx to at least 2048m"}],
             "log_evidence": [{"quote": "java.lang.OutOfMemoryError: Java heap space"}],
         }
@@ -231,7 +232,7 @@ def test_graph_happy_path_uses_at_most_3_calls_and_budget_6_fails_closed(monkeyp
             consume_llm_budget(d2)
             return {
                 "root_cause": "bad",
-                "diff": "",
+                "edits": [],
                 "citations": [{"chunk_id": "oom_01", "quote": "not in chunk"}],
                 "log_evidence": [],
             }

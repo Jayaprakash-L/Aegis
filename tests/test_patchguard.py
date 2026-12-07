@@ -4,7 +4,13 @@ import pytest
 from langgraph.checkpoint.memory import MemorySaver
 
 from eka_core.graph import build_graph
-from eka_core.patchguard import SUPPRESSION_REASON, validate_patch, verify_patch_applies
+from eka_core.patchguard import (
+    SUPPRESSION_REASON,
+    PatchBuildError,
+    edits_to_diff,
+    validate_patch,
+    verify_patch_applies,
+)
 
 LOG = "ERROR java.lang.OutOfMemoryError: Java heap space\nJVM flags: -Xmx512m"
 CHUNK = {
@@ -90,7 +96,7 @@ def test_diff_with_wrong_context_lines_is_rejected():
 
 
 def test_graph_blocks_diff_with_wrong_context_and_unread_file():
-    def run_with(diff_text, read_path="config.py", read_content="DEBUG = False\nPORT = 8000\n"):
+    def run_with(edits, read_path="config.py", read_content="DEBUG = False\nPORT = 8000\n"):
         gh = NS(prs=[], create_pr=lambda *a, **kw: gh.prs.append(1) or {"url": "u", "branch": "b"})
         audit = []
 
@@ -103,7 +109,7 @@ def test_graph_blocks_diff_with_wrong_context_and_unread_file():
             def diagnose(self, log, chunks, notes, feedback):
                 return {
                     "root_cause": "missing db url",
-                    "diff": diff_text,
+                    "edits": edits,
                     "citations": GOOD_CITATION,
                     "log_evidence": GOOD_LOG_EV,
                 }
@@ -126,31 +132,64 @@ def test_graph_blocks_diff_with_wrong_context_and_unread_file():
         g = build_graph(MemorySaver())
         res = g.invoke(
             {"run_id": "1", "tenant": "acme", "raw_log": LOG},
-            {"configurable": {"thread_id": f"t-{hash(diff_text)}", "deps": deps}},
+            {"configurable": {"thread_id": f"t-{read_path}-{len(str(edits))}", "deps": deps}},
         )
-        return res, gh
+        return res, gh, audit
 
-    wrong_ctx_diff = (
-        "--- a/config.py\n+++ b/config.py\n"
-        "@@ -1,2 +1,3 @@\n"
-        " WRONG_CONTEXT = True\n"
-        '+DATABASE_URL = "sqlite:///aegis.db"\n'
-        " PORT = 8000\n"
-    )
-    res1, gh1 = run_with(wrong_ctx_diff)
-    assert res1["status"] == "BLOCKED"
-    assert res1["decision"] == "BLOCK"
-    assert "diff does not apply to real file" in res1["reason"]
-    assert not gh1.prs
+    # 1. Valid single-occurrence edit produces a diff passing both validate_patch and verify_patch_applies
+    real_cfg = "DEBUG = False\nPORT = 8000\n"
+    good_edits = [{"path": "config.py", "old": "PORT = 8000", "new": 'DATABASE_URL = "sqlite:///aegis.db"\nPORT = 8000'}]
+    built_diff = edits_to_diff(good_edits, {"config.py": real_cfg})
+    v_ok, v_reasons, v_files = validate_patch(built_diff)
+    a_ok, a_reasons = verify_patch_applies(built_diff, {"config.py": real_cfg})
+    assert v_ok and v_reasons == [] and v_files == ["config.py"]
+    assert a_ok and a_reasons == []
 
-    unread_diff = (
-        "--- a/other_file.py\n+++ b/other_file.py\n"
-        "@@ -1,1 +1,2 @@\n"
-        " X = 1\n"
-        "+Y = 2\n"
+    # 2. old missing or appearing twice fails closed
+    with pytest.raises(PatchBuildError, match="edit target not found uniquely in real file"):
+        edits_to_diff([{"path": "config.py", "old": "MISSING = 1", "new": "X = 1"}], {"config.py": real_cfg})
+    with pytest.raises(PatchBuildError, match="edit target not found uniquely in real file"):
+        edits_to_diff([{"path": "config.py", "old": "DUP = 1", "new": "DUP = 2"}], {"config.py": "DUP = 1\nDUP = 1\n"})
+    with pytest.raises(PatchBuildError, match="edit target not found uniquely in real file"):
+        edits_to_diff([{"path": "new_file.py", "old": "x", "new": "y"}], {"config.py": real_cfg})
+
+    res_missing, gh_missing, _ = run_with([{"path": "config.py", "old": "WRONG_CONTEXT = True", "new": "X = 1"}])
+    assert res_missing["status"] == "BLOCKED"
+    assert res_missing["decision"] == "BLOCK"
+    assert "edit target not found uniquely in real file" in res_missing["reason"]
+    assert not gh_missing.prs
+
+    # 3. Unread file is blocked
+    res_unread, gh_unread, _ = run_with([{"path": "other_file.py", "old": "X = 1", "new": "Y = 2"}], read_path="config.py")
+    assert res_unread["status"] == "BLOCKED"
+    assert res_unread["decision"] == "BLOCK"
+    assert "patch targets unread file" in res_unread["reason"]
+    assert not gh_unread.prs
+
+    # 4. Edit to .github/workflows/ci.yml is rejected (even if read)
+    res_wf, gh_wf, _ = run_with(
+        [{"path": ".github/workflows/ci.yml", "old": "run: pytest", "new": "run: pytest -q"}],
+        read_path=".github/workflows/ci.yml",
+        read_content="run: pytest\n",
     )
-    res2, gh2 = run_with(unread_diff, read_path="config.py")
-    assert res2["status"] == "BLOCKED"
-    assert res2["decision"] == "BLOCK"
-    assert "patch targets unread file" in res2["reason"]
-    assert not gh2.prs
+    assert res_wf["status"] == "BLOCKED"
+    assert "protected path" in res_wf["reason"]
+    assert not gh_wf.prs
+
+    # 5. Edit adding pytest.mark.skipif is rejected
+    res_skip, gh_skip, _ = run_with(
+        [{"path": "tests/test_app.py", "old": "def test_x():", "new": "@pytest.mark.skipif(True, reason='x')\ndef test_x():"}],
+        read_path="tests/test_app.py",
+        read_content="def test_x():\n    assert False\n",
+    )
+    assert res_skip["status"] == "BLOCKED"
+    assert SUPPRESSION_REASON in res_skip["reason"]
+    assert not gh_skip.prs
+
+    # 6. Empty edits gives ESCALATED with "no patch proposed", not logged as BLOCKED
+    res_empty, gh_empty, audit_empty = run_with([])
+    assert res_empty["status"] == "ESCALATED"
+    assert res_empty["reason"] == "no patch proposed"
+    assert not gh_empty.prs
+    assert audit_empty[-1][2] == "ESCALATED"
+    assert audit_empty[-1][3] == "no patch proposed"

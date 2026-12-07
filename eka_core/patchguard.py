@@ -1,7 +1,9 @@
 """Output guardrail: the LLM proposes a diff, deterministic code decides if it may even be shown to a human."""
 from __future__ import annotations
 
+import difflib
 import re
+from typing import Any
 
 DENY_PATHS = (".github/workflows/", ".git/", ".env", "secrets", "id_rsa")
 BAD_ADDED = [
@@ -31,6 +33,47 @@ _REMOVED_JS_TEST_RE = re.compile(r"""^-\s*(?:it|test)\s*\(\s*(['"`][^'"`]+['"`])
 _ADDED_JS_TEST_RE = re.compile(r"""^\+\s*(?:it|test)\s*\(\s*(['"`][^'"`]+['"`])""")
 _TEST_PATH_RE = re.compile(r"(?:^|/)(?:tests?|__tests__)/|(?:^|/)(?:test_[^/]+|[^/]+_test\.[^/]+|[^/]+\.(?:test|spec)\.[^/]+)$")
 _HUNK_RANGE_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:\s.*)?$")
+
+
+class PatchBuildError(ValueError):
+    """Raised when structured edits cannot be converted cleanly into a unified diff."""
+
+
+def edits_to_diff(edits: list[dict[str, Any]], real_files: dict[str, str]) -> str:
+    """Convert structured {path, old, new} edits into a unified diff against real_files."""
+    if not edits:
+        return ""
+    normalized_files = {_norm_diff_path(k): v for k, v in real_files.items()}
+    working = dict(normalized_files)
+    touched: list[str] = []
+
+    for edit in edits:
+        raw_path = edit["path"] if isinstance(edit, dict) else edit.path
+        old = edit["old"] if isinstance(edit, dict) else edit.old
+        new = edit["new"] if isinstance(edit, dict) else edit.new
+        path = _norm_diff_path(str(raw_path))
+        if not path or path not in working or not old or working[path].count(old) != 1:
+            raise PatchBuildError("edit target not found uniquely in real file")
+        working[path] = working[path].replace(old, new, 1)
+        if path not in touched:
+            touched.append(path)
+
+    diff_blocks: list[str] = []
+    for path in touched:
+        before_lines = normalized_files[path].splitlines()
+        after_lines = working[path].splitlines()
+        block = list(
+            difflib.unified_diff(
+                before_lines,
+                after_lines,
+                fromfile=f"a/{path}",
+                tofile=f"b/{path}",
+                lineterm="",
+            )
+        )
+        if block:
+            diff_blocks.append("\n".join(block))
+    return ("\n".join(diff_blocks) + "\n") if diff_blocks else ""
 
 
 def _norm_diff_path(raw: str) -> str:

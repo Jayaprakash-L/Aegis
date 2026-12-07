@@ -30,9 +30,12 @@ def test_run_smoke_records_and_evaluates_guards(monkeypatch, tmp_path):
     rb_file = tmp_path / "jvm.md"
     rb_file.write_text("# Heap\nRaise -Xmx to at least 2048m.\n", encoding="utf-8")
 
+    pom_file = tmp_path / "pom.xml"
+    pom_file.write_text("<jvm>-Xmx512m</jvm>\n", encoding="utf-8")
+
     payload = {
         "root_cause": "heap too small",
-        "diff": "--- a/pom.xml\n+++ b/pom.xml\n@@\n-<jvm>-Xmx512m</jvm>\n+<jvm>-Xmx2048m</jvm>\n",
+        "edits": [{"path": "pom.xml", "old": "<jvm>-Xmx512m</jvm>", "new": "<jvm>-Xmx2048m</jvm>"}],
         "citations": [{"chunk_id": "runbook:jvm.md#1", "quote": "Raise -Xmx to at least 2048m."}],
         "log_evidence": [{"quote": "java.lang.OutOfMemoryError: Java heap space"}],
     }
@@ -47,10 +50,12 @@ def test_run_smoke_records_and_evaluates_guards(monkeypatch, tmp_path):
         cassettes_dir=tmp_path / "cassettes",
         http_client=httpx.Client(transport=httpx.MockTransport(handler)),
     )
-    res = run_smoke(log_file, rb_file, llm=llm)
+    res = run_smoke(log_file, rb_file, llm=llm, file_mappings=[f"pom.xml={pom_file}"])
     assert len(calls) == 1
     assert res["grounding"].ok is True
     assert len(res["grounding"].verified) == 2
     assert res["grounding"].failed == []
     assert res["patch"] == {"ok": True, "reasons": [], "files": ["pom.xml"]}
+    assert res["verify_patch_applies"] == {"ok": True, "reasons": []}
+    assert res["unread_file_rule"] == {"ok": True, "unread_files": [], "reason": ""}
     assert len(list((tmp_path / "cassettes").glob("*.json"))) == 1

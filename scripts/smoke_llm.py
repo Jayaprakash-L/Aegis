@@ -15,7 +15,7 @@ if str(_ROOT) not in sys.path:
 
 from eka_core.grounding import verify_grounding
 from eka_core.llm import GroqLLM
-from eka_core.patchguard import validate_patch, verify_patch_applies
+from eka_core.patchguard import PatchBuildError, edits_to_diff, validate_patch, verify_patch_applies
 
 _HEADING_RE = re.compile(r"(?m)^(?=#{1,6}\s+)")
 
@@ -72,17 +72,38 @@ def run_smoke(
     client = llm or GroqLLM(mode="record")
     diagnosis = client.diagnose(log_text, chunks, notes=[])
     real_files = parse_file_mappings(file_mappings or [])
-    diff = diagnosis.get("diff", "")
+    edits = diagnosis.get("edits", [])
     grounding = verify_grounding(diagnosis, chunks, log_text)
-    patch_ok, patch_reasons, patch_files = validate_patch(diff)
-    applies_ok, applies_reasons = verify_patch_applies(diff, real_files)
-    unread_files = [f for f in patch_files if f not in real_files]
+
+    edit_paths = [
+        re.sub(r"^(?:a/|b/|\./)", "", str(e.get("path", "")).strip()).lstrip("/")
+        for e in edits
+    ]
+    unread_files = [p for p in edit_paths if p not in real_files]
     unread_blocked = bool(unread_files)
+
+    diff = ""
+    if not edits:
+        patch = {"ok": False, "reasons": ["no patch proposed"], "files": [], "status": "ESCALATED"}
+        applies_res = {"ok": False, "reasons": ["no patch proposed"]}
+    else:
+        try:
+            diff = edits_to_diff(edits, real_files)
+        except PatchBuildError as exc:
+            patch = {"ok": False, "reasons": [str(exc)], "files": edit_paths}
+            applies_res = {"ok": False, "reasons": [str(exc)]}
+        else:
+            patch_ok, patch_reasons, patch_files = validate_patch(diff)
+            applies_ok, applies_reasons = verify_patch_applies(diff, real_files)
+            patch = {"ok": patch_ok, "reasons": patch_reasons, "files": patch_files}
+            applies_res = {"ok": applies_ok, "reasons": applies_reasons}
+
     return {
         "diagnosis": diagnosis,
+        "diff": diff,
         "grounding": grounding,
-        "patch": {"ok": patch_ok, "reasons": patch_reasons, "files": patch_files},
-        "verify_patch_applies": {"ok": applies_ok, "reasons": applies_reasons},
+        "patch": patch,
+        "verify_patch_applies": applies_res,
         "unread_file_rule": {
             "ok": not unread_blocked,
             "unread_files": unread_files,
