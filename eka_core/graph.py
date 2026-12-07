@@ -7,7 +7,13 @@ import re
 from langgraph.graph import StateGraph, START, END
 from langgraph.types import interrupt
 from .grounding import verify_grounding
-from .llm import LLMBudgetError, LLMError, consume_llm_budget
+from .llm import (
+    CassetteNotFoundError,
+    LLMBudgetError,
+    LLMCallError,
+    LLMError,
+    consume_llm_budget,
+)
 from .patchguard import PatchBuildError, edits_to_diff, validate_patch, verify_patch_applies
 from .state import RunState
 
@@ -38,6 +44,13 @@ def _call_llm(d, fn, *args):
         consume_llm_budget(d)
     return result
 
+def _llm_error_update(node, exc, trace=None):
+    reason = str(exc) or "llm error"
+    t = list(trace or [])
+    if isinstance(exc, (LLMCallError, CassetteNotFoundError)):
+        return {"status": "LLM_UNAVAILABLE", "reason": reason, "trace": t + [_t(node, "fail", reason)]}
+    return {"status": "BLOCKED", "decision": "BLOCK", "reason": reason, "trace": t + [_t(node, "block", reason)]}
+
 def investigate(s, config):
     """ReAct loop, bounded. Allow-list of READ tools; anything else is refused and traced."""
     d, notes, trace = D(config), [], []
@@ -45,9 +58,7 @@ def investigate(s, config):
         try:
             act = _call_llm(d, d.llm.investigate_step, s["log"], s["chunks"], notes)
         except LLMError as exc:
-            reason = str(exc) or "llm error"
-            return {"notes": notes, "status": "BLOCKED", "decision": "BLOCK", "reason": reason,
-                    "trace": trace + [_t("investigate", "block", reason)]}
+            return {"notes": notes, **_llm_error_update("investigate", exc, trace)}
         if "final" in act:
             notes.append({"final": act["final"]}); break
         name, args = act["tool"], act.get("args", {})
@@ -59,21 +70,19 @@ def investigate(s, config):
     return {"notes": notes, "trace": trace or [_t("investigate", "ok", "no tool needed")]}
 
 def route_after_investigate(s):
-    return "finalize" if s.get("status") == "BLOCKED" else "diagnose"
+    return "finalize" if s.get("status") in {"BLOCKED", "LLM_UNAVAILABLE"} else "diagnose"
 
 def diagnose(s, config):
     d = D(config)
     try:
         dx = _call_llm(d, d.llm.diagnose, s["log"], s["chunks"], s.get("notes", []), s.get("feedback", ""))
     except LLMError as exc:
-        reason = str(exc) or "llm error"
-        return {"status": "BLOCKED", "decision": "BLOCK", "reason": reason,
-                "trace": [_t("diagnose", "block", reason)]}
+        return _llm_error_update("diagnose", exc)
     n = s.get("diag_attempts", 0) + 1
     return {"diagnosis": dx, "diag_attempts": n, "feedback": "", "trace": [_t("diagnose", "ok", dx.get("root_cause", "")[:160], attempt=n)]}
 
 def route_after_diagnose(s):
-    return "finalize" if s.get("status") == "BLOCKED" else "verify"
+    return "finalize" if s.get("status") in {"BLOCKED", "LLM_UNAVAILABLE"} else "verify"
 
 def _read_files_from_notes(notes):
     files = {}

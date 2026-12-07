@@ -5,6 +5,7 @@ import asyncio
 import hashlib
 import hmac
 import json
+import logging
 import os
 import sqlite3
 import threading
@@ -25,7 +26,7 @@ from eka_core.audit import append_audit, get_audit_entries, get_audit_head, veri
 from eka_core.github import verify_github_signature
 from eka_core.graph import build_graph
 from eka_core.ingest import GitHubActionsAdapter, RawFailure, SourceAdapter
-from eka_core.llm import GroqLLM
+from eka_core.llm import GroqLLM, resolve_llm_mode
 from eka_core.retrieval import HybridRetriever
 from eka_core.store import (
     SqliteSaver,
@@ -42,10 +43,12 @@ from eka_core.store import (
     update_run_record,
 )
 from eka_core.tools import GitHubReadTools, sanitize_tool_output
-from eka_core.triage import fingerprint, is_candidate, redact_secrets, triage_for_diagnosis
+from eka_core.triage import compact_log, fingerprint, is_candidate, redact_secrets, triage_for_diagnosis
 
+logger = logging.getLogger(__name__)
 _DEFAULT_PURGE_INTERVAL_SECONDS = 3600.0
 _DEFAULT_POLL_INTERVAL_SECONDS = 45.0
+_DEFAULT_RUNBOOK_DIR = "./runbooks"
 
 
 class RunCreateRequest(BaseModel):
@@ -115,10 +118,11 @@ def _default_deps_factory(
     raw: RawFailure,
     conn: sqlite3.Connection,
     *,
+    retriever: HybridRetriever | None = None,
     runbooks_dir: str | Path | None = None,
     llm_calls: int = 0,
 ) -> Any:
-    retriever = HybridRetriever(runbooks_dir=runbooks_dir)
+    active_retriever = retriever or HybridRetriever(runbooks_dir=runbooks_dir)
     gh_tools = GitHubReadTools()
 
     class _NoOpPRGitHub:
@@ -126,9 +130,9 @@ def _default_deps_factory(
             return {"url": "", "branch": f"aegis/run-{run_id}-{attempt}", "dry_run": True}
 
     deps = SimpleNamespace(
-        sanitize=lambda s: sanitize_tool_output(s, max_len=20000),
+        sanitize=lambda s: sanitize_tool_output(s, max_len=max(len(str(s)), 4000)),
         detect_injection=lambda _s: [],
-        retrieve=retriever.as_retriever(top_k=5),
+        retrieve=active_retriever.as_retriever(top_k=5),
         tools=gh_tools.as_dict(default_repo=raw.repo, default_ref=raw.commit_sha or None),
         max_steps=2,
         llm_calls=llm_calls,
@@ -151,6 +155,7 @@ def _parse_poll_repos(raw: str | None = None) -> list[str]:
 def create_app(
     *,
     db_path: str | None = None,
+    runbooks_dir: str | Path | None = None,
     fetch_failure: Callable[[str, str, str], RawFailure] | None = None,
     fetch_real_files: Callable[[str, str, list[str]], dict[str, str]] | None = None,
     deps_factory: Callable[[RawFailure, sqlite3.Connection], Any] | None = None,
@@ -166,6 +171,11 @@ def create_app(
 
     cors_origins = _parse_cors_origins()
     resolved_db = db_path if db_path is not None else os.environ.get("AEGIS_DB_PATH", "aegis.db")
+    resolved_runbook_dir = (
+        Path(runbooks_dir)
+        if runbooks_dir is not None
+        else Path(os.environ.get("AEGIS_RUNBOOK_DIR", _DEFAULT_RUNBOOK_DIR))
+    )
     resolved_poll_repos = poll_repos if poll_repos is not None else _parse_poll_repos()
     resolved_poll_interval = (
         poll_interval_seconds
@@ -196,8 +206,25 @@ def create_app(
         conn.commit()
         purge_expired_normal_logs(conn)
 
+        retriever = HybridRetriever(runbooks_dir=resolved_runbook_dir)
+        chunk_count = len(retriever.chunks)
+        logger.info(
+            "Ingested %d runbook chunks using backend=%s from %s",
+            chunk_count,
+            retriever.backend,
+            resolved_runbook_dir,
+        )
+        if chunk_count == 0:
+            logger.warning(
+                "No runbook chunks ingested from %s (chunk_count=0)",
+                resolved_runbook_dir,
+            )
+
         checkpointer = SqliteSaver(conn)
         app.state.conn = conn
+        app.state.retriever = retriever
+        app.state.chunk_count = chunk_count
+        app.state.retrieval_backend = retriever.backend
         app.state.checkpointer = checkpointer
         app.state.graph = build_graph(checkpointer)
         app.state.coords = {}
@@ -240,7 +267,9 @@ def create_app(
 
     failure_fetcher = fetch_failure or _default_fetch_failure
     real_files_fetcher = fetch_real_files or _default_fetch_real_files
-    make_deps = deps_factory or (lambda raw, conn: _default_deps_factory(raw, conn))
+    make_deps = deps_factory or (
+        lambda raw, conn: _default_deps_factory(raw, conn, retriever=app.state.retriever)
+    )
     make_adapter = adapter_factory or (lambda repo: GitHubActionsAdapter(repo))
 
     def _record_audit(
@@ -304,14 +333,24 @@ def create_app(
                     thread_id=thread_id,
                 )
             elif node_name == "diagnose":
-                _record_audit(
-                    conn,
-                    raw.repo,
-                    "agent",
-                    "DIAGNOSE",
-                    f"thread={thread_id} attempt={node_delta.get('diag_attempts', 1)}",
-                    thread_id=thread_id,
-                )
+                if node_delta.get("status") == "LLM_UNAVAILABLE":
+                    _record_audit(
+                        conn,
+                        raw.repo,
+                        "agent",
+                        "LLM_UNAVAILABLE",
+                        f"thread={thread_id} {node_delta.get('reason', '')}".strip(),
+                        thread_id=thread_id,
+                    )
+                else:
+                    _record_audit(
+                        conn,
+                        raw.repo,
+                        "agent",
+                        "DIAGNOSE",
+                        f"thread={thread_id} attempt={node_delta.get('diag_attempts', 1)}",
+                        thread_id=thread_id,
+                    )
             elif node_name == "verify":
                 if node_delta.get("status") == "ESCALATED":
                     _record_audit(
@@ -568,11 +607,12 @@ def create_app(
             f"thread={thread_id} run={raw.failure_id} fp={fp[:12]}",
             thread_id=thread_id,
         )
+        compacted_log = compact_log(clean_log)
         raw_clean = RawFailure(
             source=raw.source,
             project=raw.project,
             failure_id=raw.failure_id,
-            log=clean_log,
+            log=compacted_log,
             repo=raw.repo,
             commit_sha=raw.commit_sha,
             step=raw.step,
@@ -582,7 +622,7 @@ def create_app(
         coord = _get_coord(thread_id)
         with coord.lock:
             coord.running = True
-        graph_input = {"run_id": raw.failure_id, "tenant": raw.repo, "raw_log": clean_log}
+        graph_input = {"run_id": raw.failure_id, "tenant": raw.repo, "raw_log": compacted_log}
         if loop is not None:
             loop.call_soon_threadsafe(_spawn_graph_task, thread_id, graph_input, raw_clean, fp, 0)
         else:
@@ -853,6 +893,16 @@ def create_app(
             "status": "resumed",
             "thread_id": matched_thread,
             "conclusion": conclusion,
+        }
+
+    @app.get("/health")
+    async def health() -> dict[str, Any]:
+        return {
+            "status": "ok",
+            "retrieval_backend": app.state.retrieval_backend,
+            "chunk_count": app.state.chunk_count,
+            "llm_mode": resolve_llm_mode(),
+            "model_configured": bool(os.environ.get("LLM_MODEL", "").strip()),
         }
 
     @app.get("/metrics")

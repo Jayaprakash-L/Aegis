@@ -418,13 +418,15 @@ def has_seen_failure(
     repo: str,
     failure_id: str,
 ) -> bool:
-    """Return True if failure_id was already ingested into runs, failures, or normal_logs."""
+    """Return True if failure_id was already handled (excluding retryable LLM_UNAVAILABLE runs)."""
     with _DB_LOCK:
-        if conn.execute(
-            "SELECT 1 FROM runs WHERE source = ? AND repo = ? AND failure_id = ? LIMIT 1",
+        row = conn.execute(
+            "SELECT status FROM runs WHERE source = ? AND repo = ? AND failure_id = ? "
+            "ORDER BY created_at DESC LIMIT 1",
             (source, repo, failure_id),
-        ).fetchone():
-            return True
+        ).fetchone()
+        if row is not None:
+            return row["status"] != "LLM_UNAVAILABLE"
         if conn.execute(
             "SELECT 1 FROM failures WHERE source = ? AND repo = ? AND failure_id = ? LIMIT 1",
             (source, repo, failure_id),
@@ -475,6 +477,7 @@ def get_metrics(conn: sqlite3.Connection) -> dict[str, Any]:
 
     return {
         "runs_by_status": runs_by_status,
+        "llm_unavailable_runs": runs_by_status.get("LLM_UNAVAILABLE", 0),
         "cache_hits": int(cache_hits_row["hits"]) if cache_hits_row else 0,
         "llm_calls_used": int(llm_row["used"]) if llm_row else 0,
         "llm_calls_saved": int(llm_row["saved"]) if llm_row else 0,

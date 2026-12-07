@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import sqlite3
 from dataclasses import replace
@@ -48,6 +49,54 @@ def redact_secrets(text: str) -> str:
     for pattern, replacement in _EXTRA_SECRET_PATTERNS:
         out = pattern.sub(replacement, out)
     return out
+
+
+def compact_log(log: str, max_chars: int | None = None) -> str:
+    """Keep first 20 lines, +-5 lines around error lines, and last 40 lines within max_chars."""
+    limit = (
+        int(os.environ.get("LLM_MAX_INPUT_CHARS", "6000"))
+        if max_chars is None
+        else int(max_chars)
+    )
+    lines = (log or "").splitlines()
+    n = len(lines)
+    if n == 0 or limit <= 0:
+        return ""
+
+    keep: set[int] = set(range(0, min(20, n)))
+    keep.update(range(max(0, n - 40), n))
+    for i, line in enumerate(lines):
+        if _ERROR_LINE_RE.search(line):
+            keep.update(range(max(0, i - 5), min(n, i + 6)))
+
+    def _render(indices: list[int]) -> str:
+        out: list[str] = []
+        prev = -1
+        for idx in indices:
+            if idx - prev > 1:
+                omitted = idx - prev - 1
+                out.append(f"[... omitted {omitted} lines ...]")
+            out.append(lines[idx])
+            prev = idx
+        if n - 1 - prev > 0:
+            out.append(f"[... omitted {n - 1 - prev} lines ...]")
+        return "\n".join(out)
+
+    sorted_keep = sorted(keep)
+    result = _render(sorted_keep)
+    if len(result) <= limit:
+        return result
+
+    # If still over max_chars, retain error windows and tail first, then head, within limit.
+    priority: set[int] = set(range(max(0, n - 40), n))
+    for i, line in enumerate(lines):
+        if _ERROR_LINE_RE.search(line):
+            priority.update(range(max(0, i - 5), min(n, i + 6)))
+    trimmed_indices = sorted(priority)
+    result = _render(trimmed_indices)
+    if len(result) <= limit:
+        return result
+    return result[-limit:]
 
 
 def is_candidate(raw: RawFailure) -> bool:

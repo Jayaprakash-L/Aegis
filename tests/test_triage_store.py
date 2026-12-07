@@ -15,6 +15,7 @@ from eka_core.store import (
     save_normal_log,
 )
 from eka_core.triage import (
+    compact_log,
     fingerprint,
     is_candidate,
     redact_secrets,
@@ -290,3 +291,24 @@ def test_github_actions_adapter_rejects_oversized_zip_over_20mb(monkeypatch):
     )
     with pytest.raises(ValueError, match="20 MB"):
         adapter.fetch_failures()
+
+
+def test_compact_log_keeps_head_error_windows_and_tail_deterministically():
+    lines = [f"info line {i}" for i in range(120)]
+    lines[50] = "ERROR: critical failure at worker 7"
+    full_log = "\n".join(lines)
+
+    compacted1 = compact_log(full_log)
+    compacted2 = compact_log(full_log)
+    assert compacted1 == compacted2
+    assert "info line 0" in compacted1
+    assert "info line 19" in compacted1
+    assert "info line 45" in compacted1
+    assert "ERROR: critical failure at worker 7" in compacted1
+    assert "info line 55" in compacted1
+    assert "info line 80" in compacted1
+    assert "info line 119" in compacted1
+    assert "[... omitted 25 lines ...]" in compacted1
+    assert "[... omitted 24 lines ...]" in compacted1
+    assert "info line 30" not in compacted1
+    assert len(compact_log(full_log, max_chars=400)) <= 400

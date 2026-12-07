@@ -3,17 +3,19 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import logging
 import time
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace as NS
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
 from api.main import create_app
 from eka_core.ingest import RawFailure
 from eka_core.store import init_store, save_incident, save_normal_log
-from eka_core.triage import fingerprint
+from eka_core.triage import compact_log, fingerprint
 
 TOKEN = "test-aegis-api-token-123"
 WEBHOOK_SECRET = "test-webhook-secret-456"
@@ -611,4 +613,174 @@ def test_background_poller_feeds_triage_and_deduplicates_failure_ids(monkeypatch
         metrics = client.get("/metrics", headers=_auth_headers()).json()
         total_runs = sum(metrics["runs_by_status"].values())
         assert total_runs == 1  # poll-1 ignored (normal), poll-2 deduplicated across 2 batches
+
+
+def test_health_and_empty_runbook_dir_warning(monkeypatch, tmp_path, caplog):
+    monkeypatch.setenv("AEGIS_API_TOKEN", TOKEN)
+    monkeypatch.setenv("AEGIS_CORS_ORIGINS", "http://localhost:5173")
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    monkeypatch.delenv("LLM_MODE", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+
+    empty_dir = tmp_path / "empty_runbooks"
+    empty_dir.mkdir()
+    app = create_app(db_path=str(tmp_path / "h1.db"), runbooks_dir=empty_dir)
+    with caplog.at_level(logging.WARNING):
+        with TestClient(app) as client:
+            h = client.get("/health")
+            assert h.status_code == 200
+            data = h.json()
+            assert data == {
+                "status": "ok",
+                "retrieval_backend": "in-memory",
+                "chunk_count": 0,
+                "llm_mode": "replay",
+                "model_configured": False,
+            }
+    assert any(rec.levelno == logging.WARNING and "chunk_count=0" in rec.message for rec in caplog.records)
+
+    rb_dir = tmp_path / "runbooks"
+    rb_dir.mkdir()
+    (rb_dir / "jvm.md").write_text("# Heap\nRaise -Xmx to at least 2048m.\n", encoding="utf-8")
+    monkeypatch.setenv("LLM_MODEL", "llama-3.3-70b-versatile")
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_never_exposed_in_health")
+    app2 = create_app(db_path=str(tmp_path / "h2.db"), runbooks_dir=rb_dir)
+    with TestClient(app2) as client2:
+        h2 = client2.get("/health").json()
+        assert h2["chunk_count"] == 1
+        assert h2["llm_mode"] == "live"
+        assert h2["model_configured"] is True
+        assert "gsk_never_exposed_in_health" not in json.dumps(h2)
+
+
+def test_compacted_log_contract_and_llm_unavailable_allows_retry_and_not_blocked(monkeypatch, tmp_path):
+    monkeypatch.setenv("AEGIS_API_TOKEN", TOKEN)
+    monkeypatch.setenv("AEGIS_CORS_ORIGINS", "http://localhost:5173")
+    monkeypatch.setenv("LLM_MODEL", "primary-m")
+    monkeypatch.setenv("LLM_FALLBACK_MODEL", "fallback-m")
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_test_key")
+
+    long_lines = [f"info line {i}" for i in range(120)]
+    long_lines[50] = "ERROR: java.lang.OutOfMemoryError: Java heap space"
+    full_log = "\n".join(long_lines)
+    expected_compacted = compact_log(full_log)
+
+    seen_llm_logs = []
+    mode_flag = {"fail": True}
+
+    def transport_handler(request: httpx.Request) -> httpx.Response:
+        if mode_flag["fail"]:
+            return httpx.Response(
+                429,
+                headers={"retry-after": "1", "x-ratelimit-remaining-requests": "0"},
+                text="rate limit",
+            )
+        body = json.loads(request.content.decode("utf-8"))
+        user_msg = body["messages"][1]["content"]
+        # Capture the exact log inside <UNTRUSTED_CI_LOG>...</UNTRUSTED_CI_LOG>
+        start = user_msg.index("<UNTRUSTED_CI_LOG>\n") + len("<UNTRUSTED_CI_LOG>\n")
+        end = user_msg.index("\n</UNTRUSTED_CI_LOG>")
+        seen_llm_logs.append(user_msg[start:end])
+        if len(seen_llm_logs) == 1:
+            return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps({"final": "ok"})}}]})
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {
+                                    "root_cause": "heap too small",
+                                    "edits": [],
+                                    "citations": [
+                                        {"chunk_id": "runbook:jvm.md#1", "quote": "raise -Xmx to at least 2048m."}
+                                    ],
+                                    "log_evidence": [
+                                        {"quote": "ERROR: java.lang.OutOfMemoryError: Java heap space"}
+                                    ],
+                                }
+                            )
+                        }
+                    }
+                ]
+            },
+        )
+
+    from eka_core.llm import GroqLLM
+
+    def fetch_failure(source, repo, failure_id):
+        return RawFailure(
+            source=source,
+            project=repo,
+            failure_id=failure_id,
+            log=full_log,
+            repo=repo,
+            commit_sha="sha1",
+            step="test",
+            status="failure",
+        )
+
+    def deps_factory(raw, conn):
+        d = NS(
+            sanitize=lambda s: s,
+            detect_injection=lambda _s: [],
+            retrieve=lambda _t, _l: [CHUNK],
+            tools={"read_file": lambda path: "<jvm>-Xmx512m</jvm>"},
+            max_steps=2,
+            llm_calls=0,
+            max_llm_calls=6,
+            t_match=0.85,
+            t_partial=0.5,
+            allowed_prefixes=None,
+            github=NS(create_pr=lambda *a, **k: {"url": "", "branch": "b"}),
+            audit=lambda *_a: None,
+        )
+        d.llm = GroqLLM(
+            mode="live",
+            budget_deps=d,
+            http_client=httpx.Client(transport=httpx.MockTransport(transport_handler)),
+            sleep_fn=lambda _s: None,
+        )
+        return d
+
+    db_path = str(tmp_path / "unavail.db")
+    app = create_app(
+        db_path=db_path,
+        fetch_failure=fetch_failure,
+        deps_factory=deps_factory,
+    )
+    with TestClient(app) as client:
+        # 1. Both primary and fallback 429 -> LLM_UNAVAILABLE, not BLOCKED, no incident created
+        r1 = client.post(
+            "/runs",
+            json={"source": "github_actions", "repo": "acme/service", "failure_id": "f-429"},
+            headers=_auth_headers(),
+        )
+        tid1 = r1.json()["thread_id"]
+        ev1 = _parse_sse(client.get(f"/runs/{tid1}/events", headers=_auth_headers()).text)
+        assert ev1[-1] == ("done", {"status": "LLM_UNAVAILABLE"})
+
+        m1 = client.get("/metrics", headers=_auth_headers()).json()
+        assert m1["llm_unavailable_runs"] == 1
+        assert m1["runs_by_status"].get("BLOCKED", 0) == 0
+        assert m1["runs_by_status"].get("LLM_UNAVAILABLE") == 1
+
+        conn = init_store(db_path)
+        assert conn.execute("SELECT COUNT(*) FROM incidents").fetchone()[0] == 0
+        stored_full = conn.execute("SELECT redacted_log FROM failures WHERE failure_id = 'f-429'").fetchone()[0]
+        assert stored_full == full_log  # full redacted log preserved in DB
+        conn.close()
+
+        # 2. Provider recovers -> new POST /runs for the SAME failure_id is allowed and uses compacted log
+        mode_flag["fail"] = False
+        r2 = client.post(
+            "/runs",
+            json={"source": "github_actions", "repo": "acme/service", "failure_id": "f-429"},
+            headers=_auth_headers(),
+        )
+        tid2 = r2.json()["thread_id"]
+        ev2 = _parse_sse(client.get(f"/runs/{tid2}/events", headers=_auth_headers()).text)
+        assert ev2[-1] == ("done", {"status": "ESCALATED"})
+        assert seen_llm_logs == [expected_compacted, expected_compacted]
 

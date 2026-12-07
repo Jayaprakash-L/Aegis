@@ -13,10 +13,12 @@ from eka_core.llm import (
     LLMBudgetError,
     LLMCallError,
     LLMParseError,
+    LLMRateLimitError,
     PROMPT_TEMPLATE_VERSION,
     build_diagnose_messages,
     build_investigate_messages,
     compute_prompt_hash,
+    resolve_llm_mode,
 )
 
 TEST_MODEL = "llama-3.3-70b-versatile"
@@ -302,3 +304,141 @@ def test_env_configured_model_fallback_on_429_and_provider_error(monkeypatch):
     )
     with pytest.raises(LLMCallError):
         llm_no_fb.diagnose(LOG, CHUNKS, [])
+
+
+def test_resolve_llm_mode_defaults_to_live_when_groq_key_set(monkeypatch):
+    monkeypatch.delenv("LLM_MODE", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    assert resolve_llm_mode() == "replay"
+
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_test_key")
+    assert resolve_llm_mode() == "live"
+
+    monkeypatch.setenv("LLM_MODE", "replay")
+    assert resolve_llm_mode() == "replay"
+    monkeypatch.setenv("LLM_MODE", "record")
+    assert resolve_llm_mode() == "record"
+
+
+def test_429_retry_after_bounded_wait_then_fallback_and_unavailable_status(monkeypatch):
+    monkeypatch.setenv("LLM_MODEL", "primary-m")
+    monkeypatch.setenv("LLM_FALLBACK_MODEL", "fallback-m")
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_secret_1234567890123456")
+    waits = []
+    seen_models = []
+
+    def handler_429_then_ok(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        seen_models.append(body["model"])
+        if body["model"] == "primary-m":
+            return httpx.Response(
+                429,
+                headers={
+                    "retry-after": "35",
+                    "x-ratelimit-remaining-tokens": "0",
+                },
+                json={"error": {"message": "rate limit hit"}},
+            )
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {
+                                    "root_cause": "ok after wait+fallback",
+                                    "edits": [],
+                                    "citations": [
+                                        {"chunk_id": "oom_01", "quote": "raise -Xmx to at least 2048m"}
+                                    ],
+                                    "log_evidence": [
+                                        {"quote": "java.lang.OutOfMemoryError: Java heap space"}
+                                    ],
+                                }
+                            )
+                        }
+                    }
+                ]
+            },
+        )
+
+    deps = NS(llm_calls=0, max_llm_calls=6)
+    llm = GroqLLM(
+        mode="live",
+        budget_deps=deps,
+        http_client=httpx.Client(transport=httpx.MockTransport(handler_429_then_ok)),
+        sleep_fn=lambda s: waits.append(s),
+    )
+    dx = llm.diagnose(LOG, CHUNKS, [])
+    assert dx["root_cause"] == "ok after wait+fallback"
+    assert waits == [20.0]  # retry-after=35 capped at 20s
+    assert seen_models == ["primary-m", "fallback-m"]
+    assert deps.llm_calls == 2
+
+    # Both primary and fallback failing 429 captures redacted headers/body and yields LLM_UNAVAILABLE in graph
+    waits2 = []
+
+    def handler_both_429(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            429,
+            headers={
+                "retry-after": "3",
+                "x-ratelimit-remaining-requests": "0",
+            },
+            text="Rate limit with Bearer secret_token_1234567890123456",
+        )
+
+    deps2 = NS(
+        sanitize=lambda s: s,
+        detect_injection=lambda _s: [],
+        retrieve=lambda _t, _l: list(CHUNKS),
+        tools={"read_file": lambda path: "<jvm>-Xmx512m</jvm>"},
+        max_steps=2,
+        llm_calls=0,
+        max_llm_calls=6,
+        t_match=0.85,
+        t_partial=0.5,
+        allowed_prefixes=None,
+        github=NS(create_pr=lambda *a, **k: {"url": "", "branch": "b"}),
+        audit=lambda *_a: None,
+    )
+    deps2.llm = GroqLLM(
+        mode="live",
+        budget_deps=deps2,
+        http_client=httpx.Client(transport=httpx.MockTransport(handler_both_429)),
+        sleep_fn=lambda s: waits2.append(s),
+    )
+    g = build_graph(MemorySaver())
+    res = g.invoke(
+        {"run_id": "429-both", "tenant": "acme", "raw_log": LOG},
+        {"configurable": {"thread_id": "429-both", "deps": deps2}},
+    )
+    assert res["status"] == "LLM_UNAVAILABLE"
+    assert waits2 == [3.0]
+    assert "retry-after=3" in res["reason"]
+    assert "x-ratelimit-remaining-requests=0" in res["reason"]
+    assert "secret_token_1234567890123456" not in res["reason"]
+
+
+def test_groq_limits_script_prints_headers_and_never_leaks_key(monkeypatch):
+    from scripts.groq_limits import check_groq_limits
+
+    secret_key = "gsk_super_secret_key_never_print_1234"
+    monkeypatch.setenv("LLM_MODEL", "primary-m")
+    monkeypatch.setenv("GROQ_API_KEY", secret_key)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        assert body["max_tokens"] == 1
+        assert body["model"] == "primary-m"
+        return httpx.Response(
+            429,
+            headers={"retry-after": "5", "x-ratelimit-remaining-tokens": "0"},
+            text=f"Too many requests Bearer {secret_key}",
+        )
+
+    res = check_groq_limits(http_client=httpx.Client(transport=httpx.MockTransport(handler)))
+    assert res["status"] == 429
+    assert res["headers"] == {"retry-after": "5", "x-ratelimit-remaining-tokens": "0"}
+    assert secret_key not in res["error_body"]

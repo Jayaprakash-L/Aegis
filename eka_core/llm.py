@@ -4,16 +4,20 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import time
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Callable, Sequence
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from .tools import _SECRET_PATTERNS
 
 PROMPT_TEMPLATE_VERSION = "v4"
 DEFAULT_CASSETTES_DIR = Path("evals/cassettes")
 DEFAULT_GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 DEFAULT_TIMEOUT = httpx.Timeout(connect=15.0, read=45.0, write=15.0, pool=15.0)
+MAX_RETRY_AFTER_SECONDS = 20.0
 DEFAULT_ALLOWED_TOOLS = (
     "read_file",
     "list_files",
@@ -40,6 +44,46 @@ class CassetteNotFoundError(LLMError):
 
 class LLMCallError(LLMError):
     """Raised on HTTP transport, timeout, or API error."""
+
+
+class LLMRateLimitError(LLMCallError):
+    """Raised on HTTP 429 with redacted rate-limit metadata and retry-after seconds."""
+
+    def __init__(self, message: str, retry_after: float | None = None) -> None:
+        super().__init__(message)
+        self.retry_after = retry_after
+
+
+def resolve_llm_mode(mode: str | None = None) -> str:
+    """Resolve LLM mode: live when GROQ_API_KEY is set unless LLM_MODE overrides."""
+    if mode is not None:
+        resolved = mode.strip().lower()
+    else:
+        env_mode = os.environ.get("LLM_MODE", "").strip().lower()
+        if env_mode:
+            resolved = env_mode
+        else:
+            resolved = "live" if os.environ.get("GROQ_API_KEY", "").strip() else "replay"
+    if resolved not in {"live", "record", "replay"}:
+        raise ValueError(f"Unsupported LLM_MODE: {resolved!r}")
+    return resolved
+
+
+def _redact_error_text(text: str) -> str:
+    out = str(text or "")
+    for pattern, replacement in _SECRET_PATTERNS:
+        out = pattern.sub(replacement, out)
+    return out
+
+
+def _parse_retry_after(value: str | None) -> float | None:
+    if not value:
+        return None
+    try:
+        parsed = float(value.strip())
+    except ValueError:
+        return None
+    return max(0.0, parsed)
 
 
 class Citation(BaseModel):
@@ -218,13 +262,12 @@ class GroqLLM:
         allowed_tools: Sequence[str] = DEFAULT_ALLOWED_TOOLS,
         http_client: httpx.Client | None = None,
         fallback_model: str | None = None,
+        sleep_fn: Callable[[float], None] = time.sleep,
     ) -> None:
         resolved_model = model if model is not None else os.environ.get("LLM_MODEL", "")
         if not resolved_model:
             raise ValueError("LLM_MODEL environment variable is required")
-        resolved_mode = (mode if mode is not None else os.environ.get("LLM_MODE", "replay")).lower()
-        if resolved_mode not in {"live", "record", "replay"}:
-            raise ValueError(f"Unsupported LLM_MODE: {resolved_mode!r}")
+        resolved_mode = resolve_llm_mode(mode)
 
         resolved_fallback = (
             fallback_model if fallback_model is not None else os.environ.get("LLM_FALLBACK_MODEL", "")
@@ -240,6 +283,7 @@ class GroqLLM:
         self.budget_deps = budget_deps
         self.allowed_tools = tuple(allowed_tools)
         self.http_client = http_client
+        self._sleep = sleep_fn
         self._cache: dict[str, str] = {}
 
     def _consume_budget(self) -> None:
@@ -268,11 +312,23 @@ class GroqLLM:
             else:
                 with httpx.Client(timeout=self.timeout) as client:
                     resp = client.post(url, headers=headers, json=payload)
+            if resp.status_code == 429:
+                rate_headers = {
+                    k.lower(): _redact_error_text(v)
+                    for k, v in resp.headers.items()
+                    if k.lower() == "retry-after" or k.lower().startswith("x-ratelimit-")
+                }
+                header_str = ", ".join(f"{k}={rate_headers[k]}" for k in sorted(rate_headers))
+                body_str = _redact_error_text(resp.text[:500])
+                detail = f"429 rate limited ({header_str}) body={body_str}"
+                raise LLMRateLimitError(detail, retry_after=_parse_retry_after(resp.headers.get("retry-after")))
             resp.raise_for_status()
             body = resp.json()
             return body["choices"][0]["message"]["content"]
+        except LLMRateLimitError:
+            raise
         except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as exc:
-            raise LLMCallError(f"LLM API call failed: {exc}") from exc
+            raise LLMCallError(f"LLM API call failed: {_redact_error_text(str(exc))}") from exc
 
     def _complete(self, messages: list[dict[str, str]]) -> str:
         self._consume_budget()
@@ -293,6 +349,13 @@ class GroqLLM:
 
         try:
             content = self._call_groq_api(messages, model_name=self.model)
+        except LLMRateLimitError as exc:
+            if exc.retry_after is not None and exc.retry_after > 0:
+                self._sleep(min(exc.retry_after, MAX_RETRY_AFTER_SECONDS))
+            if not self.fallback_model or self.fallback_model == self.model:
+                raise
+            self._consume_budget()
+            content = self._call_groq_api(messages, model_name=self.fallback_model)
         except LLMCallError:
             if not self.fallback_model or self.fallback_model == self.model:
                 raise
