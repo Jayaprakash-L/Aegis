@@ -13,3 +13,5 @@ samples/
 samples/
 
 samples/
+
+*.db
