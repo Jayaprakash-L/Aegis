@@ -1,12 +1,25 @@
-"""SQLite persistence for normal logs (TTL), triaged failures, and verified incidents."""
+"""SQLite persistence for normal logs (TTL), failures, incidents, runs, metrics, and LangGraph checkpoints."""
 from __future__ import annotations
 
 import json
 import sqlite3
+import threading
+from collections import defaultdict
+from collections.abc import Sequence
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
+from langchain_core.runnables import RunnableConfig
+from langgraph.checkpoint.base import (
+    ChannelVersions,
+    Checkpoint,
+    CheckpointMetadata,
+    get_checkpoint_metadata,
+)
+from langgraph.checkpoint.memory import InMemorySaver
+
 DEFAULT_NORMAL_LOG_TTL_HOURS = 24
+_DB_LOCK = threading.RLock()
 
 
 def _utc_now(now: datetime | None = None) -> datetime:
@@ -21,51 +34,117 @@ def _fmt_iso(dt: datetime) -> str:
 
 
 def init_store(db_path: str = ":memory:") -> sqlite3.Connection:
-    """Open SQLite connection and initialize normal_logs, failures, and incidents tables."""
-    conn = sqlite3.connect(db_path)
-    conn.row_factory = sqlite3.Row
-    conn.executescript(
-        """
-        CREATE TABLE IF NOT EXISTS normal_logs (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            source TEXT NOT NULL,
-            project TEXT NOT NULL,
-            log_id TEXT NOT NULL,
-            redacted_log TEXT NOT NULL,
-            created_at TEXT NOT NULL,
-            expires_at TEXT NOT NULL
-        );
+    """Open SQLite connection and initialize all persistence and checkpoint tables."""
+    with _DB_LOCK:
+        conn = sqlite3.connect(db_path, check_same_thread=False)
+        conn.row_factory = sqlite3.Row
+        conn.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS normal_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                source TEXT NOT NULL,
+                project TEXT NOT NULL,
+                log_id TEXT NOT NULL,
+                redacted_log TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                expires_at TEXT NOT NULL
+            );
 
-        CREATE TABLE IF NOT EXISTS failures (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            source TEXT NOT NULL,
-            project TEXT NOT NULL,
-            failure_id TEXT NOT NULL,
-            repo TEXT NOT NULL,
-            commit_sha TEXT NOT NULL,
-            step TEXT NOT NULL,
-            fingerprint TEXT NOT NULL,
-            redacted_log TEXT NOT NULL,
-            route TEXT NOT NULL,
-            reason TEXT NOT NULL,
-            created_at TEXT NOT NULL
-        );
+            CREATE TABLE IF NOT EXISTS failures (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                source TEXT NOT NULL,
+                project TEXT NOT NULL,
+                failure_id TEXT NOT NULL,
+                repo TEXT NOT NULL,
+                commit_sha TEXT NOT NULL,
+                step TEXT NOT NULL,
+                fingerprint TEXT NOT NULL,
+                redacted_log TEXT NOT NULL,
+                route TEXT NOT NULL,
+                reason TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            );
 
-        CREATE TABLE IF NOT EXISTS incidents (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            fingerprint TEXT NOT NULL UNIQUE,
-            source TEXT NOT NULL,
-            project TEXT NOT NULL,
-            step TEXT NOT NULL,
-            diagnosis_json TEXT NOT NULL,
-            edits_json TEXT NOT NULL,
-            verified_at TEXT NOT NULL,
-            hit_count INTEGER NOT NULL DEFAULT 0
-        );
-        """
-    )
-    conn.commit()
-    return conn
+            CREATE TABLE IF NOT EXISTS incidents (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                fingerprint TEXT NOT NULL UNIQUE,
+                source TEXT NOT NULL,
+                project TEXT NOT NULL,
+                step TEXT NOT NULL,
+                diagnosis_json TEXT NOT NULL,
+                edits_json TEXT NOT NULL,
+                verified_at TEXT NOT NULL,
+                hit_count INTEGER NOT NULL DEFAULT 0,
+                llm_calls INTEGER NOT NULL DEFAULT 3
+            );
+
+            CREATE TABLE IF NOT EXISTS runs (
+                thread_id TEXT PRIMARY KEY,
+                source TEXT NOT NULL,
+                repo TEXT NOT NULL,
+                failure_id TEXT NOT NULL,
+                fingerprint TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL,
+                llm_calls INTEGER NOT NULL DEFAULT 0,
+                saved_llm_calls INTEGER NOT NULL DEFAULT 0,
+                diagnosis_json TEXT NOT NULL DEFAULT '{}',
+                pr_branch TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS store_stats (
+                key TEXT PRIMARY KEY,
+                value INTEGER NOT NULL DEFAULT 0
+            );
+
+            CREATE TABLE IF NOT EXISTS lg_checkpoints (
+                thread_id TEXT NOT NULL,
+                checkpoint_ns TEXT NOT NULL,
+                checkpoint_id TEXT NOT NULL,
+                cp_type TEXT NOT NULL,
+                cp_data BLOB NOT NULL,
+                meta_type TEXT NOT NULL,
+                meta_data BLOB NOT NULL,
+                parent_id TEXT,
+                PRIMARY KEY (thread_id, checkpoint_ns, checkpoint_id)
+            );
+
+            CREATE TABLE IF NOT EXISTS lg_writes (
+                thread_id TEXT NOT NULL,
+                checkpoint_ns TEXT NOT NULL,
+                checkpoint_id TEXT NOT NULL,
+                task_id TEXT NOT NULL,
+                write_idx INTEGER NOT NULL,
+                channel TEXT NOT NULL,
+                val_type TEXT NOT NULL,
+                val_data BLOB NOT NULL,
+                task_path TEXT NOT NULL,
+                PRIMARY KEY (thread_id, checkpoint_ns, checkpoint_id, task_id, write_idx)
+            );
+
+            CREATE TABLE IF NOT EXISTS lg_blobs (
+                thread_id TEXT NOT NULL,
+                checkpoint_ns TEXT NOT NULL,
+                channel TEXT NOT NULL,
+                version_json TEXT NOT NULL,
+                val_type TEXT NOT NULL,
+                val_data BLOB NOT NULL,
+                PRIMARY KEY (thread_id, checkpoint_ns, channel, version_json)
+            );
+            """
+        )
+        conn.execute(
+            "INSERT OR IGNORE INTO store_stats (key, value) VALUES ('normal_logs_purged', 0)"
+        )
+        conn.commit()
+        return conn
+
+
+def close_store(conn: sqlite3.Connection) -> None:
+    """Close SQLite connection safely under the store lock."""
+    with _DB_LOCK:
+        conn.close()
 
 
 def save_normal_log(
@@ -81,15 +160,16 @@ def save_normal_log(
     """Store a redacted normal log with a TTL expiry timestamp."""
     ts = _utc_now(now)
     expires = ts + timedelta(hours=ttl_hours)
-    cur = conn.execute(
-        """
-        INSERT INTO normal_logs (source, project, log_id, redacted_log, created_at, expires_at)
-        VALUES (?, ?, ?, ?, ?, ?)
-        """,
-        (source, project, log_id, redacted_log, _fmt_iso(ts), _fmt_iso(expires)),
-    )
-    conn.commit()
-    return int(cur.lastrowid)
+    with _DB_LOCK:
+        cur = conn.execute(
+            """
+            INSERT INTO normal_logs (source, project, log_id, redacted_log, created_at, expires_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (source, project, log_id, redacted_log, _fmt_iso(ts), _fmt_iso(expires)),
+        )
+        conn.commit()
+        return int(cur.lastrowid)
 
 
 def purge_expired_normal_logs(
@@ -97,11 +177,18 @@ def purge_expired_normal_logs(
     *,
     now: datetime | None = None,
 ) -> int:
-    """Delete expired rows from normal_logs only; incidents are never deleted."""
+    """Delete expired rows from normal_logs only and record purged count; incidents are never deleted."""
     cutoff = _fmt_iso(_utc_now(now))
-    cur = conn.execute("DELETE FROM normal_logs WHERE expires_at <= ?", (cutoff,))
-    conn.commit()
-    return cur.rowcount
+    with _DB_LOCK:
+        cur = conn.execute("DELETE FROM normal_logs WHERE expires_at <= ?", (cutoff,))
+        deleted = int(cur.rowcount or 0)
+        if deleted > 0:
+            conn.execute(
+                "UPDATE store_stats SET value = value + ? WHERE key = 'normal_logs_purged'",
+                (deleted,),
+            )
+        conn.commit()
+        return deleted
 
 
 def save_failure(
@@ -121,30 +208,31 @@ def save_failure(
 ) -> int:
     """Store a triaged failure record."""
     ts = _fmt_iso(_utc_now(now))
-    cur = conn.execute(
-        """
-        INSERT INTO failures (
-            source, project, failure_id, repo, commit_sha, step,
-            fingerprint, redacted_log, route, reason, created_at
+    with _DB_LOCK:
+        cur = conn.execute(
+            """
+            INSERT INTO failures (
+                source, project, failure_id, repo, commit_sha, step,
+                fingerprint, redacted_log, route, reason, created_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                source,
+                project,
+                failure_id,
+                repo,
+                commit_sha,
+                step,
+                fingerprint,
+                redacted_log,
+                route,
+                reason,
+                ts,
+            ),
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-        (
-            source,
-            project,
-            failure_id,
-            repo,
-            commit_sha,
-            step,
-            fingerprint,
-            redacted_log,
-            route,
-            reason,
-            ts,
-        ),
-    )
-    conn.commit()
-    return int(cur.lastrowid)
+        conn.commit()
+        return int(cur.lastrowid)
 
 
 def save_incident(
@@ -157,6 +245,7 @@ def save_incident(
     diagnosis: dict[str, Any],
     edits: list[dict[str, Any]] | None = None,
     chunks: list[dict[str, Any]] | None = None,
+    llm_calls: int = 3,
     now: datetime | None = None,
 ) -> int:
     """Insert or update a verified incident keyed by unique fingerprint."""
@@ -166,33 +255,36 @@ def save_incident(
         stored_dx["chunks"] = list(chunks)
     resolved_edits = edits if edits is not None else stored_dx.get("edits", [])
 
-    cur = conn.execute(
-        """
-        INSERT INTO incidents (
-            fingerprint, source, project, step,
-            diagnosis_json, edits_json, verified_at, hit_count
+    with _DB_LOCK:
+        cur = conn.execute(
+            """
+            INSERT INTO incidents (
+                fingerprint, source, project, step,
+                diagnosis_json, edits_json, verified_at, hit_count, llm_calls
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)
+            ON CONFLICT(fingerprint) DO UPDATE SET
+                source = excluded.source,
+                project = excluded.project,
+                step = excluded.step,
+                diagnosis_json = excluded.diagnosis_json,
+                edits_json = excluded.edits_json,
+                verified_at = excluded.verified_at,
+                llm_calls = excluded.llm_calls
+            """,
+            (
+                fingerprint,
+                source,
+                project,
+                step,
+                json.dumps(stored_dx, ensure_ascii=False),
+                json.dumps(resolved_edits, ensure_ascii=False),
+                verified_at,
+                int(llm_calls),
+            ),
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, 0)
-        ON CONFLICT(fingerprint) DO UPDATE SET
-            source = excluded.source,
-            project = excluded.project,
-            step = excluded.step,
-            diagnosis_json = excluded.diagnosis_json,
-            edits_json = excluded.edits_json,
-            verified_at = excluded.verified_at
-        """,
-        (
-            fingerprint,
-            source,
-            project,
-            step,
-            json.dumps(stored_dx, ensure_ascii=False),
-            json.dumps(resolved_edits, ensure_ascii=False),
-            verified_at,
-        ),
-    )
-    conn.commit()
-    return int(cur.lastrowid)
+        conn.commit()
+        return int(cur.lastrowid)
 
 
 def get_incident_by_fingerprint(
@@ -200,10 +292,11 @@ def get_incident_by_fingerprint(
     fingerprint: str,
 ) -> dict[str, Any] | None:
     """Fetch a stored incident by fingerprint, decoding diagnosis and edits JSON."""
-    row = conn.execute(
-        "SELECT * FROM incidents WHERE fingerprint = ?",
-        (fingerprint,),
-    ).fetchone()
+    with _DB_LOCK:
+        row = conn.execute(
+            "SELECT * FROM incidents WHERE fingerprint = ?",
+            (fingerprint,),
+        ).fetchone()
     if row is None:
         return None
     diagnosis = json.loads(row["diagnosis_json"])
@@ -219,13 +312,275 @@ def get_incident_by_fingerprint(
         "chunks": diagnosis.get("chunks", []),
         "verified_at": row["verified_at"],
         "hit_count": row["hit_count"],
+        "llm_calls": row["llm_calls"],
     }
 
 
 def increment_incident_hit(conn: sqlite3.Connection, fingerprint: str) -> None:
     """Increment hit_count for an incident matched by cache lookup."""
-    conn.execute(
-        "UPDATE incidents SET hit_count = hit_count + 1 WHERE fingerprint = ?",
-        (fingerprint,),
-    )
-    conn.commit()
+    with _DB_LOCK:
+        conn.execute(
+            "UPDATE incidents SET hit_count = hit_count + 1 WHERE fingerprint = ?",
+            (fingerprint,),
+        )
+        conn.commit()
+
+
+def create_run_record(
+    conn: sqlite3.Connection,
+    *,
+    thread_id: str,
+    source: str,
+    repo: str,
+    failure_id: str,
+    fingerprint: str = "",
+    status: str = "RUNNING",
+    llm_calls: int = 0,
+    saved_llm_calls: int = 0,
+    diagnosis: dict[str, Any] | None = None,
+    pr_branch: str = "",
+    now: datetime | None = None,
+) -> None:
+    """Persist a run record in the runs table."""
+    ts = _fmt_iso(_utc_now(now))
+    with _DB_LOCK:
+        conn.execute(
+            """
+            INSERT INTO runs (
+                thread_id, source, repo, failure_id, fingerprint, status,
+                llm_calls, saved_llm_calls, diagnosis_json, pr_branch, created_at, updated_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                thread_id,
+                source,
+                repo,
+                failure_id,
+                fingerprint,
+                status,
+                int(llm_calls),
+                int(saved_llm_calls),
+                json.dumps(diagnosis or {}, ensure_ascii=False),
+                pr_branch,
+                ts,
+                ts,
+            ),
+        )
+        conn.commit()
+
+
+def update_run_record(
+    conn: sqlite3.Connection,
+    thread_id: str,
+    *,
+    status: str | None = None,
+    llm_calls: int | None = None,
+    saved_llm_calls: int | None = None,
+    diagnosis: dict[str, Any] | None = None,
+    pr_branch: str | None = None,
+    now: datetime | None = None,
+) -> None:
+    """Update mutable fields on an existing run record."""
+    fields: list[str] = ["updated_at = ?"]
+    params: list[Any] = [_fmt_iso(_utc_now(now))]
+    if status is not None:
+        fields.append("status = ?")
+        params.append(status)
+    if llm_calls is not None:
+        fields.append("llm_calls = ?")
+        params.append(int(llm_calls))
+    if saved_llm_calls is not None:
+        fields.append("saved_llm_calls = ?")
+        params.append(int(saved_llm_calls))
+    if diagnosis is not None:
+        fields.append("diagnosis_json = ?")
+        params.append(json.dumps(diagnosis, ensure_ascii=False))
+    if pr_branch is not None:
+        fields.append("pr_branch = ?")
+        params.append(pr_branch)
+    params.append(thread_id)
+    with _DB_LOCK:
+        conn.execute(f"UPDATE runs SET {', '.join(fields)} WHERE thread_id = ?", params)
+        conn.commit()
+
+
+def get_run_record(conn: sqlite3.Connection, thread_id: str) -> dict[str, Any] | None:
+    """Fetch a single run row by thread_id."""
+    with _DB_LOCK:
+        row = conn.execute("SELECT * FROM runs WHERE thread_id = ?", (thread_id,)).fetchone()
+    if row is None:
+        return None
+    return dict(row)
+
+
+def list_runs_by_status(conn: sqlite3.Connection, status: str) -> list[dict[str, Any]]:
+    """List run rows matching a given status."""
+    with _DB_LOCK:
+        rows = conn.execute("SELECT * FROM runs WHERE status = ?", (status,)).fetchall()
+    return [dict(r) for r in rows]
+
+
+def get_metrics(conn: sqlite3.Connection) -> dict[str, Any]:
+    """Compute operational metrics exclusively from SQLite rows."""
+    with _DB_LOCK:
+        status_rows = conn.execute(
+            "SELECT status, COUNT(*) AS cnt FROM runs GROUP BY status"
+        ).fetchall()
+        runs_by_status = {row["status"]: int(row["cnt"]) for row in status_rows}
+
+        cache_hits_row = conn.execute(
+            "SELECT COALESCE(SUM(hit_count), 0) AS hits FROM incidents"
+        ).fetchone()
+        llm_row = conn.execute(
+            "SELECT COALESCE(SUM(llm_calls), 0) AS used, "
+            "COALESCE(SUM(saved_llm_calls), 0) AS saved FROM runs"
+        ).fetchone()
+        purged_row = conn.execute(
+            "SELECT value FROM store_stats WHERE key = 'normal_logs_purged'"
+        ).fetchone()
+
+    return {
+        "runs_by_status": runs_by_status,
+        "cache_hits": int(cache_hits_row["hits"]) if cache_hits_row else 0,
+        "llm_calls_used": int(llm_row["used"]) if llm_row else 0,
+        "llm_calls_saved": int(llm_row["saved"]) if llm_row else 0,
+        "normal_logs_purged": int(purged_row["value"]) if purged_row else 0,
+    }
+
+
+class SqliteSaver(InMemorySaver):
+    """SQLite-backed LangGraph checkpointer persisting checkpoints, writes, and blobs."""
+
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        super().__init__()
+        self.conn = conn
+        self._load_from_sqlite()
+
+    def _load_from_sqlite(self) -> None:
+        with _DB_LOCK:
+            cp_rows = self.conn.execute(
+                "SELECT thread_id, checkpoint_ns, checkpoint_id, cp_type, cp_data, "
+                "meta_type, meta_data, parent_id FROM lg_checkpoints"
+            ).fetchall()
+            for r in cp_rows:
+                self.storage[r["thread_id"]][r["checkpoint_ns"]][r["checkpoint_id"]] = (
+                    (r["cp_type"], bytes(r["cp_data"])),
+                    (r["meta_type"], bytes(r["meta_data"])),
+                    r["parent_id"],
+                )
+
+            wr_rows = self.conn.execute(
+                "SELECT thread_id, checkpoint_ns, checkpoint_id, task_id, write_idx, "
+                "channel, val_type, val_data, task_path FROM lg_writes"
+            ).fetchall()
+            for r in wr_rows:
+                outer = (r["thread_id"], r["checkpoint_ns"], r["checkpoint_id"])
+                inner = (r["task_id"], int(r["write_idx"]))
+                self.writes[outer][inner] = (
+                    r["task_id"],
+                    r["channel"],
+                    (r["val_type"], bytes(r["val_data"])),
+                    r["task_path"],
+                )
+
+            bl_rows = self.conn.execute(
+                "SELECT thread_id, checkpoint_ns, channel, version_json, val_type, val_data FROM lg_blobs"
+            ).fetchall()
+            for r in bl_rows:
+                key = (
+                    r["thread_id"],
+                    r["checkpoint_ns"],
+                    r["channel"],
+                    json.loads(r["version_json"]),
+                )
+                self.blobs[key] = (r["val_type"], bytes(r["val_data"]))
+
+    def put(
+        self,
+        config: RunnableConfig,
+        checkpoint: Checkpoint,
+        metadata: CheckpointMetadata,
+        new_versions: ChannelVersions,
+    ) -> RunnableConfig:
+        with _DB_LOCK:
+            result = super().put(config, checkpoint, metadata, new_versions)
+            thread_id = config["configurable"]["thread_id"]
+            checkpoint_ns = config["configurable"]["checkpoint_ns"]
+            checkpoint_id = checkpoint["id"]
+
+            for k, v in new_versions.items():
+                val_type, val_data = self.blobs[(thread_id, checkpoint_ns, k, v)]
+                self.conn.execute(
+                    """
+                    INSERT OR REPLACE INTO lg_blobs
+                    (thread_id, checkpoint_ns, channel, version_json, val_type, val_data)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    (thread_id, checkpoint_ns, k, json.dumps(v), val_type, val_data),
+                )
+
+            cp_tuple, meta_tuple, parent_id = self.storage[thread_id][checkpoint_ns][checkpoint_id]
+            self.conn.execute(
+                """
+                INSERT OR REPLACE INTO lg_checkpoints
+                (thread_id, checkpoint_ns, checkpoint_id, cp_type, cp_data, meta_type, meta_data, parent_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    thread_id,
+                    checkpoint_ns,
+                    checkpoint_id,
+                    cp_tuple[0],
+                    cp_tuple[1],
+                    meta_tuple[0],
+                    meta_tuple[1],
+                    parent_id,
+                ),
+            )
+            self.conn.commit()
+            return result
+
+    def put_writes(
+        self,
+        config: RunnableConfig,
+        writes: Sequence[tuple[str, Any]],
+        task_id: str,
+        task_path: str = "",
+    ) -> None:
+        with _DB_LOCK:
+            super().put_writes(config, writes, task_id, task_path)
+            thread_id = config["configurable"]["thread_id"]
+            checkpoint_ns = config["configurable"].get("checkpoint_ns", "")
+            checkpoint_id = config["configurable"]["checkpoint_id"]
+            outer = (thread_id, checkpoint_ns, checkpoint_id)
+            for (tid, widx), (stored_tid, channel, val_tuple, stored_path) in self.writes.get(outer, {}).items():
+                if tid != task_id:
+                    continue
+                self.conn.execute(
+                    """
+                    INSERT OR REPLACE INTO lg_writes
+                    (thread_id, checkpoint_ns, checkpoint_id, task_id, write_idx, channel, val_type, val_data, task_path)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        thread_id,
+                        checkpoint_ns,
+                        checkpoint_id,
+                        stored_tid,
+                        int(widx),
+                        channel,
+                        val_tuple[0],
+                        val_tuple[1],
+                        stored_path,
+                    ),
+                )
+            self.conn.commit()
+
+    def delete_thread(self, thread_id: str) -> None:
+        with _DB_LOCK:
+            super().delete_thread(thread_id)
+            self.conn.execute("DELETE FROM lg_checkpoints WHERE thread_id = ?", (thread_id,))
+            self.conn.execute("DELETE FROM lg_writes WHERE thread_id = ?", (thread_id,))
+            self.conn.execute("DELETE FROM lg_blobs WHERE thread_id = ?", (thread_id,))
+            self.conn.commit()

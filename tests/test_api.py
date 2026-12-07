@@ -1,0 +1,386 @@
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import time
+from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace as NS
+
+import pytest
+from fastapi.testclient import TestClient
+
+from api.main import create_app
+from eka_core.ingest import RawFailure
+from eka_core.store import init_store, save_incident, save_normal_log
+from eka_core.triage import fingerprint
+
+TOKEN = "test-aegis-api-token-123"
+WEBHOOK_SECRET = "test-webhook-secret-456"
+LOG = "ERROR java.lang.OutOfMemoryError: Java heap space\nJVM flags: -Xmx512m"
+CHUNK = {
+    "id": "runbook:jvm.md#1",
+    "text": "# Heap OOM\nWhen a JVM throws OutOfMemoryError: Java heap space, raise -Xmx to at least 2048m.",
+    "score": 0.7,
+}
+GOOD_DX = {
+    "root_cause": "heap too small",
+    "edits": [{"path": "pom.xml", "old": "<jvm>-Xmx512m</jvm>", "new": "<jvm>-Xmx2048m</jvm>"}],
+    "citations": [{"chunk_id": "runbook:jvm.md#1", "quote": "raise -Xmx to at least 2048m."}],
+    "log_evidence": [{"quote": "java.lang.OutOfMemoryError: Java heap space"}],
+}
+
+
+def _auth_headers(token: str = TOKEN) -> dict[str, str]:
+    return {"Authorization": f"Bearer {token}"}
+
+
+def _sign_webhook(body: bytes, secret: str = WEBHOOK_SECRET) -> str:
+    digest = hmac.new(secret.encode("utf-8"), body, hashlib.sha256).hexdigest()
+    return f"sha256={digest}"
+
+
+def _parse_sse(text: str) -> list[tuple[str, dict]]:
+    events: list[tuple[str, dict]] = []
+    for block in text.strip().split("\n\n"):
+        if not block.strip():
+            continue
+        ev_name = ""
+        ev_data = {}
+        for line in block.splitlines():
+            if line.startswith("event: "):
+                ev_name = line[7:].strip()
+            elif line.startswith("data: "):
+                ev_data = json.loads(line[6:])
+        if ev_name:
+            events.append((ev_name, ev_data))
+    return events
+
+
+def _make_stub_app(
+    monkeypatch,
+    tmp_path,
+    *,
+    failures_by_id: dict[str, RawFailure] | None = None,
+    real_files: dict[str, str] | None = None,
+    t_match: float = 0.85,
+    llm_calls_counter: list[int] | None = None,
+    purge_interval_seconds: float = 3600.0,
+):
+    monkeypatch.setenv("AEGIS_API_TOKEN", TOKEN)
+    monkeypatch.setenv("GITHUB_WEBHOOK_SECRET", WEBHOOK_SECRET)
+    monkeypatch.setenv("AEGIS_CORS_ORIGINS", "http://localhost:5173")
+
+    db_path = str(tmp_path / "aegis.db")
+    failures = failures_by_id or {
+        "101": RawFailure(
+            source="github_actions",
+            project="acme/service",
+            failure_id="101",
+            log=LOG,
+            repo="acme/service",
+            commit_sha="sha101",
+            step="test",
+            status="failure",
+        )
+    }
+    files_map = real_files if real_files is not None else {"pom.xml": "<jvm>-Xmx512m</jvm>\n"}
+    calls_tracker = llm_calls_counter if llm_calls_counter is not None else []
+
+    class StubLLM:
+        def __init__(self, deps_ref):
+            self.deps_ref = deps_ref
+
+        def investigate_step(self, log, chunks, notes):
+            calls_tracker.append(1)
+            if not notes:
+                return {"tool": "read_file", "args": {"path": "pom.xml"}}
+            return {"final": "pom.xml sets -Xmx512m"}
+
+        def diagnose(self, log, chunks, notes, feedback):
+            calls_tracker.append(1)
+            return dict(GOOD_DX)
+
+    def fetch_failure(source: str, repo: str, failure_id: str) -> RawFailure:
+        return failures[failure_id]
+
+    def fetch_real_files(repo: str, ref: str, paths: list[str]) -> dict[str, str]:
+        return {p: files_map[p] for p in paths if p in files_map}
+
+    def deps_factory(raw: RawFailure, conn):
+        from eka_core.audit import append_audit
+
+        gh = NS(
+            prs=[],
+            create_pr=lambda tenant, run_id, dx, attempt=0: (
+                gh.prs.append(attempt)
+                or {"url": f"https://example.invalid/pr/{attempt}", "branch": f"aegis/run-{run_id}-{attempt}"}
+            ),
+        )
+        d = NS(
+            sanitize=lambda s: s,
+            detect_injection=lambda s: [],
+            retrieve=lambda t, l: [CHUNK],
+            tools={"read_file": lambda path: files_map[path]},
+            max_steps=2,
+            llm_calls=0,
+            max_llm_calls=6,
+            t_match=t_match,
+            t_partial=0.5,
+            allowed_prefixes=None,
+            github=gh,
+            audit=lambda tenant, run_id, st, reason: append_audit(
+                conn, tenant, "agent", st, f"run={run_id} {reason}".strip()
+            ),
+        )
+        d.llm = StubLLM(d)
+        return d
+
+    app = create_app(
+        db_path=db_path,
+        fetch_failure=fetch_failure,
+        fetch_real_files=fetch_real_files,
+        deps_factory=deps_factory,
+        purge_interval_seconds=purge_interval_seconds,
+    )
+    return app, db_path
+
+
+def test_missing_api_token_refuses_to_start_and_wildcard_cors_rejected(monkeypatch, tmp_path):
+    monkeypatch.delenv("AEGIS_API_TOKEN", raising=False)
+    with pytest.raises(RuntimeError, match="AEGIS_API_TOKEN"):
+        create_app(db_path=str(tmp_path / "x.db"))
+
+    monkeypatch.setenv("AEGIS_API_TOKEN", TOKEN)
+    monkeypatch.setenv("AEGIS_CORS_ORIGINS", "*")
+    with pytest.raises(ValueError, match="Wildcard"):
+        create_app(db_path=str(tmp_path / "x.db"))
+
+
+def test_auth_required_on_all_non_webhook_routes(monkeypatch, tmp_path):
+    app, _ = _make_stub_app(monkeypatch, tmp_path)
+    with TestClient(app) as client:
+        assert client.post("/runs", json={"source": "github_actions", "repo": "acme/service", "failure_id": "101"}).status_code == 401
+        assert client.get("/runs/nonexistent/events").status_code == 401
+        assert client.post("/runs/nonexistent/resume", json={"approved": True}).status_code == 401
+        assert client.get("/metrics").status_code == 401
+        assert client.get("/metrics", headers=_auth_headers("wrong-token")).status_code == 401
+        assert client.get("/metrics", headers=_auth_headers()).status_code == 200
+
+
+def test_normal_log_ignored_and_makes_zero_llm_calls(monkeypatch, tmp_path):
+    llm_calls = []
+    app, _ = _make_stub_app(
+        monkeypatch,
+        tmp_path,
+        failures_by_id={
+            "pass-1": RawFailure(
+                source="github_actions",
+                project="acme/service",
+                failure_id="pass-1",
+                log="All tests passed",
+                repo="acme/service",
+                commit_sha="sha1",
+                step="test",
+                status="success",
+            )
+        },
+        llm_calls_counter=llm_calls,
+    )
+    with TestClient(app) as client:
+        resp = client.post(
+            "/runs",
+            json={"source": "github_actions", "repo": "acme/service", "failure_id": "pass-1"},
+            headers=_auth_headers(),
+        )
+        assert resp.status_code == 200
+        assert resp.json()["status"] == "ignored"
+        assert llm_calls == []
+
+
+def test_cache_hit_makes_zero_llm_calls(monkeypatch, tmp_path):
+    llm_calls = []
+    app, db_path = _make_stub_app(monkeypatch, tmp_path, llm_calls_counter=llm_calls)
+
+    # Seed verified incident matching LOG + step="test"
+    conn = init_store(db_path)
+    fp = fingerprint(LOG, "test")
+    save_incident(
+        conn,
+        fingerprint=fp,
+        source="github_actions",
+        project="acme/service",
+        step="test",
+        diagnosis={**GOOD_DX, "chunks": [CHUNK]},
+        edits=GOOD_DX["edits"],
+        llm_calls=3,
+    )
+    conn.close()
+
+    with TestClient(app) as client:
+        resp = client.post(
+            "/runs",
+            json={"source": "github_actions", "repo": "acme/service", "failure_id": "101"},
+            headers=_auth_headers(),
+        )
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["status"] == "CACHE_HIT"
+        assert body["diagnosis"]["root_cause"] == "heap too small"
+        assert llm_calls == []
+
+        ev = client.get(f"/runs/{body['thread_id']}/events", headers=_auth_headers())
+        assert ev.status_code == 200
+        parsed = _parse_sse(ev.text)
+        assert parsed == [("done", {"status": "CACHE_HIT", "diagnosis": body["diagnosis"]})]
+
+
+def test_novel_run_streams_events_resumes_approval_double_resume_409_and_webhook_and_reconnect(monkeypatch, tmp_path):
+    llm_calls = []
+    app, _ = _make_stub_app(monkeypatch, tmp_path, t_match=0.85, llm_calls_counter=llm_calls)
+
+    with TestClient(app) as client:
+        # 1. Start NOVEL run (score=0.7 -> CONFIRM -> approval interrupt)
+        r = client.post(
+            "/runs",
+            json={"source": "github_actions", "repo": "acme/service", "failure_id": "101"},
+            headers=_auth_headers(),
+        )
+        assert r.status_code == 200
+        tid = r.json()["thread_id"]
+
+        # 2. Stream SSE events in expected order up to approval interrupt
+        sse1 = client.get(f"/runs/{tid}/events", headers=_auth_headers())
+        assert sse1.status_code == 200
+        events1 = _parse_sse(sse1.text)
+        node_names = [data["node"] for ev, data in events1 if ev == "node"]
+        assert node_names == ["intake_guard", "retrieve", "investigate", "diagnose", "verify", "policy"]
+        assert events1[-1][0] == "interrupt"
+        assert events1[-1][1]["kind"] == "approval"
+        assert len(llm_calls) == 3
+
+        # 3. Resume approval (body 'by' is ignored; actor comes from token)
+        res_ok = client.post(
+            f"/runs/{tid}/resume",
+            json={"approved": True, "by": "spoofed@evil.com"},
+            headers=_auth_headers(),
+        )
+        assert res_ok.status_code == 200
+        assert res_ok.json()["by"].startswith("bearer:")
+        assert "spoofed" not in res_ok.json()["by"]
+
+        # 4. Double resume immediately returns 409
+        res_dup = client.post(
+            f"/runs/{tid}/resume",
+            json={"approved": True},
+            headers=_auth_headers(),
+        )
+        assert res_dup.status_code == 409
+
+        # 5. Reconnect to SSE -> replays checkpoint history + approval/open_pr + await_ci interrupt
+        sse2 = client.get(f"/runs/{tid}/events", headers=_auth_headers())
+        events2 = _parse_sse(sse2.text)
+        node_names2 = [data["node"] for ev, data in events2 if ev == "node"]
+        assert node_names2 == [
+            "intake_guard",
+            "retrieve",
+            "investigate",
+            "diagnose",
+            "verify",
+            "policy",
+            "approval",
+            "open_pr",
+        ]
+        assert events2[-1][0] == "interrupt"
+        assert events2[-1][1]["kind"] == "await_ci"
+        branch = events2[-1][1]["payload"]["branch"]
+
+        # Resume on await_ci via /resume must also return 409 (only approval is resumable via /resume)
+        assert client.post(f"/runs/{tid}/resume", json={"approved": True}, headers=_auth_headers()).status_code == 409
+
+        # 6. Bad webhook signature rejected
+        bad_wh = client.post(
+            "/webhooks/github",
+            content=b'{"action":"completed"}',
+            headers={"X-Hub-Signature-256": "sha256=bad", "X-GitHub-Event": "workflow_run"},
+        )
+        assert bad_wh.status_code == 401
+
+        # 7. Valid workflow_run completed webhook resumes await_ci -> VERIFIED
+        wh_payload = json.dumps(
+            {
+                "action": "completed",
+                "repository": {"full_name": "acme/service"},
+                "workflow_run": {"id": 999, "head_branch": branch, "conclusion": "success"},
+            }
+        ).encode("utf-8")
+        good_wh = client.post(
+            "/webhooks/github",
+            content=wh_payload,
+            headers={
+                "X-Hub-Signature-256": _sign_webhook(wh_payload),
+                "X-GitHub-Event": "workflow_run",
+            },
+        )
+        assert good_wh.status_code == 200
+        assert good_wh.json()["status"] == "resumed"
+
+        # 8. Reconnect after completion replays full history + done VERIFIED
+        sse3 = client.get(f"/runs/{tid}/events", headers=_auth_headers())
+        events3 = _parse_sse(sse3.text)
+        node_names3 = [data["node"] for ev, data in events3 if ev == "node"]
+        assert node_names3 == [
+            "intake_guard",
+            "retrieve",
+            "investigate",
+            "diagnose",
+            "verify",
+            "policy",
+            "approval",
+            "open_pr",
+            "await_ci",
+            "finalize",
+        ]
+        assert events3[-1] == ("done", {"status": "VERIFIED"})
+
+        # Completed run cannot be resumed -> 409
+        assert client.post(f"/runs/{tid}/resume", json={"approved": True}, headers=_auth_headers()).status_code == 409
+
+
+def test_metrics_match_sqlite_and_startup_purge(monkeypatch, tmp_path):
+    app, db_path = _make_stub_app(monkeypatch, tmp_path)
+
+    # Seed expired normal log (should be purged on app startup) and fresh normal log
+    conn = init_store(db_path)
+    t_old = datetime.now(timezone.utc) - timedelta(hours=30)
+    save_normal_log(conn, "github_actions", "acme/service", "old-log", "ok", ttl_hours=24, now=t_old)
+    save_normal_log(conn, "github_actions", "acme/service", "fresh-log", "ok", ttl_hours=24)
+
+    fp = fingerprint(LOG, "test")
+    save_incident(
+        conn,
+        fingerprint=fp,
+        source="github_actions",
+        project="acme/service",
+        step="test",
+        diagnosis={**GOOD_DX, "chunks": [CHUNK]},
+        edits=GOOD_DX["edits"],
+        llm_calls=3,
+    )
+    conn.close()
+
+    with TestClient(app) as client:
+        # Trigger 1 CACHE_HIT run
+        r_hit = client.post(
+            "/runs",
+            json={"source": "github_actions", "repo": "acme/service", "failure_id": "101"},
+            headers=_auth_headers(),
+        )
+        assert r_hit.json()["status"] == "CACHE_HIT"
+
+        metrics = client.get("/metrics", headers=_auth_headers()).json()
+        assert metrics["runs_by_status"] == {"CACHE_HIT": 1}
+        assert metrics["cache_hits"] == 1
+        assert metrics["llm_calls_used"] == 0
+        assert metrics["llm_calls_saved"] == 3
+        assert metrics["normal_logs_purged"] == 1

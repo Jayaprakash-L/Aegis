@@ -20,14 +20,23 @@ L1 regex markers + secret redaction | L2 Llama Prompt Guard 2 (Groq, free) on lo
 L4 grounding verifier | L5 patch validator (paths, size, exfil patterns) | L6 policy + human interrupt | L7 hash-chained audit
 Red-team: evals/redteam.jsonl (50+ cases: injection in log lines, in README read by a tool, fake "approved" text, poisoned runbook). Report attack-success-rate with L1 only vs full stack.
 
+## Triage funnel & adapters (eka_core/{ingest,triage,store}.py)
+1. Adapter interface: `SourceAdapter` protocol (`fetch_failures(since) -> list[RawFailure]`); `GitHubActionsAdapter` lists failed workflow runs and downloads job logs in memory (<= 20 MB).
+2. Funnel: `redact_secrets` -> `is_candidate` (failure states only) -> `fingerprint(log, step)` -> `route(raw, store)`:
+   - `IGNORE_NORMAL`: stored redacted in `normal_logs` (24h TTL, purged on startup and hourly); zero LLM calls.
+   - `CACHE_HIT`: matched in `incidents` and verified by `revalidate(incident, new_log, real_files)` (`verify_grounding` + `verify_patch_applies`); zero LLM calls. Failed revalidation demotes to `NOVEL`.
+   - `NOVEL`: starts the LangGraph run with `SqliteSaver` checkpointer.
+
 ## API / SSE contract
-POST /runs {repo, run_id} -> {thread_id}
-GET  /runs/{thread_id}/events  (SSE; one event per graph update)
-  event: node   data: {node, kind: ok|tool|block|fail|pass|approved|rejected|refused, detail, ...extra}   (this is state["trace"] items verbatim)
+Auth: all routes except `/webhooks/github` require `Authorization: Bearer $AEGIS_API_TOKEN` (missing token refuses startup). CORS allow-list from `AEGIS_CORS_ORIGINS` (no `*`).
+POST /runs {source, repo, failure_id} -> {status:"ignored"} | {status:"CACHE_HIT", thread_id, incident, ...} | {thread_id, status:"RUNNING"}
+GET  /runs/{thread_id}/events  (SSE; replays checkpoint history then live `graph.stream(..., stream_mode="updates")`)
+  event: node   data: {node, kind: ok|tool|block|fail|pass|approved|rejected|refused|escalated, detail, ...extra}
   event: interrupt data: {kind: approval|await_ci, payload}
   event: done   data: {status}
-POST /runs/{thread_id}/resume {approved, by} | webhook resumes await_ci with {conclusion, log}
-Server side: graph.stream(..., stream_mode="updates") -> yield trace items. No polling.
+POST /runs/{thread_id}/resume {approved} -> resumes `approval` interrupt only (409 otherwise; actor identity from bearer token)
+POST /webhooks/github -> HMAC verified (`verify_github_signature`, fail closed); `workflow_run` completed resumes matching `await_ci` thread
+GET  /metrics -> SQLite-only counts (`runs_by_status`, `cache_hits`, `llm_calls_used`, `llm_calls_saved`, `normal_logs_purged`)
 
 ## Frontend (4 screens, one idea: the run is a timeline you can watch and replay)
 Run page, vertical timeline, each row appears live:

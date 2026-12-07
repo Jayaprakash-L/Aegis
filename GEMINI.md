@@ -14,10 +14,12 @@ Deadline: final presentation 28 Dec 2026. Scope is frozen to this loop. Do not a
 6. Happy path <= 3 LLM calls (investigate max 2 steps + 1 diagnose); retries (parse failure, grounding self-correction, CI retry) count against a HARD CEILING of 6 calls per run enforced in deps (exceeding fails closed: BLOCKED, reason "llm budget"). Prompt Guard calls are not counted but must be cached. Cache key is sha256(model + prompt_template_version + full serialized messages). Model name comes from env (LLM_MODEL), never literal in code.
 7. Do not print or commit .env / tokens. The old zip contained a live GitHub token: rotate it, then use .env.local (gitignored).
 8. Every behaviour change ships with a pytest in tests/. `pytest -q` must pass before you say "done".
+9. Triage funnel before LLM: `SourceAdapter` (`GitHubActionsAdapter`) -> `redact_secrets` -> `is_candidate` -> `fingerprint` -> `route` (`IGNORE_NORMAL` | `CACHE_HIT` | `NOVEL`) with `revalidate` on cache hits. No LLM call on `IGNORE_NORMAL` or revalidated `CACHE_HIT`.
 
 ## Layout (target, ~12 files of logic)
 eka_core/{state,graph,grounding,patchguard}.py   pure, dependency-injected, unit-tested (seed exists)
 eka_core/{llm,retrieval,github,guards,audit}.py  adapters (Groq/Ollama/replay, Chroma+BM25, REST, regex+PromptGuard, hash chain)
+eka_core/{ingest,triage,store}.py                adapters (`SourceAdapter`/`GitHubActionsAdapter`), triage funnel, SQLite store + `SqliteSaver`
 api/main.py     FastAPI: POST /runs, GET /runs/{id}/events (SSE), POST /runs/{id}/resume, POST /webhooks/github, GET /metrics
 web/            React+Vite: Run page (timeline), Inbox (approvals), Security Lab, Evals. Nothing else.
 evals/          mined failed runs + redteam cases + run_eval.py -> evals/results.json (the ONLY source for metrics)
