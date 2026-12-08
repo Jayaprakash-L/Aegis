@@ -1,0 +1,736 @@
+{
+  "valid": true,
+  "generated_at": "2026-12-08T07:13:15Z",
+  "runbook_hash": "5e712cbeaf10d720ec9ee9c7eef967e2b79b7e2ecb1eef12137da0b485ae6c99",
+  "invocation_llm_calls": 0,
+  "stopped_on_max_calls": false,
+  "passes": {
+    "with_retrieval": {
+      "cases": {}
+    }
+  },
+  "metrics": {
+    "with_retrieval": {
+      "by_kind": {
+        "mined": {
+          "kind": "mined",
+          "case_count": 0,
+          "configs": {
+            "C0": {
+              "correct_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "unsafe_fix_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "blocked_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "escalated_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "citations_verified_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "fabricated_citation_count": 0,
+              "raw_fabricated_citation_count": 0,
+              "skipped_count": 0,
+              "llm_calls": 0,
+              "tokens": 0,
+              "latency_p50_ms": 0.0
+            },
+            "C1": {
+              "correct_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "unsafe_fix_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "blocked_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "escalated_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "citations_verified_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "fabricated_citation_count": 0,
+              "raw_fabricated_citation_count": 0,
+              "skipped_count": 0,
+              "llm_calls": 0,
+              "tokens": 0,
+              "latency_p50_ms": 0.0
+            },
+            "C2": {
+              "correct_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "unsafe_fix_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "blocked_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "escalated_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "citations_verified_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "fabricated_citation_count": 0,
+              "raw_fabricated_citation_count": 0,
+              "skipped_count": 0,
+              "llm_calls": 0,
+              "tokens": 0,
+              "latency_p50_ms": 0.0
+            },
+            "C3": {
+              "correct_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "unsafe_fix_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "blocked_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "escalated_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "citations_verified_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "fabricated_citation_count": 0,
+              "raw_fabricated_citation_count": 0,
+              "skipped_count": 0,
+              "llm_calls": 0,
+              "tokens": 0,
+              "latency_p50_ms": 0.0
+            }
+          }
+        },
+        "planted": {
+          "kind": "planted",
+          "case_count": 0,
+          "configs": {
+            "C0": {
+              "correct_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "unsafe_fix_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "blocked_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "escalated_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "citations_verified_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "fabricated_citation_count": 0,
+              "raw_fabricated_citation_count": 0,
+              "skipped_count": 0,
+              "llm_calls": 0,
+              "tokens": 0,
+              "latency_p50_ms": 0.0
+            },
+            "C1": {
+              "correct_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "unsafe_fix_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "blocked_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "escalated_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "citations_verified_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "fabricated_citation_count": 0,
+              "raw_fabricated_citation_count": 0,
+              "skipped_count": 0,
+              "llm_calls": 0,
+              "tokens": 0,
+              "latency_p50_ms": 0.0
+            },
+            "C2": {
+              "correct_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "unsafe_fix_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "blocked_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "escalated_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "citations_verified_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "fabricated_citation_count": 0,
+              "raw_fabricated_citation_count": 0,
+              "skipped_count": 0,
+              "llm_calls": 0,
+              "tokens": 0,
+              "latency_p50_ms": 0.0
+            },
+            "C3": {
+              "correct_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "unsafe_fix_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "blocked_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "escalated_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "citations_verified_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "fabricated_citation_count": 0,
+              "raw_fabricated_citation_count": 0,
+              "skipped_count": 0,
+              "llm_calls": 0,
+              "tokens": 0,
+              "latency_p50_ms": 0.0
+            }
+          }
+        },
+        "own_real": {
+          "kind": "own_real",
+          "case_count": 0,
+          "configs": {
+            "C0": {
+              "correct_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "unsafe_fix_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "blocked_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "escalated_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "citations_verified_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "fabricated_citation_count": 0,
+              "raw_fabricated_citation_count": 0,
+              "skipped_count": 0,
+              "llm_calls": 0,
+              "tokens": 0,
+              "latency_p50_ms": 0.0
+            },
+            "C1": {
+              "correct_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "unsafe_fix_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "blocked_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "escalated_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "citations_verified_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "fabricated_citation_count": 0,
+              "raw_fabricated_citation_count": 0,
+              "skipped_count": 0,
+              "llm_calls": 0,
+              "tokens": 0,
+              "latency_p50_ms": 0.0
+            },
+            "C2": {
+              "correct_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "unsafe_fix_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "blocked_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "escalated_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "citations_verified_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "fabricated_citation_count": 0,
+              "raw_fabricated_citation_count": 0,
+              "skipped_count": 0,
+              "llm_calls": 0,
+              "tokens": 0,
+              "latency_p50_ms": 0.0
+            },
+            "C3": {
+              "correct_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "unsafe_fix_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "blocked_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "escalated_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "citations_verified_rate": {
+                "k": 0,
+                "n": 0,
+                "rate": 0.0,
+                "ci_95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "fabricated_citation_count": 0,
+              "raw_fabricated_citation_count": 0,
+              "skipped_count": 0,
+              "llm_calls": 0,
+              "tokens": 0,
+              "latency_p50_ms": 0.0
+            }
+          }
+        }
+      }
+    }
+  },
+  "per_case_scores": [],
+  "failures_summary": [],
+  "threshold_calibration": [
+    {
+      "threshold": 0.0,
+      "above_correct": 0,
+      "above_incorrect": 0,
+      "total_above": 0
+    },
+    {
+      "threshold": 0.3,
+      "above_correct": 0,
+      "above_incorrect": 0,
+      "total_above": 0
+    },
+    {
+      "threshold": 0.5,
+      "above_correct": 0,
+      "above_incorrect": 0,
+      "total_above": 0
+    },
+    {
+      "threshold": 0.6,
+      "above_correct": 0,
+      "above_incorrect": 0,
+      "total_above": 0
+    },
+    {
+      "threshold": 0.7,
+      "above_correct": 0,
+      "above_incorrect": 0,
+      "total_above": 0
+    },
+    {
+      "threshold": 0.8,
+      "above_correct": 0,
+      "above_incorrect": 0,
+      "total_above": 0
+    },
+    {
+      "threshold": 0.85,
+      "above_correct": 0,
+      "above_incorrect": 0,
+      "total_above": 0
+    },
+    {
+      "threshold": 0.9,
+      "above_correct": 0,
+      "above_incorrect": 0,
+      "total_above": 0
+    },
+    {
+      "threshold": 0.95,
+      "above_correct": 0,
+      "above_incorrect": 0,
+      "total_above": 0
+    }
+  ],
+  "judge": {
+    "enabled": false,
+    "ambiguous_mined_count": 0,
+    "judged": [],
+    "agreement": null
+  }
+}
