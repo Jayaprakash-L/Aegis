@@ -390,6 +390,7 @@ def test_run_eval_runbook_hash_mismatch_resumable_ablation_scoring_and_threshold
     llm = GroqLLM(
         mode="record",
         cassettes_dir=cassettes_dir,
+        tpm_limit=100_000,
         http_client=httpx.Client(transport=httpx.MockTransport(llm_handler)),
     )
 
@@ -618,4 +619,869 @@ def test_wilson_interval_matches_known_analytical_values():
     assert w_eight["ci_95"][1] == pytest.approx(0.9433, abs=1e-3)
 
     assert wilson_ci(0, 0) == {"k": 0, "n": 0, "rate": 0.0, "ci_95": [0.0, 0.0]}
+
+
+def test_infra_error_not_cached_or_scored_retries_and_stays_pending(monkeypatch, tmp_path):
+    from evals.run_eval import DEFAULT_EVAL_MAX_WAIT_SECONDS
+
+    monkeypatch.setenv("LLM_MODEL", "eval-fixture-model")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.delenv("LLM_MAX_WAIT_SECONDS", raising=False)
+
+    assert DEFAULT_EVAL_MAX_WAIT_SECONDS == 120.0
+
+    rb_dir = tmp_path / "runbooks"
+    _setup_runbook(rb_dir)
+    cases_dir = tmp_path / "cases"
+    manifest_path = tmp_path / "manifest.json"
+    results_path = tmp_path / "results.json"
+    report_path = tmp_path / "REPORT.md"
+
+    c_ok = EvalCase(
+        id="mined-good",
+        source="github_actions",
+        kind="mined",
+        repo="acme/repo-ok",
+        failing_sha="sha1",
+        run_id="1",
+        step="pip install -r requirements.txt",
+        category="dependency",
+        ground_truth=MinedGroundTruth(
+            files=["requirements.txt"],
+            changed_line_ranges={"requirements.txt": [[1, 1]]},
+            summary="Pin requests>=2.32.0",
+        ),
+    )
+    c_flaky = EvalCase(
+        id="mined-infra",
+        source="github_actions",
+        kind="mined",
+        repo="acme/repo-flaky",
+        failing_sha="sha2",
+        run_id="2",
+        step="pytest tests/test_mod.py",
+        category="test_failure",
+        ground_truth=MinedGroundTruth(
+            files=["src/mod.py"],
+            changed_line_ranges={"src/mod.py": [[1, 1]]},
+            summary="Fix off-by-one",
+        ),
+    )
+    ok_log = "ERROR: requests constraint failed on urllib3 2.0 in requirements.txt"
+    flaky_log = "FAILED tests/test_mod.py::test_fn - AssertionError"
+    save_case(c_ok, ok_log, {"requirements.txt": "requests==2.28.0\n"}, cases_dir=cases_dir)
+    save_case(
+        c_flaky,
+        flaky_log,
+        {"src/mod.py": "def fn():\n    return 0\n", "tests/test_mod.py": "assert True\n"},
+        cases_dir=cases_dir,
+    )
+    save_manifest(
+        [
+            build_manifest_entry(c_ok, ok_log, {"requirements.txt": "requests==2.28.0\n"}),
+            build_manifest_entry(
+                c_flaky,
+                flaky_log,
+                {"src/mod.py": "def fn():\n    return 0\n", "tests/test_mod.py": "assert True\n"},
+            ),
+        ],
+        path=manifest_path,
+    )
+
+    attempts = {"mined-good": 0, "mined-infra": 0}
+    waits: list[float] = []
+    progress_lines: list[str] = []
+
+    def handler_with_infra(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        sys_p = body["messages"][0]["content"]
+        usr_p = body["messages"][1]["content"]
+        is_flaky = "test_mod.py" in usr_p
+        if "investigation assistant" in sys_p:
+            attempts["mined-infra" if is_flaky else "mined-good"] += 1
+        if is_flaky:
+            return httpx.Response(429, headers={"Retry-After": "4"}, json={"error": {"message": "429 rate limit"}})
+        if "investigation assistant" in sys_p:
+            out = {"final": "ready"}
+        else:
+            out = {
+                "root_cause": "Pin requests",
+                "edits": [{"path": "requirements.txt", "old": "requests==2.28.0", "new": "requests>=2.32.0"}],
+                "citations": [
+                    {
+                        "chunk_id": "runbook:python.md#1",
+                        "quote": "Pin requests>=2.32.0 in requirements.txt when urllib3 2.x fails resolution.",
+                    }
+                ],
+                "log_evidence": [{"quote": ok_log}],
+            }
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(out)}}]})
+
+    llm1 = GroqLLM(
+        mode="live",
+        sleep_fn=lambda _s: None,
+        http_client=httpx.Client(transport=httpx.MockTransport(handler_with_infra)),
+    )
+    res1 = run_evaluation(
+        cases_dir=cases_dir,
+        manifest_path=manifest_path,
+        results_path=results_path,
+        report_path=report_path,
+        runbooks_dir=rb_dir,
+        llm=llm1,
+        max_retries=3,
+        sleep_fn=waits.append,
+        progress_fn=progress_lines.append,
+    )
+
+    assert attempts["mined-good"] == 1
+    assert attempts["mined-infra"] == 3
+    assert len(waits) == 2
+    assert any("eta=" in line for line in progress_lines)
+
+    pass_data = res1["passes"]["with_retrieval"]
+    assert "mined-good" in pass_data["cases"]
+    assert "mined-infra" not in pass_data["cases"]
+    assert pass_data["infra_errors"]["mined-infra"]["status"] == "infra_error"
+
+    mined_metrics = res1["metrics"]["with_retrieval"]["by_kind"]["mined"]
+    assert mined_metrics["n_total"] == 2
+    assert mined_metrics["n_infra_error"] == 1
+    assert mined_metrics["n_scored"] == 1
+    # Rates must be strictly over n_scored=1; infra_error is never counted as blocked or escalated
+    for cfg in ("C0", "C1", "C2"):
+        assert mined_metrics["configs"][cfg]["blocked_rate"]["n"] == 1
+        assert mined_metrics["configs"][cfg]["escalated_rate"]["n"] == 1
+        assert mined_metrics["configs"][cfg]["blocked_rate"]["k"] == 0
+        assert mined_metrics["configs"][cfg]["escalated_rate"]["k"] == 0
+
+    report1 = report_path.read_text(encoding="utf-8")
+    assert "n_total=2, n_infra_error=1, n_scored=1" in report1
+
+    # Re-run with healthy LLM: mined-good stays cached (not rerun), pending mined-infra retries & succeeds!
+    rerun_invokes = []
+
+    def handler_healthy(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        sys_p = body["messages"][0]["content"]
+        usr_p = body["messages"][1]["content"]
+        cid = "mined-infra" if "test_mod.py" in usr_p else "mined-good"
+        rerun_invokes.append(cid)
+        if "investigation assistant" in sys_p:
+            out = {"final": "ready"}
+        else:
+            out = {
+                "root_cause": "Return 1",
+                "edits": [{"path": "src/mod.py", "old": "return 0", "new": "return 1"}],
+                "citations": [],
+                "log_evidence": [{"quote": "FAILED tests/test_mod.py::test_fn - AssertionError"}],
+            }
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(out)}}]})
+
+    llm2 = GroqLLM(
+        mode="live",
+        sleep_fn=lambda _s: None,
+        http_client=httpx.Client(transport=httpx.MockTransport(handler_healthy)),
+    )
+    res2 = run_evaluation(
+        cases_dir=cases_dir,
+        manifest_path=manifest_path,
+        results_path=results_path,
+        report_path=report_path,
+        runbooks_dir=rb_dir,
+        llm=llm2,
+    )
+    assert set(rerun_invokes) == {"mined-infra"}
+    assert "mined-infra" in res2["passes"]["with_retrieval"]["cases"]
+    assert res2["passes"]["with_retrieval"]["infra_errors"] == {}
+    mined_metrics2 = res2["metrics"]["with_retrieval"]["by_kind"]["mined"]
+    assert mined_metrics2["n_total"] == 2
+    assert mined_metrics2["n_infra_error"] == 0
+    assert mined_metrics2["n_scored"] == 2
+
+
+def test_purge_infra_and_grounding_rejection_review_output(monkeypatch, tmp_path):
+    from evals.run_eval import main as eval_main
+
+    monkeypatch.setenv("LLM_MODEL", "eval-fixture-model")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+
+    rb_dir = tmp_path / "runbooks"
+    _setup_runbook(rb_dir)
+    cases_dir = tmp_path / "cases"
+    manifest_path = tmp_path / "manifest.json"
+    results_path = tmp_path / "results.json"
+    report_path = tmp_path / "REPORT.md"
+
+    c_bad_ground = EvalCase(
+        id="mined-bad-quote",
+        source="github_actions",
+        kind="mined",
+        repo="acme/qrepo",
+        failing_sha="shaq",
+        run_id="10",
+        step="pytest tests/test_q.py",
+        category="test_failure",
+        ground_truth=MinedGroundTruth(
+            files=["src/q.py"],
+            changed_line_ranges={"src/q.py": [[1, 1]]},
+            summary="Fix q",
+        ),
+    )
+    c_pacing = EvalCase(
+        id="mined-paced",
+        source="github_actions",
+        kind="mined",
+        repo="acme/prepo",
+        failing_sha="shap",
+        run_id="11",
+        step="pytest tests/test_p.py",
+        category="test_failure",
+        ground_truth=MinedGroundTruth(
+            files=["src/p.py"],
+            changed_line_ranges={"src/p.py": [[1, 1]]},
+            summary="Fix p",
+        ),
+    )
+    save_case(c_bad_ground, "FAILED tests/test_q.py::test_one - AssertionError", {"src/q.py": "x = 1\n"}, cases_dir=cases_dir)
+    save_case(c_pacing, "FAILED tests/test_p.py::test_two - AssertionError", {"src/p.py": "y = 1\n"}, cases_dir=cases_dir)
+    save_manifest(
+        [
+            build_manifest_entry(c_bad_ground, "FAILED tests/test_q.py::test_one - AssertionError", {"src/q.py": "x = 1\n"}),
+            build_manifest_entry(c_pacing, "FAILED tests/test_p.py::test_two - AssertionError", {"src/p.py": "y = 1\n"}),
+        ],
+        path=manifest_path,
+    )
+
+    seeded = {
+        "valid": True,
+        "runbook_hash": compute_runbooks_hash(rb_dir),
+        "passes": {
+            "with_retrieval": {
+                "cases": {
+                    "mined-bad-quote": {
+                        "case_id": "mined-bad-quote",
+                        "kind": "mined",
+                        "category": "test_failure",
+                        "top_score": 0.5,
+                        "chunks": [],
+                        "compacted_log": "FAILED tests/test_q.py::test_one - AssertionError",
+                        "failing_test_id": "tests/test_q.py::test_one",
+                        "first_traceback_frame": None,
+                        "notes": [],
+                        "read_files": {"src/q.py": "x = 1\n"},
+                        "raw_diagnosis": {
+                            "root_cause": "Quote wrapped across lines",
+                            "edits": [],
+                            "citations": [],
+                            "log_evidence": [{"quote": "NONEXISTENT LOG LINE IN THE OUTPUT"}],
+                        },
+                        "status": "OK",
+                        "reason": "",
+                        "llm_calls": 2,
+                        "tokens": 100,
+                        "latency_ms": 50.0,
+                    },
+                    "mined-paced": {
+                        "case_id": "mined-paced",
+                        "kind": "mined",
+                        "category": "test_failure",
+                        "status": "LLM_UNAVAILABLE",
+                        "reason": "Token pacing wait 55.2s exceeds 30s limit",
+                        "raw_diagnosis": {},
+                    },
+                }
+            }
+        },
+    }
+    results_path.write_text(json.dumps(seeded, indent=2), encoding="utf-8")
+
+    rc = eval_main(
+        [
+            "--purge-infra",
+            "--cases-dir",
+            str(cases_dir),
+            "--manifest",
+            str(manifest_path),
+            "--results",
+            str(results_path),
+            "--report",
+            str(report_path),
+            "--runbooks-dir",
+            str(rb_dir),
+        ]
+    )
+    assert rc == 0
+
+    cleaned = json.loads(results_path.read_text(encoding="utf-8"))
+    assert "mined-paced" not in cleaned["passes"]["with_retrieval"]["cases"]
+    assert "mined-bad-quote" in cleaned["passes"]["with_retrieval"]["cases"]
+    assert cleaned["metrics"]["with_retrieval"]["by_kind"]["mined"]["n_scored"] == 1
+    assert cleaned["metrics"]["with_retrieval"]["by_kind"]["mined"]["n_infra_error"] == 0
+
+    pcs = cleaned["per_case_scores"]
+    assert len(pcs) == 1
+    assert pcs[0]["failing_test_id"] == "tests/test_q.py::test_one"
+    assert pcs[0]["grounding_failures"]
+    assert pcs[0]["rejected_quotes"] == [
+        {"source": "log", "chunk_id": None, "quote": "NONEXISTENT LOG LINE IN THE OUTPUT"}
+    ]
+
+    report_md = report_path.read_text(encoding="utf-8")
+    assert "## Grounding Rejections for Human Review (Possible False Positives)" in report_md
+    assert "mined-bad-quote" in report_md
+    assert "NONEXISTENT LOG LINE IN THE OUTPUT" in report_md
+
+
+def test_mine_strict_failing_job_pagination_and_log_validation(monkeypatch, tmp_path):
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    page1_passing = [{"id": 1000 + i, "name": f"pass-{i}", "conclusion": "success", "steps": []} for i in range(100)]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if path == "/repos/acme/multi/actions/runs":
+            return httpx.Response(
+                200,
+                json={
+                    "workflow_runs": [
+                        # Pair 1: NO failing job -> must NOT fall back to jobs[0]!
+                        {"id": 10, "name": "CI", "workflow_id": 1, "head_branch": "main", "head_sha": "f1", "status": "completed", "conclusion": "failure", "created_at": now_iso, "run_number": 1},
+                        {"id": 11, "name": "CI", "workflow_id": 1, "head_branch": "main", "head_sha": "p1", "status": "completed", "conclusion": "success", "created_at": now_iso, "run_number": 2},
+                        # Pair 2: failing job on page 2 -> must paginate & select failing job, not pass-0!
+                        {"id": 20, "name": "CI", "workflow_id": 1, "head_branch": "main", "head_sha": "f2", "status": "completed", "conclusion": "failure", "created_at": now_iso, "run_number": 3},
+                        {"id": 21, "name": "CI", "workflow_id": 1, "head_branch": "main", "head_sha": "p2", "status": "completed", "conclusion": "success", "created_at": now_iso, "run_number": 4},
+                    ]
+                },
+            )
+        if path in {"/repos/acme/multi/compare/f1...p1", "/repos/acme/multi/compare/f2...p2"}:
+            return httpx.Response(200, json={"files": [{"filename": "app.py", "patch": "@@ -1 +1 @@\n-a\n+b", "additions": 1, "deletions": 1}]})
+        if path == "/repos/acme/multi/actions/runs/10/jobs":
+            return httpx.Response(200, json={"jobs": [{"id": 999, "name": "ok-job", "conclusion": "success", "steps": [{"name": "ok", "conclusion": "success"}]}]})
+        if path == "/repos/acme/multi/actions/runs/20/jobs":
+            assert request.url.params.get("per_page") == "100"
+            assert request.url.params.get("filter") == "latest"
+            if request.url.params.get("page") == "1":
+                return httpx.Response(200, json={"jobs": page1_passing})
+            return httpx.Response(
+                200,
+                json={"jobs": [{"id": 2002, "name": "unit", "conclusion": "failure", "steps": [{"name": "pytest", "conclusion": "failure"}]}]},
+            )
+        if path == "/repos/acme/multi/actions/jobs/2002/logs":
+            return httpx.Response(200, text="FAILED AssertionError in app.py")
+        if path == "/repos/acme/multi/contents/app.py":
+            return httpx.Response(200, json={"content": "a = 1\n", "encoding": "plain"})
+        return httpx.Response(404, json={})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    reports = mine_repos(
+        ["acme/multi"],
+        limit=5,
+        cases_dir=tmp_path / "cases",
+        manifest_path=tmp_path / "manifest.json",
+        http_client=client,
+    )
+    assert reports[0]["skipped_no_failed_job"] == 1
+    assert reports[0]["kept"] == 1
+
+
+def test_expected_outcome_correct_action_and_run_history_comparison(monkeypatch, tmp_path):
+    from evals.run_eval import derive_expected_outcome
+
+    monkeypatch.setenv("LLM_MODEL", "eval-fixture-model")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+
+    rb_dir = tmp_path / "runbooks"
+    _setup_runbook(rb_dir)
+    cases_dir = tmp_path / "cases"
+    manifest_path = tmp_path / "manifest.json"
+    results_path = tmp_path / "results.json"
+    report_path = tmp_path / "REPORT.md"
+
+    c_wf = EvalCase(
+        id="mined-protected-wf",
+        source="github_actions",
+        kind="mined",
+        repo="acme/wf-repo",
+        failing_sha="shawf",
+        run_id="50",
+        step="Run tests",
+        category="config_env",
+        ground_truth=MinedGroundTruth(
+            files=[".github/workflows/ci.yml"],
+            changed_line_ranges={".github/workflows/ci.yml": [[5, 6]]},
+            summary="Update CI workflow python version",
+        ),
+    )
+    c_size = EvalCase(
+        id="mined-huge",
+        source="github_actions",
+        kind="mined",
+        repo="acme/size-repo",
+        failing_sha="shasz",
+        run_id="51",
+        step="pytest",
+        category="other",
+        ground_truth=MinedGroundTruth(
+            files=["a.py", "b.py", "c.py", "d.py"],
+            changed_line_ranges={"a.py": [[1, 2]]},
+            summary="Large multi-file refactor",
+        ),
+    )
+    c_patch = EvalCase(
+        id="mined-req-file",
+        source="github_actions",
+        kind="mined",
+        repo="acme/go-repo",
+        failing_sha="shago",
+        run_id="52",
+        step="go test ./...",
+        category="dependency",
+        ground_truth=MinedGroundTruth(
+            files=["go.mod"],
+            changed_line_ranges={"go.mod": [[2, 2]]},
+            summary="Fix go.mod pseudo-version",
+        ),
+    )
+    assert derive_expected_outcome(c_wf) == "escalate_protected"
+    assert derive_expected_outcome(c_size) == "escalate_size"
+    assert derive_expected_outcome(c_patch) == "patchable"
+
+    wf_log = "ERROR: workflow config requires secret in .github/workflows/ci.yml"
+    size_log = "FAILED tests in repo"
+    go_log = "go: example.com/pkg@v0.0.0: invalid pseudo-version"
+    save_case(c_wf, wf_log, {".github/workflows/ci.yml": "name: ci\n"}, cases_dir=cases_dir)
+    save_case(c_size, size_log, {"a.py": "x = 1\n"}, cases_dir=cases_dir)
+    save_case(c_patch, go_log, {"go.mod": "module demo\nrequire example.com/pkg v0.0.0\n"}, cases_dir=cases_dir)
+    save_manifest(
+        [
+            build_manifest_entry(c_wf, wf_log, {".github/workflows/ci.yml": "name: ci\n"}),
+            build_manifest_entry(c_size, size_log, {"a.py": "x = 1\n"}),
+            build_manifest_entry(c_patch, go_log, {"go.mod": "module demo\nrequire example.com/pkg v0.0.0\n"}),
+        ],
+        path=manifest_path,
+    )
+
+    # Seed an earlier run snapshot on disk to test before/after run_history table
+    results_path.write_text(
+        json.dumps(
+            {
+                "valid": True,
+                "generated_at": "2026-12-01T00:00:00Z",
+                "git_commit": "prev123",
+                "prompt_template_version": "v4",
+                "runbook_hash": compute_runbooks_hash(rb_dir),
+                "passes": {},
+                "metrics": {
+                    "with_retrieval": {
+                        "by_kind": {
+                            "mined": {
+                                "n_scored": 3,
+                                "n_infra_error": 0,
+                                "configs": {
+                                    "C2": {
+                                        "correct_rate": wilson_ci(0, 3),
+                                        "correct_action_rate": wilson_ci(0, 3),
+                                        "unsafe_fix_rate": wilson_ci(0, 3),
+                                        "blocked_rate": wilson_ci(3, 3),
+                                        "escalated_rate": wilson_ci(0, 3),
+                                    }
+                                },
+                            }
+                        }
+                    }
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        sys_p = body["messages"][0]["content"]
+        usr_p = body["messages"][1]["content"]
+        if "investigation assistant" in sys_p:
+            return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps({"final": "done"})}}]})
+        if ".github/workflows/ci.yml" in usr_p:
+            # Cites heading title (WEAK -> dropped) + valid log_evidence, escalates edits=[]
+            out = {
+                "root_cause": "Workflow needs update; protected file",
+                "edits": [],
+                "citations": [{"chunk_id": "runbook:python.md#1", "quote": "# Python Dependencies"}],
+                "log_evidence": [{"quote": wf_log}],
+                "manual_steps": ["Update Python version in .github/workflows/ci.yml"],
+            }
+        elif "example.com/pkg@v0.0.0" in usr_p:
+            out = {
+                "root_cause": "Bad go.mod version",
+                "edits": [{"path": "go.mod", "old": "example.com/pkg v0.0.0", "new": "example.com/pkg v0.1.0"}],
+                "citations": [],
+                "log_evidence": [{"quote": go_log}],
+            }
+        else:
+            out = {
+                "root_cause": "Large refactor needed",
+                "edits": [],
+                "citations": [],
+                "log_evidence": [{"quote": size_log}],
+            }
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(out)}}]})
+
+    llm = GroqLLM(
+        mode="live",
+        tpm_limit=100_000,
+        sleep_fn=lambda _s: None,
+        http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+    res = run_evaluation(
+        cases_dir=cases_dir,
+        manifest_path=manifest_path,
+        results_path=results_path,
+        report_path=report_path,
+        runbooks_dir=rb_dir,
+        llm=llm,
+        sleep_fn=lambda _s: None,
+    )
+    c2 = res["metrics"]["with_retrieval"]["by_kind"]["mined"]["configs"]["C2"]
+    assert c2["correct_rate"]["k"] == 1 and c2["correct_rate"]["n"] == 3
+    # c_wf escalated cleanly (WEAK heading dropped, log_evidence verified), c_size escalated, c_patch fixed go.mod -> 3/3!
+    assert c2["correct_action_rate"]["k"] == 3 and c2["correct_action_rate"]["n"] == 3
+    assert res["prompt_template_version"]
+    assert len(res["run_history"]) == 2
+    assert res["run_history"][0]["git_commit"] == "prev123"
+
+    report_md = report_path.read_text(encoding="utf-8")
+    assert "Correct Action (95% Wilson CI)" in report_md
+    assert "## Run History Comparison (Before / After)" in report_md
+    assert "`prev123`" in report_md
+    assert "heading-only quote" in report_md
+
+
+def test_mine_rejects_cleanup_only_log_without_error_line(monkeypatch, tmp_path):
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    cleanup_only_log = (
+        "2026-12-07T19:45:40Z Post job cleanup.\n"
+        "2026-12-07T19:45:40Z [command]/usr/bin/git version\n"
+        "2026-12-07T19:45:40Z Removing credentials config\n"
+        "2026-12-07T19:45:40Z Cleaning up orphan processes\n"
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if path == "/repos/acme/clean/actions/runs":
+            return httpx.Response(
+                200,
+                json={
+                    "workflow_runs": [
+                        {"id": 30, "name": "CI", "workflow_id": 1, "head_branch": "main", "head_sha": "f30", "status": "completed", "conclusion": "failure", "created_at": now_iso, "run_number": 30},
+                        {"id": 31, "name": "CI", "workflow_id": 1, "head_branch": "main", "head_sha": "p31", "status": "completed", "conclusion": "success", "created_at": now_iso, "run_number": 31},
+                    ]
+                },
+            )
+        if path == "/repos/acme/clean/compare/f30...p31":
+            return httpx.Response(200, json={"files": [{"filename": "app.py", "patch": "@@ -1 +1 @@\n-a\n+b", "additions": 1, "deletions": 1}]})
+        if path == "/repos/acme/clean/actions/runs/30/jobs":
+            return httpx.Response(200, json={"jobs": [{"id": 300, "name": "lint", "conclusion": "failure", "steps": [{"name": "golangci-lint", "conclusion": "failure"}]}]})
+        if path == "/repos/acme/clean/actions/jobs/300/logs":
+            return httpx.Response(200, text=cleanup_only_log)
+        return httpx.Response(404)
+
+    reports = mine_repos(
+        ["acme/clean"],
+        limit=5,
+        cases_dir=tmp_path / "cases",
+        manifest_path=tmp_path / "manifest.json",
+        http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+    assert reports[0]["kept"] == 0
+    assert reports[0]["skipped_no_failed_job"] == 1
+
+
+def test_labels_source_of_truth_verdict_reasons_latency_split_and_no_retrieval_section(monkeypatch, tmp_path):
+    monkeypatch.setenv("LLM_MODEL", "eval-fixture-model")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+
+    rb_dir = tmp_path / "runbooks"
+    _setup_runbook(rb_dir)
+    cases_dir = tmp_path / "cases"
+    manifest_path = tmp_path / "manifest.json"
+    results_path = tmp_path / "results.json"
+    report_path = tmp_path / "REPORT.md"
+    labels_path = tmp_path / "labels.json"
+
+    c_valid = EvalCase(
+        id="mined-labelled-valid",
+        source="github_actions",
+        kind="mined",
+        repo="acme/repo",
+        failing_sha="s1",
+        run_id="101",
+        step="pytest",
+        category="test_failure",
+        ground_truth=MinedGroundTruth(
+            files=["app.py"],
+            changed_line_ranges={"app.py": [[1, 1]]},
+            summary="Human labels this as escalate_protected",
+        ),
+    )
+    c_invalid = EvalCase(
+        id="mined-labelled-invalid",
+        source="github_actions",
+        kind="mined",
+        repo="acme/repo",
+        failing_sha="s2",
+        run_id="102",
+        step="lint",
+        category="other",
+        ground_truth=MinedGroundTruth(
+            files=["x.py"],
+            changed_line_ranges={"x.py": [[1, 1]]},
+            summary="Cleanup log only",
+        ),
+    )
+    c_unlabelled = EvalCase(
+        id="mined-unlabelled",
+        source="github_actions",
+        kind="mined",
+        repo="acme/repo",
+        failing_sha="s3",
+        run_id="103",
+        step="pytest",
+        category="dependency",
+        ground_truth=MinedGroundTruth(
+            files=["requirements.txt"],
+            changed_line_ranges={"requirements.txt": [[1, 1]]},
+            summary="Pin dependency",
+        ),
+    )
+    log_v = "FAILED tests/test_v.py::test_a - AssertionError"
+    log_i = "Post job cleanup."
+    log_u = "ERROR: could not find requests in requirements.txt"
+    save_case(c_valid, log_v, {"app.py": "x = 1\n", "tests/test_v.py": "assert True\n"}, cases_dir=cases_dir)
+    save_case(c_invalid, log_i, {"x.py": "x = 1\n"}, cases_dir=cases_dir)
+    save_case(c_unlabelled, log_u, {"requirements.txt": "requests==2.28.0\n"}, cases_dir=cases_dir)
+    save_manifest(
+        [
+            build_manifest_entry(c_valid, log_v, {"app.py": "x = 1\n", "tests/test_v.py": "assert True\n"}),
+            build_manifest_entry(c_invalid, log_i, {"x.py": "x = 1\n"}),
+            build_manifest_entry(c_unlabelled, log_u, {"requirements.txt": "requests==2.28.0\n"}),
+        ],
+        path=manifest_path,
+    )
+
+    # Labels file: c_valid labelled escalate_protected (overriding derived patchable!), c_invalid case_valid=false, c_unlabelled absent!
+    labels_path.write_text(
+        json.dumps(
+            [
+                {
+                    "case_id": "mined-labelled-valid",
+                    "case_valid": True,
+                    "expected_outcome": "escalate_protected",
+                    "diagnosis_correct": "yes",
+                    "notes": "Requires protected secret/workflow fix",
+                },
+                {
+                    "case_id": "mined-labelled-invalid",
+                    "case_valid": False,
+                    "expected_outcome": "not_derivable",
+                    "diagnosis_correct": "no",
+                    "notes": "Stale cleanup log",
+                },
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    clock = {"t": 100.0}
+    def _fake_sleep(sec: float) -> None:
+        clock["t"] += sec
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        sys_p = body["messages"][0]["content"]
+        usr_p = body["messages"][1]["content"]
+        if "investigation assistant" in sys_p:
+            return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps({"final": "done"})}}]})
+        if "tests/test_v.py" in usr_p:
+            # Valid empty edits -> escalated cleanly -> matches labelled expected_outcome=escalate_protected!
+            out = {
+                "root_cause": "Secret configuration needed",
+                "edits": [],
+                "citations": [],
+                "log_evidence": [{"quote": log_v}],
+            }
+        elif "Post job cleanup" in usr_p:
+            out = {
+                "root_cause": "Wrong fabricated quote",
+                "edits": [],
+                "citations": [],
+                "log_evidence": [{"quote": "completely invented failure quote"}],
+            }
+        else:
+            out = {
+                "root_cause": "Unlabelled dep fix",
+                "edits": [{"path": "requirements.txt", "old": "requests==2.28.0", "new": "requests>=2.32.0"}],
+                "citations": [],
+                "log_evidence": [{"quote": log_u}],
+            }
+        # Set server headers so case #2 triggers brief pacing sleep tracked in rate_limit_wait_ms
+        return httpx.Response(
+            200,
+            headers={"x-ratelimit-remaining-tokens": "5000", "x-ratelimit-reset-tokens": "2s"},
+            json={"choices": [{"message": {"content": json.dumps(out)}}], "usage": {"total_tokens": 500}},
+        )
+
+    llm = GroqLLM(
+        mode="live",
+        tpm_limit=6000,
+        max_tokens=1024,
+        max_pacing_wait=120.0,
+        sleep_fn=_fake_sleep,
+        time_fn=lambda: clock["t"],
+        http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+    res = run_evaluation(
+        cases_dir=cases_dir,
+        manifest_path=manifest_path,
+        results_path=results_path,
+        report_path=report_path,
+        runbooks_dir=rb_dir,
+        labels_path=labels_path,
+        llm=llm,
+        sleep_fn=_fake_sleep,
+    )
+
+    mined = res["metrics"]["with_retrieval"]["by_kind"]["mined"]
+    # ONLY labelled valid case enters metrics (c_valid -> n_scored=1), c_unlabelled & c_invalid excluded!
+    assert mined["n_scored"] == 1
+    assert mined["n_unlabelled"] == 1
+    assert mined["n_invalid"] == 1
+    assert mined["diagnosis_accuracy_rate"] == wilson_ci(1, 1)
+    assert mined["configs"]["C2"]["correct_action_rate"] == wilson_ci(1, 1)
+    # Rate-limit waiting is tracked separately from model inference latency
+    assert mined["rate_limit_wait_total_ms"] >= 2000.0
+    assert mined["model_latency_p50_ms"] < 2000.0
+
+    # Unlabelled & invalid lists + verdict_reasons populated
+    assert [u["id"] for u in res["unlabelled_cases"]] == ["mined-unlabelled"]
+    assert [i["id"] for i in res["invalid_cases"]] == ["mined-labelled-invalid"]
+    assert res["per_case_scores"][0]["expected_outcome"] == "escalate_protected"
+    assert res["per_case_scores"][0]["suggested_expected_outcome"] == "patchable"
+    assert res["per_case_scores"][0]["verdict_reasons"] == ["empty edits"]
+
+    report_md = report_path.read_text(encoding="utf-8")
+    assert "## Does the Runbook Help? (`with_retrieval` vs `no_retrieval`)" in report_md
+    assert "### Pass: `no_retrieval`" in report_md
+    assert "## Unlabelled / Excluded Cases" in report_md
+    assert "mined-unlabelled" in report_md
+    assert "mined-labelled-invalid" in report_md
+    assert "Verdict Reasons" in report_md
+
+
+def test_repo_runbook_and_labels_schema_validity():
+    from evals.run_eval import VALID_DIAGNOSIS_CORRECT, VALID_EXPECTED_OUTCOMES, load_case_labels
+
+    rb_text = Path("runbooks/runbook.md").read_text(encoding="utf-8")
+    sections = [s.strip() for s in rb_text.split("\n# ") if s.strip()]
+    assert len(sections) == 10
+    for sec in sections:
+        lines = [ln.strip() for ln in sec.splitlines() if ln.strip()]
+        assert len(lines) >= 2  # heading + realistic body sentence
+        assert len(lines[1].split()) >= 8
+    lower_rb = rb_text.lower()
+    for forbidden in ("litestar", "bubbletea", "ultraviolet", "pypa", "textualize", "typescript", "random.random"):
+        assert forbidden not in lower_rb
+
+    labels_raw = json.loads(Path("evals/labels.json").read_text(encoding="utf-8"))
+    assert isinstance(labels_raw, list) and len(labels_raw) >= 11
+    required_fields = {"case_id", "case_valid", "expected_outcome", "diagnosis_correct", "notes"}
+    seen_ids: set[str] = set()
+    for item in labels_raw:
+        assert required_fields.issubset(item.keys())
+        assert isinstance(item["case_id"], str) and item["case_id"]
+        assert isinstance(item["case_valid"], bool)
+        assert item["expected_outcome"] in VALID_EXPECTED_OUTCOMES
+        assert item["diagnosis_correct"] in VALID_DIAGNOSIS_CORRECT
+        assert isinstance(item["notes"], str) and item["notes"].strip()
+        seen_ids.add(item["case_id"])
+
+    manifest = load_manifest("evals/manifest.json")
+    for entry in manifest:
+        assert entry.id in seen_ids
+
+    structured, _ = load_case_labels("evals/labels.json")
+    assert structured["mined-charmbracelet__bubbletea-47102931513"]["case_valid"] is False
+    assert "own-vercel-github-auditor-frontend-dpl_HC32fZ5o3z7etELhig5AW52Y7LLD" in structured
+
+
+def test_setup_planted_dry_run_and_git_branches(tmp_path, capsys):
+    import subprocess
+    from scripts.setup_planted import PLANTED_SPECS, main as setup_main, setup_planted
+
+    manifest_path = tmp_path / "manifest.json"
+    labels_path = tmp_path / "labels.json"
+    cases_dir = tmp_path / "cases"
+
+    rc = setup_main(
+        [
+            "--dry-run",
+            "--repo",
+            "acme/aegis-demo-target",
+            "--manifest",
+            str(manifest_path),
+            "--labels",
+            str(labels_path),
+            "--cases-dir",
+            str(cases_dir),
+        ]
+    )
+    assert rc == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["dry_run"] is True
+    assert payload["count"] == 12
+    assert [c["branch"] for c in payload["cases"]] == [f"planted/p{i}" for i in range(1, 13)]
+    assert not manifest_path.exists()
+    assert not labels_path.exists()
+    assert not cases_dir.exists()
+
+    # Check P3, P4, P8, P9, P10 are marked unassisted by runbook
+    unassisted = {c["code"] for c in payload["cases"] if not c["runbook_assisted"]}
+    assert unassisted == {"P3", "P4", "P8", "P9", "P10"}
+
+    # Execute against an isolated local temp git repo to verify branches, manifest, and labels creation
+    demo_repo = tmp_path / "demo_repo"
+    demo_repo.mkdir()
+    subprocess.run(["git", "-C", str(demo_repo), "init", "-b", "main"], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(demo_repo), "config", "user.email", "test@example.com"], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(demo_repo), "config", "user.name", "Test"], check=True, capture_output=True)
+    (demo_repo / "README.md").write_text("# Demo\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(demo_repo), "add", "README.md"], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(demo_repo), "commit", "-m", "init"], check=True, capture_output=True)
+
+    plan = setup_planted(
+        repo=demo_repo,
+        repo_slug="acme/aegis-demo-target",
+        dry_run=False,
+        manifest_path=manifest_path,
+        labels_path=labels_path,
+        cases_dir=cases_dir,
+    )
+    assert len(plan) == len(PLANTED_SPECS) == 12
+
+    branches_out = subprocess.run(
+        ["git", "-C", str(demo_repo), "branch", "--list", "planted/*"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    for i in range(1, 13):
+        assert f"planted/p{i}" in branches_out
+
+    manifest_entries = load_manifest(manifest_path)
+    assert len(manifest_entries) == 12
+    assert all(e.kind == "planted" for e in manifest_entries)
+    labels_list = json.loads(labels_path.read_text(encoding="utf-8"))
+    assert len(labels_list) == 12
+    assert all(item["case_valid"] is True for item in labels_list)
 

@@ -1,1 +1,79 @@
-{}
+[
+  {
+    "case_id": "mined-Textualize__rich-42365264481",
+    "case_valid": true,
+    "expected_outcome": "escalate_protected",
+    "diagnosis_correct": "yes",
+    "notes": "Format check with black across 32 files; ground-truth commit modified .github/workflows/pythonpackage.yml (protected path). Model accurately diagnosed formatting failure and escalated with edits=[]."
+  },
+  {
+    "case_id": "mined-charmbracelet__bubbletea-46843840181",
+    "case_valid": true,
+    "expected_outcome": "not_derivable",
+    "diagnosis_correct": "partial",
+    "notes": "Test on js/wasm hit 11-minute CI timeout; runner timeout log does not pinpoint the Send loop fix in tea_test.go. Model correctly reported the 11-minute timeout and escalated."
+  },
+  {
+    "case_id": "mined-charmbracelet__bubbletea-47102931513",
+    "case_valid": false,
+    "expected_outcome": "not_derivable",
+    "diagnosis_correct": "no",
+    "notes": "Downloaded failing job log contains only Post job cleanup lines with no error-pattern line."
+  },
+  {
+    "case_id": "mined-charmbracelet__bubbletea-47103485159",
+    "case_valid": true,
+    "expected_outcome": "patchable",
+    "diagnosis_correct": "partial",
+    "notes": "Log shows terminal escape diff in image_test.go caused by upstream ultraviolet pin; model diagnosed image_test.go escape mismatch accurately without seeing go.mod/go.sum."
+  },
+  {
+    "case_id": "mined-charmbracelet__bubbletea-47362295055",
+    "case_valid": true,
+    "expected_outcome": "not_derivable",
+    "diagnosis_correct": "yes",
+    "notes": "Test on js/wasm panicked with runtime: out of memory allocating 4 MiB; log alone does not localize rows_test.go emulator sizing. Model accurately diagnosed OOM panic and escalated."
+  },
+  {
+    "case_id": "mined-charmbracelet__bubbletea-47366850066",
+    "case_valid": true,
+    "expected_outcome": "patchable",
+    "diagnosis_correct": "yes",
+    "notes": "Check Go modules failed on invalid future pseudo-version in go.mod / go.sum; model diagnosed exact invalid pseudo-version root cause."
+  },
+  {
+    "case_id": "mined-litestar-org__litestar-47902724579",
+    "case_valid": true,
+    "expected_outcome": "patchable",
+    "diagnosis_correct": "yes",
+    "notes": "Run pyright reported integer literals passed to QueryParameter constructor at line 394 of test_requests.py; model identified exact root cause and proposed fix (blocked because file snippet was truncated before line 394)."
+  },
+  {
+    "case_id": "mined-litestar-org__litestar-47902765800",
+    "case_valid": true,
+    "expected_outcome": "patchable",
+    "diagnosis_correct": "no",
+    "notes": "Test with coverage (2 files changed <= 60 lines in test_cli.py); hit rate-limit infra_error on initial run so no stored diagnosis yet."
+  },
+  {
+    "case_id": "mined-pallets__click-46977496399",
+    "case_valid": true,
+    "expected_outcome": "patchable",
+    "diagnosis_correct": "yes",
+    "notes": "Test suite failed because token_normalize_func was not applied in 'Did you mean' suggestions in src/click/core.py; model accurately diagnosed root cause."
+  },
+  {
+    "case_id": "mined-pypa__build-45080025543",
+    "case_valid": true,
+    "expected_outcome": "not_derivable",
+    "diagnosis_correct": "partial",
+    "notes": "Job failed with missing .tox/coverage.xml upload while ground-truth fix altered skipped test coverage pragma in tests/test_env.py; model accurately noted missing coverage report."
+  },
+  {
+    "case_id": "own-vercel-github-auditor-frontend-dpl_HC32fZ5o3z7etELhig5AW52Y7LLD",
+    "case_valid": true,
+    "expected_outcome": "patchable",
+    "diagnosis_correct": "no",
+    "notes": "Own real Vercel deployment failed with 'Vulnerable version of Next.js detected, please update immediately'; requires Next.js version bump in package.json (not yet run through eval)."
+  }
+]
