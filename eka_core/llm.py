@@ -4,7 +4,10 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
+import threading
 import time
+from collections import deque
 from pathlib import Path
 from typing import Any, Callable, Sequence
 
@@ -18,6 +21,10 @@ DEFAULT_CASSETTES_DIR = Path("evals/cassettes")
 DEFAULT_GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 DEFAULT_TIMEOUT = httpx.Timeout(connect=15.0, read=45.0, write=15.0, pool=15.0)
 MAX_RETRY_AFTER_SECONDS = 20.0
+DEFAULT_MAX_TOKENS = 1024
+DEFAULT_TPM_LIMIT = 8000
+PACING_WINDOW_SECONDS = 60.0
+MAX_PACING_WAIT_SECONDS = 30.0
 DEFAULT_ALLOWED_TOOLS = (
     "read_file",
     "list_files",
@@ -47,11 +54,18 @@ class LLMCallError(LLMError):
 
 
 class LLMRateLimitError(LLMCallError):
-    """Raised on HTTP 429 with redacted rate-limit metadata and retry-after seconds."""
+    """Raised on HTTP 429 or token-pacing wait > 30s with redacted rate-limit metadata."""
 
-    def __init__(self, message: str, retry_after: float | None = None) -> None:
+    def __init__(
+        self,
+        message: str,
+        retry_after: float | None = None,
+        *,
+        from_pacing: bool = False,
+    ) -> None:
         super().__init__(message)
         self.retry_after = retry_after
+        self.from_pacing = from_pacing
 
 
 def resolve_llm_mode(mode: str | None = None) -> str:
@@ -84,6 +98,51 @@ def _parse_retry_after(value: str | None) -> float | None:
     except ValueError:
         return None
     return max(0.0, parsed)
+
+
+_DURATION_PART_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(ms|m|s|h)")
+
+
+def _parse_duration_seconds(value: str | None) -> float | None:
+    if not value:
+        return None
+    raw = str(value).strip().lower()
+    if not raw:
+        return None
+    try:
+        return max(0.0, float(raw))
+    except ValueError:
+        pass
+    matches = _DURATION_PART_RE.findall(raw)
+    if not matches:
+        return None
+    total = 0.0
+    for num_str, unit in matches:
+        num = float(num_str)
+        if unit == "ms":
+            total += num / 1000.0
+        elif unit == "s":
+            total += num
+        elif unit == "m":
+            total += num * 60.0
+        elif unit == "h":
+            total += num * 3600.0
+    return max(0.0, total)
+
+
+def _parse_int_header(value: str | None) -> int | None:
+    if not value:
+        return None
+    try:
+        return max(0, int(float(str(value).strip())))
+    except ValueError:
+        return None
+
+
+def estimate_prompt_tokens(messages: list[dict[str, str]], max_tokens: int) -> int:
+    """Estimate request + completion tokens using len(prompt) // 4 + max_tokens."""
+    prompt = "\n".join(str(m.get("content", "")) for m in messages)
+    return len(prompt) // 4 + int(max_tokens)
 
 
 class Citation(BaseModel):
@@ -267,6 +326,10 @@ class GroqLLM:
         http_client: httpx.Client | None = None,
         fallback_model: str | None = None,
         sleep_fn: Callable[[float], None] = time.sleep,
+        max_tokens: int | None = None,
+        tpm_limit: int | None = None,
+        reasoning_effort: str | None = None,
+        time_fn: Callable[[], float] | None = None,
     ) -> None:
         resolved_model = model if model is not None else os.environ.get("LLM_MODEL", "")
         if not resolved_model:
@@ -275,6 +338,21 @@ class GroqLLM:
 
         resolved_fallback = (
             fallback_model if fallback_model is not None else os.environ.get("LLM_FALLBACK_MODEL", "")
+        ).strip() or None
+        resolved_max_tokens = (
+            int(max_tokens)
+            if max_tokens is not None
+            else int(os.environ.get("LLM_MAX_TOKENS", str(DEFAULT_MAX_TOKENS)))
+        )
+        resolved_tpm_limit = (
+            int(tpm_limit)
+            if tpm_limit is not None
+            else int(os.environ.get("LLM_TPM_LIMIT", str(DEFAULT_TPM_LIMIT)))
+        )
+        resolved_effort = (
+            reasoning_effort
+            if reasoning_effort is not None
+            else os.environ.get("LLM_REASONING_EFFORT", "")
         ).strip() or None
 
         self.model = resolved_model
@@ -288,7 +366,88 @@ class GroqLLM:
         self.allowed_tools = tuple(allowed_tools)
         self.http_client = http_client
         self._sleep = sleep_fn
+        self.max_tokens = resolved_max_tokens
+        self.tpm_limit = resolved_tpm_limit
+        self.reasoning_effort = resolved_effort
+        self._time_fn = time_fn
+        self._pacing_lock = threading.Lock()
+        self._token_window: deque[tuple[float, int]] = deque()
+        self._last_server_remaining: int | None = None
+        self._last_server_reset_at: float | None = None
         self._cache: dict[str, str] = {}
+
+    def _now(self) -> float:
+        return self._time_fn() if self._time_fn is not None else time.monotonic()
+
+    def _pace_before_call(self, estimated_tokens: int) -> None:
+        now = self._now()
+        cutoff = now - PACING_WINDOW_SECONDS
+        with self._pacing_lock:
+            while self._token_window and self._token_window[0][0] <= cutoff:
+                self._token_window.popleft()
+            if self._last_server_reset_at is not None and now >= self._last_server_reset_at:
+                self._last_server_remaining = None
+                self._last_server_reset_at = None
+
+            used_in_window = sum(tok for _, tok in self._token_window)
+            local_remaining = max(0, self.tpm_limit - used_in_window)
+
+            required_wait = 0.0
+            if (
+                self._last_server_remaining is not None
+                and estimated_tokens > self._last_server_remaining
+                and self._last_server_reset_at is not None
+            ):
+                required_wait = max(required_wait, max(0.0, self._last_server_reset_at - now))
+
+            if self._token_window and estimated_tokens > local_remaining:
+                needed = estimated_tokens - local_remaining
+                freed = 0
+                window_wait = 0.0
+                for ts, tok in self._token_window:
+                    freed += tok
+                    window_wait = max(0.0, (ts + PACING_WINDOW_SECONDS) - now)
+                    if freed >= needed:
+                        break
+                if freed >= needed or estimated_tokens > self.tpm_limit:
+                    required_wait = max(required_wait, window_wait)
+
+            if required_wait > MAX_PACING_WAIT_SECONDS:
+                raise LLMRateLimitError(
+                    f"Token pacing wait {required_wait:.1f}s exceeds {MAX_PACING_WAIT_SECONDS:.0f}s limit",
+                    retry_after=None,
+                    from_pacing=True,
+                )
+
+        if required_wait > 0:
+            self._sleep(required_wait)
+            with self._pacing_lock:
+                after = max(self._now(), now + required_wait)
+                after_cutoff = after - PACING_WINDOW_SECONDS
+                while self._token_window and self._token_window[0][0] <= after_cutoff:
+                    self._token_window.popleft()
+                if self._last_server_reset_at is not None and after >= self._last_server_reset_at:
+                    self._last_server_remaining = None
+                    self._last_server_reset_at = None
+
+    def _record_response_usage(self, resp: httpx.Response, estimated_tokens: int, body: dict[str, Any]) -> None:
+        now = self._now()
+        usage = body.get("usage") if isinstance(body, dict) else None
+        raw_total = usage.get("total_tokens") if isinstance(usage, dict) else None
+        used = int(raw_total) if isinstance(raw_total, (int, float)) and raw_total > 0 else estimated_tokens
+
+        rem_hdr = _parse_int_header(resp.headers.get("x-ratelimit-remaining-tokens"))
+        reset_hdr = _parse_duration_seconds(resp.headers.get("x-ratelimit-reset-tokens"))
+
+        with self._pacing_lock:
+            self._token_window.append((now, used))
+            if rem_hdr is not None:
+                self._last_server_remaining = rem_hdr
+                reset_s = reset_hdr if reset_hdr is not None else PACING_WINDOW_SECONDS
+                self._last_server_reset_at = now + reset_s
+            else:
+                self._last_server_remaining = None
+                self._last_server_reset_at = None
 
     def _consume_budget(self) -> None:
         if self.budget_deps is not None:
@@ -299,17 +458,23 @@ class GroqLLM:
         if not api_key:
             raise LLMCallError("GROQ_API_KEY environment variable is required")
 
+        estimated_tokens = estimate_prompt_tokens(messages, self.max_tokens)
+        self._pace_before_call(estimated_tokens)
+
         url = f"{self.base_url}/chat/completions"
         headers = {
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
         }
-        payload = {
+        payload: dict[str, Any] = {
             "model": model_name or self.model,
             "messages": messages,
             "temperature": 0,
+            "max_tokens": self.max_tokens,
             "response_format": {"type": "json_object"},
         }
+        if self.reasoning_effort:
+            payload["reasoning_effort"] = self.reasoning_effort
         try:
             if self.http_client is not None:
                 resp = self.http_client.post(url, headers=headers, json=payload, timeout=self.timeout)
@@ -328,7 +493,9 @@ class GroqLLM:
                 raise LLMRateLimitError(detail, retry_after=_parse_retry_after(resp.headers.get("retry-after")))
             resp.raise_for_status()
             body = resp.json()
-            return body["choices"][0]["message"]["content"]
+            content = body["choices"][0]["message"]["content"]
+            self._record_response_usage(resp, estimated_tokens, body)
+            return content
         except LLMRateLimitError:
             raise
         except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as exc:
@@ -354,6 +521,8 @@ class GroqLLM:
         try:
             content = self._call_groq_api(messages, model_name=self.model)
         except LLMRateLimitError as exc:
+            if exc.from_pacing:
+                raise
             if exc.retry_after is not None and exc.retry_after > 0:
                 self._sleep(min(exc.retry_after, MAX_RETRY_AFTER_SECONDS))
             if not self.fallback_model or self.fallback_model == self.model:

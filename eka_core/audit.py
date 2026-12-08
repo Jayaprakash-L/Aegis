@@ -9,13 +9,39 @@ from datetime import datetime, timezone
 from typing import Any, Iterator
 
 GENESIS_HASH = "0" * 64
+DEFAULT_BUSY_TIMEOUT_MS = 5000
 DB_LOCK = threading.RLock()
+_CONN_LOCKS_GUARD = threading.Lock()
+_CONN_LOCKS: dict[int, threading.RLock] = {}
+
+
+def get_conn_lock(conn: sqlite3.Connection) -> threading.RLock:
+    """Return a re-entrant lock scoped specifically to this SQLite connection instance."""
+    cid = id(conn)
+    with _CONN_LOCKS_GUARD:
+        lock = _CONN_LOCKS.get(cid)
+        if lock is None:
+            lock = threading.RLock()
+            _CONN_LOCKS[cid] = lock
+        return lock
+
+
+def release_conn_lock(conn: sqlite3.Connection) -> None:
+    """Remove per-connection lock entry when closing a connection."""
+    with _CONN_LOCKS_GUARD:
+        _CONN_LOCKS.pop(id(conn), None)
+
+
+def configure_sqlite(conn: sqlite3.Connection, *, busy_timeout_ms: int = DEFAULT_BUSY_TIMEOUT_MS) -> None:
+    """Enable WAL journal mode and busy_timeout on a SQLite connection."""
+    conn.execute("PRAGMA journal_mode=WAL;")
+    conn.execute(f"PRAGMA busy_timeout={int(busy_timeout_ms)};")
 
 
 @contextmanager
 def sqlite_tx(conn: sqlite3.Connection) -> Iterator[None]:
-    """Serialize SQLite access across threads and avoid nested transaction errors."""
-    with DB_LOCK:
+    """Serialize SQLite transactions per connection instance and avoid nested transaction errors."""
+    with get_conn_lock(conn):
         if conn.in_transaction:
             sp = "aegis_sp"
             conn.execute(f"SAVEPOINT {sp}")
@@ -59,11 +85,19 @@ def ensure_audit_table(conn: sqlite3.Connection) -> None:
 
 
 def init_audit_db(db_path: str = ":memory:") -> sqlite3.Connection:
-    """Open an audit SQLite database and ensure the audit_log table exists."""
+    """Open a dedicated audit SQLite database connection with WAL and busy_timeout."""
     with DB_LOCK:
-        conn = sqlite3.connect(db_path, check_same_thread=False)
+        conn = sqlite3.connect(db_path, check_same_thread=False, timeout=15.0)
+        configure_sqlite(conn)
         ensure_audit_table(conn)
         return conn
+
+
+def close_audit_db(conn: sqlite3.Connection) -> None:
+    """Close an audit SQLite connection safely."""
+    with get_conn_lock(conn):
+        conn.close()
+    release_conn_lock(conn)
 
 
 def compute_audit_hash(

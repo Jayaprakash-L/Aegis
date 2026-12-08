@@ -213,9 +213,15 @@ def test_graph_happy_path_uses_at_most_3_calls_and_budget_6_fails_closed(monkeyp
         audit=lambda *a: audit.append(a),
     )
     d.llm = GroqLLM(cassettes_dir=CASSETTES_DIR, budget_deps=d)
+    monkeypatch.setenv("AEGIS_AUTO_ALLOW", "1")
     g = build_graph(MemorySaver())
-    res = g.invoke({"run_id": "1", "tenant": "acme", "raw_log": LOG}, {"configurable": {"thread_id": "p1-happy", "deps": d}})
-    assert d.llm_calls == 3
+    # step="build pom.xml" lets gather_context prefetch pom.xml (0 LLM calls),
+    # investigate finishes in 1 step, diagnose runs 1 call -> 2 calls total (<= 3).
+    res = g.invoke(
+        {"run_id": "1", "tenant": "acme", "step": "build pom.xml", "raw_log": LOG},
+        {"configurable": {"thread_id": "p1-happy", "deps": d}},
+    )
+    assert d.llm_calls == 2
     assert "__interrupt__" in res
 
     # Exceeding hard ceiling of 6 calls fails closed with BLOCKED / "llm budget"
@@ -226,8 +232,8 @@ def test_graph_happy_path_uses_at_most_3_calls_and_budget_6_fails_closed(monkeyp
         def investigate_step(self, log, chunks, notes):
             from eka_core.llm import consume_llm_budget
             consume_llm_budget(d2)
-            if not notes:
-                consume_llm_budget(d2)  # parse retry on first investigate step
+            consume_llm_budget(d2)
+            consume_llm_budget(d2)
             return {"tool": "read_file", "args": {"path": "pom.xml"}}
 
         def diagnose(self, log, chunks, notes, feedback):
@@ -248,7 +254,7 @@ def test_graph_happy_path_uses_at_most_3_calls_and_budget_6_fails_closed(monkeyp
         retrieve=lambda t, l: list(CHUNKS),
         llm=BudgetBurnLLM(),
         tools={"read_file": lambda path: "<jvm>-Xmx512m</jvm>"},
-        max_steps=2,
+        max_steps=1,
         llm_calls=0,
         max_llm_calls=6,
         t_match=0.6,
@@ -257,7 +263,7 @@ def test_graph_happy_path_uses_at_most_3_calls_and_budget_6_fails_closed(monkeyp
         github=gh2,
         audit=lambda *a: audit2.append(a),
     )
-    # 2 investigate calls + 2 (diagnose attempt 1 + parse retry) = 4; self-correction hits 5 -> 6 -> 7th fails!
+    # 3 calls in investigate + 2 in diagnose attempt 1 + self-correction 6 -> 7th fails!
     g2 = build_graph(MemorySaver())
     res2 = g2.invoke({"run_id": "2", "tenant": "acme", "raw_log": LOG}, {"configurable": {"thread_id": "p1-budget", "deps": d2}})
     assert res2["status"] == "BLOCKED"
@@ -444,3 +450,104 @@ def test_groq_limits_script_prints_headers_and_never_leaks_key(monkeypatch):
     assert res["status"] == 429
     assert res["headers"] == {"retry-after": "5", "x-ratelimit-remaining-tokens": "0"}
     assert secret_key not in res["error_body"]
+
+
+def test_token_pacing_max_tokens_and_reasoning_effort(monkeypatch):
+    monkeypatch.setenv("LLM_MODEL", "reasoning-m")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.setenv("LLM_TPM_LIMIT", "2500")
+    monkeypatch.setenv("LLM_MAX_TOKENS", "600")
+    monkeypatch.setenv("LLM_REASONING_EFFORT", "low")
+
+    seen_payloads: list[dict] = []
+    waits: list[float] = []
+    now = {"t": 100.0}
+
+    def clock() -> float:
+        return now["t"]
+
+    def fake_sleep(secs: float) -> None:
+        waits.append(secs)
+        now["t"] += secs
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        seen_payloads.append(body)
+        dx_json = json.dumps(
+            {
+                "root_cause": "ok",
+                "edits": [],
+                "citations": [{"chunk_id": "oom_01", "quote": "raise -Xmx to at least 2048m"}],
+                "log_evidence": [{"quote": "java.lang.OutOfMemoryError: Java heap space"}],
+            }
+        )
+        return httpx.Response(
+            200,
+            headers={
+                "x-ratelimit-remaining-tokens": "300",
+                "x-ratelimit-reset-tokens": "12s",
+            },
+            json={
+                "choices": [{"message": {"content": dx_json}}],
+                "usage": {"total_tokens": 2200},
+            },
+        )
+
+    llm = GroqLLM(
+        mode="live",
+        http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+        sleep_fn=fake_sleep,
+        time_fn=clock,
+    )
+
+    # 1. Empty window -> does not wait; passes explicit max_tokens and reasoning_effort
+    llm.diagnose(LOG, CHUNKS, [])
+    assert waits == []
+    assert seen_payloads[0]["max_tokens"] == 600
+    assert seen_payloads[0]["reasoning_effort"] == "low"
+
+    # 2. Second call 45s later: sliding window still has 2200 tokens (expires at t=160 -> wait 15s <= 30s)
+    now["t"] += 45.0
+    llm.diagnose(LOG, CHUNKS, [], feedback="call2")
+    assert waits == [15.0]
+
+    # 3. Reset check: if required wait exceeds 30s, raises LLMRateLimitError immediately without sleeping
+    monkeypatch.delenv("LLM_REASONING_EFFORT", raising=False)
+    llm_exceed = GroqLLM(
+        mode="live",
+        tpm_limit=2000,
+        max_tokens=500,
+        http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+        sleep_fn=fake_sleep,
+        time_fn=clock,
+    )
+    waits.clear()
+    seen_payloads.clear()
+    llm_exceed.diagnose(LOG, CHUNKS, [])
+    assert "reasoning_effort" not in seen_payloads[0]
+    assert waits == []
+
+    # Next call arrives 2s later while 2200 tokens used -> requires 58s (>30s) -> fails closed as LLM_UNAVAILABLE
+    now["t"] += 2.0
+    deps = NS(
+        sanitize=lambda s: s,
+        detect_injection=lambda _s: [],
+        retrieve=lambda _t, _l: list(CHUNKS),
+        tools={"read_file": lambda path: "<jvm>-Xmx512m</jvm>"},
+        max_steps=1,
+        llm_calls=0,
+        max_llm_calls=6,
+        t_match=1.01,
+        t_partial=0.0,
+        allowed_prefixes=None,
+        github=NS(create_pr=lambda *a, **k: {"url": "", "branch": "b"}),
+        audit=lambda *_a: None,
+    )
+    llm_exceed.budget_deps = deps
+    deps.llm = llm_exceed
+    res = build_graph(MemorySaver()).invoke(
+        {"run_id": "pace-fail", "tenant": "acme", "raw_log": LOG},
+        {"configurable": {"thread_id": "pace-fail", "deps": deps}},
+    )
+    assert res["status"] == "LLM_UNAVAILABLE"
+    assert waits == []

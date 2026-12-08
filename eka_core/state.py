@@ -6,6 +6,7 @@ from typing import Annotated, TypedDict
 class RunState(TypedDict, total=False):
     run_id: str
     tenant: str
+    step: str
     raw_log: str
     log: str
     injection: list

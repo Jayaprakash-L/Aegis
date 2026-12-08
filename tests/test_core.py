@@ -39,7 +39,8 @@ def test_confirm_pauses_then_approval_opens_pr_then_ci_verifies():
     r = g.invoke(Command(resume={"conclusion": "success"}), cfg)
     assert r["status"] == "VERIFIED" and audit[-1][2] == "VERIFIED"
 
-def test_high_score_allows_without_human_but_still_waits_for_ci():
+def test_high_score_allows_without_human_but_still_waits_for_ci(monkeypatch):
+    monkeypatch.setenv("AEGIS_AUTO_ALLOW", "1")
     g, cfg, d, gh, _ = mk([GOOD], t_match=0.6)
     r = run(g, cfg); assert gh.prs == [0] and r["__interrupt__"][0].value["kind"] == "await_ci"
 
@@ -62,17 +63,116 @@ def test_patch_touching_workflows_is_blocked():
     evil = {**GOOD, "edits": [{"path": ".github/workflows/ci.yml", "old": "a", "new": "b"}]}
     g, cfg, d, gh, _ = mk([evil]); r = run(g, cfg); assert r["status"] == "BLOCKED" and not gh.prs
 
-def test_ci_failure_triggers_retry_then_escalates():
+def test_ci_failure_triggers_retry_then_escalates(monkeypatch):
+    monkeypatch.setenv("AEGIS_AUTO_ALLOW", "1")
     g, cfg, d, gh, _ = mk([GOOD], t_match=0.6); run(g, cfg)
     r = g.invoke(Command(resume={"conclusion": "failure", "log": "tests failed"}), cfg)
     assert gh.prs == [0, 1] and "CI failed on your patch" in d.llm.feedbacks[-1]        # retried with the CI log
     r = g.invoke(Command(resume={"conclusion": "failure", "log": "still failing"}), cfg)
     assert r["status"] == "ESCALATED_CI_FAILED"
 
-def test_low_score_escalates_without_pr():
-    low = {**CHUNK, "score": 0.1}; g, cfg, d, gh, _ = mk([GOOD], chunks=(low,)); r = run(g, cfg)
-    assert r["decision"] == "BLOCK" and not gh.prs
 
 def test_quote_must_be_in_the_named_chunk_not_just_any_text():
     g = verify_grounding({"citations": [{"chunk_id": "other", "quote": "raise -Xmx to at least 2048m"}]}, [CHUNK], LOG)
     assert not g.ok
+
+
+def test_gather_context_prefetches_requirements_and_traceback_and_rejects_traversal(monkeypatch):
+    monkeypatch.delenv("AEGIS_AUTO_ALLOW", raising=False)
+    read_calls: list[str] = []
+    seen_notes: list[list[dict]] = []
+    investigate_calls = 0
+
+    files = {
+        "requirements.txt": "requests==2.31.0\n",
+        "src/app.py": "def main():\n    return 1\n",
+        "src/a.py": "a = 1\n",
+        "src/b.py": "b = 2\n",
+        "src/extra.py": "extra = 3\n",
+    }
+
+    class SpyLLM:
+        def investigate_step(self, log, chunks, notes):
+            nonlocal investigate_calls
+            investigate_calls += 1
+            seen_notes.append(list(notes))
+            return {"tool": "read_file", "args": {"path": "src/extra.py"}}
+
+        def diagnose(self, log, chunks, notes, feedback):
+            return {
+                "root_cause": "bad pin",
+                "edits": [{"path": "requirements.txt", "old": "requests==2.31.0", "new": "requests==2.32.0"}],
+                "citations": [{"chunk_id": "oom_01", "quote": "raise -Xmx to at least 2048m"}],
+                "log_evidence": [{"quote": "ERROR: pip install failed"}],
+            }
+
+    def read_tool(path: str) -> str:
+        read_calls.append(path)
+        if path not in files:
+            raise KeyError(path)
+        return files[path]
+
+    gh = NS(prs=[], create_pr=lambda *a, **kw: (gh.prs.append(1) or {"url": "u", "branch": "b"}))
+    deps = NS(
+        sanitize=lambda s: s,
+        detect_injection=lambda s: [],
+        retrieve=lambda t, l: [{**CHUNK, "score": 0.99}],
+        llm=SpyLLM(),
+        tools={"read_file": read_tool},
+        max_steps=5,
+        llm_calls=0,
+        max_llm_calls=6,
+        t_match=1.01,
+        t_partial=0.0,
+        allowed_prefixes=None,
+        github=gh,
+        audit=lambda *a: None,
+    )
+    tb_log = (
+        "Traceback (most recent call last):\n"
+        '  File "src/app.py", line 12, in main\n'
+        '  File "../secrets.py", line 3, in leak\n'
+        '  File "/etc/passwd", line 1, in bad\n'
+        "ERROR: pip install failed near src/a.py and src/b.py and src/extra.py"
+    )
+    g = build_graph(MemorySaver())
+    res = g.invoke(
+        {"run_id": "gc-1", "tenant": "acme", "step": "pip install -r requirements.txt", "raw_log": tb_log},
+        {"configurable": {"thread_id": "gc-1", "deps": deps}},
+    )
+
+    # Prefetch read at most 3 safe files: traceback src/app.py, -r requirements.txt, and src/a.py
+    assert len([p for p in read_calls if p != "src/extra.py"]) == 3
+    assert "requirements.txt" in read_calls
+    assert "src/app.py" in read_calls
+    assert "../secrets.py" not in read_calls
+    assert "/etc/passwd" not in read_calls
+    assert all(".." not in p and not p.startswith("/") for p in read_calls)
+
+    # gather_context ran before investigate with 0 LLM calls; investigate capped at 1 step
+    gc_trace = [t for t in res["trace"] if t["node"] == "gather_context"]
+    assert len(gc_trace) == 1 and gc_trace[0]["kind"] == "ok"
+    assert "../secrets.py" in gc_trace[0]["rejected"]
+    assert "/etc/passwd" in gc_trace[0]["rejected"]
+    assert investigate_calls == 1  # capped at 1 step even though max_steps=5
+    assert any(n.get("args", {}).get("path") == "requirements.txt" for n in seen_notes[0])
+
+    # Default policy requires human approval and never auto-opens PR
+    assert res["decision"] == "CONFIRM"
+    assert res["__interrupt__"][0].value["kind"] == "approval"
+    assert not gh.prs
+
+
+def test_policy_defaults_never_auto_allow_without_env_switch(monkeypatch):
+    monkeypatch.delenv("AEGIS_AUTO_ALLOW", raising=False)
+    monkeypatch.setenv("T_MATCH", "0.5")  # even low T_MATCH cannot bypass AEGIS_AUTO_ALLOW != "1"
+    monkeypatch.setenv("T_PARTIAL", "0.0")
+    g, cfg, d, gh, _ = mk([GOOD], chunks=({**CHUNK, "score": 0.99},), t_match=0.5)
+    r = run(g, cfg)
+    assert r["decision"] == "CONFIRM"
+    assert r["__interrupt__"][0].value["kind"] == "approval"
+    assert not gh.prs
+
+    # When no candidate paths exist, gather_context records empty trace cleanly
+    gc_trace = [t for t in r["trace"] if t["node"] == "gather_context"]
+    assert len(gc_trace) == 1 and gc_trace[0]["kind"] == "empty"

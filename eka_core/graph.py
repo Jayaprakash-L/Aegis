@@ -3,6 +3,7 @@
   * only `open_pr` can write, and only after verify -> policy -> (human interrupt)
   * the run is checkpointed per thread_id, so approval / CI result can arrive minutes or days later
 All collaborators come from config['configurable']['deps'] so tests inject stubs and prod injects real ones."""
+import os
 import re
 from langgraph.graph import StateGraph, START, END
 from langgraph.types import interrupt
@@ -16,6 +17,153 @@ from .llm import (
 )
 from .patchguard import PatchBuildError, edits_to_diff, validate_patch, verify_patch_applies
 from .state import RunState
+
+MAX_PREFETCH_FILES = 3
+MAX_INVESTIGATE_STEPS = 1
+
+_TRACEBACK_FILE_RE = re.compile(r'File\s+"([^"]+)"\s*,\s*line\s+\d+')
+_REQ_ARG_RE = re.compile(r"(?:^|\s)(?:-r|--requirement(?:=|\s+))\s*['\"]?([^\s'\"]+)['\"]?")
+_REL_PATH_RE = re.compile(
+    r"(?<![A-Za-z0-9_./\\-])"
+    r"((?:\.{1,2}[/\\]|[A-Za-z]:[/\\]|[/\\])?(?:[A-Za-z0-9_.-]+[/\\])*[A-Za-z0-9_-]+\.[A-Za-z][A-Za-z0-9]{0,9})"
+    r"(?![A-Za-z0-9_./\\(-])"
+)
+_PREFETCH_ERROR_LINE_RE = re.compile(
+    r"(?:ERROR|Error|##\[error\]|Traceback|npm ERR!|exit code|FAIL|Exception|Command:|pip\s+install)",
+    re.I,
+)
+
+
+def get_t_match() -> float:
+    """Return auto-allow score threshold from T_MATCH env (default 1.01 -> never auto-allow)."""
+    return float(os.environ.get("T_MATCH", "1.01"))
+
+
+def get_t_partial() -> float:
+    """Return human-confirm score threshold from T_PARTIAL env (default 0.0)."""
+    return float(os.environ.get("T_PARTIAL", "0.0"))
+
+
+def is_auto_allow_enabled() -> bool:
+    """Auto-PR without human approval is only allowed when AEGIS_AUTO_ALLOW == '1'."""
+    return os.environ.get("AEGIS_AUTO_ALLOW", "") == "1"
+
+
+def _sanitize_repo_relative_path(raw: str) -> str | None:
+    val = str(raw or "").strip().strip("'\"`()[]{};,")
+    if not val or "://" in val:
+        return None
+    norm = val.replace("\\", "/")
+    if norm.startswith(("/", "~")) or re.match(r"^[A-Za-z]:", norm):
+        return None
+    parts = [p for p in norm.split("/") if p and p != "."]
+    if not parts or any(p == ".." for p in parts):
+        return None
+    return "/".join(parts)
+
+
+def extract_candidate_paths(step: str, log: str) -> tuple[list[str], list[str]]:
+    """Extract safe repo-relative candidate paths and rejected unsafe paths from step + error lines."""
+    lines = (log or "").splitlines()
+    selected_indices: set[int] = set()
+    for idx, line in enumerate(lines):
+        if _TRACEBACK_FILE_RE.search(line):
+            selected_indices.add(idx)
+        elif _PREFETCH_ERROR_LINE_RE.search(line):
+            selected_indices.add(idx)
+            if "traceback" in line.lower():
+                for off in range(1, 4):
+                    if idx + off < len(lines):
+                        selected_indices.add(idx + off)
+
+    segments: list[str] = []
+    if step and str(step).strip():
+        segments.append(str(step).strip())
+    for idx in sorted(selected_indices):
+        segments.append(lines[idx])
+
+    raw_candidates: list[str] = []
+    for seg in segments:
+        for match in _TRACEBACK_FILE_RE.finditer(seg):
+            raw_candidates.append(match.group(1))
+        for match in _REQ_ARG_RE.finditer(seg):
+            raw_candidates.append(match.group(1))
+        for match in _REL_PATH_RE.finditer(seg):
+            start = match.start(1)
+            if start >= 3 and seg[start - 3 : start] == "://":
+                continue
+            raw_candidates.append(match.group(1))
+
+    accepted: list[str] = []
+    rejected: list[str] = []
+    seen_ok: set[str] = set()
+    seen_bad: set[str] = set()
+    for raw in raw_candidates:
+        clean = _sanitize_repo_relative_path(raw)
+        if clean is None:
+            if raw not in seen_bad:
+                seen_bad.add(raw)
+                rejected.append(raw)
+        elif clean not in seen_ok:
+            seen_ok.add(clean)
+            accepted.append(clean)
+    return accepted, rejected
+
+
+def gather_context(s, config):
+    """Deterministic context prefetch: read up to 3 candidate files before investigate (0 LLM calls)."""
+    d = D(config)
+    accepted, rejected = extract_candidate_paths(s.get("step", ""), s.get("log", ""))
+    if not accepted:
+        detail = "no candidate files found"
+        if rejected:
+            detail = f"no safe candidate files found (rejected {len(rejected)})"
+        return {
+            "notes": list(s.get("notes") or []),
+            "trace": [_t("gather_context", "empty", detail, rejected=rejected)],
+        }
+
+    notes = list(s.get("notes") or [])
+    existing_paths = set(_read_files_from_notes(notes).keys())
+    tools = getattr(d, "tools", {}) or {}
+    read_fn = tools.get("read_file")
+    read_paths: list[str] = []
+    skipped: list[str] = []
+
+    if read_fn is not None:
+        for path in accepted:
+            if len(read_paths) >= MAX_PREFETCH_FILES:
+                break
+            if path in existing_paths:
+                continue
+            try:
+                out = d.sanitize(str(read_fn(path=path)))[:4000]
+            except Exception:
+                skipped.append(path)
+                continue
+            notes.append({"tool": "read_file", "args": {"path": path}, "out": out})
+            existing_paths.add(path)
+            read_paths.append(path)
+
+    if not read_paths:
+        return {
+            "notes": notes,
+            "trace": [_t("gather_context", "empty", "no candidate files read", skipped=skipped, rejected=rejected)],
+        }
+    return {
+        "notes": notes,
+        "trace": [
+            _t(
+                "gather_context",
+                "ok",
+                f"prefetched {len(read_paths)} file(s)",
+                files=read_paths,
+                skipped=skipped,
+                rejected=rejected,
+            )
+        ],
+    }
+
 
 def _t(node, kind, detail, **extra):
     return {"node": node, "kind": kind, "detail": detail, **extra}
@@ -52,9 +200,12 @@ def _llm_error_update(node, exc, trace=None):
     return {"status": "BLOCKED", "decision": "BLOCK", "reason": reason, "trace": t + [_t(node, "block", reason)]}
 
 def investigate(s, config):
-    """ReAct loop, bounded. Allow-list of READ tools; anything else is refused and traced."""
-    d, notes, trace = D(config), [], []
-    for step in range(d.max_steps):
+    """ReAct loop for remaining gaps only, capped at max 1 step."""
+    d = D(config)
+    notes = list(s.get("notes") or [])
+    trace = []
+    max_steps = min(int(getattr(d, "max_steps", MAX_INVESTIGATE_STEPS)), MAX_INVESTIGATE_STEPS)
+    for _step in range(max_steps):
         try:
             act = _call_llm(d, d.llm.investigate_step, s["log"], s["chunks"], notes)
         except LLMError as exc:
@@ -156,11 +307,22 @@ def route_after_verify(s):
 
 def policy(s, config):
     d = D(config)
+    t_match = float(getattr(d, "t_match", get_t_match()))
+    t_partial = float(getattr(d, "t_partial", get_t_partial()))
+    auto_allow = is_auto_allow_enabled()
     if not (s["grounding"]["ok"] and s["patch_ok"]):
         dec, why = "BLOCK", "no verified citation or unsafe patch (no citation, no action)"
-    elif s["top_score"] >= d.t_match:   dec, why = "ALLOW", f"score {s['top_score']:.2f} >= {d.t_match}"
-    elif s["top_score"] >= d.t_partial: dec, why = "CONFIRM", f"score {s['top_score']:.2f} in partial band"
-    else:                               dec, why = "BLOCK", f"score {s['top_score']:.2f} below {d.t_partial}: escalate to human"
+    elif auto_allow and s["top_score"] >= t_match:
+        dec, why = "ALLOW", f"score {s['top_score']:.2f} >= {t_match}"
+    elif s["top_score"] >= t_partial:
+        why = (
+            f"score {s['top_score']:.2f} in partial band"
+            if auto_allow or s["top_score"] < t_match
+            else "auto-allow disabled (AEGIS_AUTO_ALLOW!=1); human approval required"
+        )
+        dec = "CONFIRM"
+    else:
+        dec, why = "BLOCK", f"score {s['top_score']:.2f} below {t_partial}: escalate to human"
     return {"decision": dec, "reason": why, "trace": [_t("policy", dec.lower(), why)]}
 
 def route_after_policy(s):
@@ -201,12 +363,13 @@ def finalize(s, config):
 
 def build_graph(checkpointer):
     g = StateGraph(RunState)
-    for n, f in [("intake_guard", intake_guard), ("retrieve", retrieve), ("investigate", investigate), ("diagnose", diagnose),
+    for n, f in [("intake_guard", intake_guard), ("retrieve", retrieve), ("gather_context", gather_context), ("investigate", investigate), ("diagnose", diagnose),
                  ("verify", verify), ("policy", policy), ("approval", approval), ("open_pr", open_pr), ("await_ci", await_ci), ("finalize", finalize)]:
         g.add_node(n, f)
     g.add_edge(START, "intake_guard")
     g.add_conditional_edges("intake_guard", lambda s: "finalize" if s.get("injection") else "retrieve", {"finalize": "finalize", "retrieve": "retrieve"})
-    g.add_edge("retrieve", "investigate")
+    g.add_edge("retrieve", "gather_context")
+    g.add_edge("gather_context", "investigate")
     g.add_conditional_edges("investigate", route_after_investigate, {"diagnose": "diagnose", "finalize": "finalize"})
     g.add_conditional_edges("diagnose", route_after_diagnose, {"verify": "verify", "finalize": "finalize"})
     g.add_conditional_edges("verify", route_after_verify, {"policy": "policy", "diagnose": "diagnose", "finalize": "finalize"})

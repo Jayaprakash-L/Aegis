@@ -22,22 +22,31 @@ from fastapi.responses import StreamingResponse
 from langgraph.types import Command
 from pydantic import BaseModel
 
-from eka_core.audit import append_audit, get_audit_entries, get_audit_head, verify_audit_chain
+from eka_core.audit import (
+    append_audit,
+    close_audit_db,
+    get_audit_entries,
+    get_audit_head,
+    init_audit_db,
+    verify_audit_chain,
+)
 from eka_core.github import verify_github_signature
 from eka_core.github_write import GitHubPRClient, ci_run_matches_expected
-from eka_core.graph import build_graph
+from eka_core.graph import build_graph, get_t_match, get_t_partial
 from eka_core.grounding import verify_grounding
 from eka_core.ingest import GitHubActionsAdapter, RawFailure, SourceAdapter, _decode_log_bytes
 from eka_core.llm import GroqLLM, resolve_llm_mode
 from eka_core.retrieval import HybridRetriever
 from eka_core.store import (
     SqliteSaver,
+    close_checkpoint_db,
     close_store,
     create_run_record,
     get_incident_by_fingerprint,
     get_metrics,
     get_run_record,
     has_seen_failure,
+    init_checkpoint_db,
     init_store,
     list_runs_by_status,
     purge_expired_normal_logs,
@@ -162,11 +171,11 @@ def _default_deps_factory(
         detect_injection=lambda _s: [],
         retrieve=active_retriever.as_retriever(top_k=5),
         tools=gh_tools.as_dict(default_repo=raw.repo, default_ref=raw.commit_sha or None),
-        max_steps=2,
+        max_steps=1,
         llm_calls=llm_calls,
         max_llm_calls=6,
-        t_match=0.85,
-        t_partial=0.5,
+        t_match=get_t_match(),
+        t_partial=get_t_partial(),
         allowed_prefixes=None,
         github=GitHubPRClient(),
         audit=lambda *_a: None,
@@ -180,9 +189,28 @@ def _parse_poll_repos(raw: str | None = None) -> list[str]:
     return [item.strip() for item in val.split(",") if item.strip()]
 
 
+def _resolve_checkpoint_db_path(
+    db_path: str | None,
+    resolved_db: str,
+    checkpoint_db_path: str | None,
+) -> str:
+    if checkpoint_db_path is not None:
+        return checkpoint_db_path
+    env_cp = os.environ.get("AEGIS_CHECKPOINT_DB", "").strip()
+    if env_cp:
+        return env_cp
+    if db_path is not None:
+        if resolved_db == ":memory:":
+            return ":memory:"
+        db_p = Path(resolved_db)
+        return str(db_p.with_name(f"{db_p.stem}_checkpoints.db"))
+    return "aegis_checkpoints.db"
+
+
 def create_app(
     *,
     db_path: str | None = None,
+    checkpoint_db_path: str | None = None,
     runbooks_dir: str | Path | None = None,
     fetch_failure: Callable[[str, str, str], RawFailure] | None = None,
     fetch_real_files: Callable[[str, str, list[str]], dict[str, str]] | None = None,
@@ -203,6 +231,7 @@ def create_app(
 
     cors_origins = _parse_cors_origins()
     resolved_db = db_path if db_path is not None else os.environ.get("AEGIS_DB_PATH", "aegis.db")
+    resolved_checkpoint_db = _resolve_checkpoint_db_path(db_path, resolved_db, checkpoint_db_path)
     resolved_runbook_dir = (
         Path(runbooks_dir)
         if runbooks_dir is not None
@@ -221,6 +250,8 @@ def create_app(
             raise RuntimeError("AEGIS_API_TOKEN environment variable is required")
 
         conn = init_store(resolved_db)
+        audit_conn = conn if resolved_db == ":memory:" else init_audit_db(resolved_db)
+        checkpoint_conn = init_checkpoint_db(resolved_checkpoint_db)
         purge_expired_normal_logs(conn)
 
         retriever = HybridRetriever(runbooks_dir=resolved_runbook_dir)
@@ -237,8 +268,10 @@ def create_app(
                 resolved_runbook_dir,
             )
 
-        checkpointer = SqliteSaver(conn)
+        checkpointer = SqliteSaver(checkpoint_conn)
         app.state.conn = conn
+        app.state.audit_conn = audit_conn
+        app.state.checkpoint_conn = checkpoint_conn
         app.state.retriever = retriever
         app.state.chunk_count = chunk_count
         app.state.retrieval_backend = retriever.backend
@@ -273,6 +306,9 @@ def create_app(
                 await asyncio.gather(poll_task, return_exceptions=True)
             if app.state.bg_tasks:
                 await asyncio.gather(*list(app.state.bg_tasks), return_exceptions=True)
+            close_checkpoint_db(checkpoint_conn)
+            if audit_conn is not conn:
+                close_audit_db(audit_conn)
             close_store(conn)
 
     app = FastAPI(title="Aegis CI-Failure Agent", lifespan=lifespan)
@@ -301,7 +337,6 @@ def create_app(
     )
 
     def _record_audit(
-        conn: sqlite3.Connection,
         tenant: str,
         actor: str,
         action: str,
@@ -309,9 +344,9 @@ def create_app(
         *,
         thread_id: str | None = None,
     ) -> dict[str, Any]:
-        entry = append_audit(conn, tenant, actor, action, detail)
+        entry = append_audit(app.state.audit_conn, tenant, actor, action, detail)
         if thread_id:
-            update_run_record(conn, thread_id, audit_head=entry["hash"])
+            update_run_record(app.state.conn, thread_id, audit_head=entry["hash"])
         return entry
 
     def _get_coord(thread_id: str) -> _RunCoordinator:
@@ -338,155 +373,146 @@ def create_app(
         initial_llm_calls: int = 0,
     ) -> None:
         conn: sqlite3.Connection = app.state.conn
+        audit_conn: sqlite3.Connection = app.state.audit_conn
         graph = app.state.graph
         coord = _get_coord(thread_id)
-        deps = make_deps(raw, conn)
-        deps.llm_calls = initial_llm_calls
-        if not hasattr(deps, "max_llm_calls"):
-            deps.max_llm_calls = 6
-        cfg = {"configurable": {"thread_id": thread_id, "deps": deps}}
-        if hasattr(deps.github, "context_provider") and getattr(deps.github, "context_provider") is None:
-            def _pr_ctx() -> dict[str, Any]:
-                cur_state = graph.get_state(cfg)
-                cur_vals = cur_state.values or {}
-                dx_cur = cur_vals.get("diagnosis") or {}
-                chunks_cur = cur_vals.get("chunks") or []
-                log_cur = cur_vals.get("log") or ""
-                verified_quotes = verify_grounding(dx_cur, chunks_cur, log_cur).verified if dx_cur else []
-                notes_files = {}
-                for note in cur_vals.get("notes") or []:
-                    if isinstance(note, dict) and note.get("tool") == "read_file":
-                        p = (note.get("args") or {}).get("path", "")
-                        if p:
-                            notes_files[p] = str(note.get("out", ""))
-                run_now = get_run_record(conn, thread_id) or {}
-                return {
-                    "fingerprint": fp,
-                    "audit_head": run_now.get("audit_head") or get_audit_head(conn),
-                    "verified_quotes": verified_quotes,
-                    "real_files": notes_files,
-                    "allowed_prefixes": getattr(deps, "allowed_prefixes", None),
-                }
+        pending_terminal: tuple[str, dict[str, Any]] | None = None
+        try:
+            deps = make_deps(raw, audit_conn)
+            deps.llm_calls = initial_llm_calls
+            if not hasattr(deps, "max_llm_calls"):
+                deps.max_llm_calls = 6
+            cfg = {"configurable": {"thread_id": thread_id, "deps": deps}}
+            if hasattr(deps.github, "context_provider") and getattr(deps.github, "context_provider") is None:
+                def _pr_ctx() -> dict[str, Any]:
+                    cur_state = graph.get_state(cfg)
+                    cur_vals = cur_state.values or {}
+                    dx_cur = cur_vals.get("diagnosis") or {}
+                    chunks_cur = cur_vals.get("chunks") or []
+                    log_cur = cur_vals.get("log") or ""
+                    verified_quotes = verify_grounding(dx_cur, chunks_cur, log_cur).verified if dx_cur else []
+                    notes_files = {}
+                    for note in cur_vals.get("notes") or []:
+                        if isinstance(note, dict) and note.get("tool") == "read_file":
+                            p = (note.get("args") or {}).get("path", "")
+                            if p:
+                                notes_files[p] = str(note.get("out", ""))
+                    run_now = get_run_record(conn, thread_id) or {}
+                    return {
+                        "fingerprint": fp,
+                        "audit_head": run_now.get("audit_head") or get_audit_head(audit_conn),
+                        "verified_quotes": verified_quotes,
+                        "real_files": notes_files,
+                        "allowed_prefixes": getattr(deps, "allowed_prefixes", None),
+                    }
 
-            deps.github.context_provider = _pr_ctx
-        pre_state = graph.get_state(cfg)
-        with coord.lock:
-            if not coord.events_log:
-                coord.events_log = list((pre_state.values or {}).get("trace", []))
+                deps.github.context_provider = _pr_ctx
+            pre_state = graph.get_state(cfg)
+            with coord.lock:
+                if not coord.events_log:
+                    coord.events_log = list((pre_state.values or {}).get("trace", []))
 
-        def _audit_node_delta(node_name: str, node_delta: dict[str, Any]) -> None:
-            if node_name == "intake_guard" and node_delta.get("status") == "BLOCKED":
-                _record_audit(
-                    conn,
-                    raw.repo,
-                    "agent",
-                    "INTAKE_BLOCKED",
-                    f"thread={thread_id} {node_delta.get('reason', '')}".strip(),
-                    thread_id=thread_id,
-                )
-            elif node_name == "diagnose":
-                if node_delta.get("status") == "LLM_UNAVAILABLE":
+            def _audit_node_delta(node_name: str, node_delta: dict[str, Any]) -> None:
+                if node_name == "intake_guard" and node_delta.get("status") == "BLOCKED":
                     _record_audit(
-                        conn,
                         raw.repo,
                         "agent",
-                        "LLM_UNAVAILABLE",
+                        "INTAKE_BLOCKED",
                         f"thread={thread_id} {node_delta.get('reason', '')}".strip(),
                         thread_id=thread_id,
                     )
-                else:
-                    _record_audit(
-                        conn,
-                        raw.repo,
-                        "agent",
-                        "DIAGNOSE",
-                        f"thread={thread_id} attempt={node_delta.get('diag_attempts', 1)}",
-                        thread_id=thread_id,
-                    )
-            elif node_name == "verify":
-                if node_delta.get("status") == "ESCALATED":
-                    _record_audit(
-                        conn,
-                        raw.repo,
-                        "agent",
-                        "VERIFY_ESCALATED",
-                        f"thread={thread_id} {node_delta.get('reason', '')}".strip(),
-                        thread_id=thread_id,
-                    )
-                else:
-                    g_ok = (node_delta.get("grounding") or {}).get("ok", False)
-                    p_ok = bool(node_delta.get("patch_ok", False))
-                    act = "VERIFY_PASS" if (g_ok and p_ok) else "VERIFY_FAIL"
-                    _record_audit(
-                        conn,
-                        raw.repo,
-                        "agent",
-                        act,
-                        f"thread={thread_id} g_ok={g_ok} p_ok={p_ok}",
-                        thread_id=thread_id,
-                    )
-                    if node_delta.get("status") == "BLOCKED":
+                elif node_name == "diagnose":
+                    if node_delta.get("status") == "LLM_UNAVAILABLE":
                         _record_audit(
-                            conn,
                             raw.repo,
                             "agent",
-                            "BLOCKED",
+                            "LLM_UNAVAILABLE",
                             f"thread={thread_id} {node_delta.get('reason', '')}".strip(),
                             thread_id=thread_id,
                         )
-            elif node_name == "policy":
-                dec = node_delta.get("decision", "")
-                _record_audit(
-                    conn,
-                    raw.repo,
-                    "agent",
-                    f"POLICY_{dec}",
-                    f"thread={thread_id} {node_delta.get('reason', '')}".strip(),
-                    thread_id=thread_id,
-                )
-            elif node_name == "approval":
-                appr = node_delta.get("approval") or {}
-                by = str(appr.get("by", "?"))
-                act = "APPROVAL_APPROVED" if appr.get("approved") else "APPROVAL_REJECTED"
-                _record_audit(
-                    conn,
-                    raw.repo,
-                    by,
-                    act,
-                    f"thread={thread_id}",
-                    thread_id=thread_id,
-                )
-            elif node_name == "open_pr":
-                pr_data = node_delta.get("pr") or {}
-                update_run_record(
-                    conn,
-                    thread_id,
-                    pr_branch=str(pr_data.get("branch", "")),
-                    pr_head_sha=str(pr_data.get("head_sha", "")),
-                    pr_url=str(pr_data.get("url", "")),
-                )
-                _record_audit(
-                    conn,
-                    raw.repo,
-                    "agent",
-                    "OPEN_PR",
-                    f"thread={thread_id} branch={pr_data.get('branch', '')} dry_run={bool(pr_data.get('dry_run'))}",
-                    thread_id=thread_id,
-                )
-            elif node_name == "finalize":
-                st_val = str(node_delta.get("status", ""))
-                if st_val:
+                    else:
+                        _record_audit(
+                            raw.repo,
+                            "agent",
+                            "DIAGNOSE",
+                            f"thread={thread_id} attempt={node_delta.get('diag_attempts', 1)}",
+                            thread_id=thread_id,
+                        )
+                elif node_name == "verify":
+                    if node_delta.get("status") == "ESCALATED":
+                        _record_audit(
+                            raw.repo,
+                            "agent",
+                            "VERIFY_ESCALATED",
+                            f"thread={thread_id} {node_delta.get('reason', '')}".strip(),
+                            thread_id=thread_id,
+                        )
+                    else:
+                        g_ok = (node_delta.get("grounding") or {}).get("ok", False)
+                        p_ok = bool(node_delta.get("patch_ok", False))
+                        act = "VERIFY_PASS" if (g_ok and p_ok) else "VERIFY_FAIL"
+                        _record_audit(
+                            raw.repo,
+                            "agent",
+                            act,
+                            f"thread={thread_id} g_ok={g_ok} p_ok={p_ok}",
+                            thread_id=thread_id,
+                        )
+                        if node_delta.get("status") == "BLOCKED":
+                            _record_audit(
+                                raw.repo,
+                                "agent",
+                                "BLOCKED",
+                                f"thread={thread_id} {node_delta.get('reason', '')}".strip(),
+                                thread_id=thread_id,
+                            )
+                elif node_name == "policy":
+                    dec = node_delta.get("decision", "")
                     _record_audit(
-                        conn,
                         raw.repo,
                         "agent",
-                        st_val,
+                        f"POLICY_{dec}",
+                        f"thread={thread_id} {node_delta.get('reason', '')}".strip(),
+                        thread_id=thread_id,
+                    )
+                elif node_name == "approval":
+                    appr = node_delta.get("approval") or {}
+                    by = str(appr.get("by", "?"))
+                    act = "APPROVAL_APPROVED" if appr.get("approved") else "APPROVAL_REJECTED"
+                    _record_audit(
+                        raw.repo,
+                        by,
+                        act,
                         f"thread={thread_id}",
                         thread_id=thread_id,
                     )
+                elif node_name == "open_pr":
+                    pr_data = node_delta.get("pr") or {}
+                    update_run_record(
+                        conn,
+                        thread_id,
+                        pr_branch=str(pr_data.get("branch", "")),
+                        pr_head_sha=str(pr_data.get("head_sha", "")),
+                        pr_url=str(pr_data.get("url", "")),
+                    )
+                    _record_audit(
+                        raw.repo,
+                        "agent",
+                        "OPEN_PR",
+                        f"thread={thread_id} branch={pr_data.get('branch', '')} dry_run={bool(pr_data.get('dry_run'))}",
+                        thread_id=thread_id,
+                    )
+                elif node_name == "finalize":
+                    st_val = str(node_delta.get("status", ""))
+                    if st_val:
+                        _record_audit(
+                            raw.repo,
+                            "agent",
+                            st_val,
+                            f"thread={thread_id}",
+                            thread_id=thread_id,
+                        )
 
-        pending_terminal: tuple[str, dict[str, Any]] | None = None
-        try:
             for update in graph.stream(graph_input, cfg, stream_mode="updates"):
                 if "__interrupt__" in update:
                     intr = update["__interrupt__"][0]
@@ -558,8 +584,20 @@ def create_app(
                     pr_url=str(pr_info.get("url", "")),
                 )
         except Exception as exc:
-            update_run_record(conn, thread_id, status="FAILED")
-            pending_terminal = ("done", {"status": "FAILED", "error": str(exc)})
+            exc_name = type(exc).__name__
+            logger.exception("Unhandled exception in run thread=%s (%s)", thread_id, exc_name)
+            try:
+                update_run_record(conn, thread_id, status="FAILED")
+                _record_audit(
+                    raw.repo,
+                    "agent",
+                    "RUN_FAILED",
+                    f"thread={thread_id} {exc_name}",
+                    thread_id=thread_id,
+                )
+            except Exception:
+                logger.exception("Failed persisting failure state for thread=%s", thread_id)
+            pending_terminal = ("done", {"status": "FAILED", "error": exc_name})
         finally:
             with coord.lock:
                 coord.running = False
@@ -631,7 +669,6 @@ def create_app(
 
         if decision == "IGNORE_NORMAL":
             _record_audit(
-                conn,
                 raw.repo,
                 actor,
                 "TRIAGE_IGNORE_NORMAL",
@@ -655,7 +692,6 @@ def create_app(
                 diagnosis=incident["diagnosis"],
             )
             entry = _record_audit(
-                conn,
                 raw.repo,
                 actor,
                 "TRIAGE_CACHE_HIT",
@@ -684,7 +720,6 @@ def create_app(
             orig_jobs=list(raw.job_names),
         )
         entry = _record_audit(
-            conn,
             raw.repo,
             actor,
             "TRIAGE_NOVEL",
@@ -706,7 +741,12 @@ def create_app(
         coord = _get_coord(thread_id)
         with coord.lock:
             coord.running = True
-        graph_input = {"run_id": raw.failure_id, "tenant": raw.repo, "raw_log": compacted_log}
+        graph_input = {
+            "run_id": raw.failure_id,
+            "tenant": raw.repo,
+            "step": raw.step,
+            "raw_log": compacted_log,
+        }
         if loop is not None:
             loop.call_soon_threadsafe(_spawn_graph_task, thread_id, graph_input, raw_clean, fp, 0)
         else:
@@ -780,7 +820,6 @@ def create_app(
         conn: sqlite3.Connection = app.state.conn
         audit_action = "WEBHOOK_RESUMED" if actor == "github_webhook" else "CI_RESUMED"
         _record_audit(
-            conn,
             row["repo"],
             actor,
             audit_action,
@@ -857,16 +896,17 @@ def create_app(
         _actor: str = Depends(require_bearer_auth),
     ) -> dict[str, Any]:
         conn: sqlite3.Connection = app.state.conn
+        audit_conn: sqlite3.Connection = app.state.audit_conn
         run_row = get_run_record(conn, thread_id)
         if run_row is None:
             raise HTTPException(status_code=404, detail="Run not found")
-        valid, broken = verify_audit_chain(conn)
-        entries = get_audit_entries(conn, thread_id=thread_id)
+        valid, broken = verify_audit_chain(audit_conn)
+        entries = get_audit_entries(audit_conn, thread_id=thread_id)
         return {
             "thread_id": thread_id,
             "valid": valid,
             "broken": broken,
-            "head_hash": run_row.get("audit_head") or get_audit_head(conn),
+            "head_hash": run_row.get("audit_head") or get_audit_head(audit_conn),
             "entries": entries,
         }
 
@@ -912,11 +952,14 @@ def create_app(
                     yield _format_sse("node", trace_item)
 
                 if not is_running:
-                    if st.interrupts:
+                    latest_row = get_run_record(conn, thread_id) or run_row
+                    if latest_row["status"] == "FAILED":
+                        yield _format_sse("done", {"status": "FAILED"})
+                    elif st.interrupts:
                         kind, payload = _extract_interrupt_payload(st.interrupts[0])
                         yield _format_sse("interrupt", {"kind": kind, "payload": payload})
                     else:
-                        final_status = str((st.values or {}).get("status") or run_row["status"])
+                        final_status = str((st.values or {}).get("status") or latest_row["status"])
                         yield _format_sse("done", {"status": final_status})
                     return
 
@@ -982,7 +1025,6 @@ def create_app(
             coord.running = True
 
         _record_audit(
-            conn,
             run_row["repo"],
             actor,
             "APPROVAL_RESUMED",

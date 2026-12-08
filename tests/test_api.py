@@ -273,10 +273,18 @@ def test_novel_run_streams_events_resumes_approval_double_resume_409_and_webhook
         assert sse1.status_code == 200
         events1 = _parse_sse(sse1.text)
         node_names = [data["node"] for ev, data in events1 if ev == "node"]
-        assert node_names == ["intake_guard", "retrieve", "investigate", "diagnose", "verify", "policy"]
+        assert node_names == [
+            "intake_guard",
+            "retrieve",
+            "gather_context",
+            "investigate",
+            "diagnose",
+            "verify",
+            "policy",
+        ]
         assert events1[-1][0] == "interrupt"
         assert events1[-1][1]["kind"] == "approval"
-        assert len(llm_calls) == 3
+        assert len(llm_calls) == 2
 
         # 3. Resume approval (body 'by' is ignored; actor comes from token)
         res_ok = client.post(
@@ -303,6 +311,7 @@ def test_novel_run_streams_events_resumes_approval_double_resume_409_and_webhook
         assert node_names2 == [
             "intake_guard",
             "retrieve",
+            "gather_context",
             "investigate",
             "diagnose",
             "verify",
@@ -359,6 +368,7 @@ def test_novel_run_streams_events_resumes_approval_double_resume_409_and_webhook
         assert node_names3 == [
             "intake_guard",
             "retrieve",
+            "gather_context",
             "investigate",
             "diagnose",
             "verify",
@@ -954,6 +964,7 @@ def test_await_ci_failure_redacts_log_retries_once_and_escalates_on_second_failu
     monkeypatch.setenv("AEGIS_API_TOKEN", TOKEN)
     monkeypatch.setenv("AEGIS_CORS_ORIGINS", "http://localhost:5173")
     monkeypatch.setenv("GITHUB_WEBHOOK_SECRET", WEBHOOK_SECRET)
+    monkeypatch.setenv("AEGIS_AUTO_ALLOW", "1")
 
     seen_diagnose_inputs: list[dict] = []
     secret = "ghp_ciSecretToken9876543210"
@@ -1121,6 +1132,7 @@ def test_ci_polling_fallback_resumes_await_ci_without_webhook(monkeypatch, tmp_p
 
     monkeypatch.setenv("AEGIS_API_TOKEN", TOKEN)
     monkeypatch.setenv("AEGIS_CORS_ORIGINS", "http://localhost:5173")
+    monkeypatch.setenv("AEGIS_AUTO_ALLOW", "1")
 
     poll_state = {"ready": False, "branch": "", "head_sha": ""}
 
@@ -1231,5 +1243,197 @@ def test_ci_polling_fallback_resumes_await_ci_without_webhook(monkeypatch, tmp_p
         assert client.get(f"/runs/{tid}", headers=_auth_headers()).json()["status"] == "VERIFIED"
         audit_actions = [e["action"] for e in client.get(f"/runs/{tid}/audit", headers=_auth_headers()).json()["entries"]]
         assert "CI_RESUMED" in audit_actions
+
+
+def test_separate_checkpoint_db_wal_and_concurrent_runs(monkeypatch, tmp_path):
+    cp_db = tmp_path / "custom_cp.db"
+    store_db = tmp_path / "main_store.db"
+    monkeypatch.setenv("AEGIS_API_TOKEN", TOKEN)
+    monkeypatch.setenv("AEGIS_CORS_ORIGINS", "http://localhost:5173")
+    monkeypatch.setenv("AEGIS_CHECKPOINT_DB", str(cp_db))
+
+    failures = {
+        f"conc-{i}": RawFailure(
+            source="github_actions",
+            project="acme/service",
+            failure_id=f"conc-{i}",
+            log=LOG,
+            repo="acme/service",
+            commit_sha=f"sha-{i}",
+            step="test",
+            status="failure",
+        )
+        for i in (1, 2)
+    }
+
+    class SlowStubLLM:
+        def investigate_step(self, log, chunks, notes):
+            time.sleep(0.02)
+            return {"tool": "read_file", "args": {"path": "pom.xml"}}
+
+        def diagnose(self, log, chunks, notes, feedback):
+            time.sleep(0.02)
+            return dict(GOOD_DX)
+
+    def deps_factory(raw, conn):
+        from eka_core.audit import append_audit
+
+        return NS(
+            sanitize=lambda s: s,
+            detect_injection=lambda _s: [],
+            retrieve=lambda _t, _l: [CHUNK],
+            llm=SlowStubLLM(),
+            tools={"read_file": lambda path: "<jvm>-Xmx512m</jvm>\n"},
+            max_steps=1,
+            llm_calls=0,
+            max_llm_calls=6,
+            t_match=1.01,
+            t_partial=0.0,
+            allowed_prefixes=None,
+            github=NS(create_pr=lambda *a, **k: {"url": "u", "branch": "b"}),
+            audit=lambda tenant, run_id, st, reason: append_audit(conn, tenant, "agent", st, f"run={run_id} {reason}"),
+        )
+
+    app = create_app(
+        db_path=str(store_db),
+        fetch_failure=lambda _s, _r, fid: failures[fid],
+        deps_factory=deps_factory,
+    )
+    with TestClient(app) as client:
+        assert cp_db.exists()
+        assert store_db.exists()
+        assert app.state.conn is not app.state.audit_conn
+        assert app.state.conn is not app.state.checkpoint_conn
+        assert app.state.audit_conn is not app.state.checkpoint_conn
+
+        for c in (app.state.conn, app.state.audit_conn, app.state.checkpoint_conn):
+            mode = c.execute("PRAGMA journal_mode;").fetchone()[0]
+            busy = c.execute("PRAGMA busy_timeout;").fetchone()[0]
+            assert str(mode).lower() == "wal"
+            assert int(busy) == 5000
+
+        # Start both runs together concurrently before waiting on either
+        r1 = client.post("/runs", json={"source": "github_actions", "repo": "acme/service", "failure_id": "conc-1"}, headers=_auth_headers())
+        r2 = client.post("/runs", json={"source": "github_actions", "repo": "acme/service", "failure_id": "conc-2"}, headers=_auth_headers())
+        assert r1.status_code == 200 and r2.status_code == 200
+        t1, t2 = r1.json()["thread_id"], r2.json()["thread_id"]
+
+        ev1 = _parse_sse(client.get(f"/runs/{t1}/events", headers=_auth_headers()).text)
+        ev2 = _parse_sse(client.get(f"/runs/{t2}/events", headers=_auth_headers()).text)
+        assert ev1[-1][0] == "interrupt" and ev1[-1][1]["kind"] == "approval"
+        assert ev2[-1][0] == "interrupt" and ev2[-1][1]["kind"] == "approval"
+
+        valid, broken = verify_audit_chain(app.state.audit_conn)
+        assert valid is True and broken == []
+
+
+def test_unexpected_run_exception_records_failed_class_name_only_and_done_event(monkeypatch, tmp_path):
+    monkeypatch.setenv("AEGIS_API_TOKEN", TOKEN)
+    monkeypatch.setenv("AEGIS_CORS_ORIGINS", "http://localhost:5173")
+    secret_msg = "secret-internal-message-never-in-audit-xyz"
+
+    class BoomError(RuntimeError):
+        pass
+
+    def exploding_deps_factory(raw, conn):
+        raise BoomError(secret_msg)
+
+    app = create_app(
+        db_path=str(tmp_path / "boom.db"),
+        fetch_failure=lambda s, r, fid: RawFailure(
+            source=s,
+            project=r,
+            failure_id=fid,
+            log=LOG,
+            repo=r,
+            commit_sha="sha1",
+            step="test",
+            status="failure",
+        ),
+        deps_factory=exploding_deps_factory,
+    )
+    with TestClient(app) as client:
+        r = client.post(
+            "/runs",
+            json={"source": "github_actions", "repo": "acme/service", "failure_id": "boom-1"},
+            headers=_auth_headers(),
+        )
+        assert r.status_code == 200
+        tid = r.json()["thread_id"]
+
+        events = _parse_sse(client.get(f"/runs/{tid}/events", headers=_auth_headers()).text)
+        assert events[-1][0] == "done"
+        assert events[-1][1]["status"] == "FAILED"
+
+        run_obj = client.get(f"/runs/{tid}", headers=_auth_headers()).json()
+        assert run_obj["status"] == "FAILED"
+
+        audit_resp = client.get(f"/runs/{tid}/audit", headers=_auth_headers()).json()
+        assert audit_resp["valid"] is True
+        failed_entries = [e for e in audit_resp["entries"] if e["action"] == "RUN_FAILED"]
+        assert len(failed_entries) == 1
+        assert "BoomError" in failed_entries[0]["detail"]
+        assert secret_msg not in failed_entries[0]["detail"]
+
+
+def test_default_policy_thresholds_never_auto_open_pr(monkeypatch, tmp_path):
+    monkeypatch.setenv("AEGIS_API_TOKEN", TOKEN)
+    monkeypatch.setenv("AEGIS_CORS_ORIGINS", "http://localhost:5173")
+    monkeypatch.setenv("LLM_MODEL", "llama-3.3-70b-versatile")
+    monkeypatch.setenv("LLM_MODE", "replay")
+    monkeypatch.delenv("AEGIS_AUTO_ALLOW", raising=False)
+    monkeypatch.delenv("T_MATCH", raising=False)
+    monkeypatch.delenv("T_PARTIAL", raising=False)
+    monkeypatch.delenv("AEGIS_ALLOW_WRITE", raising=False)
+
+    from api.main import _default_deps_factory
+    from eka_core.llm import GroqLLM
+
+    pr_calls = []
+
+    def default_style_deps(raw, conn):
+        deps = _default_deps_factory(raw, conn, runbooks_dir=tmp_path)
+        deps.retrieve = lambda _t, _l: [{**CHUNK, "score": 1.0}]
+        deps.tools = {"read_file": lambda path: "<jvm>-Xmx512m</jvm>\n"}
+        deps.github = NS(create_pr=lambda *a, **k: pr_calls.append(a) or {"url": "u", "branch": "b"})
+
+        class ReplayMatchLLM:
+            def investigate_step(self, log, chunks, notes):
+                return {"tool": "read_file", "args": {"path": "pom.xml"}}
+
+            def diagnose(self, log, chunks, notes, feedback):
+                return dict(GOOD_DX)
+
+        deps.llm = ReplayMatchLLM()
+        return deps
+
+    app = create_app(
+        db_path=str(tmp_path / "defaults.db"),
+        runbooks_dir=tmp_path,
+        fetch_failure=lambda s, r, fid: RawFailure(
+            source=s,
+            project=r,
+            failure_id=fid,
+            log=LOG,
+            repo=r,
+            commit_sha="sha1",
+            step="test",
+            status="failure",
+        ),
+        deps_factory=default_style_deps,
+    )
+    with TestClient(app) as client:
+        r = client.post(
+            "/runs",
+            json={"source": "github_actions", "repo": "acme/service", "failure_id": "def-1"},
+            headers=_auth_headers(),
+        )
+        tid = r.json()["thread_id"]
+        events = _parse_sse(client.get(f"/runs/{tid}/events", headers=_auth_headers()).text)
+        assert events[-1][0] == "interrupt"
+        assert events[-1][1]["kind"] == "approval"
+        assert pr_calls == []
+        assert client.get(f"/runs/{tid}", headers=_auth_headers()).json()["status"] == "AWAITING_APPROVAL"
+
 
 

@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 from collections import defaultdict
 from collections.abc import Sequence
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
-from typing import Any
+from typing import Any, Iterator
 
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.base import (
@@ -17,9 +19,47 @@ from langgraph.checkpoint.base import (
 )
 from langgraph.checkpoint.memory import InMemorySaver
 
-from .audit import DB_LOCK as _DB_LOCK, ensure_audit_table, sqlite_tx
+from .audit import configure_sqlite, ensure_audit_table, get_conn_lock, release_conn_lock
 
 DEFAULT_NORMAL_LOG_TTL_HOURS = 24
+DEFAULT_CHECKPOINT_DB = "aegis_checkpoints.db"
+_STORE_LOCK = threading.RLock()
+_CHECKPOINT_LOCK = threading.RLock()
+
+
+@contextmanager
+def _locked_tx(conn: sqlite3.Connection, lock: threading.RLock | None = None) -> Iterator[None]:
+    """Serialize SQLite transactions per connection (and optional lock) without nesting errors."""
+    conn_lock = get_conn_lock(conn)
+    with conn_lock:
+        if conn.in_transaction:
+            sp = "aegis_sp"
+            conn.execute(f"SAVEPOINT {sp}")
+            try:
+                yield
+            except Exception:
+                conn.execute(f"ROLLBACK TO SAVEPOINT {sp}")
+                conn.execute(f"RELEASE SAVEPOINT {sp}")
+                raise
+            else:
+                conn.execute(f"RELEASE SAVEPOINT {sp}")
+        else:
+            try:
+                yield
+            except Exception:
+                if conn.in_transaction:
+                    conn.rollback()
+                raise
+            else:
+                if conn.in_transaction:
+                    conn.commit()
+
+
+@contextmanager
+def sqlite_tx(conn: sqlite3.Connection) -> Iterator[None]:
+    """Serialize store SQLite transactions per connection."""
+    with _locked_tx(conn):
+        yield
 
 
 def _utc_now(now: datetime | None = None) -> datetime:
@@ -34,10 +74,11 @@ def _fmt_iso(dt: datetime) -> str:
 
 
 def init_store(db_path: str = ":memory:") -> sqlite3.Connection:
-    """Open SQLite connection and initialize all persistence and checkpoint tables."""
-    with _DB_LOCK:
-        conn = sqlite3.connect(db_path, check_same_thread=False)
+    """Open dedicated store SQLite connection with WAL and initialize store tables."""
+    with _STORE_LOCK:
+        conn = sqlite3.connect(db_path, check_same_thread=False, timeout=15.0)
         conn.row_factory = sqlite3.Row
+        configure_sqlite(conn)
         conn.executescript(
             """
             CREATE TABLE IF NOT EXISTS normal_logs (
@@ -148,9 +189,68 @@ def init_store(db_path: str = ":memory:") -> sqlite3.Connection:
 
 
 def close_store(conn: sqlite3.Connection) -> None:
-    """Close SQLite connection safely under the store lock."""
-    with _DB_LOCK:
+    """Close SQLite connection safely under its connection lock."""
+    with get_conn_lock(conn):
         conn.close()
+    release_conn_lock(conn)
+
+
+def _ensure_checkpoint_tables(conn: sqlite3.Connection) -> None:
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS lg_checkpoints (
+            thread_id TEXT NOT NULL,
+            checkpoint_ns TEXT NOT NULL,
+            checkpoint_id TEXT NOT NULL,
+            cp_type TEXT NOT NULL,
+            cp_data BLOB NOT NULL,
+            meta_type TEXT NOT NULL,
+            meta_data BLOB NOT NULL,
+            parent_id TEXT,
+            PRIMARY KEY (thread_id, checkpoint_ns, checkpoint_id)
+        );
+
+        CREATE TABLE IF NOT EXISTS lg_writes (
+            thread_id TEXT NOT NULL,
+            checkpoint_ns TEXT NOT NULL,
+            checkpoint_id TEXT NOT NULL,
+            task_id TEXT NOT NULL,
+            write_idx INTEGER NOT NULL,
+            channel TEXT NOT NULL,
+            val_type TEXT NOT NULL,
+            val_data BLOB NOT NULL,
+            task_path TEXT NOT NULL,
+            PRIMARY KEY (thread_id, checkpoint_ns, checkpoint_id, task_id, write_idx)
+        );
+
+        CREATE TABLE IF NOT EXISTS lg_blobs (
+            thread_id TEXT NOT NULL,
+            checkpoint_ns TEXT NOT NULL,
+            channel TEXT NOT NULL,
+            version_json TEXT NOT NULL,
+            val_type TEXT NOT NULL,
+            val_data BLOB NOT NULL,
+            PRIMARY KEY (thread_id, checkpoint_ns, channel, version_json)
+        );
+        """
+    )
+
+
+def init_checkpoint_db(db_path: str = DEFAULT_CHECKPOINT_DB) -> sqlite3.Connection:
+    """Open a dedicated SQLite connection for LangGraph checkpoints with WAL and busy_timeout."""
+    with _CHECKPOINT_LOCK:
+        conn = sqlite3.connect(db_path, check_same_thread=False, timeout=15.0)
+        conn.row_factory = sqlite3.Row
+        configure_sqlite(conn)
+        _ensure_checkpoint_tables(conn)
+        return conn
+
+
+def close_checkpoint_db(conn: sqlite3.Connection) -> None:
+    """Close a checkpoint SQLite connection safely under its connection lock."""
+    with get_conn_lock(conn):
+        conn.close()
+    release_conn_lock(conn)
 
 
 def save_normal_log(
@@ -294,7 +394,7 @@ def get_incident_by_fingerprint(
     fingerprint: str,
 ) -> dict[str, Any] | None:
     """Fetch a stored incident by fingerprint, decoding diagnosis and edits JSON."""
-    with _DB_LOCK:
+    with get_conn_lock(conn):
         row = conn.execute(
             "SELECT * FROM incidents WHERE fingerprint = ?",
             (fingerprint,),
@@ -435,7 +535,7 @@ def has_seen_failure(
     failure_id: str,
 ) -> bool:
     """Return True if failure_id was already handled (excluding retryable LLM_UNAVAILABLE runs)."""
-    with _DB_LOCK:
+    with get_conn_lock(conn):
         row = conn.execute(
             "SELECT status FROM runs WHERE source = ? AND repo = ? AND failure_id = ? "
             "ORDER BY created_at DESC LIMIT 1",
@@ -458,7 +558,7 @@ def has_seen_failure(
 
 def get_run_record(conn: sqlite3.Connection, thread_id: str) -> dict[str, Any] | None:
     """Fetch a single run row by thread_id."""
-    with _DB_LOCK:
+    with get_conn_lock(conn):
         row = conn.execute("SELECT * FROM runs WHERE thread_id = ?", (thread_id,)).fetchone()
     if row is None:
         return None
@@ -467,14 +567,14 @@ def get_run_record(conn: sqlite3.Connection, thread_id: str) -> dict[str, Any] |
 
 def list_runs_by_status(conn: sqlite3.Connection, status: str) -> list[dict[str, Any]]:
     """List run rows matching a given status."""
-    with _DB_LOCK:
+    with get_conn_lock(conn):
         rows = conn.execute("SELECT * FROM runs WHERE status = ?", (status,)).fetchall()
     return [dict(r) for r in rows]
 
 
 def get_metrics(conn: sqlite3.Connection) -> dict[str, Any]:
     """Compute operational metrics exclusively from SQLite rows."""
-    with _DB_LOCK:
+    with get_conn_lock(conn):
         status_rows = conn.execute(
             "SELECT status, COUNT(*) AS cnt FROM runs GROUP BY status"
         ).fetchall()
@@ -504,13 +604,18 @@ def get_metrics(conn: sqlite3.Connection) -> dict[str, Any]:
 class SqliteSaver(InMemorySaver):
     """SQLite-backed LangGraph checkpointer persisting checkpoints, writes, and blobs."""
 
-    def __init__(self, conn: sqlite3.Connection) -> None:
+    def __init__(self, conn: sqlite3.Connection, *, lock: threading.RLock | None = None) -> None:
         super().__init__()
         self.conn = conn
+        self.conn.row_factory = sqlite3.Row
+        self._lock = lock or get_conn_lock(conn)
+        with self._lock:
+            configure_sqlite(self.conn)
+            _ensure_checkpoint_tables(self.conn)
         self._load_from_sqlite()
 
     def _load_from_sqlite(self) -> None:
-        with _DB_LOCK:
+        with self._lock:
             cp_rows = self.conn.execute(
                 "SELECT thread_id, checkpoint_ns, checkpoint_id, cp_type, cp_data, "
                 "meta_type, meta_data, parent_id FROM lg_checkpoints"
@@ -555,7 +660,7 @@ class SqliteSaver(InMemorySaver):
         metadata: CheckpointMetadata,
         new_versions: ChannelVersions,
     ) -> RunnableConfig:
-        with sqlite_tx(self.conn):
+        with _locked_tx(self.conn, self._lock):
             result = super().put(config, checkpoint, metadata, new_versions)
             thread_id = config["configurable"]["thread_id"]
             checkpoint_ns = config["configurable"]["checkpoint_ns"]
@@ -599,7 +704,7 @@ class SqliteSaver(InMemorySaver):
         task_id: str,
         task_path: str = "",
     ) -> None:
-        with sqlite_tx(self.conn):
+        with _locked_tx(self.conn, self._lock):
             super().put_writes(config, writes, task_id, task_path)
             thread_id = config["configurable"]["thread_id"]
             checkpoint_ns = config["configurable"].get("checkpoint_ns", "")
@@ -628,7 +733,7 @@ class SqliteSaver(InMemorySaver):
                 )
 
     def delete_thread(self, thread_id: str) -> None:
-        with sqlite_tx(self.conn):
+        with _locked_tx(self.conn, self._lock):
             super().delete_thread(thread_id)
             self.conn.execute("DELETE FROM lg_checkpoints WHERE thread_id = ?", (thread_id,))
             self.conn.execute("DELETE FROM lg_writes WHERE thread_id = ?", (thread_id,))
