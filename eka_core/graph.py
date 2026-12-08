@@ -22,7 +22,7 @@ MAX_PREFETCH_FILES = 3
 MAX_INVESTIGATE_STEPS = 1
 
 _TRACEBACK_FILE_RE = re.compile(r'File\s+"([^"]+)"\s*,\s*line\s+\d+')
-_REQ_ARG_RE = re.compile(r"(?:^|\s)(?:-r|--requirement(?:=|\s+))\s*['\"]?([^\s'\"]+)['\"]?")
+_REQ_ARG_RE = re.compile(r"(?:^|\s)(?:-r|--requirement(?:=|\s+))\s*['\"]?([^\s'\"\[]+)['\"]?")
 _REL_PATH_RE = re.compile(
     r"(?<![A-Za-z0-9_./\\-])"
     r"((?:\.{1,2}[/\\]|[A-Za-z]:[/\\]|[/\\])?(?:[A-Za-z0-9_.-]+[/\\])*[A-Za-z0-9_-]+\.[A-Za-z][A-Za-z0-9]{0,9})"

@@ -11,7 +11,7 @@ import sqlite3
 import threading
 import uuid
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Callable
@@ -54,7 +54,7 @@ from eka_core.store import (
     update_run_record,
 )
 from eka_core.tools import GitHubReadTools, sanitize_tool_output
-from eka_core.triage import compact_log, fingerprint, is_candidate, redact_secrets, triage_for_diagnosis
+from eka_core.triage import compact_log, fingerprint, is_candidate, normalize_log, redact_secrets, triage_for_diagnosis
 
 logger = logging.getLogger(__name__)
 _DEFAULT_PURGE_INTERVAL_SECONDS = 3600.0
@@ -290,17 +290,31 @@ def create_app(
         async def _poll_loop() -> None:
             loop = asyncio.get_running_loop()
             while True:
-                await asyncio.to_thread(_poll_once_sync, loop)
+                try:
+                    await asyncio.to_thread(_poll_once_sync, loop)
+                except Exception:
+                    logger.exception("Error in background poll loop")
                 await asyncio.sleep(resolved_poll_interval)
 
+        async def _ci_poll_loop() -> None:
+            loop = asyncio.get_running_loop()
+            while True:
+                await asyncio.sleep(resolved_poll_interval)
+                try:
+                    await asyncio.to_thread(_poll_ci_once_sync, loop)
+                except Exception:
+                    logger.exception("Error in background CI poll loop")
+
         purge_task = asyncio.create_task(_purge_loop())
-        poll_enabled = bool(resolved_poll_repos) or os.environ.get("AEGIS_POLL_CI", "") == "1"
-        poll_task = asyncio.create_task(_poll_loop()) if poll_enabled else None
+        poll_task = asyncio.create_task(_poll_loop()) if resolved_poll_repos else None
+        ci_poll_task = asyncio.create_task(_ci_poll_loop())
         try:
             yield
         finally:
             purge_task.cancel()
             await asyncio.gather(purge_task, return_exceptions=True)
+            ci_poll_task.cancel()
+            await asyncio.gather(ci_poll_task, return_exceptions=True)
             if poll_task is not None:
                 poll_task.cancel()
                 await asyncio.gather(poll_task, return_exceptions=True)
@@ -649,8 +663,10 @@ def create_app(
         if dedupe and has_seen_failure(conn, raw.source, raw.repo, raw.failure_id):
             return None
 
-        redacted_log = redact_secrets(raw.log)
-        fp = fingerprint(redacted_log, raw.step) if is_candidate(raw) else ""
+        normalized_log = normalize_log(raw.log)
+        raw_norm = replace(raw, log=normalized_log)
+        redacted_log = redact_secrets(normalized_log)
+        fp = fingerprint(redacted_log, raw_norm.step) if is_candidate(raw_norm) else ""
         real_files: dict[str, str] | None = None
         cached_chunks: list[dict[str, Any]] | None = None
         if fp:
@@ -658,10 +674,10 @@ def create_app(
             if existing is not None:
                 cached_chunks = existing.get("chunks")
                 edit_paths = [str(e.get("path", "")) for e in existing.get("edits", []) if e.get("path")]
-                real_files = real_files_fetcher(raw.repo, raw.commit_sha, edit_paths)
+                real_files = real_files_fetcher(raw_norm.repo, raw_norm.commit_sha, edit_paths)
 
         decision, reason, incident, clean_log = triage_for_diagnosis(
-            raw,
+            raw_norm,
             conn,
             real_files=real_files,
             chunks=cached_chunks,
@@ -815,7 +831,7 @@ def create_app(
                 )
                 if failing_job is not None:
                     raw_ci_log = fetch_ci_log(row["repo"], failing_job["id"])
-            ci_log_tail = redact_secrets(raw_ci_log)[-1500:]
+            ci_log_tail = redact_secrets(normalize_log(raw_ci_log))[-1500:]
 
         conn: sqlite3.Connection = app.state.conn
         audit_action = "WEBHOOK_RESUMED" if actor == "github_webhook" else "CI_RESUMED"
@@ -843,6 +859,8 @@ def create_app(
             if not head_sha:
                 continue
             for run in fetch_ci_runs(row["repo"], head_sha):
+                if str(run.get("status") or "completed").lower() != "completed":
+                    continue
                 run_id = run.get("id")
                 jobs = fetch_ci_jobs(row["repo"], run_id) if run_id is not None else []
                 ok, _reason = _try_resume_await_ci(
@@ -862,7 +880,8 @@ def create_app(
             adapter = make_adapter(repo)
             for raw in adapter.fetch_failures():
                 _ingest_and_route(raw, "poller", dedupe=True, loop=loop)
-        _poll_ci_once_sync(loop=loop)
+        if resolved_poll_repos:
+            _poll_ci_once_sync(loop=loop)
 
     app.state.poll_once = _poll_once_sync
     app.state.poll_ci_once = _poll_ci_once_sync

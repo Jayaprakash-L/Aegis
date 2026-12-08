@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 import httpx
 import pytest
 
+from eka_core.graph import extract_candidate_paths
 from eka_core.grounding import verify_grounding
 from eka_core.ingest import GitHubActionsAdapter, MAX_UNCOMPRESSED_LOG_BYTES, RawFailure
 from eka_core.store import (
@@ -18,6 +19,7 @@ from eka_core.triage import (
     compact_log,
     fingerprint,
     is_candidate,
+    normalize_log,
     redact_secrets,
     revalidate,
     route,
@@ -312,3 +314,47 @@ def test_compact_log_keeps_head_error_windows_and_tail_deterministically():
     assert "[... omitted 24 lines ...]" in compacted1
     assert "info line 30" not in compacted1
     assert len(compact_log(full_log, max_chars=400)) <= 400
+
+
+def test_normalize_log_strips_ansi_crlf_cr_bom_same_fingerprint_and_grounding():
+    clean_log = (
+        "Step: pip install -r requirements.txt\n"
+        "ERROR: ResolutionImpossible for requests==2.31.0\n"
+        "process completed with exit code 1"
+    )
+    dirty_log = (
+        "\ufeff"
+        "Step: pip install -r requirements.txt\x1b[0m\r\n"
+        "\x1b[31;1mERROR:\x1b[0m ResolutionImpossible for requests==2.31.0\r"
+        "process completed with exit code 1\x1b[0m"
+    )
+
+    normalized = normalize_log(dirty_log)
+    assert normalized == clean_log
+    assert "\x1b" not in normalized
+    assert "\r" not in normalized
+    assert "\ufeff" not in normalized
+
+    # Normalized ANSI log produces exact same fingerprint as clean log through triage
+    conn = init_store()
+    triage_for_diagnosis(_raw(clean_log, step="install", failure_id="clean-1"), conn)
+    triage_for_diagnosis(_raw(dirty_log, step="install", failure_id="dirty-1"), conn)
+    rows = conn.execute("SELECT failure_id, fingerprint, redacted_log FROM failures ORDER BY id ASC").fetchall()
+    assert rows[0]["fingerprint"] == rows[1]["fingerprint"]
+    assert rows[1]["fingerprint"] == fingerprint(clean_log, "install")
+    assert rows[1]["redacted_log"] == clean_log
+
+    # Quote taken from normalized log verifies cleanly
+    dx = {
+        "root_cause": "pin conflict",
+        "edits": [{"path": "pom.xml", "old": "<jvm>-Xmx512m</jvm>", "new": "<jvm>-Xmx2048m</jvm>"}],
+        "citations": [{"chunk_id": "runbook:jvm.md#1", "quote": "raise -Xmx to at least 2048m."}],
+        "log_evidence": [{"quote": "ERROR: ResolutionImpossible for requests==2.31.0"}],
+    }
+    assert verify_grounding(dx, [CHUNK], normalized).ok is True
+
+    # Both ANSI escape-stripped log and stray requirements.txt[0m yield "requirements.txt"
+    accepted_norm, _ = extract_candidate_paths("", normalized)
+    assert "requirements.txt" in accepted_norm
+    accepted_stray, _ = extract_candidate_paths("", "ERROR: pip install -r requirements.txt[0m")
+    assert accepted_stray == ["requirements.txt"]

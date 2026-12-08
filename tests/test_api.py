@@ -1436,4 +1436,216 @@ def test_default_policy_thresholds_never_auto_open_pr(monkeypatch, tmp_path):
         assert client.get(f"/runs/{tid}", headers=_auth_headers()).json()["status"] == "AWAITING_APPROVAL"
 
 
+def test_ansi_bom_crlf_normalized_once_at_ingest_for_fingerprint_gather_and_grounding(monkeypatch, tmp_path):
+    monkeypatch.setenv("AEGIS_API_TOKEN", TOKEN)
+    monkeypatch.setenv("AEGIS_CORS_ORIGINS", "http://localhost:5173")
+
+    seen_llm_logs: list[str] = []
+    seen_reads: list[str] = []
+    dirty_log = (
+        "\ufeff"
+        "ERROR: pip install -r requirements.txt\x1b[0m failed\r\n"
+        "\x1b[31mERROR:\x1b[0m could not resolve dependency"
+    )
+
+    class InspectLLM:
+        def investigate_step(self, log, chunks, notes):
+            return {"final": "prefetched requirements.txt"}
+
+        def diagnose(self, log, chunks, notes, feedback):
+            seen_llm_logs.append(log)
+            return {
+                "root_cause": "bad dependency pin",
+                "edits": [{"path": "requirements.txt", "old": "foo==1.0", "new": "foo==2.0"}],
+                "citations": [{"chunk_id": "runbook:jvm.md#1", "quote": "raise -Xmx to at least 2048m."}],
+                "log_evidence": [{"quote": "ERROR: could not resolve dependency"}],
+            }
+
+    def read_file(path: str) -> str:
+        seen_reads.append(path)
+        return "foo==1.0\n"
+
+    def deps_factory(raw, conn):
+        return NS(
+            sanitize=lambda s: s,
+            detect_injection=lambda _s: [],
+            retrieve=lambda _t, _l: [CHUNK],
+            llm=InspectLLM(),
+            tools={"read_file": read_file},
+            max_steps=1,
+            llm_calls=0,
+            max_llm_calls=6,
+            t_match=1.01,
+            t_partial=0.0,
+            allowed_prefixes=None,
+            github=NS(create_pr=lambda *a, **k: {"url": "", "branch": "b"}),
+            audit=lambda *_a: None,
+        )
+
+    app = create_app(
+        db_path=str(tmp_path / "norm.db"),
+        fetch_failure=lambda s, r, fid: RawFailure(
+            source=s,
+            project=r,
+            failure_id=fid,
+            log=dirty_log,
+            repo=r,
+            commit_sha="sha1",
+            step="test",
+            status="failure",
+        ),
+        deps_factory=deps_factory,
+    )
+    with TestClient(app) as client:
+        r = client.post(
+            "/runs",
+            json={"source": "github_actions", "repo": "acme/service", "failure_id": "norm-1"},
+            headers=_auth_headers(),
+        )
+        tid = r.json()["thread_id"]
+        events = _parse_sse(client.get(f"/runs/{tid}/events", headers=_auth_headers()).text)
+        assert events[-1][0] == "interrupt" and events[-1][1]["kind"] == "approval"
+        assert seen_reads == ["requirements.txt"]
+        assert len(seen_llm_logs) == 1
+        assert "\x1b" not in seen_llm_logs[0]
+        assert "\ufeff" not in seen_llm_logs[0]
+        assert "\r" not in seen_llm_logs[0]
+        verify_events = [data for ev, data in events if ev == "node" and data["node"] == "verify"]
+        assert verify_events and verify_events[0]["kind"] == "ok"
+
+
+def test_await_ci_background_poller_resumes_without_webhook_or_poll_repos_env(monkeypatch, tmp_path):
+    from eka_core.tools import GitHubReadTools
+
+    monkeypatch.setenv("AEGIS_API_TOKEN", TOKEN)
+    monkeypatch.setenv("AEGIS_CORS_ORIGINS", "http://localhost:5173")
+    monkeypatch.setenv("AEGIS_AUTO_ALLOW", "1")
+    monkeypatch.delenv("AEGIS_POLL_REPOS", raising=False)
+    monkeypatch.delenv("AEGIS_POLL_CI", raising=False)
+
+    poll_state = {"phase": "wrong_sha", "branch": "", "head_sha": ""}
+
+    def transport_handler(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if path == "/repos/acme/service/actions/runs":
+            if poll_state["phase"] == "wrong_sha":
+                return httpx.Response(
+                    200,
+                    json={
+                        "workflow_runs": [
+                            {
+                                "id": 9101,
+                                "name": "CI",
+                                "workflow_id": 11,
+                                "status": "completed",
+                                "conclusion": "success",
+                                "head_branch": poll_state["branch"],
+                                "head_sha": "unrelated-sha",
+                            }
+                        ]
+                    },
+                )
+            return httpx.Response(
+                200,
+                json={
+                    "workflow_runs": [
+                        {
+                            "id": 9102,
+                            "name": "CI",
+                            "workflow_id": 11,
+                            "status": "completed",
+                            "conclusion": "success",
+                            "head_branch": poll_state["branch"],
+                            "head_sha": poll_state["head_sha"],
+                        }
+                    ]
+                },
+            )
+        if path in {"/repos/acme/service/actions/runs/9101/jobs", "/repos/acme/service/actions/runs/9102/jobs"}:
+            return httpx.Response(200, json={"jobs": [{"id": 91, "name": "build", "conclusion": "success"}]})
+        return httpx.Response(404, json={"message": "not found"})
+
+    gh_read = GitHubReadTools(
+        http_client=httpx.Client(transport=httpx.MockTransport(transport_handler), base_url="https://api.github.com")
+    )
+
+    class StubLLM:
+        def investigate_step(self, log, chunks, notes):
+            return {"tool": "read_file", "args": {"path": "pom.xml"}}
+
+        def diagnose(self, log, chunks, notes, feedback):
+            return dict(GOOD_DX)
+
+    def deps_factory(raw, conn):
+        return NS(
+            sanitize=lambda s: s,
+            detect_injection=lambda _s: [],
+            retrieve=lambda _t, _l: [CHUNK],
+            llm=StubLLM(),
+            tools={"read_file": lambda path: "<jvm>-Xmx512m</jvm>\n"},
+            max_steps=1,
+            llm_calls=0,
+            max_llm_calls=6,
+            t_match=0.6,
+            t_partial=0.0,
+            allowed_prefixes=None,
+            github=NS(
+                create_pr=lambda tenant, run_id, dx, attempt=0: {
+                    "url": "https://example.invalid/pr/bgpoll",
+                    "branch": f"aegis/fix-bg-{attempt}",
+                    "head_sha": f"bg-sha-{attempt}",
+                }
+            ),
+            audit=lambda *_a: None,
+        )
+
+    app = create_app(
+        db_path=str(tmp_path / "bg_ci_poll.db"),
+        fetch_failure=lambda s, r, fid: RawFailure(
+            source=s,
+            project=r,
+            failure_id=fid,
+            log=LOG,
+            repo=r,
+            commit_sha="sha-bg",
+            step="test",
+            status="failure",
+            workflow_name="CI",
+            workflow_id="11",
+            job_names=("build",),
+        ),
+        deps_factory=deps_factory,
+        github_read_tools=gh_read,
+        poll_interval_seconds=0.05,
+    )
+    with TestClient(app) as client:
+        r = client.post(
+            "/runs",
+            json={"source": "github_actions", "repo": "acme/service", "failure_id": "bg-1"},
+            headers=_auth_headers(),
+        )
+        tid = r.json()["thread_id"]
+        events1 = _parse_sse(client.get(f"/runs/{tid}/events", headers=_auth_headers()).text)
+        assert events1[-1][0] == "interrupt" and events1[-1][1]["kind"] == "await_ci"
+        run_obj = client.get(f"/runs/{tid}", headers=_auth_headers()).json()
+        poll_state["branch"] = run_obj["pr_branch"]
+        poll_state["head_sha"] = run_obj["pr_head_sha"]
+
+        # Background task polls on its own schedule: mismatched head_sha must be ignored
+        time.sleep(0.15)
+        assert client.get(f"/runs/{tid}", headers=_auth_headers()).json()["status"] == "AWAITING_CI"
+
+        # Now return matching head_sha + workflow + job: background task resumes without webhook
+        poll_state["phase"] = "match"
+        for _ in range(30):
+            if client.get(f"/runs/{tid}", headers=_auth_headers()).json()["status"] == "VERIFIED":
+                break
+            time.sleep(0.05)
+
+        assert client.get(f"/runs/{tid}", headers=_auth_headers()).json()["status"] == "VERIFIED"
+        events2 = _parse_sse(client.get(f"/runs/{tid}/events", headers=_auth_headers()).text)
+        assert events2[-1] == ("done", {"status": "VERIFIED"})
+
+
+
 

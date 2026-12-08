@@ -30,6 +30,14 @@ _EXTRA_SECRET_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
 
 _FAILURE_STATUSES = frozenset({"failure", "failed", "error", "timed_out", "startup_failure", "action_required"})
 _ERROR_LINE_RE = re.compile(r"(?:ERROR|Error:|##\[error\]|Traceback|npm ERR!|exit code)", re.I)
+_ANSI_ESCAPE_RE = re.compile(r"(?:\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|(?:\x1b\[|\x9b)[0-9;?]*[ -/]*[@-~]|\x1b[@-Z\\-_])")
+
+
+def normalize_log(text: str) -> str:
+    """Strip BOM and ANSI escape sequences and normalize CRLF/CR line endings to LF."""
+    out = str(text or "").lstrip("\ufeff").replace("\ufeff", "")
+    out = _ANSI_ESCAPE_RE.sub("", out)
+    return out.replace("\r\n", "\n").replace("\r", "\n")
 
 _ISO_TS_RE = re.compile(
     r"\b\d{4}-\d{2}-\d{2}[t ]\d{2}:\d{2}:\d{2}(?:[.,]\d+)?(?:z|[+-]\d{2}:?\d{2})?\b"
@@ -144,7 +152,7 @@ def revalidate(
     raw_edits = incident.get("edits", diagnosis.get("edits", []))
     edits = json.loads(raw_edits) if isinstance(raw_edits, str) else list(raw_edits)
 
-    clean_log = redact_secrets(new_log)
+    clean_log = redact_secrets(normalize_log(new_log))
     chunk_list = chunks if chunks is not None else incident.get("chunks", diagnosis.get("chunks", []))
     g = verify_grounding(diagnosis, chunk_list, clean_log)
     if not g.ok:
@@ -165,8 +173,8 @@ def revalidate(
 
 
 def redact_failure(raw: RawFailure) -> RawFailure:
-    """Return a copy of RawFailure whose log has been redacted for downstream use."""
-    return replace(raw, log=redact_secrets(raw.log))
+    """Return a copy of RawFailure whose log is normalized and redacted for downstream use."""
+    return replace(raw, log=redact_secrets(normalize_log(raw.log)))
 
 
 def triage_for_diagnosis(
@@ -176,15 +184,15 @@ def triage_for_diagnosis(
     real_files: dict[str, str] | None = None,
     chunks: list[dict[str, Any]] | None = None,
 ) -> tuple[str, str, dict[str, Any] | None, str]:
-    """Triage raw failure and return (route, reason, cached_incident_or_none, redacted_log)."""
-    redacted_log = redact_secrets(raw.log)
+    """Triage raw failure and return (route, reason, cached_incident_or_none, normalized_redacted_log)."""
+    normalized_redacted = redact_secrets(normalize_log(raw.log))
     decision, reason, incident = route_with_incident(
-        replace(raw, log=redacted_log),
+        replace(raw, log=normalized_redacted),
         store,
         real_files=real_files,
         chunks=chunks,
     )
-    return decision, reason, incident, redacted_log
+    return decision, reason, incident, normalized_redacted
 
 
 def route_with_incident(
@@ -194,8 +202,8 @@ def route_with_incident(
     real_files: dict[str, str] | None = None,
     chunks: list[dict[str, Any]] | None = None,
 ) -> tuple[str, str, dict[str, Any] | None]:
-    """Classify and persist a RawFailure, returning (route, reason, cached_incident_or_none)."""
-    redacted_log = redact_secrets(raw.log)
+    """Normalize log once, redact secrets, classify, and persist a RawFailure without LLM calls."""
+    redacted_log = redact_secrets(normalize_log(raw.log))
 
     if not is_candidate(raw):
         save_normal_log(
