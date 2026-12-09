@@ -17,3 +17,7 @@ samples/
 *.db
 
 evals/cases/
+
+web/node_modules/
+web/dist/
+web/.env.local
