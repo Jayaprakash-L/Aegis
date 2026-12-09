@@ -664,6 +664,8 @@ def test_health_and_empty_runbook_dir_warning(monkeypatch, tmp_path, caplog):
     monkeypatch.delenv("LLM_MODEL", raising=False)
     monkeypatch.delenv("LLM_MODE", raising=False)
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("AEGIS_ALLOW_WRITE", raising=False)
+    monkeypatch.delenv("AEGIS_WRITE_REPOS", raising=False)
 
     empty_dir = tmp_path / "empty_runbooks"
     empty_dir.mkdir()
@@ -679,6 +681,7 @@ def test_health_and_empty_runbook_dir_warning(monkeypatch, tmp_path, caplog):
                 "chunk_count": 0,
                 "llm_mode": "replay",
                 "model_configured": False,
+                "write_enabled": False,
             }
     assert any(rec.levelno == logging.WARNING and "chunk_count=0" in rec.message for rec in caplog.records)
 
