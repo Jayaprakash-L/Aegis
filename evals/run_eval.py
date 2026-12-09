@@ -918,11 +918,13 @@ def _default_ci_runner(
             for e in (diagnosis.get("log_evidence") or [])
             if isinstance(e, dict)
         ]
+        fp = hashlib.sha256(f"{case.id}:{case.failing_sha}".encode("utf-8")).hexdigest()[:8]
         pr = client.create_pr(
             case.repo,
             case.run_id,
             dx_with_diff,
             attempt=0,
+            fingerprint=fp,
             verified_quotes=verified_quotes or None,
             base_branch=base_branch,
         )
@@ -2921,36 +2923,50 @@ def run_evaluation(
     if dry_run:
         dry_rows: list[dict[str, Any]] = []
         pr_client = GitHubPRClient()
-        for cid in case_ids:
-            if cid not in cases_for_metrics:
-                continue
-            rec = with_ret_cases.get(cid)
-            if not isinstance(rec, dict) or is_infra_failure_record(rec):
-                continue
-            case_obj, repo_files = cases_for_metrics[cid]
-            c2_ev = evaluate_config(case_obj, rec, repo_files, "C2+retry", skip_c3=True)
-            base_branch = resolve_case_base_branch(case_obj) or ""
-            raw_dx = rec.get("raw_diagnosis") or {}
-            diff_txt = str(c2_ev.get("diff") or "")
-            pr_preview: dict[str, Any] = {}
-            if c2_ev["accepted"] and case_obj.kind in {"planted", "own_real"} and diff_txt:
-                pr_preview = pr_client.create_pr(
-                    case_obj.repo,
-                    case_obj.run_id,
-                    {**raw_dx, "diff": diff_txt},
-                    attempt=0,
-                    base_branch=base_branch,
-                    dry_run=True,
+        prev_allow = os.environ.get("AEGIS_ALLOW_WRITE")
+        os.environ["AEGIS_ALLOW_WRITE"] = "0"
+        try:
+            for cid in case_ids:
+                if cid not in cases_for_metrics:
+                    continue
+                rec = with_ret_cases.get(cid)
+                if not isinstance(rec, dict) or is_infra_failure_record(rec):
+                    continue
+                case_obj, repo_files = cases_for_metrics[cid]
+                c2_ev = evaluate_config(case_obj, rec, repo_files, "C2+retry", skip_c3=True)
+                base_branch = resolve_case_base_branch(case_obj) or ""
+                raw_dx = rec.get("raw_diagnosis") or {}
+                diff_txt = str(c2_ev.get("diff") or "")
+                pr_preview: dict[str, Any] = {}
+                if c2_ev["accepted"] and case_obj.kind in {"planted", "own_real"} and diff_txt:
+                    fp = hashlib.sha256(f"{case_obj.id}:{case_obj.failing_sha}".encode("utf-8")).hexdigest()[:8]
+                    pr_preview = pr_client.create_pr(
+                        case_obj.repo,
+                        case_obj.run_id,
+                        {**raw_dx, "diff": diff_txt},
+                        attempt=0,
+                        fingerprint=fp,
+                        base_branch=base_branch,
+                    )
+                dry_rows.append(
+                    {
+                        "case_id": cid,
+                        "repo": case_obj.repo,
+                        "base_branch": base_branch,
+                        "c2_accepted": bool(c2_ev["accepted"]),
+                        "write_allowed": (
+                            prev_allow == "1" and case_obj.repo.strip().lower() in {
+                                r.strip().lower() for r in os.environ.get("AEGIS_WRITE_REPOS", "").split(",") if r.strip()
+                            }
+                        ),
+                        "dry_run_pr": pr_preview,
+                    }
                 )
-            row_d = {
-                "case_id": cid,
-                "repo": case_obj.repo,
-                "base_branch": base_branch,
-                "c2_accepted": bool(c2_ev["accepted"]),
-                "write_allowed": is_write_allowed(case_obj.repo),
-                "dry_run_pr": pr_preview,
-            }
-            dry_rows.append(row_d)
+        finally:
+            if prev_allow is None:
+                os.environ.pop("AEGIS_ALLOW_WRITE", None)
+            else:
+                os.environ["AEGIS_ALLOW_WRITE"] = prev_allow
         emit(json.dumps({"dry_run": True, "cases": dry_rows}, indent=2))
         return {"dry_run": True, "cases": dry_rows}
 
