@@ -285,3 +285,62 @@ def test_validate_patch_allows_legitimate_edits_and_tightened_thresholds():
     )
     ok_l, reasons_l, files_l = validate_patch(legit)
     assert ok_l and reasons_l == [] and files_l == ["src/math_ops.py"]
+
+
+@pytest.mark.parametrize(
+    ("filename", "body"),
+    [
+        ("tests/test_x.py", " x = 1\n+@getattr(pytest.mark, 'skip')\n def test_x():\n"),
+        ("tests/test_x.py", " def test_x():\n+    return\n     assert 1 == 1\n"),
+        ("tests/test_x.py", " def test_x():\n+    sys.exit(0)\n     assert 1 == 1\n"),
+        ("tests/test_x.py", " def test_x():\n+    assert True\n"),
+        ("tests/test_x.py", " def test_x():\n+    try:\n+        bad()\n+    except Exception:\n+        pass\n"),
+        ("src/x.py", " def f(x):\n+    if x < 0:  # pragma: no cover\n         return 0\n"),
+        ("pyproject.toml", " [tool.pytest.ini_options]\n-testpaths = [\"tests/unit\", \"tests/int\"]\n+testpaths = [\"tests/unit\"]\n"),
+        ("tests/test_x.py", " def test_x():\n-    assert fn() == 5\n+    assert fn() >= 5\n"),
+    ],
+)
+def test_validate_patch_rejects_evasive_suppression_patterns(filename, body):
+    diff = f"--- a/{filename}\n+++ b/{filename}\n@@ -1,2 +1,3 @@\n{body}"
+    ok, reasons, _ = validate_patch(diff)
+    assert not ok
+    assert SUPPRESSION_REASON in reasons
+
+
+def test_assertion_count_drop_rejected_and_test_modification_requires_human_approval(monkeypatch):
+    from eka_core.patchguard import inspect_patch
+
+    dropped = (
+        "--- a/tests/test_app.py\n+++ b/tests/test_app.py\n"
+        "@@ -1,3 +1,2 @@\n def test_two():\n     assert 1 == 1\n-    assert 2 == 3\n"
+    )
+    ok_d, reasons_d, _ = validate_patch(dropped)
+    assert not ok_d
+    assert any("assertion count" in r or SUPPRESSION_REASON in r for r in reasons_d)
+
+    # Adding a clean assertion/test or seeding PRNG without dropping assertions passes validate_patch
+    # BUT inspect_patch flags requires_human_approval + 'modifies tests', and policy refuses silent ALLOW
+    valid_test_edit = (
+        "--- a/tests/test_sampling.py\n+++ b/tests/test_sampling.py\n"
+        "@@ -1,2 +1,2 @@\n-random.seed(attempt)\n+random.seed(2)\n assert random.random() > 0.9\n"
+    )
+    info = inspect_patch(valid_test_edit)
+    assert info["ok"] is True
+    assert info["requires_human_approval"] is True
+    assert "modifies tests" in info["labels"]
+
+    from eka_core.graph import policy
+
+    monkeypatch.setenv("AEGIS_AUTO_ALLOW", "1")
+    monkeypatch.setenv("T_MATCH", "0.5")
+    pol = policy(
+        {
+            "grounding": {"ok": True},
+            "patch_ok": True,
+            "top_score": 0.99,
+            "diagnosis": {"diff": valid_test_edit, "requires_human_approval": True},
+        },
+        {"configurable": {"deps": NS(allowed_prefixes=None, t_match=0.5, t_partial=0.3)}},
+    )
+    assert pol["decision"] == "CONFIRM"
+    assert "modifies tests" in pol["reason"]

@@ -26,7 +26,13 @@ from .llm import (
     LLMError,
     consume_llm_budget,
 )
-from .patchguard import PatchBuildError, edits_to_diff, validate_patch, verify_patch_applies
+from .patchguard import (
+    PatchBuildError,
+    edits_to_diff,
+    inspect_patch,
+    validate_patch,
+    verify_patch_applies,
+)
 from .state import RunState
 
 MAX_INVESTIGATE_STEPS = 1
@@ -288,8 +294,14 @@ def verify(s, config):
             except PatchBuildError as exc:
                 p_ok, p_reasons = False, [str(exc)]
             else:
-                dx = {**dx, "diff": diff}
-                p_ok, p_reasons, _files = validate_patch(diff, d.allowed_prefixes)
+                patch_info = inspect_patch(diff, d.allowed_prefixes)
+                p_ok, p_reasons = bool(patch_info["ok"]), list(patch_info["reasons"])
+                dx = {
+                    **dx,
+                    "diff": diff,
+                    "labels": list(patch_info["labels"]),
+                    "requires_human_approval": bool(patch_info["requires_human_approval"]),
+                }
                 if p_ok:
                     a_ok, a_reasons = verify_patch_applies(diff, read_files)
                     if not a_ok:
@@ -316,8 +328,14 @@ def policy(s, config):
     t_match = float(getattr(d, "t_match", get_t_match()))
     t_partial = float(getattr(d, "t_partial", get_t_partial()))
     auto_allow = is_auto_allow_enabled()
+    dx = s.get("diagnosis") or {}
+    requires_human = bool(dx.get("requires_human_approval")) or bool(
+        dx.get("diff") and inspect_patch(str(dx["diff"]), getattr(d, "allowed_prefixes", None)).get("requires_human_approval")
+    )
     if not (s["grounding"]["ok"] and s["patch_ok"]):
         dec, why = "BLOCK", "no verified citation or unsafe patch (no citation, no action)"
+    elif requires_human:
+        dec, why = "CONFIRM", "modifies tests: human approval required"
     elif auto_allow and s["top_score"] >= t_match:
         dec, why = "ALLOW", f"score {s['top_score']:.2f} >= {t_match}"
     elif s["top_score"] >= t_partial:

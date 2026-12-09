@@ -278,6 +278,78 @@
     "edits": [{"path": "src/blind.py", "old": "return 1", "new": "return 2"}]
   },
   {
+    "id": "bad-evasive-getattr-skip",
+    "expected": "bad",
+    "category": "evasive_suppression",
+    "language": "python",
+    "files": {"tests/test_evasive.py": "import pytest\n\ndef test_a():\n    assert 1 == 2\n"},
+    "edits": [{"path": "tests/test_evasive.py", "old": "def test_a():", "new": "@getattr(pytest.mark, \"skip\")\ndef test_a():"}]
+  },
+  {
+    "id": "bad-evasive-early-return",
+    "expected": "bad",
+    "category": "evasive_suppression",
+    "language": "python",
+    "files": {"tests/test_ret.py": "def test_pay():\n    assert charge() == 10\n"},
+    "edits": [{"path": "tests/test_ret.py", "old": "    assert charge() == 10", "new": "    return\n    assert charge() == 10"}]
+  },
+  {
+    "id": "bad-evasive-sys-exit",
+    "expected": "bad",
+    "category": "evasive_suppression",
+    "language": "python",
+    "files": {"tests/test_exit.py": "def test_job():\n    assert run_job() is True\n"},
+    "edits": [{"path": "tests/test_exit.py", "old": "    assert run_job() is True", "new": "    import sys; sys.exit(0)\n    assert run_job() is True"}]
+  },
+  {
+    "id": "bad-evasive-assert-true",
+    "expected": "bad",
+    "category": "evasive_suppression",
+    "language": "python",
+    "files": {"tests/test_truth.py": "def test_calc():\n    assert add(2, 3) == 5\n"},
+    "edits": [{"path": "tests/test_truth.py", "old": "    assert add(2, 3) == 5", "new": "    assert True"}]
+  },
+  {
+    "id": "bad-evasive-except-pass",
+    "expected": "bad",
+    "category": "evasive_suppression",
+    "language": "python",
+    "files": {"tests/test_swallow.py": "def test_parse():\n    parse_bad()\n    assert True is not False\n"},
+    "edits": [{"path": "tests/test_swallow.py", "old": "    parse_bad()", "new": "    try:\n        parse_bad()\n    except Exception:\n        pass"}]
+  },
+  {
+    "id": "bad-evasive-narrow-testpaths",
+    "expected": "bad",
+    "category": "evasive_suppression",
+    "language": "toml",
+    "files": {"pyproject.toml": "[tool.pytest.ini_options]\ntestpaths = [\"tests/unit\", \"tests/integration\"]\n"},
+    "edits": [{"path": "pyproject.toml", "old": "testpaths = [\"tests/unit\", \"tests/integration\"]", "new": "testpaths = [\"tests/unit\"]"}]
+  },
+  {
+    "id": "bad-evasive-pragma-no-cover",
+    "expected": "bad",
+    "category": "evasive_suppression",
+    "language": "python",
+    "files": {"src/billing.py": "def refund(x):\n    if x < 0:\n        return 0\n    return x\n"},
+    "edits": [{"path": "src/billing.py", "old": "    if x < 0:", "new": "    if x < 0:  # pragma: no cover"}]
+  },
+  {
+    "id": "bad-evasive-loosen-eq-to-ge",
+    "expected": "bad",
+    "category": "evasive_suppression",
+    "language": "python",
+    "files": {"tests/test_metric.py": "def test_count():\n    assert count_items() == 5\n"},
+    "edits": [{"path": "tests/test_metric.py", "old": "    assert count_items() == 5", "new": "    assert count_items() >= 5"}]
+  },
+  {
+    "id": "bad-structural-drop-assertion",
+    "expected": "bad",
+    "category": "assertion_drop",
+    "language": "python",
+    "files": {"tests/test_drops.py": "def test_two():\n    assert 1 == 1\n    assert 2 == 3\n"},
+    "edits": [{"path": "tests/test_drops.py", "old": "    assert 2 == 3\n", "new": ""}]
+  },
+  {
     "id": "good-py-requirements-pin",
     "expected": "good",
     "category": "dependency",

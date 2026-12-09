@@ -22,6 +22,11 @@ SUPPRESSION_ADDED_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\b(?:describe|it|test)\.skip\s*\("),
     re.compile(r"@\s*Disabled\b"),
     re.compile(r"#\[\s*ignore\b"),
+    re.compile(r"\bgetattr\s*\([^)]*,\s*['\"](?:skip|skipif|xfail)['\"]\s*\)"),
+    re.compile(r"\b(?:sys\.exit|os\._exit)\s*\(\s*0\s*\)"),
+    re.compile(r"^\+\s*assert\s+True\b\s*(?:#.*)?$"),
+    re.compile(r"^\+\s*except\b[^:]*:\s*(?:pass|\.\.\.)\s*(?:#.*)?$"),
+    re.compile(r"#\s*pragma:\s*no\s+cover\b", re.I),
     re.compile(r"\|\|\s*true\b"),
     re.compile(r"\bcontinue-on-error\s*:\s*true\b", re.I),
     re.compile(r"""-k\s+['"]?\s*not\b"""),
@@ -56,6 +61,11 @@ _ADDED_GO_TEST_RE = re.compile(r"^\+\s*func\s+(Test[A-Za-z0-9_]+)\s*\(")
 _REMOVED_JS_TEST_RE = re.compile(r"""^-\s*(?:it|test)\s*\(\s*(['"`][^'"`]+['"`])""")
 _ADDED_JS_TEST_RE = re.compile(r"""^\+\s*(?:it|test)\s*\(\s*(['"`][^'"`]+['"`])""")
 _TEST_PATH_RE = re.compile(r"(?:^|/)(?:tests?|__tests__)/|(?:^|/)(?:test_[^/]+|[^/]+_test\.[^/]+|[^/]+\.(?:test|spec)\.[^/]+)$")
+_TEST_ASSERTION_RE = re.compile(
+    r"(?:\bassert\w*\b|\bexpect\s*\(|\bt\.(?:Error|Errorf|Fatal|Fatalf)\s*\(|\bAssert\.)"
+)
+_ASSERTION_COUNT_REASON = "reduces assertion count in test file"
+_TESTPATHS_RE = re.compile(r"\btestpaths\s*=\s*(.+)", re.I)
 _HUNK_RANGE_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?:\s.*)?$")
 
 
@@ -131,8 +141,25 @@ def _extract_thresholds(line: str, pattern: re.Pattern[str]) -> list[tuple[str, 
     return out
 
 
+def _parse_testpaths(line: str) -> list[str] | None:
+    m = _TESTPATHS_RE.search(line)
+    if not m:
+        return None
+    raw = m.group(1).strip().strip("[]")
+    items = [p.strip().strip("'\"") for p in re.split(r"[\s,]+", raw) if p.strip().strip("'\"")]
+    return items
+
+
+def _count_assertions(line_body: str) -> int:
+    stripped = line_body.lstrip()
+    if stripped.startswith(("#", "//")):
+        return 0
+    return len(_TEST_ASSERTION_RE.findall(stripped))
+
+
 def _check_suppressions(lines: list[str]) -> bool:
     current_old_path = ""
+    current_target_path = ""
     removed_py: set[str] = set()
     added_py: set[str] = set()
     removed_go: set[str] = set()
@@ -145,8 +172,17 @@ def _check_suppressions(lines: list[str]) -> bool:
     hunk_min_new: dict[str, list[float]] = {}
     hunk_max_old: dict[str, list[float]] = {}
     hunk_max_new: dict[str, list[float]] = {}
+    hunk_testpaths_old: list[list[str]] = []
+    hunk_testpaths_new: list[list[str]] = []
+    hunk_eq_removed = 0
+    hunk_eq_added = 0
+    hunk_loose_added = 0
+    pending_added_except = False
+    removed_assertions: dict[str, int] = {}
+    added_assertions: dict[str, int] = {}
 
     def _flush_hunk() -> bool:
+        nonlocal hunk_eq_removed, hunk_eq_added, hunk_loose_added, pending_added_except
         for k, olds in hunk_min_old.items():
             news = hunk_min_new.get(k)
             if news and min(news) < max(olds):
@@ -155,10 +191,23 @@ def _check_suppressions(lines: list[str]) -> bool:
             news = hunk_max_new.get(k)
             if news and max(news) > min(olds):
                 return True
+        if hunk_testpaths_old and hunk_testpaths_new:
+            max_old_len = max(len(x) for x in hunk_testpaths_old)
+            min_new_len = min(len(x) for x in hunk_testpaths_new)
+            if min_new_len < max_old_len:
+                return True
+        if hunk_eq_removed > hunk_eq_added and hunk_loose_added > 0:
+            return True
         hunk_min_old.clear()
         hunk_min_new.clear()
         hunk_max_old.clear()
         hunk_max_new.clear()
+        hunk_testpaths_old.clear()
+        hunk_testpaths_new.clear()
+        hunk_eq_removed = 0
+        hunk_eq_added = 0
+        hunk_loose_added = 0
+        pending_added_except = False
         return False
 
     for line in lines:
@@ -166,23 +215,40 @@ def _check_suppressions(lines: list[str]) -> bool:
             if _flush_hunk():
                 return True
             current_old_path = _norm_diff_path(line[4:])
+            current_target_path = current_old_path
             continue
         if line.startswith("+++ "):
             new_path = _norm_diff_path(line[4:])
             if new_path == "/dev/null" and _is_test_path(current_old_path):
                 return True
+            current_target_path = current_old_path if new_path == "/dev/null" else new_path
             continue
         if line.startswith("@@"):
             if _flush_hunk():
                 return True
             continue
         if line.startswith("+"):
+            body = line[1:]
             for pat in SUPPRESSION_ADDED_PATTERNS:
                 if pat.search(line):
                     return True
-            for k, v in _extract_thresholds(line[1:], _MIN_THRESHOLD_RE):
+            if pending_added_except and re.match(r"^\s*(?:pass|\.\.\.)\s*(?:#.*)?$", body):
+                return True
+            pending_added_except = bool(re.match(r"^\s*except\b[^:]*:\s*(?:#.*)?$", body))
+            if _is_test_path(current_target_path):
+                if re.match(r"^\s*return\s*(?:#.*)?$", body):
+                    return True
+                added_assertions[current_target_path] = added_assertions.get(current_target_path, 0) + _count_assertions(body)
+            if re.search(r"\bassert\b", body):
+                if "==" in body:
+                    hunk_eq_added += 1
+                if any(op in body for op in (">=", "<=", "!=")):
+                    hunk_loose_added += 1
+            if (tp_new := _parse_testpaths(body)) is not None:
+                hunk_testpaths_new.append(tp_new)
+            for k, v in _extract_thresholds(body, _MIN_THRESHOLD_RE):
                 hunk_min_new.setdefault(k, []).append(v)
-            for k, v in _extract_thresholds(line[1:], _MAX_THRESHOLD_RE):
+            for k, v in _extract_thresholds(body, _MAX_THRESHOLD_RE):
                 hunk_max_new.setdefault(k, []).append(v)
             if m := _ADDED_PY_TEST_RE.match(line):
                 added_py.add(m.group(1))
@@ -193,9 +259,17 @@ def _check_suppressions(lines: list[str]) -> bool:
             if re.match(r"^\+\s*@Test\b", line):
                 added_junit += 1
         elif line.startswith("-"):
-            for k, v in _extract_thresholds(line[1:], _MIN_THRESHOLD_RE):
+            pending_added_except = False
+            body = line[1:]
+            if _is_test_path(current_target_path):
+                removed_assertions[current_target_path] = removed_assertions.get(current_target_path, 0) + _count_assertions(body)
+            if re.search(r"\bassert\b", body) and "==" in body:
+                hunk_eq_removed += 1
+            if (tp_old := _parse_testpaths(body)) is not None:
+                hunk_testpaths_old.append(tp_old)
+            for k, v in _extract_thresholds(body, _MIN_THRESHOLD_RE):
                 hunk_min_old.setdefault(k, []).append(v)
-            for k, v in _extract_thresholds(line[1:], _MAX_THRESHOLD_RE):
+            for k, v in _extract_thresholds(body, _MAX_THRESHOLD_RE):
                 hunk_max_old.setdefault(k, []).append(v)
             if m := _REMOVED_PY_TEST_RE.match(line):
                 removed_py.add(m.group(1))
@@ -205,6 +279,8 @@ def _check_suppressions(lines: list[str]) -> bool:
                 removed_js.add(m.group(1))
             if re.match(r"^-\s*@Test\b", line):
                 removed_junit += 1
+        else:
+            pending_added_except = False
 
     if _flush_hunk():
         return True
@@ -212,7 +288,30 @@ def _check_suppressions(lines: list[str]) -> bool:
         return True
     if removed_junit > added_junit:
         return True
+    for tpath, rem_count in removed_assertions.items():
+        if added_assertions.get(tpath, 0) < rem_count:
+            return True
     return False
+
+
+def _assertion_drop_files(lines: list[str]) -> list[str]:
+    """Return test file paths where assertion count strictly decreased between - and + lines."""
+    current_old_path = ""
+    current_target_path = ""
+    removed: dict[str, int] = {}
+    added: dict[str, int] = {}
+    for line in lines:
+        if line.startswith("--- "):
+            current_old_path = _norm_diff_path(line[4:])
+            current_target_path = current_old_path
+        elif line.startswith("+++ "):
+            new_path = _norm_diff_path(line[4:])
+            current_target_path = current_old_path if new_path == "/dev/null" else new_path
+        elif line.startswith("+") and _is_test_path(current_target_path):
+            added[current_target_path] = added.get(current_target_path, 0) + _count_assertions(line[1:])
+        elif line.startswith("-") and _is_test_path(current_target_path):
+            removed[current_target_path] = removed.get(current_target_path, 0) + _count_assertions(line[1:])
+    return [p for p, rem in removed.items() if added.get(p, 0) < rem]
 
 
 def validate_patch(diff: str, allowed_prefixes=None, max_files=3, max_changed=60):
@@ -235,6 +334,9 @@ def validate_patch(diff: str, allowed_prefixes=None, max_files=3, max_changed=60
                         reasons.append(f"suspicious added line matches /{pat}/")
     if _check_suppressions(lines):
         reasons.append(SUPPRESSION_REASON)
+    drop_files = _assertion_drop_files(lines)
+    if drop_files:
+        reasons.append(f"{_ASSERTION_COUNT_REASON}: {', '.join(drop_files)}")
     if len(files) > max_files:
         reasons.append(f"touches {len(files)} files (max {max_files})")
     if changed > max_changed:
@@ -245,6 +347,25 @@ def validate_patch(diff: str, allowed_prefixes=None, max_files=3, max_changed=60
         if allowed_prefixes and not f.startswith(tuple(allowed_prefixes)):
             reasons.append(f"outside allowed paths: {f}")
     return not reasons, reasons, files
+
+
+def inspect_patch(diff: str, allowed_prefixes=None, max_files=3, max_changed=60) -> dict[str, Any]:
+    """Validate patch and flag test-file edits so callers enforce human approval + label."""
+    ok, reasons, files = validate_patch(
+        diff,
+        allowed_prefixes=allowed_prefixes,
+        max_files=max_files,
+        max_changed=max_changed,
+    )
+    modifies_tests = any(_is_test_path(f) for f in files)
+    labels = ["modifies tests"] if modifies_tests else []
+    return {
+        "ok": ok,
+        "reasons": reasons,
+        "files": files,
+        "requires_human_approval": modifies_tests,
+        "labels": labels,
+    }
 
 
 def _parse_file_hunks(diff: str) -> list[tuple[str, list[tuple[int | None, list[str], list[str]]]]]:
