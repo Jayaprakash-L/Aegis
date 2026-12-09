@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import time
@@ -44,17 +45,25 @@ _CLEANUP_LOG_LINE_RE = re.compile(
     r"Removing SSH|Removing HTTP|Removing includeIf|Removing credentials|Cleaning up orphan processes)",
     re.I,
 )
-_LOG_ERROR_LINE_RE = re.compile(
-    r"(?:ERROR|##\[error\]|\bFAILED\b|\bFAIL\b|Exception|Traceback|\bfatal:|\bpanic:|npm ERR!|"
-    r"exit code\s+[1-9]\d*|invalid\s+pseudo-version|AssertionError|TypeError|SyntaxError)",
+_SETUP_NOISE_LOG_LINE_RE = re.compile(
+    r"(?:--show-error|fail-on-cache-miss:|digest-mismatch:|if-no-files-found:|"
+    r"\[command\]|Download action repository|curl\s+--proto|set\s+-eu?o\s+pipefail)",
     re.I,
+)
+_LOG_ERROR_LINE_RE = re.compile(
+    r"(?:##\[error\]|\bFAILED\b|\bTraceback \(most recent call last\)|"
+    r"\b(?:AssertionError|IndentationError|SyntaxError|TypeError|ModuleNotFoundError|ImportError|KeyError|ValueError|RuntimeError|FileNotFoundError|ReferenceError)\b|"
+    r"error\[E\d+\]|error TS\d+\b|\bERROR:\s|\bError:\s|npm ERR!|\bfatal:|\bpanic:|"
+    r"Process completed with exit code\s+[1-9]\d*|exit code\s+[1-9]\d*|invalid\s+pseudo-version|"
+    r"\bFAIL\s+[^\s]+|test result:\s*FAILED|error:\s+could not compile|"
+    r"could not find a version|no matching distribution)",
 )
 
 
 def log_has_error_line(clean_log: str) -> bool:
     """Return True if at least one non-cleanup log line matches a concrete failure/error pattern."""
     for line in (clean_log or "").splitlines():
-        if _CLEANUP_LOG_LINE_RE.search(line):
+        if _CLEANUP_LOG_LINE_RE.search(line) or _SETUP_NOISE_LOG_LINE_RE.search(line):
             continue
         if _LOG_ERROR_LINE_RE.search(line):
             return True
@@ -80,30 +89,36 @@ _INFRA_FLAKE_RE = re.compile(
 
 _CATEGORY_PATTERNS: tuple[tuple[CaseCategory, re.Pattern[str]], ...] = (
     (
-        "dependency",
-        re.compile(
-            r"(?:pip install|npm err!|modulenotfounderror|importerror|could not find a version|yarn|poetry|cargo|requirements\.txt|package\.json)",
-            re.I,
-        ),
-    ),
-    (
-        "config_env",
-        re.compile(
-            r"(?:keyerror|environment variable|env\b|github_env|missing\s+(?:config|token|key)|yaml|toml|\.env)",
-            re.I,
-        ),
-    ),
-    (
         "build_error",
         re.compile(
-            r"(?:syntaxerror|indentationerror|typeerror|compilation failed|tsc\s|javac|build failed|outofmemoryerror)",
+            r"(?:syntaxerror|indentationerror|typeerror|compilation failed|error\[e\d+\]|"
+            r"error:\s+could not compile|error ts\d+\b|build failed|outofmemoryerror|"
+            r"undefined:\s|linker\s+.*failed|failed to build wheel|\bmypy\b|\bruff\b|\bclippy\b|\beslint\b|rustfmt|gofmt)",
             re.I,
         ),
     ),
     (
         "test_failure",
         re.compile(
-            r"(?:assertionerror|pytest|jest|unittest|\bfailed\b.*test|expected\s+.*\s+to\s+equal)",
+            r"(?:assertionerror|\bpytest\b.*failed|\bFAILED\s+tests/|test result:\s*FAILED|"
+            r"---\s*FAIL:\s|^\s*FAIL\s+[^\s]+|expected\s+.*\s+to\s+(?:equal|be)|\bpanicked at\b|unittest.*failed)",
+            re.I | re.M,
+        ),
+    ),
+    (
+        "dependency",
+        re.compile(
+            r"(?:modulenotfounderror|importerror|could not find a version|no matching distribution|"
+            r"npm err!|eresolve|failed to select a version|no matching package named|"
+            r"version solving failed|frozen-lockfile|cannot find package|missing go\.sum)",
+            re.I,
+        ),
+    ),
+    (
+        "config_env",
+        re.compile(
+            r"(?:keyerror|missing\s+(?:config|token|key|secret|env)|environment variable.*not set|"
+            r"invalid\s+(?:workflow|yaml|config)|resource not accessible by integration|403 forbidden)",
             re.I,
         ),
     ),
@@ -193,10 +208,18 @@ def classify_failure_category(
     """Classify failure log into schema category, or None if it is an infra flake."""
     if is_infra_flake(log_text, step):
         return None
-    combined = f"{step}\n{log_text}\n{' '.join(touched_files)}"
+    tail = "\n".join((log_text or "").splitlines()[-120:])
+    signal_text = f"{step}\n{tail}"
     for category, pattern in _CATEGORY_PATTERNS:
-        if pattern.search(combined):
+        if pattern.search(signal_text):
             return category
+    touched = " ".join(touched_files).lower()
+    if any(tok in touched for tok in (".github/workflows", ".yml", ".yaml", ".env", "config")):
+        return "config_env"
+    if any(tok in touched for tok in ("requirements", "pyproject.toml", "package.json", "lock", "cargo.toml", "go.mod", "go.sum")):
+        return "dependency"
+    if "test" in step.lower() or any("test" in f.lower() or "spec" in f.lower() for f in touched_files):
+        return "test_failure"
     return "other"
 
 
@@ -252,6 +275,65 @@ def find_failed_to_passing_pairs(
     return pairs
 
 
+def _popularity_tier(stars: int) -> str:
+    if stars >= 10000:
+        return "high(>=10k)"
+    if stars >= 1000:
+        return "mid(1k-10k)"
+    return "niche(<1k)"
+
+
+def _first_error_snippet(clean_log: str) -> str:
+    tail_lines = (clean_log or "").splitlines()[-150:]
+    generic = ""
+    for line in tail_lines:
+        if _CLEANUP_LOG_LINE_RE.search(line) or _SETUP_NOISE_LOG_LINE_RE.search(line):
+            continue
+        if _LOG_ERROR_LINE_RE.search(line):
+            s = line.strip()[:180]
+            if "Process completed with exit code" in s:
+                generic = generic or s
+                continue
+            return s
+    return generic
+
+
+def write_locked_unlabelled_labels(
+    *,
+    manifest_path: str | Path,
+    cases_dir: str | Path,
+    labels_path: str | Path,
+) -> list[dict[str, Any]]:
+    """Create unlabelled labels skeleton for human blind-labelling (never auto-derives expected_outcome)."""
+    entries = load_manifest(manifest_path)
+    out: list[dict[str, Any]] = []
+    from evals.schema import load_case
+
+    for entry in entries:
+        case_obj, clean_log, _files = load_case(entry.id, cases_dir=cases_dir)
+        gt_summary = getattr(case_obj.ground_truth, "summary", "")
+        stars_m = re.search(r"stars=(\d+)", entry.note or "")
+        stars = int(stars_m.group(1)) if stars_m else 0
+        out.append(
+            {
+                "case_id": entry.id,
+                "case_valid": "unlabelled",
+                "expected_outcome": "unlabelled",
+                "diagnosis_correct": "unlabelled",
+                "repo": entry.repo,
+                "stars": stars,
+                "popularity_tier": _popularity_tier(stars),
+                "category": entry.category,
+                "log_error_snippet": _first_error_snippet(clean_log),
+                "ground_truth_summary": gt_summary,
+                "notes": entry.note or "",
+            }
+        )
+    Path(labels_path).parent.mkdir(parents=True, exist_ok=True)
+    Path(labels_path).write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    return out
+
+
 def mine_repo(
     repo: str,
     *,
@@ -264,6 +346,10 @@ def mine_repo(
     http_client: httpx.Client | None = None,
     sleep_fn: Callable[[float], None] = time.sleep,
     now: datetime | None = None,
+    exclude_ids: set[str] | None = None,
+    exclude_shas: set[str] | None = None,
+    category_counts: dict[str, int] | None = None,
+    max_per_category: dict[str, int] | None = None,
 ) -> dict[str, Any]:
     """Mine fail -> pass pairs for a single repo and store qualified cases locally."""
     tok = token if token is not None else os.environ.get("GITHUB_TOKEN", "")
@@ -276,6 +362,18 @@ def mine_repo(
         headers["Authorization"] = f"Bearer {tok}"
 
     manifest_entries = {e.id: e for e in load_manifest(manifest_path)}
+    stars = 0
+    try:
+        repo_meta = _github_get(
+            f"{resolved_base}/repos/{repo}",
+            headers=headers,
+            http_client=http_client,
+            sleep_fn=sleep_fn,
+        ).json()
+        stars = int(repo_meta.get("stargazers_count") or 0)
+    except Exception:
+        stars = 0
+
     runs_resp = _github_get(
         f"{resolved_base}/repos/{repo}/actions/runs",
         headers=headers,
@@ -288,11 +386,13 @@ def mine_repo(
 
     counts = {
         "repo": repo,
+        "stars": stars,
         "pairs_seen": len(pairs),
         "kept": 0,
         "skipped_diff_size": 0,
         "skipped_flake": 0,
         "skipped_no_failed_job": 0,
+        "skipped_overlap_or_cap": 0,
     }
     kept_cases: list[EvalCase] = []
     read_tools = GitHubReadTools(token=tok or None, base_url=resolved_base, http_client=http_client)
@@ -304,6 +404,11 @@ def mine_repo(
         pass_sha = str(passing_run.get("head_sha") or "")
         fail_run_id = str(failed_run.get("id") or "")
         if not fail_sha or not pass_sha or not fail_run_id:
+            continue
+        safe_repo = repo.replace("/", "__")
+        candidate_case_id = f"mined-{safe_repo}-{fail_run_id}"
+        if (exclude_ids and candidate_case_id in exclude_ids) or (exclude_shas and fail_sha in exclude_shas):
+            counts["skipped_overlap_or_cap"] += 1
             continue
 
         cmp_resp = _github_get(
@@ -393,6 +498,11 @@ def mine_repo(
         if category is None:
             counts["skipped_flake"] += 1
             continue
+        if max_per_category is not None and category in max_per_category:
+            cur_cat = (category_counts or {}).get(category, 0)
+            if cur_cat >= max_per_category[category]:
+                counts["skipped_overlap_or_cap"] += 1
+                continue
         if not log_has_error_line(clean_log):
             counts["skipped_no_failed_job"] += 1
             continue
@@ -441,11 +551,14 @@ def mine_repo(
             workflow_name=str(failed_run.get("name") or ""),
             workflow_id=str(failed_run.get("workflow_id") or ""),
             job_names=job_names,
+            note=f"stars={stars}, tier={_popularity_tier(stars)}",
         )
         save_case(eval_case, clean_log, repo_files, cases_dir=cases_dir)
         manifest_entries[case_id] = build_manifest_entry(eval_case, clean_log, repo_files)
         kept_cases.append(eval_case)
         counts["kept"] += 1
+        if category_counts is not None:
+            category_counts[category] = category_counts.get(category, 0) + 1
 
     save_manifest(list(manifest_entries.values()), path=manifest_path)
     return {"counts": counts, "cases": kept_cases}
@@ -455,57 +568,102 @@ def mine_repos(
     repos: Sequence[str],
     *,
     limit: int = 20,
+    per_repo_limit: int | None = None,
     months: int = 6,
     cases_dir: str | Path = Path("evals/cases"),
     manifest_path: str | Path = Path("evals/manifest.json"),
+    exclude_manifest_path: str | Path | None = None,
+    max_per_category: dict[str, int] | None = None,
     token: str | None = None,
     base_url: str | None = None,
     http_client: httpx.Client | None = None,
     sleep_fn: Callable[[float], None] = time.sleep,
 ) -> list[dict[str, Any]]:
     """Mine across multiple repos, printing per-repo counts and stopping globally at `limit`."""
+    exclude_ids: set[str] = set()
+    exclude_shas: set[str] = set()
+    exclude_repos: set[str] = set()
+    if exclude_manifest_path and Path(exclude_manifest_path).is_file():
+        for e in load_manifest(exclude_manifest_path):
+            exclude_ids.add(e.id)
+            exclude_shas.add(e.failing_sha)
+            exclude_repos.add(e.repo.lower())
+
+    category_counts: dict[str, int] = {}
+    for existing in load_manifest(manifest_path):
+        category_counts[existing.category] = category_counts.get(existing.category, 0) + 1
+
     remaining = max(0, int(limit))
     reports: list[dict[str, Any]] = []
     for repo in repos:
         if remaining <= 0:
             break
-        res = mine_repo(
-            repo,
-            limit=remaining,
-            months=months,
-            cases_dir=cases_dir,
-            manifest_path=manifest_path,
-            token=token,
-            base_url=base_url,
-            http_client=http_client,
-            sleep_fn=sleep_fn,
-        )
+        if repo.lower() in exclude_repos:
+            continue
+        repo_cap = min(remaining, int(per_repo_limit)) if per_repo_limit is not None else remaining
+        try:
+            res = mine_repo(
+                repo,
+                limit=repo_cap,
+                months=months,
+                cases_dir=cases_dir,
+                manifest_path=manifest_path,
+                token=token,
+                base_url=base_url,
+                http_client=http_client,
+                sleep_fn=sleep_fn,
+                exclude_ids=exclude_ids,
+                exclude_shas=exclude_shas,
+                category_counts=category_counts,
+                max_per_category=max_per_category,
+            )
+        except Exception as exc:
+            print(f"[{repo}] skipped due to error: {exc}", flush=True)
+            continue
         counts = res["counts"]
         reports.append(counts)
         print(
-            f"[{repo}] pairs={counts['pairs_seen']} kept={counts['kept']} "
+            f"[{repo}] stars={counts.get('stars', 0)} pairs={counts['pairs_seen']} kept={counts['kept']} "
             f"skipped_diff={counts['skipped_diff_size']} skipped_flake={counts['skipped_flake']} "
-            f"skipped_no_failed_job={counts['skipped_no_failed_job']}"
+            f"skipped_no_failed_job={counts['skipped_no_failed_job']}",
+            flush=True,
         )
         remaining -= int(counts["kept"])
     return reports
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    from evals.run_eval import _load_env_files
+
+    _load_env_files()
     parser = argparse.ArgumentParser(description="Mine failed->passing GitHub Actions runs into evals/cases/")
     parser.add_argument("repos", nargs="+", help="Public owner/repo names to mine")
     parser.add_argument("--limit", type=int, default=20, help="Global maximum cases to keep")
+    parser.add_argument("--per-repo", type=int, default=None, help="Maximum cases to keep per repo")
     parser.add_argument("--months", type=int, default=6, help="Prefer runs from the last N months")
     parser.add_argument("--cases-dir", type=Path, default=Path("evals/cases"))
     parser.add_argument("--manifest", type=Path, default=Path("evals/manifest.json"))
+    parser.add_argument("--exclude-manifest", type=Path, default=None)
+    parser.add_argument("--labels-out", type=Path, default=None, help="Optional unlabelled labels JSON path")
+    parser.add_argument("--max-test-failures", type=int, default=None, help="Optional cap on test_failure cases")
     args = parser.parse_args(argv)
+    cat_caps = {"test_failure": args.max_test_failures} if args.max_test_failures is not None else None
     mine_repos(
         args.repos,
         limit=args.limit,
+        per_repo_limit=args.per_repo,
         months=args.months,
         cases_dir=args.cases_dir,
         manifest_path=args.manifest,
+        exclude_manifest_path=args.exclude_manifest,
+        max_per_category=cat_caps,
     )
+    if args.labels_out is not None:
+        write_locked_unlabelled_labels(
+            manifest_path=args.manifest,
+            cases_dir=args.cases_dir,
+            labels_path=args.labels_out,
+        )
     return 0
 
 

@@ -1,0 +1,8 @@
+[
+  "httpx/_main.py",
+  "pyproject.toml",
+  "requirements.txt",
+  "tests/test_content.py",
+  "tests/test_exceptions.py",
+  "tests/test_main.py"
+]

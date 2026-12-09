@@ -1,0 +1,78 @@
+{
+  "id": "mined-tokio-rs__tokio-47914134720",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "tokio-rs/tokio",
+  "failing_sha": "4492c1eadaafc1d701e518fd264543a6979c1631",
+  "run_id": "47914134720",
+  "step": "clippy --workspace --features full,test-util",
+  "category": "build_error",
+  "ground_truth": {
+    "files": [
+      "tokio/src/runtime/scheduler/multi_thread/queue.rs"
+    ],
+    "changed_line_ranges": {
+      "tokio/src/runtime/scheduler/multi_thread/queue.rs": [
+        [
+          586,
+          599
+        ]
+      ]
+    },
+    "summary": "appease clippy"
+  },
+  "workflow_name": "CI",
+  "workflow_id": "1972898",
+  "job_names": [
+    "docs (windows-latest, tracing)",
+    "test tokio for wasm32-wasip2 and wasm32-wasip3",
+    "fmt",
+    "Check README",
+    "minrust",
+    "docs (ubuntu-latest, tracing,io-uring,taskdump)",
+    "get-latest-kernel-version",
+    "clippy",
+    "Run integration tests for each feature",
+    "basic checks",
+    "compile tests with parking lot send guards",
+    "asan",
+    "check tokio full --internal-mt-counters",
+    "test all crates in the workspace with all features",
+    "test tokio full",
+    "cross-check",
+    "build loom tests",
+    "test tokio for wasm32-unknown-unknown (${{ matrix.name }})",
+    "build tokio for redox-os",
+    "test all crates in the workspace with all features and panic=abort",
+    "matrix.target",
+    "semver",
+    "Test io_uring on Linux ${{ matrix.kernel_version }}",
+    "cross-test-without-parking_lot",
+    "test tokio full --unstable",
+    "miri-lib",
+    "test tokio full --unstable --taskdump",
+    "FreeBSD i686",
+    "build tokio for x86_64-fortanix-unknown-sgx",
+    "Test Quinn",
+    "valgrind",
+    "minimal-versions",
+    "Test hyper",
+    "miri-doc",
+    "Check tokio --feature-powerset --depth 2 on i686-unknown-linux-gnu without AtomicU64",
+    "test tokio full with sharded blocking queue",
+    "cross-check-tier3",
+    "Test tokio --all-features on i686-unknown-linux-gnu without AtomicU64",
+    "features exclude ${{ matrix.name }}",
+    "check-fuzzing",
+    "cross-test-with-parking_lot",
+    "test tokio for wasm32-unknown-emscripten",
+    "check-spelling",
+    "miri-test",
+    "FreeBSD docs",
+    "FreeBSD x86_64",
+    "check-external-types (${{ matrix.os }})"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=34011, tier=high(>=10k)"
+}

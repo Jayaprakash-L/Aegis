@@ -1,0 +1,55 @@
+{
+  "id": "mined-tornadoweb__tornado-45422068277",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "tornadoweb/tornado",
+  "failing_sha": "271542a3e4385e7da3417ddf0ac6c2ccae711ec5",
+  "run_id": "45422068277",
+  "step": "Run test suite",
+  "category": "build_error",
+  "ground_truth": {
+    "files": [
+      "MANIFEST.in",
+      "setup.py",
+      "tornado/web.py"
+    ],
+    "changed_line_ranges": {
+      "MANIFEST.in": [
+        [
+          13,
+          18
+        ]
+      ],
+      "setup.py": [
+        [
+          99,
+          104
+        ]
+      ],
+      "tornado/web.py": [
+        [
+          3133,
+          3139
+        ]
+      ]
+    },
+    "summary": "Ship empty.txt test fixture and fix mypy narrowing in suffix range handling"
+  },
+  "workflow_name": "Test",
+  "workflow_id": "17240169",
+  "job_names": [
+    "Run quick tests",
+    "Measure test coverage",
+    "Run full tests",
+    "Run mac tests",
+    "Run windows tests",
+    "Test with cibuildwheel",
+    "Analyze action configs with zizmor",
+    "Compare benchmarks with base branch",
+    "Run fuzzers briefly",
+    "Test cog generation"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=22183, tier=high(>=10k)"
+}

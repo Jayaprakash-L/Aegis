@@ -1,0 +1,74 @@
+{
+  "id": "mined-rollup__rollup-47859002220",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "rollup/rollup",
+  "failing_sha": "6b6f43fd9647673255db44a0aae46c9e970341f8",
+  "run_id": "47859002220",
+  "step": "Vulnerabilities",
+  "category": "other",
+  "ground_truth": {
+    "files": [
+      "audit-resolve.json"
+    ],
+    "changed_line_ranges": {
+      "audit-resolve.json": [
+        [
+          179,
+          184
+        ]
+      ]
+    },
+    "summary": "Resolve audit"
+  },
+  "workflow_name": "CI",
+  "workflow_id": "64712462",
+  "job_names": [
+    "Build x86_64-unknown-openbsd (openbsd, x86-64, 8.0)",
+    "Build x86_64-apple-darwin",
+    "Build wasm",
+    "Build x86_64-pc-windows-msvc",
+    "Build aarch64-apple-darwin",
+    "Build wasm-node",
+    "Lint and Audit",
+    "Build x86_64-pc-windows-gnu",
+    "Build i686-pc-windows-msvc",
+    "Build aarch64-pc-windows-msvc",
+    "Build armv7-linux-androideabi",
+    "Build x86_64-unknown-linux-gnu",
+    "Build armv7-unknown-linux-musleabihf",
+    "Build powerpc64le-unknown-linux-musl",
+    "Build loongarch64-unknown-linux-gnu",
+    "Build x86_64-linux-android",
+    "Build aarch64-linux-android",
+    "Coverage and Additional Tests",
+    "Build x86_64-unknown-linux-musl",
+    "Build aarch64-unknown-linux-ohos",
+    "Build riscv64gc-unknown-linux-musl",
+    "Build armv7-unknown-linux-gnueabihf",
+    "Build aarch64-unknown-linux-musl",
+    "Build aarch64-unknown-linux-gnu",
+    "Build loongarch64-unknown-linux-musl",
+    "Build riscv64gc-unknown-linux-gnu",
+    "Build x86_64-unknown-freebsd",
+    "Build powerpc64le-unknown-linux-gnu",
+    "Build aarch64-unknown-freebsd",
+    "Build s390x-unknown-linux-gnu",
+    "Smoke Test s390x-unknown-linux-gnu",
+    "Smoke Test aarch64-unknown-linux-musl",
+    "Test Node 24 (aarch64-pc-windows-msvc)",
+    "Test Node 22.22.0 (aarch64-pc-windows-msvc)",
+    "Test Node 24 (aarch64-apple-darwin)",
+    "Test Node 22.22.0 (aarch64-apple-darwin)",
+    "Test Node 24 (aarch64-unknown-linux-gnu)",
+    "Test Node 24 (x86_64-unknown-linux-gnu)",
+    "Test Node 22.22.0 (x86_64-unknown-linux-gnu)",
+    "Test Node 24 (x86_64-pc-windows-msvc)",
+    "Test Node 22.22.0 (x86_64-pc-windows-msvc)",
+    "Test Node 22.22.0 (aarch64-unknown-linux-gnu)",
+    "Publish"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=26319, tier=high(>=10k)"
+}

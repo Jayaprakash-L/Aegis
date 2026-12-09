@@ -1,0 +1,47 @@
+{
+  "id": "mined-clap-rs__clap-47759626896",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "clap-rs/clap",
+  "failing_sha": "98681cf522c1332785beb6bd4c8ef22e48b9b700",
+  "run_id": "47759626896",
+  "step": "Lint Commits",
+  "category": "test_failure",
+  "ground_truth": {
+    "files": [
+      "clap_builder/src/output/help_template.rs",
+      "tests/builder/help.rs"
+    ],
+    "changed_line_ranges": {
+      "clap_builder/src/output/help_template.rs": [
+        [
+          497,
+          505
+        ],
+        [
+          725,
+          740
+        ]
+      ],
+      "tests/builder/help.rs": [
+        [
+          1056,
+          1065
+        ],
+        [
+          4811,
+          4816
+        ]
+      ]
+    },
+    "summary": "fix(help): Scope next_line_help per arg"
+  },
+  "workflow_name": "Lint Commits",
+  "workflow_id": "16046463",
+  "job_names": [
+    "Lint Commits"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=17070, tier=high(>=10k)"
+}

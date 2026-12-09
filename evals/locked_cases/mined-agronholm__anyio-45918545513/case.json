@@ -1,0 +1,67 @@
+{
+  "id": "mined-agronholm__anyio-45918545513",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "agronholm/anyio",
+  "failing_sha": "e7ab4f9b671275e4aac8b688c4d4abb3465d0682",
+  "run_id": "45918545513",
+  "step": "Run zuban",
+  "category": "config_env",
+  "ground_truth": {
+    "files": [
+      ".github/workflows/test.yml",
+      "AGENTS.md",
+      "pyproject.toml"
+    ],
+    "changed_line_ranges": {
+      ".github/workflows/test.yml": [
+        [
+          81,
+          90
+        ]
+      ],
+      "AGENTS.md": [
+        [
+          10,
+          16
+        ]
+      ],
+      "pyproject.toml": [
+        [
+          78,
+          84
+        ],
+        [
+          250,
+          257
+        ]
+      ]
+    },
+    "summary": "Use the trio extra instead of a separate Trio dependency for Zuban"
+  },
+  "workflow_name": "test suite",
+  "workflow_id": "17581749",
+  "job_names": [
+    "changed-files",
+    "docs",
+    "pyright",
+    "zuban",
+    "test (ubuntu-latest, pypy3.11, [trio], false)",
+    "test (macos-latest, 3.15, [trio])",
+    "test (ubuntu-latest, 3.15, [trio], false)",
+    "test (ubuntu-latest, 3.11, [trio], false)",
+    "test (ubuntu-latest, 3.15t, [trio], false)",
+    "test (ubuntu-latest, 3.12, [trio], false)",
+    "test (windows-latest, 3.11, [trio])",
+    "test (macos-latest, 3.11, [trio])",
+    "test (ubuntu-latest, 3.13, [trio], false)",
+    "test (ubuntu-latest, 3.14, [trio], false)",
+    "test (ubuntu-latest, 3.15, only asyncio)",
+    "test (ubuntu-latest, 3.11, [trio], true, oldest dependencies)",
+    "test (windows-latest, 3.15, [trio])",
+    "Finish Coveralls"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=2581, tier=mid(1k-10k)"
+}

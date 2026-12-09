@@ -1,0 +1,905 @@
+2026-12-07T16:35:08.1093298Z Current runner version: '2.338.2'
+2026-12-07T16:35:08.1118757Z ##[group]Runner Image Provisioner
+2026-12-07T16:35:08.1120025Z Hosted Compute Agent
+2026-12-07T16:35:08.1120679Z Version: 20261111.635
+2026-12-07T16:35:08.1121357Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-07T16:35:08.1122208Z Build Date: 2026-11-11T01:49:01Z
+2026-12-07T16:35:08.1122915Z Worker ID: {4e1b3de0-735f-4acb-b0e1-44a59402a7ee}
+2026-12-07T16:35:08.1123646Z Region: southcentralus
+2026-12-07T16:35:08.1124350Z Cloud: Azure
+2026-12-07T16:35:08.1124931Z ##[endgroup]
+2026-12-07T16:35:08.1126783Z ##[group]Operating System
+2026-12-07T16:35:08.1127513Z Ubuntu
+2026-12-07T16:35:08.1128055Z 26.04.1
+2026-12-07T16:35:08.1128674Z LTS
+2026-12-07T16:35:08.1129403Z ##[endgroup]
+2026-12-07T16:35:08.1130071Z ##[group]Runner Image
+2026-12-07T16:35:08.1130716Z Image: ubuntu-26.04
+2026-12-07T16:35:08.1131325Z Version: 20261129.15.1
+2026-12-07T16:35:08.1132712Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-07T16:35:08.1134330Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-07T16:35:08.1135359Z ##[endgroup]
+2026-12-07T16:35:08.1136559Z ##[group]GITHUB_TOKEN Permissions
+2026-12-07T16:35:08.1138518Z Contents: read
+2026-12-07T16:35:08.1139374Z Metadata: read
+2026-12-07T16:35:08.1140090Z ##[endgroup]
+2026-12-07T16:35:08.1142285Z Secret source: None
+2026-12-07T16:35:08.1143316Z Cache mode: write
+2026-12-07T16:35:08.1144075Z Prepare workflow directory
+2026-12-07T16:35:08.1524561Z Prepare all required actions
+2026-12-07T16:35:08.1571974Z Getting action download info
+2026-12-07T16:35:08.4236120Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-07T16:35:08.4982005Z Download action repository 'dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca' (SHA:39008827e6b4319a349e9a42dfc90579dd25f1ca)
+2026-12-07T16:35:08.7044683Z Download action repository 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9' (SHA:55cc8345863c7cc4c66a329aec7e433d2d1c52a9)
+2026-12-07T16:35:08.7806265Z Download action repository 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1' (SHA:949feb2413d6458794dcd2491c4babbbce0c15c1)
+2026-12-07T16:35:08.8413252Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-07T16:35:09.0411868Z Complete job name: Build current artefacts
+2026-12-07T16:35:09.1372842Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-07T16:35:09.1373871Z with:
+2026-12-07T16:35:09.1374348Z   ref: 766057f1bb48d71cd615f76c2476c705ce1c124d
+2026-12-07T16:35:09.1374959Z   repository: rollup/rollup
+2026-12-07T16:35:09.1378752Z   token: ***
+2026-12-07T16:35:09.1379364Z   ssh-strict: true
+2026-12-07T16:35:09.1379810Z   ssh-user: git
+2026-12-07T16:35:09.1380263Z   persist-credentials: true
+2026-12-07T16:35:09.1380748Z   clean: true
+2026-12-07T16:35:09.1381219Z   sparse-checkout-cone-mode: true
+2026-12-07T16:35:09.1381739Z   fetch-depth: 1
+2026-12-07T16:35:09.1382219Z   fetch-tags: false
+2026-12-07T16:35:09.1382667Z   show-progress: true
+2026-12-07T16:35:09.1383115Z   lfs: false
+2026-12-07T16:35:09.1383529Z   submodules: false
+2026-12-07T16:35:09.1383970Z   set-safe-directory: true
+2026-12-07T16:35:09.1384470Z   allow-unsafe-pr-checkout: false
+2026-12-07T16:35:09.1385205Z ##[endgroup]
+2026-12-07T16:35:09.3401909Z Syncing repository: rollup/rollup
+2026-12-07T16:35:09.3404253Z ##[group]Getting Git version info
+2026-12-07T16:35:09.3405058Z Working directory is '/home/runner/work/rollup/rollup'
+2026-12-07T16:35:09.3406134Z [command]/usr/bin/git version
+2026-12-07T16:35:09.3407254Z git version 2.56.1
+2026-12-07T16:35:09.3426033Z ##[endgroup]
+2026-12-07T16:35:09.3436148Z Temporarily overriding HOME='/home/runner/work/_temp/de9b53c0-5d7f-48fe-86b3-202b0cbda53b' before making global git config changes
+2026-12-07T16:35:09.3440623Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T16:35:09.3442139Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rollup/rollup
+2026-12-07T16:35:09.3494074Z Deleting the contents of '/home/runner/work/rollup/rollup'
+2026-12-07T16:35:09.3496995Z ##[group]Determining repository object format
+2026-12-07T16:35:09.3498578Z ##[endgroup]
+2026-12-07T16:35:09.3500069Z ##[group]Initializing the repository
+2026-12-07T16:35:09.3503935Z [command]/usr/bin/git init /home/runner/work/rollup/rollup
+2026-12-07T16:35:09.3577461Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-07T16:35:09.3578991Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-07T16:35:09.3580260Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-07T16:35:09.3581077Z hint: call:
+2026-12-07T16:35:09.3581571Z hint:
+2026-12-07T16:35:09.3582173Z hint: 	git config --global init.defaultBranch <name>
+2026-12-07T16:35:09.3582897Z hint:
+2026-12-07T16:35:09.3583682Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-07T16:35:09.3584966Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-07T16:35:09.3585924Z hint:
+2026-12-07T16:35:09.3586693Z hint: 	git branch -m <name>
+2026-12-07T16:35:09.3587588Z hint:
+2026-12-07T16:35:09.3588723Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-07T16:35:09.3590679Z Initialized empty Git repository in /home/runner/work/rollup/rollup/.git/
+2026-12-07T16:35:09.3596001Z [command]/usr/bin/git remote add origin https://github.com/rollup/rollup
+2026-12-07T16:35:09.3640474Z ##[endgroup]
+2026-12-07T16:35:09.3641288Z ##[group]Disabling automatic garbage collection
+2026-12-07T16:35:09.3643768Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-07T16:35:09.3677616Z ##[endgroup]
+2026-12-07T16:35:09.3678732Z ##[group]Setting up auth
+2026-12-07T16:35:09.3679587Z Removing SSH command configuration
+2026-12-07T16:35:09.3682994Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T16:35:09.3717206Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T16:35:09.4081409Z Removing HTTP extra header
+2026-12-07T16:35:09.4086514Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T16:35:09.4120903Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T16:35:09.4405594Z Removing includeIf entries pointing to credentials config files
+2026-12-07T16:35:09.4411080Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T16:35:09.4444938Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-07T16:35:09.4728646Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-7f9f7277-f10c-4b0e-8cf3-b3aa0f98f645.config http.https://github.com/.extraheader Authorization: [REDACTED]
+2026-12-07T16:35:09.4767910Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/rollup/rollup/.git.path /home/runner/work/_temp/git-credentials-7f9f7277-f10c-4b0e-8cf3-b3aa0f98f645.config
+2026-12-07T16:35:09.4800656Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/rollup/rollup/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-7f9f7277-f10c-4b0e-8cf3-b3aa0f98f645.config
+2026-12-07T16:35:09.4836555Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-7f9f7277-f10c-4b0e-8cf3-b3aa0f98f645.config
+2026-12-07T16:35:09.4868964Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-7f9f7277-f10c-4b0e-8cf3-b3aa0f98f645.config
+2026-12-07T16:35:09.4900498Z ##[endgroup]
+2026-12-07T16:35:09.4901273Z ##[group]Fetching the repository
+2026-12-07T16:35:09.4906043Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 766057f1bb48d71cd615f76c2476c705ce1c124d
+2026-12-07T16:35:10.4050835Z From https://github.com/rollup/rollup
+2026-12-07T16:35:10.4052957Z  * branch            766057f1bb48d71cd615f76c2476c705ce1c124d -> FETCH_HEAD
+2026-12-07T16:35:10.4062782Z [command]/usr/bin/git rev-parse --verify --quiet 766057f1bb48d71cd615f76c2476c705ce1c124d^{object}
+2026-12-07T16:35:10.4092500Z 766057f1bb48d71cd615f76c2476c705ce1c124d
+2026-12-07T16:35:10.4098461Z ##[endgroup]
+2026-12-07T16:35:10.4100664Z ##[group]Determining the checkout info
+2026-12-07T16:35:10.4102954Z ##[endgroup]
+2026-12-07T16:35:10.4104532Z [command]/usr/bin/git sparse-checkout disable
+2026-12-07T16:35:10.4156978Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-07T16:35:10.4191538Z ##[group]Checking out the ref
+2026-12-07T16:35:10.4194373Z [command]/usr/bin/git checkout --progress --force 766057f1bb48d71cd615f76c2476c705ce1c124d
+2026-12-07T16:35:11.0396789Z Note: switching to '766057f1bb48d71cd615f76c2476c705ce1c124d'.
+2026-12-07T16:35:11.0397437Z 
+2026-12-07T16:35:11.0397907Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-07T16:35:11.0398954Z changes and commit them, and you can discard any commits you make in this
+2026-12-07T16:35:11.0400268Z state without impacting any branches by switching back to a branch.
+2026-12-07T16:35:11.0400816Z 
+2026-12-07T16:35:11.0401232Z If you want to create a new branch to retain commits you create, you may
+2026-12-07T16:35:11.0402198Z do so (now or later) by using -c with the switch command. Example:
+2026-12-07T16:35:11.0402713Z 
+2026-12-07T16:35:11.0403003Z   git switch -c <new-branch-name>
+2026-12-07T16:35:11.0403416Z 
+2026-12-07T16:35:11.0403679Z Or undo this operation with:
+2026-12-07T16:35:11.0404039Z 
+2026-12-07T16:35:11.0404313Z   git switch -
+2026-12-07T16:35:11.0404646Z 
+2026-12-07T16:35:11.0405080Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-07T16:35:11.0405700Z 
+2026-12-07T16:35:11.0406178Z HEAD is now at 766057f Retain template literals whose string coercion can throw
+2026-12-07T16:35:11.0414321Z ##[endgroup]
+2026-12-07T16:35:11.0464157Z [command]/usr/bin/git log -1 --format=%H
+2026-12-07T16:35:11.0493701Z 766057f1bb48d71cd615f76c2476c705ce1c124d
+2026-12-07T16:35:11.0892726Z ##[group]Run dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
+2026-12-07T16:35:11.0893406Z with:
+2026-12-07T16:35:11.0893855Z   toolchain: nightly-2025-07-25
+2026-12-07T16:35:11.0894341Z   components: rust-src
+2026-12-07T16:35:11.0894788Z ##[endgroup]
+2026-12-07T16:35:11.0967406Z ##[start-action display=Parse toolchain version;id=__dtolnay_rust-toolchain.parse]
+2026-12-07T16:35:11.1035503Z ##[group]Run if [[ -z $toolchain ]]; then
+2026-12-07T16:35:11.1036165Z if [[ -z $toolchain ]]; then
+2026-12-07T16:35:11.1036965Z   # GitHub does not enforce `required: true` inputs itself. https://github.com/actions/runner/issues/1070
+2026-12-07T16:35:11.1037759Z   echo "'toolchain' is a required input" >&2
+2026-12-07T16:35:11.1038279Z   exit 1
+2026-12-07T16:35:11.1038827Z elif [[ $toolchain =~ ^stable' '[0-9]+' '(year|month|week|day)s?' 'ago$ ]]; then
+2026-12-07T16:35:11.1039630Z   if [[ Linux == macOS ]]; then
+2026-12-07T16:35:11.1040442Z     echo "toolchain=1.$((($(date -v-$(sed 's/stable \([0-9]*\) \(.\).*/\1\2/' <<< $toolchain) +%s)/60/60/24-16569)/7/6))" >> $GITHUB_OUTPUT
+2026-12-07T16:35:11.1041173Z   else
+2026-12-07T16:35:11.1041783Z     echo "toolchain=1.$((($(date --date "${toolchain#stable }" +%s)/60/60/24-16569)/7/6))" >> $GITHUB_OUTPUT
+2026-12-07T16:35:11.1042680Z   fi
+2026-12-07T16:35:11.1043198Z elif [[ $toolchain =~ ^stable' 'minus' '[0-9]+' 'releases?$ ]]; then
+2026-12-07T16:35:11.1043954Z   echo "toolchain=1.$((($(date +%s)/60/60/24-16569)/7/6-${toolchain//[^0-9]/}))" >> $GITHUB_OUTPUT
+2026-12-07T16:35:11.1044636Z elif [[ $toolchain =~ ^1\.[0-9]+$ ]]; then
+2026-12-07T16:35:11.1045378Z   echo "toolchain=1.$((i=${toolchain#1.}, c=($(date +%s)/60/60/24-16569)/7/6, i+9*i*(10*i<=c)+90*i*(100*i<=c)))" >> $GITHUB_OUTPUT
+2026-12-07T16:35:11.1046080Z else
+2026-12-07T16:35:11.1046484Z   delimiter=EOF
+2026-12-07T16:35:11.1047006Z   while [[ $toolchain == *$delimiter* ]]; do delimiter+=_; done
+2026-12-07T16:35:11.1047746Z   printf 'toolchain<<%s\n%s\n%s\n' "$delimiter" "$toolchain" "$delimiter" >> $GITHUB_OUTPUT
+2026-12-07T16:35:11.1048374Z fi
+2026-12-07T16:35:11.1092329Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T16:35:11.1092929Z env:
+2026-12-07T16:35:11.1093371Z   toolchain: nightly-2025-07-25
+2026-12-07T16:35:11.1093829Z ##[endgroup]
+2026-12-07T16:35:11.1211913Z ##[end-action id=__dtolnay_rust-toolchain.parse;outcome=success;conclusion=success;duration_ms=24]
+2026-12-07T16:35:11.1217587Z ##[start-action display=Set $CARGO_HOME;id=__dtolnay_rust-toolchain.__run]
+2026-12-07T16:35:11.1261734Z ##[group]Run echo CARGO_HOME=${CARGO_HOME:-"$HOME/.cargo"} >> $GITHUB_ENV
+2026-12-07T16:35:11.1262480Z echo CARGO_HOME=${CARGO_HOME:-"$HOME/.cargo"} >> $GITHUB_ENV
+2026-12-07T16:35:11.1296764Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T16:35:11.1297344Z ##[endgroup]
+2026-12-07T16:35:11.1367208Z ##[end-action id=__dtolnay_rust-toolchain.__run;outcome=success;conclusion=success;duration_ms=14]
+2026-12-07T16:35:11.1370909Z ##[start-action display=Install rustup if needed;id=__dtolnay_rust-toolchain.__run_2]
+2026-12-07T16:35:11.1458394Z ##[group]Run if ! command -v rustup &>/dev/null; then
+2026-12-07T16:35:11.1459048Z if ! command -v rustup &>/dev/null; then
+2026-12-07T16:35:11.1460391Z   curl --proto '=https' --tlsv1.2 --retry 10 --retry-connrefused --location --silent --show-error --fail https://sh.rustup.rs | sh -s -- --default-toolchain none -y
+2026-12-07T16:35:11.1461393Z   echo "$CARGO_HOME/bin" >> $GITHUB_PATH
+2026-12-07T16:35:11.1461906Z fi
+2026-12-07T16:35:11.1496719Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T16:35:11.1497301Z env:
+2026-12-07T16:35:11.1497734Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T16:35:11.1498215Z ##[endgroup]
+2026-12-07T16:35:11.1595851Z ##[end-action id=__dtolnay_rust-toolchain.__run_2;outcome=success;conclusion=success;duration_ms=22]
+2026-12-07T16:35:11.1601386Z ##[start-action display=Install rustup if needed on windows;id=__dtolnay_rust-toolchain.__run_3]
+2026-12-07T16:35:11.1611688Z ##[end-action id=__dtolnay_rust-toolchain.__run_3;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-07T16:35:11.1627353Z ##[start-action display=rustup toolchain install nightly-2025-07-25;id=__dtolnay_rust-toolchain.__run_4]
+2026-12-07T16:35:11.1658590Z ##[group]Run set -f  # split targets and components on commas and whitespace, without glob expansion
+2026-12-07T16:35:11.1659786Z set -f  # split targets and components on commas and whitespace, without glob expansion
+2026-12-07T16:35:11.1660482Z flags=()
+2026-12-07T16:35:11.1661000Z for t in ${targets//,/ }; do flags+=(--target "$t"); done
+2026-12-07T16:35:11.1661665Z for c in ${components//,/ }; do flags+=(--component "$c"); done
+2026-12-07T16:35:11.1662449Z if [[ $toolchain == nightly && -n $components ]]; then flags+=(--allow-downgrade); fi
+2026-12-07T16:35:11.1663109Z log=$(mktemp)
+2026-12-07T16:35:11.1663580Z trap 'rm -f "$log"' EXIT
+2026-12-07T16:35:11.1664081Z for attempt in 1 2 3 4 5; do
+2026-12-07T16:35:11.1664925Z   if rustup toolchain install "$toolchain" "${flags[@]}" --profile minimal --no-self-update --force-non-host 2>&1 | tee "$log"; then
+2026-12-07T16:35:11.1665962Z     break
+2026-12-07T16:35:11.1666397Z   else
+2026-12-07T16:35:11.1666825Z     status=$?
+2026-12-07T16:35:11.1667277Z   fi
+2026-12-07T16:35:11.1667831Z   if [[ $attempt == 5 ]] || ! grep -Fq 'checksum failed for ' "$log" \
+2026-12-07T16:35:11.1668659Z       || ! grep -Fq 'this is likely due to an ongoing update of the official release server' "$log"; then
+2026-12-07T16:35:11.1669657Z     exit "$status"
+2026-12-07T16:35:11.1670249Z   fi
+2026-12-07T16:35:11.1670850Z   echo "Retrying rustup toolchain install in 30 seconds (retry $attempt of 4)" >&2
+2026-12-07T16:35:11.1671532Z   sleep 30
+2026-12-07T16:35:11.1671971Z done
+2026-12-07T16:35:11.1706152Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T16:35:11.1706723Z env:
+2026-12-07T16:35:11.1707146Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T16:35:11.1707647Z   toolchain: nightly-2025-07-25
+2026-12-07T16:35:11.1708109Z   targets: 
+2026-12-07T16:35:11.1708527Z   components: rust-src
+2026-12-07T16:35:11.1708988Z   RUSTUP_PERMIT_COPY_RENAME: 1
+2026-12-07T16:35:11.1709606Z ##[endgroup]
+2026-12-07T16:35:11.2482386Z info: syncing channel updates for nightly-2025-07-25-x86_64-unknown-linux-gnu
+2026-12-07T16:35:11.6280781Z info: latest update on 2025-07-25 for version 1.90.0-nightly (b56aaec52 2025-07-24)
+2026-12-07T16:35:11.6283610Z info: downloading 4 components
+2026-12-07T16:35:20.2462324Z 
+2026-12-07T16:35:20.2551503Z   nightly-2025-07-25-x86_64-unknown-linux-gnu installed - rustc 1.90.0-nightly (b56aaec52 2025-07-24)
+2026-12-07T16:35:20.2552026Z 
+2026-12-07T16:35:20.2740666Z ##[end-action id=__dtolnay_rust-toolchain.__run_4;outcome=success;conclusion=success;duration_ms=9111]
+2026-12-07T16:35:20.2750078Z ##[start-action display=rustup default nightly-2025-07-25;id=__dtolnay_rust-toolchain.__run_5]
+2026-12-07T16:35:20.2775925Z ##[group]Run rustup default "$toolchain" --force-non-host
+2026-12-07T16:35:20.2776362Z rustup default "$toolchain" --force-non-host
+2026-12-07T16:35:20.2813372Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T16:35:20.2813727Z env:
+2026-12-07T16:35:20.2813944Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T16:35:20.2814233Z   toolchain: nightly-2025-07-25
+2026-12-07T16:35:20.2814507Z ##[endgroup]
+2026-12-07T16:35:20.2917668Z info: using existing install for nightly-2025-07-25-x86_64-unknown-linux-gnu
+2026-12-07T16:35:20.2924473Z info: default toolchain set to nightly-2025-07-25-x86_64-unknown-linux-gnu
+2026-12-07T16:35:20.2924843Z 
+2026-12-07T16:35:20.3002156Z   nightly-2025-07-25-x86_64-unknown-linux-gnu unchanged - rustc 1.90.0-nightly (b56aaec52 2025-07-24)
+2026-12-07T16:35:20.3002626Z 
+2026-12-07T16:35:20.3003299Z info: note that the toolchain 'nightly-2025-07-25-x86_64-unknown-linux-gnu' is currently in use (overridden by '/home/runner/work/rollup/rollup/rust-toolchain.toml')
+2026-12-07T16:35:20.3020958Z ##[end-action id=__dtolnay_rust-toolchain.__run_5;outcome=success;conclusion=success;duration_ms=27]
+2026-12-07T16:35:20.3024642Z ##[start-action display=Create cachekey;id=__dtolnay_rust-toolchain.rustc-version]
+2026-12-07T16:35:20.3048288Z ##[group]Run DATE=$(rustc +"$toolchain" --version --verbose | sed -ne 's/^commit-date: \(20[0-9][0-9]\)-\([01][0-9]\)-\([0-3][0-9]\)$/\1\2\3/p')
+2026-12-07T16:35:20.3049133Z DATE=$(rustc +"$toolchain" --version --verbose | sed -ne 's/^commit-date: \(20[0-9][0-9]\)-\([01][0-9]\)-\([0-3][0-9]\)$/\1\2\3/p')
+2026-12-07T16:35:20.3050114Z HASH=$(rustc +"$toolchain" --version --verbose | sed -ne 's/^commit-hash: //p')
+2026-12-07T16:35:20.3050651Z echo "cachekey=$(echo $DATE$HASH | head -c12)" >> $GITHUB_OUTPUT
+2026-12-07T16:35:20.3084476Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T16:35:20.3084842Z env:
+2026-12-07T16:35:20.3085064Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T16:35:20.3085543Z   toolchain: nightly-2025-07-25
+2026-12-07T16:35:20.3085825Z ##[endgroup]
+2026-12-07T16:35:20.3455758Z ##[end-action id=__dtolnay_rust-toolchain.rustc-version;outcome=success;conclusion=success;duration_ms=43]
+2026-12-07T16:35:20.3458552Z ##[start-action display=Disable incremental compilation;id=__dtolnay_rust-toolchain.__run_6]
+2026-12-07T16:35:20.3483948Z ##[group]Run if [ -z "${CARGO_INCREMENTAL+set}" ]; then
+2026-12-07T16:35:20.3484365Z if [ -z "${CARGO_INCREMENTAL+set}" ]; then
+2026-12-07T16:35:20.3484706Z   echo CARGO_INCREMENTAL=0 >> $GITHUB_ENV
+2026-12-07T16:35:20.3485068Z fi
+2026-12-07T16:35:20.3521242Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T16:35:20.3521611Z env:
+2026-12-07T16:35:20.3521830Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T16:35:20.3522102Z ##[endgroup]
+2026-12-07T16:35:20.3586102Z ##[end-action id=__dtolnay_rust-toolchain.__run_6;outcome=success;conclusion=success;duration_ms=12]
+2026-12-07T16:35:20.3588466Z ##[start-action display=Enable colors in Cargo output;id=__dtolnay_rust-toolchain.__run_7]
+2026-12-07T16:35:20.3612192Z ##[group]Run if [ -z "${CARGO_TERM_COLOR+set}" ]; then
+2026-12-07T16:35:20.3612593Z if [ -z "${CARGO_TERM_COLOR+set}" ]; then
+2026-12-07T16:35:20.3612936Z   echo CARGO_TERM_COLOR=always >> $GITHUB_ENV
+2026-12-07T16:35:20.3613248Z fi
+2026-12-07T16:35:20.3647799Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T16:35:20.3648163Z env:
+2026-12-07T16:35:20.3648387Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T16:35:20.3648664Z   CARGO_INCREMENTAL: 0
+2026-12-07T16:35:20.3648911Z ##[endgroup]
+2026-12-07T16:35:20.3710846Z ##[end-action id=__dtolnay_rust-toolchain.__run_7;outcome=success;conclusion=success;duration_ms=12]
+2026-12-07T16:35:20.3714319Z ##[start-action display=Enable Cargo sparse registry;id=__dtolnay_rust-toolchain.__run_8]
+2026-12-07T16:35:20.3739126Z ##[group]Run # implemented in 1.66, stabilized in 1.68, made default in 1.70
+2026-12-07T16:35:20.3740022Z # implemented in 1.66, stabilized in 1.68, made default in 1.70
+2026-12-07T16:35:20.3740749Z if [ -z "${CARGO_REGISTRIES_CRATES_IO_PROTOCOL+set}" -o -f "/home/runner/work/_temp"/.implicit_cargo_registries_crates_io_protocol ]; then
+2026-12-07T16:35:20.3741488Z   if rustc +"$toolchain" --version --verbose | grep -q '^release: 1\.6[89]\.'; then
+2026-12-07T16:35:20.3742074Z     touch "/home/runner/work/_temp"/.implicit_cargo_registries_crates_io_protocol || true
+2026-12-07T16:35:20.3742829Z     echo CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse >> $GITHUB_ENV
+2026-12-07T16:35:20.3743390Z   elif rustc +"$toolchain" --version --verbose | grep -q '^release: 1\.6[67]\.'; then
+2026-12-07T16:35:20.3743985Z     touch "/home/runner/work/_temp"/.implicit_cargo_registries_crates_io_protocol || true
+2026-12-07T16:35:20.3744515Z     echo CARGO_REGISTRIES_CRATES_IO_PROTOCOL=git >> $GITHUB_ENV
+2026-12-07T16:35:20.3744874Z   fi
+2026-12-07T16:35:20.3745095Z fi
+2026-12-07T16:35:20.3779568Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T16:35:20.3779925Z env:
+2026-12-07T16:35:20.3780146Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T16:35:20.3780430Z   CARGO_INCREMENTAL: 0
+2026-12-07T16:35:20.3780664Z   CARGO_TERM_COLOR: always
+2026-12-07T16:35:20.3780917Z   toolchain: nightly-2025-07-25
+2026-12-07T16:35:20.3781171Z ##[endgroup]
+2026-12-07T16:35:20.4113584Z ##[end-action id=__dtolnay_rust-toolchain.__run_8;outcome=success;conclusion=success;duration_ms=39]
+2026-12-07T16:35:20.4118072Z ##[start-action display=Work around spurious network errors in curl 8.0;id=__dtolnay_rust-toolchain.__run_9]
+2026-12-07T16:35:20.4144172Z ##[group]Run # https://rust-lang.zulipchat.com/#narrow/stream/246057-t-cargo/topic/timeout.20investigation
+2026-12-07T16:35:20.4145007Z # https://rust-lang.zulipchat.com/#narrow/stream/246057-t-cargo/topic/timeout.20investigation
+2026-12-07T16:35:20.4145658Z if rustc +"$toolchain" --version --verbose | grep -q '^release: 1\.7[01]\.'; then
+2026-12-07T16:35:20.4146360Z   echo CARGO_HTTP_MULTIPLEXING=false >> $GITHUB_ENV
+2026-12-07T16:35:20.4146690Z fi
+2026-12-07T16:35:20.4185435Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T16:35:20.4185803Z env:
+2026-12-07T16:35:20.4186054Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T16:35:20.4186326Z   CARGO_INCREMENTAL: 0
+2026-12-07T16:35:20.4186566Z   CARGO_TERM_COLOR: always
+2026-12-07T16:35:20.4186831Z   toolchain: nightly-2025-07-25
+2026-12-07T16:35:20.4187108Z ##[endgroup]
+2026-12-07T16:35:20.4386825Z ##[end-action id=__dtolnay_rust-toolchain.__run_9;outcome=success;conclusion=success;duration_ms=26]
+2026-12-07T16:35:20.4392020Z ##[start-action display=rustc +nightly-2025-07-25 --version --verbose;id=__dtolnay_rust-toolchain.__run_10]
+2026-12-07T16:35:20.4418498Z ##[group]Run rustc +"$toolchain" --version --verbose
+2026-12-07T16:35:20.4419068Z rustc +"$toolchain" --version --verbose
+2026-12-07T16:35:20.4455788Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T16:35:20.4456276Z env:
+2026-12-07T16:35:20.4456597Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T16:35:20.4457051Z   CARGO_INCREMENTAL: 0
+2026-12-07T16:35:20.4457405Z   CARGO_TERM_COLOR: always
+2026-12-07T16:35:20.4457858Z   toolchain: nightly-2025-07-25
+2026-12-07T16:35:20.4476486Z ##[endgroup]
+2026-12-07T16:35:20.4654282Z rustc 1.90.0-nightly (b56aaec52 2025-07-24)
+2026-12-07T16:35:20.4654810Z binary: rustc
+2026-12-07T16:35:20.4655261Z commit-hash: b56aaec52bc0fa35591a872fb4aac81f606e265c
+2026-12-07T16:35:20.4655794Z commit-date: 2025-07-24
+2026-12-07T16:35:20.4656112Z host: x86_64-unknown-linux-gnu
+2026-12-07T16:35:20.4656455Z release: 1.90.0-nightly
+2026-12-07T16:35:20.4657112Z LLVM version: 20.1.8
+2026-12-07T16:35:20.4675741Z ##[end-action id=__dtolnay_rust-toolchain.__run_10;outcome=success;conclusion=success;duration_ms=28]
+2026-12-07T16:35:20.5376198Z ##[group]Run actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+2026-12-07T16:35:20.5376652Z with:
+2026-12-07T16:35:20.5376886Z   path: .cargo-cache
+rust/target/
+
+2026-12-07T16:35:20.5377492Z   key: wasm32-unknown-unknown-cargo-ubuntu-latest-c4f3d6af7d3f11749f6048e90894e6716056c79730c2759a4cc873166b0405e5
+2026-12-07T16:35:20.5378165Z   restore-keys: wasm32-unknown-unknown-cargo-ubuntu-latest
+2026-12-07T16:35:20.5378523Z   enableCrossOsArchive: false
+2026-12-07T16:35:20.5378787Z   fail-on-cache-miss: false
+2026-12-07T16:35:20.5379031Z   lookup-only: false
+2026-12-07T16:35:20.5379501Z env:
+2026-12-07T16:35:20.5379719Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T16:35:20.5379980Z   CARGO_INCREMENTAL: 0
+2026-12-07T16:35:20.5380214Z   CARGO_TERM_COLOR: always
+2026-12-07T16:35:20.5380448Z ##[endgroup]
+2026-12-07T16:35:20.8465423Z Cache not found for input keys: wasm32-unknown-unknown-cargo-ubuntu-latest-c4f3d6af7d3f11749f6048e90894e6716056c79730c2759a4cc873166b0405e5, wasm32-unknown-unknown-cargo-ubuntu-latest
+2026-12-07T16:35:20.9164693Z ##[group]Run actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+2026-12-07T16:35:20.9165098Z with:
+2026-12-07T16:35:20.9165324Z   path: .cargo-cache
+rust/target/
+
+2026-12-07T16:35:20.9165910Z   key: x86_64-unknown-linux-gnu-cargo-ubuntu-latest-c4f3d6af7d3f11749f6048e90894e6716056c79730c2759a4cc873166b0405e5
+2026-12-07T16:35:20.9166573Z   restore-keys: x86_64-unknown-linux-gnu-cargo-ubuntu-latest
+2026-12-07T16:35:20.9166952Z   enableCrossOsArchive: false
+2026-12-07T16:35:20.9167214Z   fail-on-cache-miss: false
+2026-12-07T16:35:20.9167460Z   lookup-only: false
+2026-12-07T16:35:20.9167674Z env:
+2026-12-07T16:35:20.9167880Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T16:35:20.9168144Z   CARGO_INCREMENTAL: 0
+2026-12-07T16:35:20.9168371Z   CARGO_TERM_COLOR: always
+2026-12-07T16:35:20.9168601Z ##[endgroup]
+2026-12-07T16:35:21.2111163Z Cache not found for input keys: x86_64-unknown-linux-gnu-cargo-ubuntu-latest-c4f3d6af7d3f11749f6048e90894e6716056c79730c2759a4cc873166b0405e5, x86_64-unknown-linux-gnu-cargo-ubuntu-latest
+2026-12-07T16:35:21.2255105Z ##[group]Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+2026-12-07T16:35:21.2255496Z with:
+2026-12-07T16:35:21.2255708Z   node-version: 24.10.0
+2026-12-07T16:35:21.2255948Z   check-latest: false
+2026-12-07T16:35:21.2258222Z   token: ***
+2026-12-07T16:35:21.2258469Z   package-manager-cache: true
+2026-12-07T16:35:21.2258725Z env:
+2026-12-07T16:35:21.2258933Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T16:35:21.2259439Z   CARGO_INCREMENTAL: 0
+2026-12-07T16:35:21.2259676Z   CARGO_TERM_COLOR: always
+2026-12-07T16:35:21.2259916Z ##[endgroup]
+2026-12-07T16:35:21.3542360Z Attempting to download 24.10.0...
+2026-12-07T16:35:22.3467604Z Acquiring 24.10.0 - x64 from https://github.com/actions/node-versions/releases/download/24.10.0-18453495281/node-24.10.0-linux-x64.tar.gz
+2026-12-07T16:35:22.9160548Z Extracting ...
+2026-12-07T16:35:22.9284262Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/9ca33b3b-c5ef-4561-936c-06aa2d22b479 -f /home/runner/work/_temp/65d7739c-5561-4eae-b381-c81d3b5d6b51
+2026-12-07T16:35:23.8053282Z Adding to the cache ...
+2026-12-07T16:35:25.4155030Z ##[group]Environment details
+2026-12-07T16:35:25.6454096Z node: v24.10.0
+2026-12-07T16:35:25.6454483Z npm: 11.6.1
+2026-12-07T16:35:25.6454772Z yarn: 1.22.22
+2026-12-07T16:35:25.6455464Z ##[endgroup]
+2026-12-07T16:35:25.6676033Z Prepare all required actions
+2026-12-07T16:35:25.6676588Z Getting action download info
+2026-12-07T16:35:25.7866831Z ##[group]Run ./.github/actions/install-and-cache-node-deps
+2026-12-07T16:35:25.7884041Z env:
+2026-12-07T16:35:25.7884285Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T16:35:25.7884568Z   CARGO_INCREMENTAL: 0
+2026-12-07T16:35:25.7884802Z   CARGO_TERM_COLOR: always
+2026-12-07T16:35:25.7885030Z ##[endgroup]
+2026-12-07T16:35:25.7890412Z ##[start-action display=Restore Node dependencies cache;id=__self.cache-node-modules]
+2026-12-07T16:35:25.9689897Z ##[group]Run actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+2026-12-07T16:35:25.9690346Z with:
+2026-12-07T16:35:25.9690573Z   path: node_modules
+~/.npm
+
+2026-12-07T16:35:25.9691342Z   key: node-modules-Linux-X64-96183d7f94096305a08b2f75c85820c8d55a8ed56b2cba403cf7bae0325f4162-ecae843e838cc25dbe3838ffca0772a65f8b2b9c7a3670d8e4cb2ae96de3715c
+2026-12-07T16:35:25.9692412Z   restore-keys: node-modules-Linux-X64-96183d7f94096305a08b2f75c85820c8d55a8ed56b2cba403cf7bae0325f4162-
+2026-12-07T16:35:25.9692945Z   enableCrossOsArchive: false
+2026-12-07T16:35:25.9693199Z   fail-on-cache-miss: false
+2026-12-07T16:35:25.9693436Z   lookup-only: false
+2026-12-07T16:35:25.9693681Z env:
+2026-12-07T16:35:25.9693887Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T16:35:25.9694146Z   CARGO_INCREMENTAL: 0
+2026-12-07T16:35:25.9694371Z   CARGO_TERM_COLOR: always
+2026-12-07T16:35:25.9694602Z ##[endgroup]
+2026-12-07T16:35:26.2787546Z Cache hit for: node-modules-Linux-X64-96183d7f94096305a08b2f75c85820c8d55a8ed56b2cba403cf7bae0325f4162-ecae843e838cc25dbe3838ffca0772a65f8b2b9c7a3670d8e4cb2ae96de3715c
+2026-12-07T16:35:27.4760334Z Received 67108864 of 577896169 (11.6%), 63.9 MBs/sec
+2026-12-07T16:35:28.4760613Z Received 159383552 of 577896169 (27.6%), 75.9 MBs/sec
+2026-12-07T16:35:29.4753278Z Received 264241152 of 577896169 (45.7%), 83.9 MBs/sec
+2026-12-07T16:35:30.4771443Z Received 322961408 of 577896169 (55.9%), 76.9 MBs/sec
+2026-12-07T16:35:31.4774463Z Received 398458880 of 577896169 (68.9%), 75.9 MBs/sec
+2026-12-07T16:35:32.4792962Z Received 452984832 of 577896169 (78.4%), 71.9 MBs/sec
+2026-12-07T16:35:33.4793984Z Received 532676608 of 577896169 (92.2%), 72.5 MBs/sec
+2026-12-07T16:35:34.4794759Z Received 573701865 of 577896169 (99.3%), 68.3 MBs/sec
+2026-12-07T16:35:34.7820553Z Received 577896169 of 577896169 (100.0%), 66.3 MBs/sec
+2026-12-07T16:35:34.7822453Z Cache Size: ~551 MB (577896169 B)
+2026-12-07T16:35:34.7893003Z [command]/usr/bin/tar -xf /home/runner/work/_temp/c0cc1ee6-abee-4af2-9447-997e6ebfe95a/cache.tzst -P -C /home/runner/work/rollup/rollup --use-compress-program unzstd
+2026-12-07T16:35:39.3548793Z Cache restored successfully
+2026-12-07T16:35:39.5070572Z Cache restored from key: node-modules-Linux-X64-96183d7f94096305a08b2f75c85820c8d55a8ed56b2cba403cf7bae0325f4162-ecae843e838cc25dbe3838ffca0772a65f8b2b9c7a3670d8e4cb2ae96de3715c
+2026-12-07T16:35:39.5234144Z ##[end-action id=__self.cache-node-modules;outcome=success;conclusion=success;duration_ms=13734]
+2026-12-07T16:35:39.5236747Z ##[start-action display=Pin npm version and install Node dependencies;id=__self.__run]
+2026-12-07T16:35:39.5242498Z ##[end-action id=__self.__run;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-07T16:35:39.5244545Z ##[start-action display=Ensure napi-rs cross-toolchain platform binding is present;id=__self.__run_2]
+2026-12-07T16:35:39.5266225Z ##[group]Run set -e
+2026-12-07T16:35:39.5266515Z set -e
+2026-12-07T16:35:39.5266814Z binding=node_modules/@napi-rs/lzma-linux-x64-gnu
+2026-12-07T16:35:39.5267210Z if [ ! -f "$binding/package.json" ]; then
+2026-12-07T16:35:39.5267789Z   echo "Repairing missing @napi-rs/lzma-linux-x64-gnu from its pinned lockfile tarball (rollup#6461)."
+2026-12-07T16:35:39.5268328Z   rm -rf "$binding"
+2026-12-07T16:35:39.5268838Z   url=$(node -p "require('./package-lock.json').packages['node_modules/@napi-rs/lzma-linux-x64-gnu'].resolved")
+2026-12-07T16:35:39.5270071Z   integrity=$(node -p "require('./package-lock.json').packages['node_modules/@napi-rs/lzma-linux-x64-gnu'].integrity")
+2026-12-07T16:35:39.5270664Z   curl -fsSL "$url" -o /tmp/lzma-binding.tgz
+2026-12-07T16:35:39.5270973Z   node -e "
+2026-12-07T16:35:39.5271243Z     const crypto = require('node:crypto');
+2026-12-07T16:35:39.5271577Z     const fs = require('node:fs');
+2026-12-07T16:35:39.5271943Z     const [algo, expected] = '$integrity'.split('-', 2);
+2026-12-07T16:35:39.5272530Z     const actual = crypto.createHash(algo).update(fs.readFileSync('/tmp/lzma-binding.tgz')).digest('base64');
+2026-12-07T16:35:39.5273198Z     if (actual !== expected) { console.error('integrity mismatch'); process.exit(1); }
+2026-12-07T16:35:39.5273617Z   "
+2026-12-07T16:35:39.5273838Z   mkdir -p "$binding"
+2026-12-07T16:35:39.5274213Z   tar -xzf /tmp/lzma-binding.tgz -C "$binding" --strip-components=1
+2026-12-07T16:35:39.5274621Z   rm /tmp/lzma-binding.tgz
+2026-12-07T16:35:39.5274889Z fi
+2026-12-07T16:35:39.5275140Z if [ ! -f "$binding/package.json" ]; then
+2026-12-07T16:35:39.5275789Z   echo "::error::@napi-rs/lzma-linux-x64-gnu is missing from node_modules; the napi cross toolchain would be silently skipped (rollup#6461)."
+2026-12-07T16:35:39.5276378Z   exit 1
+2026-12-07T16:35:39.5276596Z fi
+2026-12-07T16:35:39.5312771Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T16:35:39.5313134Z env:
+2026-12-07T16:35:39.5313362Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T16:35:39.5313642Z   CARGO_INCREMENTAL: 0
+2026-12-07T16:35:39.5313881Z   CARGO_TERM_COLOR: always
+2026-12-07T16:35:39.5314137Z ##[endgroup]
+2026-12-07T16:35:39.5379846Z ##[end-action id=__self.__run_2;outcome=success;conclusion=success;duration_ms=13]
+2026-12-07T16:35:39.5381967Z ##[start-action display=Save Node dependencies cache;id=__self.__actions_cache]
+2026-12-07T16:35:39.5387428Z ##[end-action id=__self.__actions_cache;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-07T16:35:39.5414575Z ##[group]Run npm exec -- concurrently -c green,blue,yellow 'npm:build:napi -- --release' 'npm run build:wasm' 'npm:build:cjs' && npm run build:copy-native && npm run build:bootstrap && npm run build:copy-native
+2026-12-07T16:35:39.5415888Z npm exec -- concurrently -c green,blue,yellow 'npm:build:napi -- --release' 'npm run build:wasm' 'npm:build:cjs' && npm run build:copy-native && npm run build:bootstrap && npm run build:copy-native
+2026-12-07T16:35:39.5448378Z shell: /usr/bin/bash -e {0}
+2026-12-07T16:35:39.5448832Z env:
+2026-12-07T16:35:39.5449055Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T16:35:39.5449579Z   CARGO_INCREMENTAL: 0
+2026-12-07T16:35:39.5449820Z   CARGO_TERM_COLOR: always
+2026-12-07T16:35:39.5450064Z ##[endgroup]
+2026-12-07T16:35:40.1204521Z [1] 
+2026-12-07T16:35:40.1205383Z [1] > rollup@4.70.0 build:wasm
+2026-12-07T16:35:40.1206655Z [1] > wasm-pack build rust/bindings_wasm --out-dir ../../wasm --target web --no-pack && shx rm wasm/.gitignore
+2026-12-07T16:35:40.1207773Z [1] 
+2026-12-07T16:35:40.1407350Z [build:napi] 
+2026-12-07T16:35:40.1408938Z [build:napi] > rollup@4.70.0 build:napi
+2026-12-07T16:35:40.1410824Z [build:napi] > napi build --cwd rust/bindings_napi --platform --dts ../../native.d.ts --no-js --output-dir ../.. --package-json-path ../../package.json --release
+2026-12-07T16:35:40.1412078Z [build:napi] 
+2026-12-07T16:35:40.1550227Z [build:cjs] 
+2026-12-07T16:35:40.1551210Z [build:cjs] > rollup@4.70.0 build:cjs
+2026-12-07T16:35:40.1577046Z [build:cjs] > rollup --config rollup.config.ts --configPlugin typescript --configTest --forceExit
+2026-12-07T16:35:40.1583308Z [build:cjs] 
+2026-12-07T16:35:40.1831379Z [1] Downloading release from https://github.com/wasm-bindgen/wasm-pack/releases/download/v0.15.1/wasm-pack-v0.15.1-x86_64-unknown-linux-musl.tar.gz
+2026-12-07T16:35:40.6260815Z [1] wasm-pack has been installed!
+2026-12-07T16:35:42.7611165Z [1] [INFO]: 🎯  Checking for the Wasm target...
+2026-12-07T16:35:43.0090675Z [1] info: downloading component rust-std
+2026-12-07T16:35:43.0682231Z [build:napi]    Compiling proc-macro2 v1.0.107
+2026-12-07T16:35:43.0723678Z [build:napi]    Compiling unicode-ident v1.0.27
+2026-12-07T16:35:43.0751587Z [build:napi]    Compiling quote v1.0.47
+2026-12-07T16:35:43.0800674Z [build:napi]    Compiling stable_deref_trait v1.2.1
+2026-12-07T16:35:43.1172730Z [build:napi]    Compiling memchr v2.8.3
+2026-12-07T16:35:43.1633067Z [build:napi]    Compiling libc v0.2.191
+2026-12-07T16:35:43.4551202Z [build:napi]    Compiling serde_core v1.0.229
+2026-12-07T16:35:44.7421241Z [build:napi]    Compiling utf_types v1.0.0
+2026-12-07T16:35:44.9202771Z [build:napi]    Compiling syn v3.0.10
+2026-12-07T16:35:45.3941517Z [build:napi]    Compiling syn v2.0.119
+2026-12-07T16:35:46.1861253Z [build:napi]    Compiling cfg-if v1.0.5
+2026-12-07T16:35:46.2610907Z [build:napi]    Compiling serde v1.0.229
+2026-12-07T16:35:46.7035846Z [build:napi]    Compiling writeable v0.6.4
+2026-12-07T16:35:46.8090939Z [1] [INFO]: 🌀  Compiling to Wasm...
+2026-12-07T16:35:47.1541018Z [build:napi]    Compiling litemap v0.8.3
+2026-12-07T16:35:47.4060478Z [1]     Updating crates.io index
+2026-12-07T16:35:47.5371156Z [build:napi]    Compiling smallvec v1.16.6
+2026-12-07T16:35:47.5813962Z [1]  Downloading crates ...
+2026-12-07T16:35:47.6841209Z [1]   Downloaded cfg-if v1.0.1
+2026-12-07T16:35:47.6951130Z [1]   Downloaded rustc-literal-escaper v0.0.5
+2026-12-07T16:35:47.6990538Z [1]   Downloaded rustc-demangle v0.1.25
+2026-12-07T16:35:47.7082820Z [1]   Downloaded getopts v0.2.23
+2026-12-07T16:35:47.7469083Z [1]   Downloaded dlmalloc v0.2.9
+2026-12-07T16:35:47.7600789Z [1]   Downloaded hashbrown v0.15.4
+2026-12-07T16:35:47.7780648Z [1]   Downloaded unicode-width v0.2.1
+2026-12-07T16:35:47.7981189Z [1]   Downloaded libc v0.2.174
+2026-12-07T16:35:47.8867601Z [build:napi]    Compiling utf8_iter v1.1.0
+2026-12-07T16:35:47.9570897Z [1]     Blocking waiting for file lock on build directory
+2026-12-07T16:35:48.1931523Z [build:napi]    Compiling once_cell v1.21.4
+2026-12-07T16:35:48.4811206Z [build:napi]    Compiling icu_normalizer_data v2.4.0
+2026-12-07T16:35:48.6271909Z [build:napi]    Compiling find-msvc-tools v0.1.12
+2026-12-07T16:35:48.6491199Z [build:napi]    Compiling icu_properties_data v2.4.0
+2026-12-07T16:35:48.7936134Z [build:napi]    Compiling shlex v2.0.1
+2026-12-07T16:35:49.0022153Z [build:napi]    Compiling cc v1.4.6
+2026-12-07T16:35:49.1720663Z [build:napi]    Compiling zmij v1.0.23
+2026-12-07T16:35:49.5300972Z [build:napi]    Compiling rustc-hash v2.1.3
+2026-12-07T16:35:49.6590690Z [build:napi]    Compiling parking_lot_core v0.9.12
+2026-12-07T16:35:49.9270819Z [build:napi]    Compiling autocfg v1.5.1
+2026-12-07T16:35:50.5741027Z [build:napi]    Compiling synstructure v0.14.0
+2026-12-07T16:35:50.5759423Z [build:cjs] 
+2026-12-07T16:35:50.5781011Z [build:cjs] src/utils/getLogFilter.ts, cli/loadConfigFile.ts, src/utils/parseAst.ts, src/node-entry.ts → dist...
+2026-12-07T16:35:51.4048073Z [build:napi]    Compiling swc_macros_common v1.0.2
+2026-12-07T16:35:51.7061461Z [build:napi]    Compiling pin-project-lite v0.2.19
+2026-12-07T16:35:51.8000927Z [build:napi]    Compiling radium v0.7.0
+2026-12-07T16:35:51.9700906Z [build:napi]    Compiling num-traits v0.2.19
+2026-12-07T16:35:52.1121488Z [build:napi]    Compiling hashbrown v0.14.5
+2026-12-07T16:35:52.4731237Z [build:napi]    Compiling itoa v1.0.19
+2026-12-07T16:35:52.7355068Z [build:napi]    Compiling zerofrom-derive v0.1.8
+2026-12-07T16:35:52.7600502Z [build:napi]    Compiling yoke-derive v0.8.4
+2026-12-07T16:35:52.9993407Z [build:napi]    Compiling zerovec-derive v0.11.7
+2026-12-07T16:35:53.2720921Z [build:napi]    Compiling displaydoc v0.2.7
+2026-12-07T16:35:54.3801342Z [build:napi]    Compiling serde_derive v1.0.229
+2026-12-07T16:35:54.5113844Z [build:napi]    Compiling scopeguard v1.2.0
+2026-12-07T16:35:54.5771022Z [build:napi]    Compiling serde_json v1.0.154
+2026-12-07T16:35:54.6439399Z [build:napi]    Compiling zerofrom v0.1.8
+2026-12-07T16:35:54.6814310Z [build:napi]    Compiling tap v1.0.1
+2026-12-07T16:35:54.7681052Z [build:napi]    Compiling yoke v0.8.4
+2026-12-07T16:35:54.7921155Z [build:napi]    Compiling percent-encoding v2.3.2
+2026-12-07T16:35:54.8280845Z [build:napi]    Compiling wyz v0.5.1
+2026-12-07T16:35:54.9660857Z [build:napi]    Compiling zerovec v0.11.9
+2026-12-07T16:35:55.1219765Z [build:napi]    Compiling zerotrie v0.2.5
+2026-12-07T16:35:55.1502399Z [build:napi]    Compiling form_urlencoded v1.2.3
+2026-12-07T16:35:55.4710901Z [build:napi]    Compiling lock_api v0.4.14
+2026-12-07T16:35:56.0010996Z [build:napi]    Compiling tinystr v0.8.5
+2026-12-07T16:35:56.0219838Z [build:napi]    Compiling potential_utf v0.1.6
+2026-12-07T16:35:56.1130993Z [build:napi]    Compiling icu_collections v2.4.0
+2026-12-07T16:35:56.3241225Z [build:napi]    Compiling icu_locale_core v2.4.0
+2026-12-07T16:35:56.4426664Z [build:napi]    Compiling vsimd v0.8.0
+2026-12-07T16:35:56.8061155Z [build:napi]    Compiling siphasher v1.0.4
+2026-12-07T16:35:56.9881119Z [build:napi]    Compiling outref v0.5.2
+2026-12-07T16:35:57.0744014Z [build:napi]    Compiling bytes v1.12.2
+2026-12-07T16:35:57.2170740Z [build:napi]    Compiling uuid v1.29.3
+2026-12-07T16:35:57.9781479Z [build:napi]    Compiling icu_provider v2.4.0
+2026-12-07T16:35:57.9829684Z [build:napi]    Compiling anyhow v1.0.105
+2026-12-07T16:35:58.2080743Z [build:napi]    Compiling funty v2.0.0
+2026-12-07T16:35:58.6521384Z [build:napi]    Compiling icu_normalizer v2.4.0
+2026-12-07T16:35:58.8421091Z [build:napi]    Compiling icu_properties v2.4.0
+2026-12-07T16:35:59.2772668Z [build:napi]    Compiling bitvec v1.1.1
+2026-12-07T16:35:59.5753010Z [build:napi]    Compiling debugid v0.8.0
+2026-12-07T16:35:59.8860965Z [build:napi]    Compiling bytes-str v0.2.9
+2026-12-07T16:36:00.0623129Z [build:napi]    Compiling base64-simd v0.8.0
+2026-12-07T16:36:00.2318230Z [build:napi]    Compiling phf_shared v0.14.0
+2026-12-07T16:36:00.6257571Z [build:napi]    Compiling idna_adapter v1.2.2
+2026-12-07T16:36:00.7443479Z [build:napi]    Compiling idna v1.1.0
+2026-12-07T16:36:01.6366821Z [build:napi]    Compiling url v2.5.9
+2026-12-07T16:36:02.8650833Z [build:napi]    Compiling if_chain v1.0.3
+2026-12-07T16:36:02.9341054Z [build:napi]    Compiling triomphe v0.1.17
+2026-12-07T16:36:03.2591056Z [build:napi]    Compiling fastrand v2.5.0
+2026-12-07T16:36:03.3755306Z [build:napi]    Compiling new_debug_unreachable v1.0.6
+2026-12-07T16:36:03.4517042Z [build:napi]    Compiling unicode-id-start v1.5.0
+2026-12-07T16:36:03.5231299Z [build:napi]    Compiling either v1.19.0
+2026-12-07T16:36:03.7086357Z [build:napi]    Compiling data-encoding v2.11.1
+2026-12-07T16:36:03.7511411Z [build:napi]    Compiling phf_generator v0.14.0
+2026-12-07T16:36:03.9175698Z [build:napi]    Compiling hstr v5.1.1
+2026-12-07T16:36:03.9601303Z [build:napi]    Compiling num-integer v0.1.47
+2026-12-07T16:36:04.5681342Z [build:napi]    Compiling swc_sourcemap v10.0.5
+2026-12-07T16:36:04.6991303Z [build:napi]    Compiling tracing-attributes v0.1.31
+2026-12-07T16:36:05.0937036Z [build:napi]    Compiling tracing-core v0.1.36
+2026-12-07T16:36:05.2006610Z [build:cjs] created dist in 14.6s
+2026-12-07T16:36:05.4172595Z [build:cjs] npm run build:cjs exited with code 0
+2026-12-07T16:36:05.8201308Z [build:napi]    Compiling scoped-tls v1.0.1
+2026-12-07T16:36:05.8659746Z [build:napi]    Compiling object v0.39.1
+2026-12-07T16:36:05.9060929Z [build:napi]    Compiling better_scoped_tls v2.0.0
+2026-12-07T16:36:05.9422908Z [build:napi]    Compiling tracing v0.1.44
+2026-12-07T16:36:05.9510000Z [build:napi]    Compiling num-bigint v0.4.8
+2026-12-07T16:36:06.0321618Z [build:napi]    Compiling swc_atoms v11.0.0
+2026-12-07T16:36:06.1450969Z [build:napi]    Compiling phf_macros v0.14.0
+2026-12-07T16:36:06.2322882Z [build:napi]    Compiling swc_visit v3.0.0
+2026-12-07T16:36:06.6895302Z [build:napi]    Compiling parking_lot v0.12.5
+2026-12-07T16:36:06.6940607Z [build:napi]    Compiling swc_eq_ignore_macros v2.0.0
+2026-12-07T16:36:06.9711405Z [build:napi]    Compiling ast_node v8.0.0
+2026-12-07T16:36:07.2761142Z [build:napi]    Compiling from_variant v4.0.0
+2026-12-07T16:36:07.5020644Z [build:napi]    Compiling heck v0.5.0
+2026-12-07T16:36:07.6701360Z [build:napi]    Compiling unicode-width v0.2.3
+2026-12-07T16:36:07.7983761Z [build:napi]    Compiling equivalent v1.0.3
+2026-12-07T16:36:07.9911233Z [build:napi]    Compiling bitflags v2.13.2
+2026-12-07T16:36:08.2281195Z [build:napi]    Compiling swc_common v28.0.0
+2026-12-07T16:36:08.7202819Z [build:napi]    Compiling is-macro v0.3.8
+2026-12-07T16:36:09.1051094Z [build:napi]    Compiling phf v0.14.0
+2026-12-07T16:36:09.2191430Z [build:napi]    Compiling string_enum v2.0.0
+2026-12-07T16:36:09.5783841Z [build:napi]    Compiling hashbrown v0.17.2
+2026-12-07T16:36:10.2871176Z [build:napi]    Compiling swc_ecma_ast v31.0.1
+2026-12-07T16:36:12.2201021Z [build:napi]    Compiling ar_archive_writer v0.5.5
+2026-12-07T16:36:12.7571121Z [build:napi]    Compiling indexmap v2.14.2
+2026-12-07T16:36:13.0508667Z [build:napi]    Compiling psm v0.1.32
+2026-12-07T16:36:13.3443514Z [build:napi]    Compiling dragonbox_ecma v0.1.12
+2026-12-07T16:36:13.4941928Z [build:napi]    Compiling stacker v0.1.25
+2026-12-07T16:36:13.5696716Z [build:napi]    Compiling par-core v2.0.0
+2026-12-07T16:36:13.5907126Z [build:napi]    Compiling aho-corasick v1.1.5
+2026-12-07T16:36:13.5997965Z [build:napi]    Compiling rustversion v1.0.23
+2026-12-07T16:36:13.7364175Z [build:napi]    Compiling regex-syntax v0.8.12
+2026-12-07T16:36:16.0865998Z [build:napi]    Compiling swc_ecma_visit v31.0.0
+2026-12-07T16:36:16.8952249Z [build:napi]    Compiling crossbeam-utils v0.8.23
+2026-12-07T16:36:17.0436637Z [build:napi]    Compiling regex-automata v0.4.19
+2026-12-07T16:36:18.6006233Z [build:napi]    Compiling num_cpus v1.17.0
+2026-12-07T16:36:19.2294057Z [build:napi]    Compiling swc_ecma_utils v37.1.0
+2026-12-07T16:36:21.6411123Z [build:napi]    Compiling seq-macro v0.3.6
+2026-12-07T16:36:21.9662326Z [build:napi]    Compiling allocator-api2 v0.2.22
+2026-12-07T16:36:22.0817743Z [build:napi]    Compiling foldhash v0.2.0
+2026-12-07T16:36:22.1991091Z [build:napi]    Compiling dashmap v6.2.1
+2026-12-07T16:36:22.3381183Z [build:napi]    Compiling hashbrown v0.16.1
+2026-12-07T16:36:22.6671075Z [build:napi]    Compiling swc_ecma_parser v48.1.1
+2026-12-07T16:36:22.9701132Z [build:napi]    Compiling castaway v0.2.4
+2026-12-07T16:36:23.0331158Z [build:napi]    Compiling regex v1.13.2
+2026-12-07T16:36:23.0781055Z [build:napi]    Compiling bstr v1.14.0
+2026-12-07T16:36:23.6641197Z [build:napi]    Compiling futures-sink v0.3.34
+2026-12-07T16:36:23.7198866Z [build:napi]    Compiling static_assertions v1.1.0
+2026-12-07T16:36:23.7500001Z [build:napi]    Compiling napi-build v2.7.0
+2026-12-07T16:36:23.8303215Z [build:napi]    Compiling fixedbitset v0.5.9
+2026-12-07T16:36:24.0355173Z [build:napi]    Compiling futures-core v0.3.34
+2026-12-07T16:36:24.1242944Z [build:napi]    Compiling futures-channel v0.3.34
+2026-12-07T16:36:24.1670861Z [build:napi]    Compiling petgraph v0.7.1
+2026-12-07T16:36:24.3207074Z [build:napi]    Compiling compact_str v0.10.0
+2026-12-07T16:36:25.0724251Z [build:napi]    Compiling globset v0.4.22
+2026-12-07T16:36:26.1603184Z [build:napi]    Compiling regress v0.11.1
+2026-12-07T16:36:26.1660791Z [build:napi]    Compiling swc_config_macro v2.0.0
+2026-12-07T16:36:26.3771936Z [build:napi]    Compiling swc_ecma_codegen_macros v3.0.0
+2026-12-07T16:36:26.8900963Z [build:napi]    Compiling futures-macro v0.3.34
+2026-12-07T16:36:27.0291691Z [build:napi]    Compiling cmake v0.1.58
+2026-12-07T16:36:27.3301402Z [build:napi]    Compiling futures-task v0.3.34
+2026-12-07T16:36:27.4331930Z [build:napi]    Compiling futures-io v0.3.34
+2026-12-07T16:36:27.5311087Z [build:napi]    Compiling ascii v1.1.0
+2026-12-07T16:36:27.5420842Z [build:napi]    Compiling slab v0.4.12
+2026-12-07T16:36:27.6981237Z [build:napi]    Compiling swc_ecma_codegen v34.0.2
+2026-12-07T16:36:27.7477803Z [build:napi]    Compiling futures-util v0.3.34
+2026-12-07T16:36:30.2711045Z [build:napi]    Compiling swc_ecma_transforms_base v52.0.2
+2026-12-07T16:36:30.4191562Z [build:napi]    Compiling swc_config v7.0.0
+2026-12-07T16:36:30.9081567Z [build:napi]    Compiling libmimalloc-sys2 v0.1.67
+2026-12-07T16:36:31.0851138Z [build:napi]    Compiling swc_ecma_hooks v3.0.0
+2026-12-07T16:36:32.6021212Z [build:napi]    Compiling swc_ecma_transforms_optimization v55.0.1
+2026-12-07T16:36:33.4771195Z [build:napi]    Compiling par-iter v2.0.0
+2026-12-07T16:36:36.0229066Z [build:napi]    Compiling arrayvec v0.7.9
+2026-12-07T16:36:36.2041110Z [build:napi]    Compiling radix_fmt v1.0.0
+2026-12-07T16:36:36.7341112Z [build:napi]    Compiling napi-sys v3.4.1
+2026-12-07T16:36:36.8251227Z [build:napi]    Compiling unicode-segmentation v1.13.3
+2026-12-07T16:36:37.2160660Z [build:napi]    Compiling ryu-js v1.0.4
+2026-12-07T16:36:37.4642807Z [build:napi]    Compiling swc_ecma_minifier v65.0.3
+2026-12-07T16:36:37.7961215Z [build:napi]    Compiling convert_case v0.12.0
+2026-12-07T16:36:38.1139825Z [build:napi]    Compiling futures-executor v0.3.34
+2026-12-07T16:36:38.3164696Z [build:napi]    Compiling napi v3.16.3
+2026-12-07T16:36:38.4139445Z [build:napi]    Compiling libloading v0.9.1
+2026-12-07T16:36:38.5794692Z [build:napi]    Compiling semver v1.0.28
+2026-12-07T16:36:38.8180899Z [build:napi]    Compiling base64 v0.23.1
+2026-12-07T16:36:39.1678774Z [build:napi]    Compiling pathdiff v0.2.3
+2026-12-07T16:36:39.2058305Z [build:napi]    Compiling napi-derive-backend v8.0.0
+2026-12-07T16:36:41.1810768Z [build:napi]    Compiling futures v0.3.34
+2026-12-07T16:36:41.2061508Z [build:napi]    Compiling bindings_napi v0.0.0 (/home/runner/work/rollup/rollup/rust/bindings_napi)
+2026-12-07T16:36:41.2796196Z [build:napi]    Compiling xxhash-rust v0.8.21
+2026-12-07T16:36:41.4840982Z [build:napi]    Compiling ctor v1.0.14
+2026-12-07T16:36:41.5755445Z [build:napi]    Compiling base-encode v0.3.1
+2026-12-07T16:36:41.8383965Z [build:napi]    Compiling nohash-hasher v0.2.0
+2026-12-07T16:36:44.9275630Z [build:napi]    Compiling xxhash v0.0.0 (/home/runner/work/rollup/rollup/rust/xxhash)
+2026-12-07T16:36:45.0456962Z [build:napi]    Compiling napi-derive v3.7.2
+2026-12-07T16:36:46.2519001Z [build:napi]    Compiling swc_compiler_base v68.0.1
+2026-12-07T16:36:48.4791469Z [build:napi]    Compiling parse_ast v0.0.0 (/home/runner/work/rollup/rollup/rust/parse_ast)
+2026-12-07T16:36:49.7741053Z [build:napi]    Compiling mimalloc-safe v0.1.71
+2026-12-07T16:37:32.7669908Z [build:napi]     Finished `release` profile [optimized] target(s) in 1m 49s
+2026-12-07T16:37:32.8158180Z [1]    Compiling compiler_builtins v0.1.160 (/home/runner/.rustup/toolchains/nightly-2025-07-25-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/compiler-builtins/compiler-builtins)
+2026-12-07T16:37:32.8160779Z [1]    Compiling core v0.0.0 (/home/runner/.rustup/toolchains/nightly-2025-07-25-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core)
+2026-12-07T16:37:32.8161988Z [1]    Compiling libc v0.2.174
+2026-12-07T16:37:32.8183401Z [1]    Compiling std v0.0.0 (/home/runner/.rustup/toolchains/nightly-2025-07-25-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std)
+2026-12-07T16:37:32.8210972Z [build:napi] npm run build:napi -- --release exited with code 0
+2026-12-07T16:37:32.9236002Z [1]    Compiling syn v3.0.10
+2026-12-07T16:37:33.0602470Z [1]    Compiling wasm-bindgen-shared v0.2.130
+2026-12-07T16:37:33.1225700Z [1]    Compiling serde_core v1.0.229
+2026-12-07T16:37:33.1362973Z [1]    Compiling serde v1.0.229
+2026-12-07T16:37:33.1561410Z [1]    Compiling icu_normalizer_data v2.4.0
+2026-12-07T16:37:33.1620938Z [1]    Compiling icu_properties_data v2.4.0
+2026-12-07T16:37:33.1713818Z [1]    Compiling zmij v1.0.23
+2026-12-07T16:37:33.1860956Z [1]    Compiling parking_lot_core v0.9.12
+2026-12-07T16:37:33.1933988Z [1]    Compiling radium v0.7.0
+2026-12-07T16:37:33.1962565Z [1]    Compiling num-traits v0.2.19
+2026-12-07T16:37:33.2010532Z [1]    Compiling serde_json v1.0.154
+2026-12-07T16:37:33.2041961Z [1]    Compiling anyhow v1.0.105
+2026-12-07T16:37:33.2494745Z [1]    Compiling libc v0.2.191
+2026-12-07T16:37:33.2634689Z [1]    Compiling dragonbox_ecma v0.1.12
+2026-12-07T16:37:33.2717402Z [1]    Compiling crossbeam-utils v0.8.23
+2026-12-07T16:37:33.2914457Z [1]    Compiling bumpalo v3.20.4
+2026-12-07T16:37:33.4831137Z [1]    Compiling wasm-bindgen v0.2.130
+2026-12-07T16:37:35.7799595Z [1]    Compiling synstructure v0.14.0
+2026-12-07T16:37:35.7820979Z [1]    Compiling wasm-bindgen-macro-support v0.2.130
+2026-12-07T16:37:36.8736425Z [1]    Compiling zerofrom-derive v0.1.8
+2026-12-07T16:37:36.8739910Z [1]    Compiling yoke-derive v0.8.4
+2026-12-07T16:37:37.7801887Z [1]    Compiling zerovec-derive v0.11.7
+2026-12-07T16:37:37.9913334Z [1]    Compiling displaydoc v0.2.7
+2026-12-07T16:37:38.5347737Z [1]    Compiling serde_derive v1.0.229
+2026-12-07T16:37:40.4815303Z [1]    Compiling wasm-bindgen-macro v0.2.130
+2026-12-07T16:37:42.4115547Z [1]    Compiling rustc-std-workspace-core v1.99.0 (/home/runner/.rustup/toolchains/nightly-2025-07-25-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/rustc-std-workspace-core)
+2026-12-07T16:37:42.4118676Z [1]    Compiling alloc v0.0.0 (/home/runner/.rustup/toolchains/nightly-2025-07-25-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc)
+2026-12-07T16:37:42.4494290Z [1]    Compiling cfg-if v1.0.1
+2026-12-07T16:37:42.5118664Z [1]    Compiling unwind v0.0.0 (/home/runner/.rustup/toolchains/nightly-2025-07-25-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/unwind)
+2026-12-07T16:37:42.5631437Z [1]    Compiling dlmalloc v0.2.9
+2026-12-07T16:37:42.7551212Z [1]    Compiling rustc-demangle v0.1.25
+2026-12-07T16:37:43.2221791Z [1]    Compiling panic_abort v0.0.0 (/home/runner/.rustup/toolchains/nightly-2025-07-25-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/panic_abort)
+2026-12-07T16:37:44.2483363Z [1]    Compiling rustc-std-workspace-alloc v1.99.0 (/home/runner/.rustup/toolchains/nightly-2025-07-25-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/rustc-std-workspace-alloc)
+2026-12-07T16:37:44.2492487Z [1]    Compiling std_detect v0.1.5 (/home/runner/.rustup/toolchains/nightly-2025-07-25-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std_detect)
+2026-12-07T16:37:44.2494887Z [1]    Compiling panic_unwind v0.0.0 (/home/runner/.rustup/toolchains/nightly-2025-07-25-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/panic_unwind)
+2026-12-07T16:37:44.2871488Z [1]    Compiling hashbrown v0.15.4
+2026-12-07T16:37:46.2848791Z [1]    Compiling rustc-std-workspace-std v1.99.0 (/home/runner/.rustup/toolchains/nightly-2025-07-25-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/rustc-std-workspace-std)
+2026-12-07T16:37:46.3034775Z [1]    Compiling rustc-literal-escaper v0.0.5
+2026-12-07T16:37:46.3593788Z [1]    Compiling proc_macro v0.0.0 (/home/runner/.rustup/toolchains/nightly-2025-07-25-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/proc_macro)
+2026-12-07T16:37:46.9221497Z [1]    Compiling zerofrom v0.1.8
+2026-12-07T16:37:46.9227246Z [1]    Compiling stable_deref_trait v1.2.1
+2026-12-07T16:37:46.9696020Z [1]    Compiling litemap v0.8.3
+2026-12-07T16:37:47.0137483Z [1]    Compiling yoke v0.8.4
+2026-12-07T16:37:47.1600755Z [1]    Compiling zerovec v0.11.9
+2026-12-07T16:37:47.7631063Z [1]    Compiling tinystr v0.8.5
+2026-12-07T16:37:47.7740582Z [1]    Compiling utf_types v1.0.0
+2026-12-07T16:37:47.9201117Z [1]    Compiling smallvec v1.16.6
+2026-12-07T16:37:47.9950936Z [1]    Compiling memchr v2.8.3
+2026-12-07T16:37:48.0809837Z [1]    Compiling writeable v0.6.4
+2026-12-07T16:37:48.3116170Z [1]    Compiling icu_locale_core v2.4.0
+2026-12-07T16:37:48.3251003Z [1]    Compiling utf8_iter v1.1.0
+2026-12-07T16:37:48.4529694Z [1]    Compiling potential_utf v0.1.6
+2026-12-07T16:37:48.5131324Z [1]    Compiling zerotrie v0.2.5
+2026-12-07T16:37:48.5695194Z [1]    Compiling cfg-if v1.0.5
+2026-12-07T16:37:48.6020821Z [1]    Compiling once_cell v1.21.4
+2026-12-07T16:37:48.7690956Z [1]    Compiling icu_collections v2.4.0
+2026-12-07T16:37:48.9815257Z [1]    Compiling rustc-hash v2.1.3
+2026-12-07T16:37:49.0427355Z [1]    Compiling hashbrown v0.14.5
+2026-12-07T16:37:49.4161038Z [1]    Compiling icu_provider v2.4.0
+2026-12-07T16:37:49.6251195Z [1]    Compiling percent-encoding v2.3.2
+2026-12-07T16:37:49.7690760Z [1]    Compiling icu_normalizer v2.4.0
+2026-12-07T16:37:49.8044655Z [1]    Compiling icu_properties v2.4.0
+2026-12-07T16:37:50.0419624Z [1]    Compiling scopeguard v1.2.0
+2026-12-07T16:37:50.1701009Z [1]    Compiling tap v1.0.1
+2026-12-07T16:37:50.2280888Z [1]    Compiling itoa v1.0.19
+2026-12-07T16:37:50.3561504Z [1]    Compiling wyz v0.5.1
+2026-12-07T16:37:50.3808801Z [1]    Compiling lock_api v0.4.14
+2026-12-07T16:37:50.4934822Z [1]    Compiling form_urlencoded v1.2.3
+2026-12-07T16:37:50.5740941Z [1]    Compiling bytes v1.12.2
+2026-12-07T16:37:50.6390882Z [1]    Compiling pin-project-lite v0.2.19
+2026-12-07T16:37:50.6931077Z [1]    Compiling funty v2.0.0
+2026-12-07T16:37:50.7310977Z [1]    Compiling uuid v1.29.3
+2026-12-07T16:37:51.2011335Z [1]    Compiling idna_adapter v1.2.2
+2026-12-07T16:37:51.2661995Z [1]    Compiling idna v1.1.0
+2026-12-07T16:37:51.3144498Z [1]    Compiling vsimd v0.8.0
+2026-12-07T16:37:51.6598779Z [1]    Compiling outref v0.5.2
+2026-12-07T16:37:51.6952838Z [1]    Compiling bitvec v1.1.1
+2026-12-07T16:37:51.7137249Z [1]    Compiling base64-simd v0.8.0
+2026-12-07T16:37:51.7480143Z [1]    Compiling url v2.5.9
+2026-12-07T16:37:51.8994234Z [1]    Compiling bytes-str v0.2.9
+2026-12-07T16:37:52.1197037Z [1]    Compiling debugid v0.8.0
+2026-12-07T16:37:52.4551057Z [1]    Compiling new_debug_unreachable v1.0.6
+2026-12-07T16:37:52.4870722Z [1]    Compiling either v1.19.0
+2026-12-07T16:37:52.6641011Z [1]    Compiling unicode-id-start v1.5.0
+2026-12-07T16:37:52.7351569Z [1]    Compiling data-encoding v2.11.1
+2026-12-07T16:37:53.8151044Z [1]    Compiling triomphe v0.1.17
+2026-12-07T16:37:53.8714392Z [1]    Compiling siphasher v1.0.4
+2026-12-07T16:37:54.0297077Z [1]    Compiling if_chain v1.0.3
+2026-12-07T16:37:54.0593460Z [1]    Compiling swc_sourcemap v10.0.5
+2026-12-07T16:37:54.0600330Z [1]    Compiling hstr v5.1.1
+2026-12-07T16:37:54.1193567Z [1]    Compiling num-integer v0.1.47
+2026-12-07T16:37:54.3221155Z [1]    Compiling tracing-core v0.1.36
+2026-12-07T16:37:54.6765068Z [1]    Compiling scoped-tls v1.0.1
+2026-12-07T16:37:54.7330684Z [1]    Compiling better_scoped_tls v2.0.0
+2026-12-07T16:37:54.7710686Z [1]    Compiling tracing v0.1.44
+2026-12-07T16:37:54.9480953Z [1]    Compiling num-bigint v0.4.8
+2026-12-07T16:37:54.9928858Z [1]    Compiling swc_atoms v11.0.0
+2026-12-07T16:37:55.0150911Z [1]    Compiling phf_shared v0.14.0
+2026-12-07T16:37:55.1154792Z [1]    Compiling swc_visit v3.0.0
+2026-12-07T16:37:55.2323321Z [1]    Compiling parking_lot v0.12.5
+2026-12-07T16:37:55.3201105Z [1]    Compiling equivalent v1.0.3
+2026-12-07T16:37:55.3477258Z [1]    Compiling unicode-width v0.2.3
+2026-12-07T16:37:55.4721048Z [1]    Compiling phf v0.14.0
+2026-12-07T16:37:55.5660836Z [1]    Compiling bitflags v2.13.2
+2026-12-07T16:37:55.7486181Z [1]    Compiling hashbrown v0.17.2
+2026-12-07T16:37:55.8369542Z [1]    Compiling par-core v2.0.0
+2026-12-07T16:37:55.8751185Z [1]    Compiling aho-corasick v1.1.5
+2026-12-07T16:37:56.3822725Z [1]    Compiling swc_common v28.0.0
+2026-12-07T16:37:57.0341115Z [1]    Compiling indexmap v2.14.2
+2026-12-07T16:37:57.7871056Z [1]    Compiling regex-syntax v0.8.12
+2026-12-07T16:37:58.4201084Z [1]    Compiling swc_ecma_ast v31.0.1
+2026-12-07T16:37:58.6611406Z [1]    Compiling num_cpus v1.17.0
+2026-12-07T16:37:58.8831921Z [1]    Compiling allocator-api2 v0.2.22
+2026-12-07T16:37:59.7451051Z [1]    Compiling regex-automata v0.4.19
+2026-12-07T16:38:00.4490946Z [1]    Compiling foldhash v0.2.0
+2026-12-07T16:38:00.5841061Z [1]    Compiling hashbrown v0.16.1
+2026-12-07T16:38:01.2253205Z [1]    Compiling dashmap v6.2.1
+2026-12-07T16:38:01.6370831Z [1]    Compiling bstr v1.14.0
+2026-12-07T16:38:02.1888441Z [1]    Compiling regex v1.13.2
+2026-12-07T16:38:02.2150724Z [1]    Compiling castaway v0.2.4
+2026-12-07T16:38:02.2691490Z [1]    Compiling static_assertions v1.1.0
+2026-12-07T16:38:02.3130921Z [1]    Compiling fixedbitset v0.5.9
+2026-12-07T16:38:02.6480960Z [1]    Compiling swc_ecma_visit v31.0.0
+2026-12-07T16:38:02.8169146Z [1]    Compiling swc_ecma_parser v48.1.1
+2026-12-07T16:38:04.5661022Z [1]    Compiling petgraph v0.7.1
+2026-12-07T16:38:06.2381412Z [1]    Compiling compact_str v0.10.0
+2026-12-07T16:38:07.0061082Z [1]    Compiling swc_ecma_utils v37.1.0
+2026-12-07T16:38:07.3041069Z [1]    Compiling globset v0.4.22
+2026-12-07T16:38:08.8471174Z [1]    Compiling swc_ecma_transforms_base v52.0.2
+2026-12-07T16:38:10.5881201Z [1]    Compiling regress v0.11.1
+2026-12-07T16:38:13.6461116Z [1]    Compiling unicode-ident v1.0.27
+2026-12-07T16:38:13.7370926Z [1]    Compiling ascii v1.1.0
+2026-12-07T16:38:14.0021206Z [1]    Compiling swc_ecma_codegen v34.0.2
+2026-12-07T16:38:14.8121233Z [1]    Compiling swc_config v7.0.0
+2026-12-07T16:38:15.1351156Z [1]    Compiling swc_ecma_transforms_optimization v55.0.1
+2026-12-07T16:38:15.2491035Z [1]    Compiling swc_ecma_hooks v3.0.0
+2026-12-07T16:38:16.2051154Z [1]    Compiling par-iter v2.0.0
+2026-12-07T16:38:16.5101357Z [1]    Compiling ryu-js v1.0.4
+2026-12-07T16:38:16.7792787Z [1]    Compiling arrayvec v0.7.9
+2026-12-07T16:38:16.9347062Z [1]    Compiling radix_fmt v1.0.0
+2026-12-07T16:38:17.6101453Z [1]    Compiling pathdiff v0.2.3
+2026-12-07T16:38:17.6610363Z [1]    Compiling futures-core v0.3.34
+2026-12-07T16:38:17.7551659Z [1]    Compiling futures-task v0.3.34
+2026-12-07T16:38:17.8571033Z [1]    Compiling base64 v0.23.1
+2026-12-07T16:38:18.3162162Z [1]    Compiling swc_ecma_minifier v65.0.3
+2026-12-07T16:38:18.5041185Z [1]    Compiling slab v0.4.12
+2026-12-07T16:38:18.6311089Z [1]    Compiling futures-util v0.3.34
+2026-12-07T16:38:19.3255812Z [1]    Compiling xxhash-rust v0.8.21
+2026-12-07T16:38:19.5411411Z [1]    Compiling base-encode v0.3.1
+2026-12-07T16:38:19.8131132Z [1]    Compiling xxhash v0.0.0 (/home/runner/work/rollup/rollup/rust/xxhash)
+2026-12-07T16:38:19.9181053Z [1]    Compiling console_error_panic_hook v0.1.7
+2026-12-07T16:38:20.4751129Z [1]    Compiling js-sys v0.3.107
+2026-12-07T16:38:23.6228211Z [1]    Compiling swc_compiler_base v68.0.1
+2026-12-07T16:38:24.5531678Z [1]    Compiling parse_ast v0.0.0 (/home/runner/work/rollup/rollup/rust/parse_ast)
+2026-12-07T16:38:45.5493453Z [1]    Compiling bindings_wasm v0.0.0 (/home/runner/work/rollup/rollup/rust/bindings_wasm)
+2026-12-07T16:38:45.7936787Z [1]     Finished `release` profile [optimized] target(s) in 2m 58s
+2026-12-07T16:38:45.8146331Z [1] [INFO]: ⬇️  Installing wasm-bindgen...
+2026-12-07T16:38:46.3676717Z [1] warning: the `target_features` custom section is missing, likely due to `strip = true`, so wasm-bindgen cannot detect which Wasm features are enabled. Avoid `strip = true` and run `wasm-opt` on the wasm-bindgen output instead.
+2026-12-07T16:38:48.4876042Z [1] [INFO]: Optimizing wasm binaries with `wasm-opt`...
+2026-12-07T16:38:57.1297291Z [1] [INFO]: ✨   Done in 3m 14s
+2026-12-07T16:38:57.1298260Z [1] [INFO]: 📦   Your wasm pkg is ready to publish at wasm.
+2026-12-07T16:38:57.2422175Z [1] npm run build:wasm exited with code 0
+2026-12-07T16:38:57.3800816Z 
+2026-12-07T16:38:57.3801531Z > rollup@4.70.0 build:copy-native
+2026-12-07T16:38:57.3802257Z > shx mkdir -p dist && shx cp rollup.*.node dist/
+2026-12-07T16:38:57.3802696Z 
+2026-12-07T16:38:57.6651598Z 
+2026-12-07T16:38:57.6652271Z > rollup@4.70.0 build:bootstrap
+2026-12-07T16:38:57.6653700Z > shx mv dist dist-build && node dist-build/bin/rollup --config rollup.config.ts --configPlugin typescript --forceExit && shx rm -rf dist-build
+2026-12-07T16:38:57.6654614Z 
+2026-12-07T16:39:02.9868423Z 
+2026-12-07T16:39:02.9869931Z src/utils/getLogFilter.ts, cli/loadConfigFile.ts, src/utils/parseAst.ts, src/node-entry.ts → dist...
+2026-12-07T16:39:09.1930377Z created dist in 6.2s
+2026-12-07T16:39:09.1930921Z 
+2026-12-07T16:39:09.1931914Z src/utils/getLogFilter.ts, src/utils/parseAst.ts, src/node-entry.ts → dist/es...
+2026-12-07T16:39:13.9544789Z created dist/es in 4.7s
+2026-12-07T16:39:13.9545400Z 
+2026-12-07T16:39:13.9546502Z src/browser-entry.ts → browser/dist/rollup.browser.js, browser/dist/es/rollup.browser.js...
+2026-12-07T16:39:17.7983455Z Building Rollup produced warnings that need to be resolved. Please keep in mind that the browser build may never have external dependencies!
+2026-12-07T16:39:17.8593128Z [!] Error: No name was provided for external module "path" in "output.globals" – guessing "path".
+2026-12-07T16:39:17.8594527Z https://rollupjs.org/configuration-options/#output-globals
+2026-12-07T16:39:17.8595169Z path
+2026-12-07T16:39:17.8596423Z     at onwarn (file:///home/runner/work/rollup/rollup/rollup.config-eb3e425b-d4da-4c22-ba71-abd63de3dfc2.mjs:513:25)
+2026-12-07T16:39:17.8597597Z     at /home/runner/work/rollup/rollup/dist-build/shared/rollup.js:87:13
+2026-12-07T16:39:17.8598433Z     at /home/runner/work/rollup/rollup/dist-build/shared/rollup.js:73:32
+2026-12-07T16:39:17.8599523Z     at logger (/home/runner/work/rollup/rollup/dist-build/shared/rollup.js:3897:9)
+2026-12-07T16:39:17.8600557Z     at getGlobalName (/home/runner/work/rollup/rollup/dist-build/shared/rollup.js:21456:9)
+2026-12-07T16:39:17.8601782Z     at Chunk.getRenderedDependencies (/home/runner/work/rollup/rollup/dist-build/shared/rollup.js:22358:21)
+2026-12-07T16:39:17.8602938Z     at Chunk.render (/home/runner/work/rollup/rollup/dist-build/shared/rollup.js:21855:47)
+2026-12-07T16:39:17.8603878Z     at /home/runner/work/rollup/rollup/dist-build/shared/rollup.js:23907:72
+2026-12-07T16:39:17.8604536Z     at Array.map (<anonymous>)
+2026-12-07T16:39:17.8605981Z     at renderChunks (/home/runner/work/rollup/rollup/dist-build/shared/rollup.js:23907:53)
+2026-12-07T16:39:17.8606602Z 
+2026-12-07T16:39:17.8606612Z 
+2026-12-07T16:39:18.0029519Z ##[error]Process completed with exit code 1.
+2026-12-07T16:39:18.0153751Z Post job cleanup.
+2026-12-07T16:39:18.1048541Z [command]/usr/bin/git version
+2026-12-07T16:39:18.1093873Z git version 2.56.1
+2026-12-07T16:39:18.1129465Z Temporarily overriding HOME='/home/runner/work/_temp/faee8d45-29c7-45be-b9c6-178e7298a98a' before making global git config changes
+2026-12-07T16:39:18.1131312Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T16:39:18.1135137Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rollup/rollup
+2026-12-07T16:39:18.1171204Z Removing SSH command configuration
+2026-12-07T16:39:18.1177235Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T16:39:18.1214414Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T16:39:18.1535030Z Removing HTTP extra header
+2026-12-07T16:39:18.1540571Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T16:39:18.1576892Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T16:39:18.1888740Z Removing includeIf entries pointing to credentials config files
+2026-12-07T16:39:18.1895332Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T16:39:18.1924051Z includeif.gitdir:/home/runner/work/rollup/rollup/.git.path
+2026-12-07T16:39:18.1924939Z includeif.gitdir:/home/runner/work/rollup/rollup/.git/worktrees/*.path
+2026-12-07T16:39:18.1925758Z includeif.gitdir:/github/workspace/.git.path
+2026-12-07T16:39:18.1926484Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-07T16:39:18.1934110Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/rollup/rollup/.git.path
+2026-12-07T16:39:18.1959951Z /home/runner/work/_temp/git-credentials-7f9f7277-f10c-4b0e-8cf3-b3aa0f98f645.config
+2026-12-07T16:39:18.1970144Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/rollup/rollup/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-7f9f7277\-f10c\-4b0e\-8cf3\-b3aa0f98f645\.config
+2026-12-07T16:39:18.2009948Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/rollup/rollup/.git/worktrees/*.path
+2026-12-07T16:39:18.2035163Z /home/runner/work/_temp/git-credentials-7f9f7277-f10c-4b0e-8cf3-b3aa0f98f645.config
+2026-12-07T16:39:18.2043962Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/rollup/rollup/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-7f9f7277\-f10c\-4b0e\-8cf3\-b3aa0f98f645\.config
+2026-12-07T16:39:18.2079712Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-07T16:39:18.2105280Z /github/runner_temp/git-credentials-7f9f7277-f10c-4b0e-8cf3-b3aa0f98f645.config
+2026-12-07T16:39:18.2114629Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-7f9f7277\-f10c\-4b0e\-8cf3\-b3aa0f98f645\.config
+2026-12-07T16:39:18.2150192Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-07T16:39:18.2174215Z /github/runner_temp/git-credentials-7f9f7277-f10c-4b0e-8cf3-b3aa0f98f645.config
+2026-12-07T16:39:18.2183514Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-7f9f7277\-f10c\-4b0e\-8cf3\-b3aa0f98f645\.config
+2026-12-07T16:39:18.2221290Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-07T16:39:18.2534987Z Removing credentials config '/home/runner/work/_temp/git-credentials-7f9f7277-f10c-4b0e-8cf3-b3aa0f98f645.config'
+2026-12-07T16:39:18.2702573Z Cleaning up orphan processes

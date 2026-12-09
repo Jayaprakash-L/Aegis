@@ -1,0 +1,34 @@
+{
+  "id": "mined-rollup__rollup-47868249360",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "rollup/rollup",
+  "failing_sha": "766057f1bb48d71cd615f76c2476c705ce1c124d",
+  "run_id": "47868249360",
+  "step": "Build artefacts",
+  "category": "other",
+  "ground_truth": {
+    "files": [
+      "patches/@rollup+pluginutils+5.5.1.patch"
+    ],
+    "changed_line_ranges": {
+      "patches/@rollup+pluginutils+5.5.1.patch": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "summary": "Keep the browser bootstrap free of Node path"
+  },
+  "workflow_name": "Build PR artefacts",
+  "workflow_id": "377199537",
+  "job_names": [
+    "Build current artefacts",
+    "Build previous artefacts",
+    "Run performance benchmark"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=26319, tier=high(>=10k)"
+}

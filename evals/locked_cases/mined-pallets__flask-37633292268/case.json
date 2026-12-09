@@ -1,0 +1,47 @@
+{
+  "id": "mined-pallets__flask-37633292268",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "pallets/flask",
+  "failing_sha": "329c32b916938d33fec41f40eb7ed854bf0b3e2b",
+  "run_id": "37633292268",
+  "step": "Run uv run --locked --no-default-groups --group dev tox run -e typing",
+  "category": "build_error",
+  "ground_truth": {
+    "files": [
+      "src/flask/sansio/app.py"
+    ],
+    "changed_line_ranges": {
+      "src/flask/sansio/app.py": [
+        [
+          1,
+          5
+        ],
+        [
+          273,
+          279
+        ]
+      ]
+    },
+    "summary": "fix typing"
+  },
+  "workflow_name": "Tests",
+  "workflow_id": "1367898",
+  "job_names": [
+    "typing",
+    "Mac",
+    "3.15",
+    "3.14",
+    "Minimum Versions",
+    "3.14t",
+    "3.12",
+    "Development Versions",
+    "3.13",
+    "Windows",
+    "3.11",
+    "PyPy"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=74792, tier=high(>=10k)"
+}

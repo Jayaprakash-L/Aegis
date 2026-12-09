@@ -1,0 +1,5 @@
+[
+  "Cargo.toml",
+  "clap_builder/src/output/help_template.rs",
+  "tests/builder/help.rs"
+]

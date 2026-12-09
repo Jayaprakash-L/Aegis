@@ -1,0 +1,827 @@
+2026-11-11T01:42:26.1486343Z Current runner version: '2.338.2'
+2026-11-11T01:42:26.1519011Z ##[group]Runner Image Provisioner
+2026-11-11T01:42:26.1520017Z Hosted Compute Agent
+2026-11-11T01:42:26.1520713Z Version: 20261028.624
+2026-11-11T01:42:26.1521444Z Commit: 54898b74c23fde5556c9b3c3a2290865feef0dfe
+2026-11-11T01:42:26.1522272Z Build Date: 2026-10-28T21:51:42Z
+2026-11-11T01:42:26.1523025Z Worker ID: {532b5016-38f0-4e82-a245-30a7de697a03}
+2026-11-11T01:42:26.1523777Z Region: northcentralus
+2026-11-11T01:42:26.1524486Z Cloud: Azure
+2026-11-11T01:42:26.1525123Z ##[endgroup]
+2026-11-11T01:42:26.1526993Z ##[group]Operating System
+2026-11-11T01:42:26.1527721Z Ubuntu
+2026-11-11T01:42:26.1528339Z 24.04.5
+2026-11-11T01:42:26.1528980Z LTS
+2026-11-11T01:42:26.1529593Z ##[endgroup]
+2026-11-11T01:42:26.1530225Z ##[group]Runner Image
+2026-11-11T01:42:26.1530915Z Image: ubuntu-24.04
+2026-11-11T01:42:26.1531552Z Version: 20261101.360.1
+2026-11-11T01:42:26.1532942Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261101.360/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-11T01:42:26.1534647Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261101.360
+2026-11-11T01:42:26.1535946Z ##[endgroup]
+2026-11-11T01:42:26.1537195Z ##[group]GITHUB_TOKEN Permissions
+2026-11-11T01:42:26.1539430Z Contents: read
+2026-11-11T01:42:26.1540134Z Metadata: read
+2026-11-11T01:42:26.1540828Z ##[endgroup]
+2026-11-11T01:42:26.1543303Z Secret source: Actions
+2026-11-11T01:42:26.1544455Z Cache mode: write
+2026-11-11T01:42:26.1545348Z Prepare workflow directory
+2026-11-11T01:42:26.2032450Z Prepare all required actions
+2026-11-11T01:42:26.2100171Z Getting action download info
+2026-11-11T01:42:26.4386598Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-11T01:42:26.5412017Z Download action repository 'dtolnay/rust-toolchain@nightly' (SHA:2c76c034f9e32a5d6e2c104dc4df23a22476db04)
+2026-11-11T01:42:26.6667593Z Download action repository 'actions/upload-artifact@v7' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-11-11T01:42:26.8789985Z Complete job name: Test suite
+2026-11-11T01:42:26.9603639Z ##[group]Run actions/checkout@v7
+2026-11-11T01:42:26.9604467Z with:
+2026-11-11T01:42:26.9604922Z   repository: serde-rs/serde
+2026-11-11T01:42:26.9609289Z   token: ***
+2026-11-11T01:42:26.9609750Z   ssh-strict: true
+2026-11-11T01:42:26.9610214Z   ssh-user: git
+2026-11-11T01:42:26.9610678Z   persist-credentials: true
+2026-11-11T01:42:26.9611189Z   clean: true
+2026-11-11T01:42:26.9611651Z   sparse-checkout-cone-mode: true
+2026-11-11T01:42:26.9612181Z   fetch-depth: 1
+2026-11-11T01:42:26.9612632Z   fetch-tags: false
+2026-11-11T01:42:26.9613096Z   show-progress: true
+2026-11-11T01:42:26.9613551Z   lfs: false
+2026-11-11T01:42:26.9613980Z   submodules: false
+2026-11-11T01:42:26.9614444Z   set-safe-directory: true
+2026-11-11T01:42:26.9614959Z   allow-unsafe-pr-checkout: false
+2026-11-11T01:42:26.9615805Z env:
+2026-11-11T01:42:26.9616242Z   RUSTFLAGS: -Dwarnings
+2026-11-11T01:42:26.9616724Z ##[endgroup]
+2026-11-11T01:42:27.1813413Z Syncing repository: serde-rs/serde
+2026-11-11T01:42:27.1816073Z ##[group]Getting Git version info
+2026-11-11T01:42:27.1817123Z Working directory is '/home/runner/work/serde/serde'
+2026-11-11T01:42:27.1818615Z [command]/usr/bin/git version
+2026-11-11T01:42:27.1884977Z git version 2.56.0
+2026-11-11T01:42:27.1914609Z ##[endgroup]
+2026-11-11T01:42:27.1927361Z Temporarily overriding HOME='/home/runner/work/_temp/01901053-8611-4dbf-9025-be81a0c7f4c3' before making global git config changes
+2026-11-11T01:42:27.1929037Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-11T01:42:27.1935813Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/serde/serde
+2026-11-11T01:42:27.1989095Z Deleting the contents of '/home/runner/work/serde/serde'
+2026-11-11T01:42:27.1993850Z ##[group]Determining repository object format
+2026-11-11T01:42:27.1995893Z ##[endgroup]
+2026-11-11T01:42:27.1996661Z ##[group]Initializing the repository
+2026-11-11T01:42:27.2001661Z [command]/usr/bin/git init /home/runner/work/serde/serde
+2026-11-11T01:42:27.2084357Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-11T01:42:27.2085864Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-11T01:42:27.2087284Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-11T01:42:27.2088454Z hint: call:
+2026-11-11T01:42:27.2088996Z hint:
+2026-11-11T01:42:27.2090036Z hint: 	git config --global init.defaultBranch <name>
+2026-11-11T01:42:27.2091153Z hint:
+2026-11-11T01:42:27.2092160Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-11T01:42:27.2093636Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-11T01:42:27.2094532Z hint:
+2026-11-11T01:42:27.2095065Z hint: 	git branch -m <name>
+2026-11-11T01:42:27.2096304Z hint:
+2026-11-11T01:42:27.2097435Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-11T01:42:27.2099030Z Initialized empty Git repository in /home/runner/work/serde/serde/.git/
+2026-11-11T01:42:27.2105026Z [command]/usr/bin/git remote add origin https://github.com/serde-rs/serde
+2026-11-11T01:42:27.2157796Z ##[endgroup]
+2026-11-11T01:42:27.2158875Z ##[group]Disabling automatic garbage collection
+2026-11-11T01:42:27.2162022Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-11T01:42:27.2206206Z ##[endgroup]
+2026-11-11T01:42:27.2207148Z ##[group]Setting up auth
+2026-11-11T01:42:27.2207731Z Removing SSH command configuration
+2026-11-11T01:42:27.2211849Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-11T01:42:27.2249629Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-11T01:42:27.2574084Z Removing HTTP extra header
+2026-11-11T01:42:27.2580063Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-11T01:42:27.2613983Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-11T01:42:27.2852416Z Removing includeIf entries pointing to credentials config files
+2026-11-11T01:42:27.2857652Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-11T01:42:27.2892713Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-11T01:42:27.3144057Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-c5ec3575-c41a-472f-b8e8-6528e1cdec7e.config http.https://github.com/.extraheader Authorization: [REDACTED]
+2026-11-11T01:42:27.3183500Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/serde/serde/.git.path /home/runner/work/_temp/git-credentials-c5ec3575-c41a-472f-b8e8-6528e1cdec7e.config
+2026-11-11T01:42:27.3218199Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/serde/serde/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-c5ec3575-c41a-472f-b8e8-6528e1cdec7e.config
+2026-11-11T01:42:27.3263331Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-c5ec3575-c41a-472f-b8e8-6528e1cdec7e.config
+2026-11-11T01:42:27.3300629Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-c5ec3575-c41a-472f-b8e8-6528e1cdec7e.config
+2026-11-11T01:42:27.3332372Z ##[endgroup]
+2026-11-11T01:42:27.3333514Z ##[group]Fetching the repository
+2026-11-11T01:42:27.3340834Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0db9b3b504bcb0a7fa9cf001429869519afd3e9a:refs/remotes/origin/master
+2026-11-11T01:42:27.6598312Z From https://github.com/serde-rs/serde
+2026-11-11T01:42:27.6599546Z  * [new ref]         0db9b3b504bcb0a7fa9cf001429869519afd3e9a -> origin/master
+2026-11-11T01:42:27.6609979Z [command]/usr/bin/git branch --list --remote origin/master
+2026-11-11T01:42:27.6646320Z   origin/master
+2026-11-11T01:42:27.6656821Z [command]/usr/bin/git rev-parse refs/remotes/origin/master
+2026-11-11T01:42:27.6684843Z 0db9b3b504bcb0a7fa9cf001429869519afd3e9a
+2026-11-11T01:42:27.6690621Z ##[endgroup]
+2026-11-11T01:42:27.6691735Z ##[group]Determining the checkout info
+2026-11-11T01:42:27.6692819Z ##[endgroup]
+2026-11-11T01:42:27.6696374Z [command]/usr/bin/git sparse-checkout disable
+2026-11-11T01:42:27.6749412Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-11T01:42:27.6783052Z ##[group]Checking out the ref
+2026-11-11T01:42:27.6787081Z [command]/usr/bin/git checkout --progress --force -B master refs/remotes/origin/master
+2026-11-11T01:42:27.6995683Z Reset branch 'master'
+2026-11-11T01:42:27.7000888Z branch 'master' set up to track 'origin/master'.
+2026-11-11T01:42:27.7007527Z ##[endgroup]
+2026-11-11T01:42:27.7053147Z [command]/usr/bin/git log -1 --format=%H
+2026-11-11T01:42:27.7082252Z 0db9b3b504bcb0a7fa9cf001429869519afd3e9a
+2026-11-11T01:42:27.7879835Z ##[group]Run dtolnay/rust-toolchain@nightly
+2026-11-11T01:42:27.7881177Z with:
+2026-11-11T01:42:27.7882132Z   toolchain: nightly
+2026-11-11T01:42:27.7883160Z env:
+2026-11-11T01:42:27.7884102Z   RUSTFLAGS: -Dwarnings
+2026-11-11T01:42:27.7885152Z ##[endgroup]
+2026-11-11T01:42:27.7975290Z ##[start-action display=Parse toolchain version;id=__dtolnay_rust-toolchain.parse]
+2026-11-11T01:42:27.8059286Z ##[group]Run if [[ -z $toolchain ]]; then
+2026-11-11T01:42:27.8060701Z if [[ -z $toolchain ]]; then
+2026-11-11T01:42:27.8062815Z   # GitHub does not enforce `required: true` inputs itself. https://github.com/actions/runner/issues/1070
+2026-11-11T01:42:27.8065072Z   echo "'toolchain' is a required input" >&2
+2026-11-11T01:42:27.8066583Z   exit 1
+2026-11-11T01:42:27.8068031Z elif [[ $toolchain =~ ^stable' '[0-9]+' '(year|month|week|day)s?' 'ago$ ]]; then
+2026-11-11T01:42:27.8069763Z   if [[ Linux == macOS ]]; then
+2026-11-11T01:42:27.8071930Z     echo "toolchain=1.$((($(date -v-$(sed 's/stable \([0-9]*\) \(.\).*/\1\2/' <<< $toolchain) +%s)/60/60/24-16569)/7/6))" >> $GITHUB_OUTPUT
+2026-11-11T01:42:27.8074068Z   else
+2026-11-11T01:42:27.8075857Z     echo "toolchain=1.$((($(date --date "${toolchain#stable }" +%s)/60/60/24-16569)/7/6))" >> $GITHUB_OUTPUT
+2026-11-11T01:42:27.8077782Z   fi
+2026-11-11T01:42:27.8079078Z elif [[ $toolchain =~ ^stable' 'minus' '[0-9]+' 'releases?$ ]]; then
+2026-11-11T01:42:27.8081248Z   echo "toolchain=1.$((($(date +%s)/60/60/24-16569)/7/6-${toolchain//[^0-9]/}))" >> $GITHUB_OUTPUT
+2026-11-11T01:42:27.8083175Z elif [[ $toolchain =~ ^1\.[0-9]+$ ]]; then
+2026-11-11T01:42:27.8085347Z   echo "toolchain=1.$((i=${toolchain#1.}, c=($(date +%s)/60/60/24-16569)/7/6, i+9*i*(10*i<=c)+90*i*(100*i<=c)))" >> $GITHUB_OUTPUT
+2026-11-11T01:42:27.8087607Z else
+2026-11-11T01:42:27.8088540Z   delimiter=EOF
+2026-11-11T01:42:27.8089875Z   while [[ $toolchain == *$delimiter* ]]; do delimiter+=_; done
+2026-11-11T01:42:27.8091978Z   printf 'toolchain<<%s\n%s\n%s\n' "$delimiter" "$toolchain" "$delimiter" >> $GITHUB_OUTPUT
+2026-11-11T01:42:27.8093751Z fi
+2026-11-11T01:42:27.8124107Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-11T01:42:27.8125780Z env:
+2026-11-11T01:42:27.8126717Z   RUSTFLAGS: -Dwarnings
+2026-11-11T01:42:27.8127725Z   toolchain: nightly
+2026-11-11T01:42:27.8128682Z ##[endgroup]
+2026-11-11T01:42:27.8248794Z ##[end-action id=__dtolnay_rust-toolchain.parse;outcome=success;conclusion=success;duration_ms=27]
+2026-11-11T01:42:27.8258022Z ##[start-action display=Set $CARGO_HOME;id=__dtolnay_rust-toolchain.__run]
+2026-11-11T01:42:27.8314548Z ##[group]Run echo CARGO_HOME=${CARGO_HOME:-"$HOME/.cargo"} >> $GITHUB_ENV
+2026-11-11T01:42:27.8316653Z echo CARGO_HOME=${CARGO_HOME:-"$HOME/.cargo"} >> $GITHUB_ENV
+2026-11-11T01:42:27.8339582Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-11T01:42:27.8340968Z env:
+2026-11-11T01:42:27.8341843Z   RUSTFLAGS: -Dwarnings
+2026-11-11T01:42:27.8342831Z ##[endgroup]
+2026-11-11T01:42:27.8412901Z ##[end-action id=__dtolnay_rust-toolchain.__run;outcome=success;conclusion=success;duration_ms=15]
+2026-11-11T01:42:27.8420974Z ##[start-action display=Install rustup if needed;id=__dtolnay_rust-toolchain.__run_2]
+2026-11-11T01:42:27.8474951Z ##[group]Run if ! command -v rustup &>/dev/null; then
+2026-11-11T01:42:27.8476598Z if ! command -v rustup &>/dev/null; then
+2026-11-11T01:42:27.8479444Z   curl --proto '=https' --tlsv1.2 --retry 10 --retry-connrefused --location --silent --show-error --fail https://sh.rustup.rs | sh -s -- --default-toolchain none -y
+2026-11-11T01:42:27.8482306Z   echo "$CARGO_HOME/bin" >> $GITHUB_PATH
+2026-11-11T01:42:27.8483561Z fi
+2026-11-11T01:42:27.8504652Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-11T01:42:27.8506232Z env:
+2026-11-11T01:42:27.8507344Z   RUSTFLAGS: -Dwarnings
+2026-11-11T01:42:27.8508380Z   CARGO_HOME: /home/runner/.cargo
+2026-11-11T01:42:27.8509468Z ##[endgroup]
+2026-11-11T01:42:27.8576372Z ##[end-action id=__dtolnay_rust-toolchain.__run_2;outcome=success;conclusion=success;duration_ms=15]
+2026-11-11T01:42:27.8583389Z ##[start-action display=Install rustup if needed on windows;id=__dtolnay_rust-toolchain.__run_3]
+2026-11-11T01:42:27.8599262Z ##[end-action id=__dtolnay_rust-toolchain.__run_3;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-11-11T01:42:27.8619150Z ##[start-action display=rustup toolchain install nightly;id=__dtolnay_rust-toolchain.__run_4]
+2026-11-11T01:42:27.8661443Z ##[group]Run set -f  # split targets and components on commas and whitespace, without glob expansion
+2026-11-11T01:42:27.8663979Z set -f  # split targets and components on commas and whitespace, without glob expansion
+2026-11-11T01:42:27.8665887Z flags=()
+2026-11-11T01:42:27.8667085Z for t in ${targets//,/ }; do flags+=(--target "$t"); done
+2026-11-11T01:42:27.8668806Z for c in ${components//,/ }; do flags+=(--component "$c"); done
+2026-11-11T01:42:27.8670815Z if [[ $toolchain == nightly && -n $components ]]; then flags+=(--allow-downgrade); fi
+2026-11-11T01:42:27.8672554Z log=$(mktemp)
+2026-11-11T01:42:27.8673584Z trap 'rm -f "$log"' EXIT
+2026-11-11T01:42:27.8674723Z for attempt in 1 2 3 4 5; do
+2026-11-11T01:42:27.8677065Z   if rustup toolchain install "$toolchain" "${flags[@]}" --profile minimal --no-self-update --force-non-host 2>&1 | tee "$log"; then
+2026-11-11T01:42:27.8679327Z     break
+2026-11-11T01:42:27.8680266Z   else
+2026-11-11T01:42:27.8681187Z     status=$?
+2026-11-11T01:42:27.8682174Z   fi
+2026-11-11T01:42:27.8683388Z   if [[ $attempt == 5 ]] || ! grep -Fq 'checksum failed for ' "$log" \
+2026-11-11T01:42:27.8685774Z       || ! grep -Fq 'this is likely due to an ongoing update of the official release server' "$log"; then
+2026-11-11T01:42:27.8687681Z     exit "$status"
+2026-11-11T01:42:27.8688694Z   fi
+2026-11-11T01:42:27.8690150Z   echo "Retrying rustup toolchain install in 30 seconds (retry $attempt of 4)" >&2
+2026-11-11T01:42:27.8691880Z   sleep 30
+2026-11-11T01:42:27.8692799Z done
+2026-11-11T01:42:27.8713614Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-11T01:42:27.8714942Z env:
+2026-11-11T01:42:27.8716104Z   RUSTFLAGS: -Dwarnings
+2026-11-11T01:42:27.8717114Z   CARGO_HOME: /home/runner/.cargo
+2026-11-11T01:42:27.8718186Z   toolchain: nightly
+2026-11-11T01:42:27.8719108Z   targets: 
+2026-11-11T01:42:27.8719949Z   components: 
+2026-11-11T01:42:27.8721069Z   RUSTUP_PERMIT_COPY_RENAME: 1
+2026-11-11T01:42:27.8722108Z ##[endgroup]
+2026-11-11T01:42:27.9078518Z info: syncing channel updates for nightly-x86_64-unknown-linux-gnu
+2026-11-11T01:42:28.0730227Z info: latest update on 2026-11-11 for version 1.102.0-nightly (9c5648833 2026-11-10)
+2026-11-11T01:42:28.0731237Z info: downloading 3 components
+2026-11-11T01:42:36.7062875Z 
+2026-11-11T01:42:36.7135189Z   nightly-x86_64-unknown-linux-gnu installed - rustc 1.102.0-nightly (9c5648833 2026-11-10)
+2026-11-11T01:42:36.7136207Z 
+2026-11-11T01:42:36.7270137Z ##[end-action id=__dtolnay_rust-toolchain.__run_4;outcome=success;conclusion=success;duration_ms=8864]
+2026-11-11T01:42:36.7280453Z ##[start-action display=rustup default nightly;id=__dtolnay_rust-toolchain.__run_5]
+2026-11-11T01:42:36.7304327Z ##[group]Run rustup default "$toolchain" --force-non-host
+2026-11-11T01:42:36.7304813Z rustup default "$toolchain" --force-non-host
+2026-11-11T01:42:36.7327097Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-11T01:42:36.7327524Z env:
+2026-11-11T01:42:36.7327785Z   RUSTFLAGS: -Dwarnings
+2026-11-11T01:42:36.7328088Z   CARGO_HOME: /home/runner/.cargo
+2026-11-11T01:42:36.7328410Z   toolchain: nightly
+2026-11-11T01:42:36.7328955Z ##[endgroup]
+2026-11-11T01:42:36.7423004Z info: using existing install for nightly-x86_64-unknown-linux-gnu
+2026-11-11T01:42:36.7428085Z info: default toolchain set to nightly-x86_64-unknown-linux-gnu
+2026-11-11T01:42:36.7428446Z 
+2026-11-11T01:42:36.7497809Z   nightly-x86_64-unknown-linux-gnu unchanged - rustc 1.102.0-nightly (9c5648833 2026-11-10)
+2026-11-11T01:42:36.7498476Z 
+2026-11-11T01:42:36.7518135Z ##[end-action id=__dtolnay_rust-toolchain.__run_5;outcome=success;conclusion=success;duration_ms=23]
+2026-11-11T01:42:36.7522918Z ##[start-action display=Create cachekey;id=__dtolnay_rust-toolchain.rustc-version]
+2026-11-11T01:42:36.7545781Z ##[group]Run DATE=$(rustc +"$toolchain" --version --verbose | sed -ne 's/^commit-date: \(20[0-9][0-9]\)-\([01][0-9]\)-\([0-3][0-9]\)$/\1\2\3/p')
+2026-11-11T01:42:36.7546744Z DATE=$(rustc +"$toolchain" --version --verbose | sed -ne 's/^commit-date: \(20[0-9][0-9]\)-\([01][0-9]\)-\([0-3][0-9]\)$/\1\2\3/p')
+2026-11-11T01:42:36.7547507Z HASH=$(rustc +"$toolchain" --version --verbose | sed -ne 's/^commit-hash: //p')
+2026-11-11T01:42:36.7548082Z echo "cachekey=$(echo $DATE$HASH | head -c12)" >> $GITHUB_OUTPUT
+2026-11-11T01:42:36.7569957Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-11T01:42:36.7570364Z env:
+2026-11-11T01:42:36.7570635Z   RUSTFLAGS: -Dwarnings
+2026-11-11T01:42:36.7570950Z   CARGO_HOME: /home/runner/.cargo
+2026-11-11T01:42:36.7571253Z   toolchain: nightly
+2026-11-11T01:42:36.7571544Z ##[endgroup]
+2026-11-11T01:42:36.7898813Z ##[end-action id=__dtolnay_rust-toolchain.rustc-version;outcome=success;conclusion=success;duration_ms=37]
+2026-11-11T01:42:36.7902159Z ##[start-action display=Disable incremental compilation;id=__dtolnay_rust-toolchain.__run_6]
+2026-11-11T01:42:36.7926370Z ##[group]Run if [ -z "${CARGO_INCREMENTAL+set}" ]; then
+2026-11-11T01:42:36.7926842Z if [ -z "${CARGO_INCREMENTAL+set}" ]; then
+2026-11-11T01:42:36.7927276Z   echo CARGO_INCREMENTAL=0 >> $GITHUB_ENV
+2026-11-11T01:42:36.7927641Z fi
+2026-11-11T01:42:36.7949890Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-11T01:42:36.7950296Z env:
+2026-11-11T01:42:36.7950565Z   RUSTFLAGS: -Dwarnings
+2026-11-11T01:42:36.7950871Z   CARGO_HOME: /home/runner/.cargo
+2026-11-11T01:42:36.7951175Z ##[endgroup]
+2026-11-11T01:42:36.8006425Z ##[end-action id=__dtolnay_rust-toolchain.__run_6;outcome=success;conclusion=success;duration_ms=10]
+2026-11-11T01:42:36.8009120Z ##[start-action display=Enable colors in Cargo output;id=__dtolnay_rust-toolchain.__run_7]
+2026-11-11T01:42:36.8030802Z ##[group]Run if [ -z "${CARGO_TERM_COLOR+set}" ]; then
+2026-11-11T01:42:36.8031277Z if [ -z "${CARGO_TERM_COLOR+set}" ]; then
+2026-11-11T01:42:36.8031686Z   echo CARGO_TERM_COLOR=always >> $GITHUB_ENV
+2026-11-11T01:42:36.8032232Z fi
+2026-11-11T01:42:36.8052789Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-11T01:42:36.8053203Z env:
+2026-11-11T01:42:36.8053479Z   RUSTFLAGS: -Dwarnings
+2026-11-11T01:42:36.8053782Z   CARGO_HOME: /home/runner/.cargo
+2026-11-11T01:42:36.8054092Z   CARGO_INCREMENTAL: 0
+2026-11-11T01:42:36.8054365Z ##[endgroup]
+2026-11-11T01:42:36.8130710Z ##[end-action id=__dtolnay_rust-toolchain.__run_7;outcome=success;conclusion=success;duration_ms=12]
+2026-11-11T01:42:36.8135202Z ##[start-action display=Enable Cargo sparse registry;id=__dtolnay_rust-toolchain.__run_8]
+2026-11-11T01:42:36.8159152Z ##[group]Run # implemented in 1.66, stabilized in 1.68, made default in 1.70
+2026-11-11T01:42:36.8159763Z # implemented in 1.66, stabilized in 1.68, made default in 1.70
+2026-11-11T01:42:36.8160546Z if [ -z "${CARGO_REGISTRIES_CRATES_IO_PROTOCOL+set}" -o -f "/home/runner/work/_temp"/.implicit_cargo_registries_crates_io_protocol ]; then
+2026-11-11T01:42:36.8161370Z   if rustc +"$toolchain" --version --verbose | grep -q '^release: 1\.6[89]\.'; then
+2026-11-11T01:42:36.8162211Z     touch "/home/runner/work/_temp"/.implicit_cargo_registries_crates_io_protocol || true
+2026-11-11T01:42:36.8162822Z     echo CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse >> $GITHUB_ENV
+2026-11-11T01:42:36.8163393Z   elif rustc +"$toolchain" --version --verbose | grep -q '^release: 1\.6[67]\.'; then
+2026-11-11T01:42:36.8164019Z     touch "/home/runner/work/_temp"/.implicit_cargo_registries_crates_io_protocol || true
+2026-11-11T01:42:36.8164578Z     echo CARGO_REGISTRIES_CRATES_IO_PROTOCOL=git >> $GITHUB_ENV
+2026-11-11T01:42:36.8164976Z   fi
+2026-11-11T01:42:36.8165223Z fi
+2026-11-11T01:42:36.8185957Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-11T01:42:36.8186349Z env:
+2026-11-11T01:42:36.8186606Z   RUSTFLAGS: -Dwarnings
+2026-11-11T01:42:36.8186911Z   CARGO_HOME: /home/runner/.cargo
+2026-11-11T01:42:36.8187232Z   CARGO_INCREMENTAL: 0
+2026-11-11T01:42:36.8187511Z   CARGO_TERM_COLOR: always
+2026-11-11T01:42:36.8187798Z   toolchain: nightly
+2026-11-11T01:42:36.8188061Z ##[endgroup]
+2026-11-11T01:42:36.8493708Z ##[end-action id=__dtolnay_rust-toolchain.__run_8;outcome=success;conclusion=success;duration_ms=35]
+2026-11-11T01:42:36.8499449Z ##[start-action display=Work around spurious network errors in curl 8.0;id=__dtolnay_rust-toolchain.__run_9]
+2026-11-11T01:42:36.8522656Z ##[group]Run # https://rust-lang.zulipchat.com/#narrow/stream/246057-t-cargo/topic/timeout.20investigation
+2026-11-11T01:42:36.8523506Z # https://rust-lang.zulipchat.com/#narrow/stream/246057-t-cargo/topic/timeout.20investigation
+2026-11-11T01:42:36.8524177Z if rustc +"$toolchain" --version --verbose | grep -q '^release: 1\.7[01]\.'; then
+2026-11-11T01:42:36.8524730Z   echo CARGO_HTTP_MULTIPLEXING=false >> $GITHUB_ENV
+2026-11-11T01:42:36.8525104Z fi
+2026-11-11T01:42:36.8548662Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-11T01:42:36.8549075Z env:
+2026-11-11T01:42:36.8549351Z   RUSTFLAGS: -Dwarnings
+2026-11-11T01:42:36.8549666Z   CARGO_HOME: /home/runner/.cargo
+2026-11-11T01:42:36.8549981Z   CARGO_INCREMENTAL: 0
+2026-11-11T01:42:36.8550265Z   CARGO_TERM_COLOR: always
+2026-11-11T01:42:36.8550555Z   toolchain: nightly
+2026-11-11T01:42:36.8550854Z ##[endgroup]
+2026-11-11T01:42:36.8736902Z ##[end-action id=__dtolnay_rust-toolchain.__run_9;outcome=success;conclusion=success;duration_ms=23]
+2026-11-11T01:42:36.8742955Z ##[start-action display=rustc +nightly --version --verbose;id=__dtolnay_rust-toolchain.__run_10]
+2026-11-11T01:42:36.8766356Z ##[group]Run rustc +"$toolchain" --version --verbose
+2026-11-11T01:42:36.8766816Z rustc +"$toolchain" --version --verbose
+2026-11-11T01:42:36.8789751Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-11T01:42:36.8790149Z env:
+2026-11-11T01:42:36.8790413Z   RUSTFLAGS: -Dwarnings
+2026-11-11T01:42:36.8790904Z   CARGO_HOME: /home/runner/.cargo
+2026-11-11T01:42:36.8791223Z   CARGO_INCREMENTAL: 0
+2026-11-11T01:42:36.8791503Z   CARGO_TERM_COLOR: always
+2026-11-11T01:42:36.8791786Z   toolchain: nightly
+2026-11-11T01:42:36.8792072Z ##[endgroup]
+2026-11-11T01:42:36.8958304Z rustc 1.102.0-nightly (9c5648833 2026-11-10)
+2026-11-11T01:42:36.8959091Z binary: rustc
+2026-11-11T01:42:36.8959927Z commit-hash: 9c5648833e5ceb667a708d53c00b83ecc9e610d5
+2026-11-11T01:42:36.8960632Z commit-date: 2026-11-10
+2026-11-11T01:42:36.8961241Z host: x86_64-unknown-linux-gnu
+2026-11-11T01:42:36.8961776Z release: 1.102.0-nightly
+2026-11-11T01:42:36.8962207Z LLVM version: 23.1.5
+2026-11-11T01:42:36.8978721Z ##[end-action id=__dtolnay_rust-toolchain.__run_10;outcome=success;conclusion=success;duration_ms=23]
+2026-11-11T01:42:36.9049036Z ##[group]Run cd test_suite && cargo test --features unstable
+2026-11-11T01:42:36.9049544Z cd test_suite && cargo test --features unstable
+2026-11-11T01:42:36.9073651Z shell: /usr/bin/bash -e {0}
+2026-11-11T01:42:36.9073967Z env:
+2026-11-11T01:42:36.9074225Z   RUSTFLAGS: -Dwarnings
+2026-11-11T01:42:36.9074525Z   CARGO_HOME: /home/runner/.cargo
+2026-11-11T01:42:36.9074830Z   CARGO_INCREMENTAL: 0
+2026-11-11T01:42:36.9075105Z   CARGO_TERM_COLOR: always
+2026-11-11T01:42:36.9075385Z ##[endgroup]
+2026-11-11T01:42:36.9462350Z     Updating crates.io index
+2026-11-11T01:42:37.0509095Z      Locking 30 packages to highest compatible versions
+2026-11-11T01:42:37.0619154Z  Downloading crates ...
+2026-11-11T01:42:37.2627158Z   Downloaded glob v0.3.4
+2026-11-11T01:42:37.2649737Z   Downloaded automod v1.0.17
+2026-11-11T01:42:37.2668286Z   Downloaded foldhash v0.2.0
+2026-11-11T01:42:37.2684502Z   Downloaded serde_spanned v1.1.3
+2026-11-11T01:42:37.2700152Z   Downloaded hashbrown v0.17.1
+2026-11-11T01:42:37.2773019Z   Downloaded itoa v1.0.19
+2026-11-11T01:42:37.2790513Z   Downloaded equivalent v1.0.3
+2026-11-11T01:42:37.2803955Z   Downloaded target-tuple v1.0.2
+2026-11-11T01:42:37.2826628Z   Downloaded termcolor v1.4.1
+2026-11-11T01:42:37.2846668Z   Downloaded zmij v1.0.23
+2026-11-11T01:42:37.2856349Z   Downloaded dissimilar v1.0.11
+2026-11-11T01:42:37.2879705Z   Downloaded rustversion v1.0.23
+2026-11-11T01:42:37.2914490Z   Downloaded quote v1.0.47
+2026-11-11T01:42:37.2950112Z   Downloaded toml_datetime v1.1.3+spec-1.1.0
+2026-11-11T01:42:37.2965927Z   Downloaded serde_test v1.0.177
+2026-11-11T01:42:37.2984450Z   Downloaded toml_parser v1.1.5+spec-1.1.0
+2026-11-11T01:42:37.3015854Z   Downloaded toml_writer v1.2.0+spec-1.1.0
+2026-11-11T01:42:37.3033306Z   Downloaded unicode-ident v1.0.27
+2026-11-11T01:42:37.3069119Z   Downloaded trybuild v1.0.122
+2026-11-11T01:42:37.3131209Z   Downloaded proc-macro2 v1.0.107
+2026-11-11T01:42:37.3170746Z   Downloaded memchr v2.8.3
+2026-11-11T01:42:37.3226902Z   Downloaded toml v1.2.1+spec-1.1.0
+2026-11-11T01:42:37.3264146Z   Downloaded indexmap v2.14.2
+2026-11-11T01:42:37.3304363Z   Downloaded serde_json v1.0.154
+2026-11-11T01:42:37.3374361Z   Downloaded winnow v1.0.5
+2026-11-11T01:42:37.3466233Z   Downloaded syn v2.0.119
+2026-11-11T01:42:37.3570841Z   Downloaded syn v3.0.10
+2026-11-11T01:42:37.3926681Z    Compiling serde_core v1.0.229 (/home/runner/work/serde/serde/serde_core)
+2026-11-11T01:42:37.3927520Z    Compiling proc-macro2 v1.0.107
+2026-11-11T01:42:37.3928080Z    Compiling quote v1.0.47
+2026-11-11T01:42:37.3928635Z    Compiling unicode-ident v1.0.27
+2026-11-11T01:42:37.4530924Z    Compiling serde v1.0.229 (/home/runner/work/serde/serde/serde)
+2026-11-11T01:42:37.5607299Z    Compiling zmij v1.0.23
+2026-11-11T01:42:37.6626661Z    Compiling target-tuple v1.0.2
+2026-11-11T01:42:37.7466152Z    Compiling serde_derive v1.0.229 (/home/runner/work/serde/serde/serde_derive)
+2026-11-11T01:42:37.7818462Z    Compiling serde_json v1.0.154
+2026-11-11T01:42:37.8380343Z    Compiling winnow v1.0.5
+2026-11-11T01:42:38.1877297Z    Compiling toml_parser v1.1.5+spec-1.1.0
+2026-11-11T01:42:38.2327081Z    Compiling toml_writer v1.2.0+spec-1.1.0
+2026-11-11T01:42:38.3954037Z    Compiling syn v3.0.10
+2026-11-11T01:42:38.3974129Z    Compiling rustversion v1.0.23
+2026-11-11T01:42:38.5852185Z    Compiling memchr v2.8.3
+2026-11-11T01:42:38.8895076Z    Compiling itoa v1.0.19
+2026-11-11T01:42:39.0286278Z    Compiling syn v2.0.119
+2026-11-11T01:42:39.2987742Z    Compiling dissimilar v1.0.11
+2026-11-11T01:42:39.6046903Z    Compiling glob v0.3.4
+2026-11-11T01:42:39.9727763Z    Compiling toml_datetime v1.1.3+spec-1.1.0
+2026-11-11T01:42:40.2237252Z    Compiling serde_spanned v1.1.3
+2026-11-11T01:42:40.3014776Z    Compiling toml v1.2.1+spec-1.1.0
+2026-11-11T01:42:41.3608140Z    Compiling termcolor v1.4.1
+2026-11-11T01:42:41.6692682Z    Compiling automod v1.0.17
+2026-11-11T01:42:41.8366799Z    Compiling serde_test v1.0.177
+2026-11-11T01:42:42.1107044Z    Compiling foldhash v0.2.0
+2026-11-11T01:42:42.9797799Z    Compiling trybuild v1.0.122
+2026-11-11T01:42:44.6062495Z    Compiling serde_test_suite v0.0.0 (/home/runner/work/serde/serde/test_suite)
+2026-11-11T01:42:50.8957825Z     Finished `test` profile [unoptimized + debuginfo] target(s) in 13.97s
+2026-11-11T01:42:50.9083378Z      Running tests/compiletest.rs (/home/runner/work/serde/serde/target/debug/build/serde_test_suite/e01918516cebe2fb/out/compiletest-e01918516cebe2fb)
+2026-11-11T01:42:50.9096483Z 
+2026-11-11T01:42:50.9096737Z running 1 test
+2026-11-11T01:42:50.9792904Z    Compiling proc-macro2 v1.0.107
+2026-11-11T01:42:50.9793769Z    Compiling unicode-ident v1.0.27
+2026-11-11T01:42:50.9795027Z    Compiling quote v1.0.47
+2026-11-11T01:42:50.9803835Z    Compiling serde_core v1.0.229 (/home/runner/work/serde/serde/serde_core)
+2026-11-11T01:42:51.0425269Z    Compiling serde v1.0.229 (/home/runner/work/serde/serde/serde)
+2026-11-11T01:42:51.1537130Z    Compiling rustversion v1.0.23
+2026-11-11T01:42:51.2648394Z    Compiling serde_derive v1.0.229 (/home/runner/work/serde/serde/serde_derive)
+2026-11-11T01:42:51.3557013Z     Checking foldhash v0.2.0
+2026-11-11T01:42:51.7697734Z    Compiling syn v2.0.119
+2026-11-11T01:42:51.9247065Z    Compiling syn v3.0.10
+2026-11-11T01:42:53.5941448Z     Checking serde_test v1.0.177
+2026-11-11T01:42:53.7450801Z    Compiling automod v1.0.17
+2026-11-11T01:42:56.2069744Z     Checking serde_test_suite-tests v0.0.0 (/home/runner/work/serde/serde/target/tests/trybuild/serde_test_suite)
+2026-11-11T01:42:56.2224852Z     Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.29s
+2026-11-11T01:42:56.2465198Z 
+2026-11-11T01:42:56.2465699Z 
+2026-11-11T01:42:59.2918807Z test tests/ui/borrow/bad_lifetimes.rs ... ok
+2026-11-11T01:42:59.2919449Z test tests/ui/borrow/duplicate_lifetime.rs ... ok
+2026-11-11T01:42:59.2919993Z test tests/ui/borrow/duplicate_variant.rs ... ok
+2026-11-11T01:42:59.2920498Z test tests/ui/borrow/empty_lifetimes.rs ... ok
+2026-11-11T01:42:59.2920984Z test tests/ui/borrow/no_lifetimes.rs ... ok
+2026-11-11T01:42:59.2921461Z test tests/ui/borrow/struct_variant.rs ... ok
+2026-11-11T01:42:59.2921979Z test tests/ui/borrow/wrong_lifetime.rs ... ok
+2026-11-11T01:42:59.2922449Z test tests/ui/conflict/adjacent-tag.rs ... ok
+2026-11-11T01:42:59.2922919Z test tests/ui/conflict/alias-enum.rs ... ok
+2026-11-11T01:42:59.2926562Z test tests/ui/conflict/alias.rs ... ok
+2026-11-11T01:42:59.2927089Z test tests/ui/conflict/flatten-newtype-struct.rs ... ok
+2026-11-11T01:42:59.2927595Z test tests/ui/conflict/flatten-tuple-struct.rs ... ok
+2026-11-11T01:42:59.2928069Z test tests/ui/conflict/from-try-from.rs ... ok
+2026-11-11T01:42:59.2928542Z test tests/ui/conflict/internal-tag-alias.rs ... ok
+2026-11-11T01:42:59.2928987Z test tests/ui/conflict/internal-tag.rs ... ok
+2026-11-11T01:42:59.2929416Z test tests/ui/default-attribute/enum.rs ... ok
+2026-11-11T01:42:59.2929880Z test tests/ui/default-attribute/enum_path.rs ... ok
+2026-11-11T01:42:59.2930485Z test tests/ui/default-attribute/incorrect_type_enum_adjacently_tagged.rs ... ok
+2026-11-11T01:42:59.2931638Z test tests/ui/default-attribute/incorrect_type_enum_externally_tagged.rs ... ok
+2026-11-11T01:42:59.2932451Z test tests/ui/default-attribute/incorrect_type_enum_internally_tagged.rs ... ok
+2026-11-11T01:42:59.2933231Z test tests/ui/default-attribute/incorrect_type_enum_untagged.rs ... ok
+2026-11-11T01:42:59.2933954Z test tests/ui/default-attribute/incorrect_type_newtype.rs ... ok
+2026-11-11T01:42:59.2934620Z test tests/ui/default-attribute/incorrect_type_struct.rs ... ok
+2026-11-11T01:42:59.2935269Z test tests/ui/default-attribute/incorrect_type_tuple.rs ... ok
+2026-11-11T01:42:59.2936089Z test tests/ui/default-attribute/tuple_struct.rs ... ok
+2026-11-11T01:42:59.2936679Z test tests/ui/default-attribute/tuple_struct_path.rs ... ok
+2026-11-11T01:42:59.2937233Z test tests/ui/default-attribute/union.rs ... ok
+2026-11-11T01:42:59.2937746Z test tests/ui/default-attribute/union_path.rs ... ok
+2026-11-11T01:42:59.2938269Z test tests/ui/default-attribute/unit.rs ... ok
+2026-11-11T01:42:59.2938776Z test tests/ui/default-attribute/unit_path.rs ... ok
+2026-11-11T01:42:59.2939337Z test tests/ui/deprecated/deprecated_de_with.rs ... ok
+2026-11-11T01:42:59.2939891Z test tests/ui/deprecated/deprecated_ser_with.rs ... ok
+2026-11-11T01:42:59.2940469Z test tests/ui/duplicate-attribute/rename-and-ser.rs ... ok
+2026-11-11T01:42:59.2941023Z test tests/ui/duplicate-attribute/rename-ser-rename-ser.rs ... ok
+2026-11-11T01:42:59.2941444Z test tests/ui/duplicate-attribute/rename-ser-rename.rs ... ok
+2026-11-11T01:42:59.2941830Z test tests/ui/duplicate-attribute/rename-ser-ser.rs ... ok
+2026-11-11T01:42:59.2942188Z test tests/ui/duplicate-attribute/two-rename-ser.rs ... ok
+2026-11-11T01:42:59.2942605Z test tests/ui/duplicate-attribute/with-and-serialize-with.rs ... ok
+2026-11-11T01:42:59.2943017Z test tests/ui/enum-representation/content-no-tag.rs ... ok
+2026-11-11T01:42:59.2943649Z test tests/ui/enum-representation/internal-tuple-variant.rs ... ok
+2026-11-11T01:42:59.2944382Z test tests/ui/enum-representation/partially_tagged_wrong_order.rs ... ok
+2026-11-11T01:42:59.2945116Z test tests/ui/enum-representation/untagged-and-adjacent.rs ... ok
+2026-11-11T01:42:59.2945934Z test tests/ui/enum-representation/untagged-and-content.rs ... ok
+2026-11-11T01:42:59.2946602Z test tests/ui/enum-representation/untagged-and-internal.rs ... ok
+2026-11-11T01:42:59.2947279Z test tests/ui/enum-representation/untagged-struct.rs ... ok
+2026-11-11T01:42:59.2947843Z test tests/ui/expected-string/boolean.rs ... ok
+2026-11-11T01:42:59.2948377Z test tests/ui/expected-string/byte_character.rs ... ok
+2026-11-11T01:42:59.2948927Z test tests/ui/expected-string/byte_string.rs ... ok
+2026-11-11T01:42:59.2949451Z test tests/ui/expected-string/character.rs ... ok
+2026-11-11T01:42:59.2949969Z test tests/ui/expected-string/float.rs ... ok
+2026-11-11T01:42:59.2950466Z test tests/ui/expected-string/integer.rs ... ok
+2026-11-11T01:42:59.2950936Z test tests/ui/identifier/both.rs ... ok
+2026-11-11T01:42:59.2951420Z test tests/ui/identifier/field_struct.rs ... ok
+2026-11-11T01:42:59.2951904Z test tests/ui/identifier/field_tuple.rs ... ok
+2026-11-11T01:42:59.2952400Z test tests/ui/identifier/newtype_not_last.rs ... ok
+2026-11-11T01:42:59.2952892Z test tests/ui/identifier/not_unit.rs ... ok
+2026-11-11T01:42:59.2953367Z test tests/ui/identifier/other_not_last.rs ... ok
+2026-11-11T01:42:59.2954161Z test tests/ui/identifier/other_untagged.rs ... ok
+2026-11-11T01:42:59.2954661Z test tests/ui/identifier/other_variant.rs ... ok
+2026-11-11T01:42:59.2955157Z test tests/ui/identifier/variant_struct.rs ... ok
+2026-11-11T01:42:59.2955767Z test tests/ui/identifier/variant_tuple.rs ... ok
+2026-11-11T01:42:59.2956242Z test tests/ui/malformed/bound.rs ... ok
+2026-11-11T01:42:59.2956672Z test tests/ui/malformed/cut_off.rs ... ok
+2026-11-11T01:42:59.2957115Z test tests/ui/malformed/not_list.rs ... ok
+2026-11-11T01:42:59.2957573Z test tests/ui/malformed/rename.rs ... ok
+2026-11-11T01:42:59.2958030Z test tests/ui/malformed/str_suffix.rs ... ok
+2026-11-11T01:42:59.2958502Z test tests/ui/malformed/trailing_expr.rs ... ok
+2026-11-11T01:42:59.2959227Z test tests/ui/precondition/deserialize_de_lifetime.rs ... ok
+2026-11-11T01:42:59.2959816Z test tests/ui/precondition/deserialize_dst.rs ... ok
+2026-11-11T01:42:59.2960415Z test tests/ui/precondition/serialize_field_identifier.rs ... ok
+2026-11-11T01:42:59.2961095Z test tests/ui/precondition/serialize_variant_identifier.rs ... ok
+2026-11-11T01:42:59.2961661Z test tests/ui/remote/bad_getter.rs ... ok
+2026-11-11T01:42:59.2962094Z test tests/ui/remote/bad_remote.rs ... ok
+2026-11-11T01:42:59.2962539Z test tests/ui/remote/double_generic.rs ... ok
+2026-11-11T01:42:59.2963000Z test tests/ui/remote/enum_getter.rs ... ok
+2026-11-11T01:42:59.2963491Z test tests/ui/remote/missing_field.rs ... ok
+2026-11-11T01:42:59.2963956Z test tests/ui/remote/nonremote_getter.rs ... ok
+2026-11-11T01:42:59.2964426Z test tests/ui/remote/unknown_field.rs ... ok
+2026-11-11T01:42:59.2964846Z test tests/ui/remote/wrong_de.rs ... ok
+2026-11-11T01:42:59.2965141Z test tests/ui/remote/wrong_getter.rs ... ok
+2026-11-11T01:42:59.2965429Z test tests/ui/remote/wrong_ser.rs ... ok
+2026-11-11T01:42:59.2966087Z test tests/ui/rename/container_unknown_rename_rule.rs ... ok
+2026-11-11T01:42:59.2966707Z test tests/ui/rename/variant_unknown_rename_rule.rs ... ok
+2026-11-11T01:42:59.2967290Z test tests/ui/struct-representation/internally-tagged-tuple.rs ... ok
+2026-11-11T01:42:59.2967756Z test tests/ui/struct-representation/internally-tagged-unit.rs ... ok
+2026-11-11T01:42:59.2968138Z test tests/ui/transparent/at_most_one.rs ... ok
+2026-11-11T01:42:59.2968455Z test tests/ui/transparent/de_at_least_one.rs ... ok
+2026-11-11T01:42:59.2968762Z test tests/ui/transparent/enum.rs ... ok
+2026-11-11T01:42:59.2969068Z test tests/ui/transparent/ser_at_least_one.rs ... ok
+2026-11-11T01:42:59.2969395Z test tests/ui/transparent/unit_struct.rs ... ok
+2026-11-11T01:42:59.2969696Z test tests/ui/transparent/with_from.rs ... ok
+2026-11-11T01:42:59.2969989Z test tests/ui/transparent/with_into.rs ... ok
+2026-11-11T01:42:59.2970288Z test tests/ui/transparent/with_try_from.rs ... ok
+2026-11-11T01:42:59.2970600Z test tests/ui/type-attribute/from.rs ... ok
+2026-11-11T01:42:59.2970890Z test tests/ui/type-attribute/into.rs ... ok
+2026-11-11T01:42:59.2971201Z test tests/ui/type-attribute/try_from.rs ... ok
+2026-11-11T01:42:59.2971545Z test tests/ui/unexpected-literal/container.rs ... ok
+2026-11-11T01:42:59.2971883Z test tests/ui/unexpected-literal/field.rs ... ok
+2026-11-11T01:42:59.2972218Z test tests/ui/unexpected-literal/variant.rs ... ok
+2026-11-11T01:42:59.2972618Z test tests/ui/unimplemented/required_by_dependency.rs ... ok
+2026-11-11T01:42:59.2973006Z test tests/ui/unimplemented/required_locally.rs ... ok
+2026-11-11T01:42:59.2974898Z test tests/ui/unknown-attribute/container.rs ... ok
+2026-11-11T01:42:59.2975714Z test tests/ui/unknown-attribute/field.rs ... ok
+2026-11-11T01:42:59.2976281Z test tests/ui/unknown-attribute/variant.rs ... ok
+2026-11-11T01:42:59.2976743Z test tests/ui/unsupported/union_de.rs ... ok
+2026-11-11T01:42:59.2977070Z test tests/ui/unsupported/union_ser.rs ... ok
+2026-11-11T01:42:59.2977409Z test tests/ui/with/incorrect_type.rs ... mismatch
+2026-11-11T01:42:59.2977623Z 
+2026-11-11T01:42:59.2977710Z EXPECTED:
+2026-11-11T01:42:59.2978273Z ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+2026-11-11T01:42:59.2987143Z error[E0277]: the trait bound `&u8: serde::Serializer` is not satisfied
+2026-11-11T01:42:59.2987756Z   --> tests/ui/with/incorrect_type.rs:14:10
+2026-11-11T01:42:59.2988164Z    |
+2026-11-11T01:42:59.2988459Z 14 | #[derive(Serialize, Deserialize)]
+2026-11-11T01:42:59.2988952Z    |          ^^^^^^^^^ the trait `Serializer` is not implemented for `&u8`
+2026-11-11T01:42:59.2989462Z 15 | struct W(#[serde(with = "w")] u8, u8);
+2026-11-11T01:42:59.2989955Z    |                         --- required by a bound introduced by this call
+2026-11-11T01:42:59.2990429Z    |
+2026-11-11T01:42:59.2990828Z help: the trait `Serializer` is implemented for `&mut Formatter<'a>`
+2026-11-11T01:42:59.2991365Z   --> $WORKSPACE/serde_core/src/ser/fmt.rs
+2026-11-11T01:42:59.2992005Z    |
+2026-11-11T01:42:59.2992371Z    | impl<'a> Serializer for &mut fmt::Formatter<'a> {
+2026-11-11T01:42:59.2992841Z    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-11T01:42:59.2993344Z note: required by a bound in `w::serialize`
+2026-11-11T01:42:59.2993782Z   --> tests/ui/with/incorrect_type.rs:9:28
+2026-11-11T01:42:59.2994163Z    |
+2026-11-11T01:42:59.2994584Z  9 |     pub fn serialize<T, S: Serializer>(_: S) -> Result<S::Ok, S::Error> {
+2026-11-11T01:42:59.2995207Z    |                            ^^^^^^^^^^ required by this bound in `serialize`
+2026-11-11T01:42:59.2995777Z 
+2026-11-11T01:42:59.2996068Z error[E0061]: this function takes 1 argument but 2 arguments were supplied
+2026-11-11T01:42:59.2996652Z   --> tests/ui/with/incorrect_type.rs:15:25
+2026-11-11T01:42:59.2997168Z    |
+2026-11-11T01:42:59.2997492Z 14 | #[derive(Serialize, Deserialize)]
+2026-11-11T01:42:59.2997931Z    |          --------- unexpected argument #2 of type `__S`
+2026-11-11T01:42:59.2998407Z 15 | struct W(#[serde(with = "w")] u8, u8);
+2026-11-11T01:42:59.2998803Z    |                         ^^^
+2026-11-11T01:42:59.2999127Z    |
+2026-11-11T01:42:59.2999438Z note: function defined here
+2026-11-11T01:42:59.2999863Z   --> tests/ui/with/incorrect_type.rs:9:12
+2026-11-11T01:42:59.3000219Z    |
+2026-11-11T01:42:59.3000653Z  9 |     pub fn serialize<T, S: Serializer>(_: S) -> Result<S::Ok, S::Error> {
+2026-11-11T01:42:59.3001187Z    |            ^^^^^^^^^
+2026-11-11T01:42:59.3001404Z 
+2026-11-11T01:42:59.3001685Z error[E0277]: the trait bound `&u8: serde::Serializer` is not satisfied
+2026-11-11T01:42:59.3002084Z   --> tests/ui/with/incorrect_type.rs:15:25
+2026-11-11T01:42:59.3002345Z    |
+2026-11-11T01:42:59.3002542Z 15 | struct W(#[serde(with = "w")] u8, u8);
+2026-11-11T01:42:59.3002884Z    |                         ^^^ the trait `Serializer` is not implemented for `&u8`
+2026-11-11T01:42:59.3003222Z    |
+2026-11-11T01:42:59.3003495Z help: the trait `Serializer` is implemented for `&mut Formatter<'a>`
+2026-11-11T01:42:59.3003873Z   --> $WORKSPACE/serde_core/src/ser/fmt.rs
+2026-11-11T01:42:59.3004140Z    |
+2026-11-11T01:42:59.3004398Z    | impl<'a> Serializer for &mut fmt::Formatter<'a> {
+2026-11-11T01:42:59.3004723Z    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-11T01:42:59.3004914Z 
+2026-11-11T01:42:59.3005042Z error[E0308]: `?` operator has incompatible types
+2026-11-11T01:42:59.3005363Z   --> tests/ui/with/incorrect_type.rs:15:25
+2026-11-11T01:42:59.3005870Z    |
+2026-11-11T01:42:59.3006085Z 15 | struct W(#[serde(with = "w")] u8, u8);
+2026-11-11T01:42:59.3006393Z    |                         ^^^ expected `u8`, found `()`
+2026-11-11T01:42:59.3006671Z    |
+2026-11-11T01:42:59.3006896Z    = note: `?` operator cannot convert from `()` to `u8`
+2026-11-11T01:42:59.3007104Z 
+2026-11-11T01:42:59.3007301Z error[E0277]: the trait bound `&u8: serde::Serializer` is not satisfied
+2026-11-11T01:42:59.3007672Z   --> tests/ui/with/incorrect_type.rs:17:10
+2026-11-11T01:42:59.3007930Z    |
+2026-11-11T01:42:59.3008132Z 17 | #[derive(Serialize, Deserialize)]
+2026-11-11T01:42:59.3008455Z    |          ^^^^^^^^^ the trait `Serializer` is not implemented for `&u8`
+2026-11-11T01:42:59.3008859Z 18 | struct S(#[serde(serialize_with = "w::serialize")] u8, u8);
+2026-11-11T01:42:59.3009477Z    |                                   -------------- required by a bound introduced by this call
+2026-11-11T01:42:59.3009822Z    |
+2026-11-11T01:42:59.3010101Z help: the trait `Serializer` is implemented for `&mut Formatter<'a>`
+2026-11-11T01:42:59.3010469Z   --> $WORKSPACE/serde_core/src/ser/fmt.rs
+2026-11-11T01:42:59.3010732Z    |
+2026-11-11T01:42:59.3010963Z    | impl<'a> Serializer for &mut fmt::Formatter<'a> {
+2026-11-11T01:42:59.3011282Z    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-11T01:42:59.3011579Z note: required by a bound in `w::serialize`
+2026-11-11T01:42:59.3011887Z   --> tests/ui/with/incorrect_type.rs:9:28
+2026-11-11T01:42:59.3012160Z    |
+2026-11-11T01:42:59.3012571Z  9 |     pub fn serialize<T, S: Serializer>(_: S) -> Result<S::Ok, S::Error> {
+2026-11-11T01:42:59.3012995Z    |                            ^^^^^^^^^^ required by this bound in `serialize`
+2026-11-11T01:42:59.3013224Z 
+2026-11-11T01:42:59.3013422Z error[E0061]: this function takes 1 argument but 2 arguments were supplied
+2026-11-11T01:42:59.3013814Z   --> tests/ui/with/incorrect_type.rs:18:35
+2026-11-11T01:42:59.3014112Z    |
+2026-11-11T01:42:59.3014319Z 17 | #[derive(Serialize, Deserialize)]
+2026-11-11T01:42:59.3014635Z    |          --------- unexpected argument #2 of type `__S`
+2026-11-11T01:42:59.3015033Z 18 | struct S(#[serde(serialize_with = "w::serialize")] u8, u8);
+2026-11-11T01:42:59.3015380Z    |                                   ^^^^^^^^^^^^^^
+2026-11-11T01:42:59.3016025Z    |
+2026-11-11T01:42:59.3016220Z note: function defined here
+2026-11-11T01:42:59.3016477Z   --> tests/ui/with/incorrect_type.rs:9:12
+2026-11-11T01:42:59.3016731Z    |
+2026-11-11T01:42:59.3017032Z  9 |     pub fn serialize<T, S: Serializer>(_: S) -> Result<S::Ok, S::Error> {
+2026-11-11T01:42:59.3017391Z    |            ^^^^^^^^^
+2026-11-11T01:42:59.3017531Z 
+2026-11-11T01:42:59.3017710Z error[E0277]: the trait bound `&u8: serde::Serializer` is not satisfied
+2026-11-11T01:42:59.3018074Z   --> tests/ui/with/incorrect_type.rs:18:35
+2026-11-11T01:42:59.3018336Z    |
+2026-11-11T01:42:59.3018603Z 18 | struct S(#[serde(serialize_with = "w::serialize")] u8, u8);
+2026-11-11T01:42:59.3019018Z    |                                   ^^^^^^^^^^^^^^ the trait `Serializer` is not implemented for `&u8`
+2026-11-11T01:42:59.3019367Z    |
+2026-11-11T01:42:59.3019634Z help: the trait `Serializer` is implemented for `&mut Formatter<'a>`
+2026-11-11T01:42:59.3019993Z   --> $WORKSPACE/serde_core/src/ser/fmt.rs
+2026-11-11T01:42:59.3020257Z    |
+2026-11-11T01:42:59.3020484Z    | impl<'a> Serializer for &mut fmt::Formatter<'a> {
+2026-11-11T01:42:59.3020791Z    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-11T01:42:59.3020978Z 
+2026-11-11T01:42:59.3021102Z error[E0308]: `?` operator has incompatible types
+2026-11-11T01:42:59.3021421Z   --> tests/ui/with/incorrect_type.rs:21:37
+2026-11-11T01:42:59.3021673Z    |
+2026-11-11T01:42:59.3021924Z 21 | struct D(#[serde(deserialize_with = "w::deserialize")] u8, u8);
+2026-11-11T01:42:59.3022309Z    |                                     ^^^^^^^^^^^^^^^^ expected `u8`, found `()`
+2026-11-11T01:42:59.3022614Z    |
+2026-11-11T01:42:59.3022839Z    = note: `?` operator cannot convert from `()` to `u8`
+2026-11-11T01:42:59.3023408Z ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+2026-11-11T01:42:59.3023654Z 
+2026-11-11T01:42:59.3023738Z ACTUAL OUTPUT:
+2026-11-11T01:42:59.3024074Z ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+2026-11-11T01:42:59.3024483Z error[E0277]: the trait bound `&u8: serde::Serializer` is not satisfied
+2026-11-11T01:42:59.3024865Z   --> tests/ui/with/incorrect_type.rs:14:10
+2026-11-11T01:42:59.3025124Z    |
+2026-11-11T01:42:59.3025335Z 14 | #[derive(Serialize, Deserialize)]
+2026-11-11T01:42:59.3026045Z    |          ^^^^^^^^^ the trait `Serializer` is not implemented for `&u8`
+2026-11-11T01:42:59.3026536Z 15 | struct W(#[serde(with = "w")] u8, u8);
+2026-11-11T01:42:59.3027262Z    |                         --- required by a bound introduced by this call
+2026-11-11T01:42:59.3027876Z    |
+2026-11-11T01:42:59.3028266Z help: the trait `Serializer` is implemented for `&mut Formatter<'a>`
+2026-11-11T01:42:59.3028859Z   --> $WORKSPACE/serde_core/src/ser/fmt.rs
+2026-11-11T01:42:59.3029305Z    |
+2026-11-11T01:42:59.3029705Z    | impl<'a> Serializer for &mut fmt::Formatter<'a> {
+2026-11-11T01:42:59.3030185Z    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-11T01:42:59.3030622Z note: required by a bound in `w::serialize`
+2026-11-11T01:42:59.3031150Z   --> tests/ui/with/incorrect_type.rs:9:28
+2026-11-11T01:42:59.3092842Z    |
+2026-11-11T01:42:59.3093411Z  9 |     pub fn serialize<T, S: Serializer>(_: S) -> Result<S::Ok, S::Error> {
+2026-11-11T01:42:59.3094048Z    |                            ^^^^^^^^^^ required by this bound in `serialize`
+2026-11-11T01:42:59.3094637Z 
+2026-11-11T01:42:59.3094958Z error[E0061]: this function takes 1 argument but 2 arguments were supplied
+2026-11-11T01:42:59.3095426Z   --> tests/ui/with/incorrect_type.rs:15:25
+2026-11-11T01:42:59.3096066Z    |
+2026-11-11T01:42:59.3096284Z 14 | #[derive(Serialize, Deserialize)]
+2026-11-11T01:42:59.3096607Z    |          --------- unexpected argument #2 of type `__S`
+2026-11-11T01:42:59.3096931Z 15 | struct W(#[serde(with = "w")] u8, u8);
+2026-11-11T01:42:59.3097200Z    |                         ^^^
+2026-11-11T01:42:59.3097428Z    |
+2026-11-11T01:42:59.3097622Z note: function defined here
+2026-11-11T01:42:59.3097884Z   --> tests/ui/with/incorrect_type.rs:9:12
+2026-11-11T01:42:59.3098142Z    |
+2026-11-11T01:42:59.3098454Z  9 |     pub fn serialize<T, S: Serializer>(_: S) -> Result<S::Ok, S::Error> {
+2026-11-11T01:42:59.3098814Z    |            ^^^^^^^^^
+2026-11-11T01:42:59.3098950Z 
+2026-11-11T01:42:59.3099151Z error[E0277]: the trait bound `&u8: serde::Serializer` is not satisfied
+2026-11-11T01:42:59.3099529Z   --> tests/ui/with/incorrect_type.rs:15:25
+2026-11-11T01:42:59.3099793Z    |
+2026-11-11T01:42:59.3099994Z 15 | struct W(#[serde(with = "w")] u8, u8);
+2026-11-11T01:42:59.3100334Z    |                         ^^^ the trait `Serializer` is not implemented for `&u8`
+2026-11-11T01:42:59.3100658Z    |
+2026-11-11T01:42:59.3100930Z help: the trait `Serializer` is implemented for `&mut Formatter<'a>`
+2026-11-11T01:42:59.3101314Z   --> $WORKSPACE/serde_core/src/ser/fmt.rs
+2026-11-11T01:42:59.3101579Z    |
+2026-11-11T01:42:59.3101826Z    | impl<'a> Serializer for &mut fmt::Formatter<'a> {
+2026-11-11T01:42:59.3102138Z    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-11T01:42:59.3102321Z 
+2026-11-11T01:42:59.3102455Z error[E0308]: `?` operator has incompatible types
+2026-11-11T01:42:59.3102772Z   --> tests/ui/with/incorrect_type.rs:14:21
+2026-11-11T01:42:59.3103038Z    |
+2026-11-11T01:42:59.3103243Z 14 | #[derive(Serialize, Deserialize)]
+2026-11-11T01:42:59.3103539Z    |                     ^^^^^^^^^^^ expected `u8`, found `()`
+2026-11-11T01:42:59.3103818Z    |
+2026-11-11T01:42:59.3104051Z    = note: `?` operator cannot convert from `()` to `u8`
+2026-11-11T01:42:59.3104640Z    = note: this error originates in the derive macro `Deserialize` (in Nightly builds, run with -Z macro-backtrace for more info)
+2026-11-11T01:42:59.3105090Z 
+2026-11-11T01:42:59.3105283Z error[E0277]: the trait bound `&u8: serde::Serializer` is not satisfied
+2026-11-11T01:42:59.3105913Z   --> tests/ui/with/incorrect_type.rs:17:10
+2026-11-11T01:42:59.3106190Z    |
+2026-11-11T01:42:59.3106397Z 17 | #[derive(Serialize, Deserialize)]
+2026-11-11T01:42:59.3106735Z    |          ^^^^^^^^^ the trait `Serializer` is not implemented for `&u8`
+2026-11-11T01:42:59.3107152Z 18 | struct S(#[serde(serialize_with = "w::serialize")] u8, u8);
+2026-11-11T01:42:59.3107590Z    |                                   -------------- required by a bound introduced by this call
+2026-11-11T01:42:59.3107955Z    |
+2026-11-11T01:42:59.3108255Z help: the trait `Serializer` is implemented for `&mut Formatter<'a>`
+2026-11-11T01:42:59.3108631Z   --> $WORKSPACE/serde_core/src/ser/fmt.rs
+2026-11-11T01:42:59.3108897Z    |
+2026-11-11T01:42:59.3109408Z    | impl<'a> Serializer for &mut fmt::Formatter<'a> {
+2026-11-11T01:42:59.3109728Z    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-11T01:42:59.3110027Z note: required by a bound in `w::serialize`
+2026-11-11T01:42:59.3110321Z   --> tests/ui/with/incorrect_type.rs:9:28
+2026-11-11T01:42:59.3110579Z    |
+2026-11-11T01:42:59.3110878Z  9 |     pub fn serialize<T, S: Serializer>(_: S) -> Result<S::Ok, S::Error> {
+2026-11-11T01:42:59.3111291Z    |                            ^^^^^^^^^^ required by this bound in `serialize`
+2026-11-11T01:42:59.3111518Z 
+2026-11-11T01:42:59.3111715Z error[E0061]: this function takes 1 argument but 2 arguments were supplied
+2026-11-11T01:42:59.3112097Z   --> tests/ui/with/incorrect_type.rs:18:35
+2026-11-11T01:42:59.3112350Z    |
+2026-11-11T01:42:59.3112663Z 17 | #[derive(Serialize, Deserialize)]
+2026-11-11T01:42:59.3112976Z    |          --------- unexpected argument #2 of type `__S`
+2026-11-11T01:42:59.3113350Z 18 | struct S(#[serde(serialize_with = "w::serialize")] u8, u8);
+2026-11-11T01:42:59.3113705Z    |                                   ^^^^^^^^^^^^^^
+2026-11-11T01:42:59.3113979Z    |
+2026-11-11T01:42:59.3114179Z note: function defined here
+2026-11-11T01:42:59.3114444Z   --> tests/ui/with/incorrect_type.rs:9:12
+2026-11-11T01:42:59.3114708Z    |
+2026-11-11T01:42:59.3114993Z  9 |     pub fn serialize<T, S: Serializer>(_: S) -> Result<S::Ok, S::Error> {
+2026-11-11T01:42:59.3115352Z    |            ^^^^^^^^^
+2026-11-11T01:42:59.3115618Z 
+2026-11-11T01:42:59.3115901Z error[E0277]: the trait bound `&u8: serde::Serializer` is not satisfied
+2026-11-11T01:42:59.3116299Z   --> tests/ui/with/incorrect_type.rs:18:35
+2026-11-11T01:42:59.3116565Z    |
+2026-11-11T01:42:59.3116826Z 18 | struct S(#[serde(serialize_with = "w::serialize")] u8, u8);
+2026-11-11T01:42:59.3117268Z    |                                   ^^^^^^^^^^^^^^ the trait `Serializer` is not implemented for `&u8`
+2026-11-11T01:42:59.3117623Z    |
+2026-11-11T01:42:59.3117896Z help: the trait `Serializer` is implemented for `&mut Formatter<'a>`
+2026-11-11T01:42:59.3118269Z   --> $WORKSPACE/serde_core/src/ser/fmt.rs
+2026-11-11T01:42:59.3118528Z    |
+2026-11-11T01:42:59.3118759Z    | impl<'a> Serializer for &mut fmt::Formatter<'a> {
+2026-11-11T01:42:59.3119074Z    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-11T01:42:59.3119262Z 
+2026-11-11T01:42:59.3119389Z error[E0308]: `?` operator has incompatible types
+2026-11-11T01:42:59.3119712Z   --> tests/ui/with/incorrect_type.rs:21:37
+2026-11-11T01:42:59.3119974Z    |
+2026-11-11T01:42:59.3120235Z 21 | struct D(#[serde(deserialize_with = "w::deserialize")] u8, u8);
+2026-11-11T01:42:59.3120611Z    |                                     ^^^^^^^^^^^^^^^^ expected `u8`, found `()`
+2026-11-11T01:42:59.3120913Z    |
+2026-11-11T01:42:59.3121143Z    = note: `?` operator cannot convert from `()` to `u8`
+2026-11-11T01:42:59.3121688Z ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+2026-11-11T01:42:59.3122136Z note: If the actual output is the correct output you can bless it by rerunning
+2026-11-11T01:42:59.3122606Z       your test with the environment variable TRYBUILD=overwrite
+2026-11-11T01:42:59.3122857Z 
+2026-11-11T01:42:59.3123012Z test tests/ui/with-variant/skip_de_newtype_field.rs ... ok
+2026-11-11T01:42:59.3123397Z test tests/ui/with-variant/skip_de_struct_field.rs ... ok
+2026-11-11T01:42:59.3123769Z test tests/ui/with-variant/skip_de_tuple_field.rs ... ok
+2026-11-11T01:42:59.3124131Z test tests/ui/with-variant/skip_de_whole_variant.rs ... ok
+2026-11-11T01:42:59.3124504Z test tests/ui/with-variant/skip_ser_newtype_field.rs ... ok
+2026-11-11T01:42:59.3124895Z test tests/ui/with-variant/skip_ser_newtype_field_if.rs ... ok
+2026-11-11T01:42:59.3125287Z test tests/ui/with-variant/skip_ser_struct_field.rs ... ok
+2026-11-11T01:42:59.3125918Z test tests/ui/with-variant/skip_ser_struct_field_if.rs ... ok
+2026-11-11T01:42:59.3126294Z test tests/ui/with-variant/skip_ser_tuple_field.rs ... ok
+2026-11-11T01:42:59.3126662Z test tests/ui/with-variant/skip_ser_tuple_field_if.rs ... ok
+2026-11-11T01:42:59.3127233Z test tests/ui/with-variant/skip_ser_whole_variant.rs ... ok
+2026-11-11T01:42:59.3127458Z 
+2026-11-11T01:42:59.3127463Z 
+2026-11-11T01:42:59.3127746Z error: test failed, to rerun pass `--test compiletest`
+2026-11-11T01:42:59.3128091Z test ui ... FAILED
+2026-11-11T01:42:59.3128222Z 
+2026-11-11T01:42:59.3128305Z failures:
+2026-11-11T01:42:59.3128420Z 
+2026-11-11T01:42:59.3128513Z ---- ui stdout ----
+2026-11-11T01:42:59.3128650Z 
+2026-11-11T01:42:59.3129050Z thread 'ui' (3310) panicked at /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/trybuild-1.0.122/src/run.rs:103:13:
+2026-11-11T01:42:59.3129602Z 1 of 118 tests failed
+2026-11-11T01:42:59.3129954Z note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+2026-11-11T01:42:59.3130422Z 
+2026-11-11T01:42:59.3130426Z 
+2026-11-11T01:42:59.3130518Z failures:
+2026-11-11T01:42:59.3130711Z     ui
+2026-11-11T01:42:59.3130815Z 
+2026-11-11T01:42:59.3131078Z test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.39s
+2026-11-11T01:42:59.3131430Z 
+2026-11-11T01:42:59.3141224Z ##[error]Process completed with exit code 101.
+2026-11-11T01:42:59.3228178Z ##[group]Run actions/upload-artifact@v7
+2026-11-11T01:42:59.3228467Z with:
+2026-11-11T01:42:59.3228672Z   name: Cargo.lock
+2026-11-11T01:42:59.3228889Z   path: Cargo.lock
+2026-11-11T01:42:59.3229102Z   if-no-files-found: warn
+2026-11-11T01:42:59.3229340Z   compression-level: 6
+2026-11-11T01:42:59.3229564Z   overwrite: false
+2026-11-11T01:42:59.3229779Z   include-hidden-files: false
+2026-11-11T01:42:59.3230019Z   archive: true
+2026-11-11T01:42:59.3230232Z env:
+2026-11-11T01:42:59.3230429Z   RUSTFLAGS: -Dwarnings
+2026-11-11T01:42:59.3230671Z   CARGO_HOME: /home/runner/.cargo
+2026-11-11T01:42:59.3230926Z   CARGO_INCREMENTAL: 0
+2026-11-11T01:42:59.3231154Z   CARGO_TERM_COLOR: always
+2026-11-11T01:42:59.3231388Z ##[endgroup]
+2026-11-11T01:42:59.4731412Z With the provided path, there will be 1 file uploaded
+2026-11-11T01:42:59.4736668Z Artifact name is valid!
+2026-11-11T01:42:59.4737266Z Root directory input is valid!
+2026-11-11T01:42:59.7128026Z Uploading artifact: Cargo.lock.zip
+2026-11-11T01:42:59.7164840Z Beginning upload of artifact content to blob storage
+2026-11-11T01:42:59.8713120Z Uploaded bytes 2131
+2026-11-11T01:42:59.9073790Z Finished uploading artifact content to blob storage!
+2026-11-11T01:42:59.9074749Z SHA256 digest of uploaded artifact is 1006d3e514ec4cbf475ff777b1af5d3c0a1db5684bfaa8db02b343edc2f4af87
+2026-11-11T01:42:59.9075719Z Finalizing artifact upload
+2026-11-11T01:43:00.3600215Z Artifact Cargo.lock successfully finalized. Artifact ID 13819859845
+2026-11-11T01:43:00.3600910Z Artifact Cargo.lock has been successfully uploaded! Final size is 2131 bytes. Artifact ID is 13819859845
+2026-11-11T01:43:00.3601945Z Artifact download URL: https://github.com/serde-rs/serde/actions/runs/42940880474/artifacts/13819859845
+2026-11-11T01:43:00.3805358Z Post job cleanup.
+2026-11-11T01:43:00.4690660Z [command]/usr/bin/git version
+2026-11-11T01:43:00.4743034Z git version 2.56.0
+2026-11-11T01:43:00.4777293Z Temporarily overriding HOME='/home/runner/work/_temp/bae05fad-44af-4fa5-91ee-132a61887e2a' before making global git config changes
+2026-11-11T01:43:00.4778497Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-11T01:43:00.4783476Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/serde/serde
+2026-11-11T01:43:00.4819082Z Removing SSH command configuration
+2026-11-11T01:43:00.4825854Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-11T01:43:00.4863585Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-11T01:43:00.5113157Z Removing HTTP extra header
+2026-11-11T01:43:00.5118269Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-11T01:43:00.5156312Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-11T01:43:00.5399946Z Removing includeIf entries pointing to credentials config files
+2026-11-11T01:43:00.5406340Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-11T01:43:00.5435062Z includeif.gitdir:/home/runner/work/serde/serde/.git.path
+2026-11-11T01:43:00.5436011Z includeif.gitdir:/home/runner/work/serde/serde/.git/worktrees/*.path
+2026-11-11T01:43:00.5436621Z includeif.gitdir:/github/workspace/.git.path
+2026-11-11T01:43:00.5436995Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-11T01:43:00.5444526Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/serde/serde/.git.path
+2026-11-11T01:43:00.5502785Z /home/runner/work/_temp/git-credentials-c5ec3575-c41a-472f-b8e8-6528e1cdec7e.config
+2026-11-11T01:43:00.5512730Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/serde/serde/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-c5ec3575\-c41a\-472f\-b8e8\-6528e1cdec7e\.config
+2026-11-11T01:43:00.5551919Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/serde/serde/.git/worktrees/*.path
+2026-11-11T01:43:00.5577754Z /home/runner/work/_temp/git-credentials-c5ec3575-c41a-472f-b8e8-6528e1cdec7e.config
+2026-11-11T01:43:00.5595347Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/serde/serde/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-c5ec3575\-c41a\-472f\-b8e8\-6528e1cdec7e\.config
+2026-11-11T01:43:00.5633891Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-11T01:43:00.5658996Z /github/runner_temp/git-credentials-c5ec3575-c41a-472f-b8e8-6528e1cdec7e.config
+2026-11-11T01:43:00.5668436Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-c5ec3575\-c41a\-472f\-b8e8\-6528e1cdec7e\.config
+2026-11-11T01:43:00.5705806Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-11T01:43:00.5732001Z /github/runner_temp/git-credentials-c5ec3575-c41a-472f-b8e8-6528e1cdec7e.config
+2026-11-11T01:43:00.5741917Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-c5ec3575\-c41a\-472f\-b8e8\-6528e1cdec7e\.config
+2026-11-11T01:43:00.5796747Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-11T01:43:00.6107137Z Removing credentials config '/home/runner/work/_temp/git-credentials-c5ec3575-c41a-472f-b8e8-6528e1cdec7e.config'
+2026-11-11T01:43:00.6310412Z Cleaning up orphan processes

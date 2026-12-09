@@ -1,0 +1,63 @@
+{
+  "id": "mined-pytest-dev__pytest-47671051809",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "pytest-dev/pytest",
+  "failing_sha": "312c9149c8ca8e413d26887e01af9a8a1c5ab57f",
+  "run_id": "47671051809",
+  "step": "Test with coverage",
+  "category": "test_failure",
+  "ground_truth": {
+    "files": [
+      "testing/test_collection.py"
+    ],
+    "changed_line_ranges": {
+      "testing/test_collection.py": [
+        [
+          2828,
+          2835
+        ]
+      ]
+    },
+    "summary": "test: specify utf-8 encoding when writing collect_calls.txt"
+  },
+  "workflow_name": "test",
+  "workflow_id": "22158026",
+  "job_names": [
+    "package",
+    "build (ubuntu-py310-unittest-asynctest)",
+    "build (windows-py310-unittest-asynctest)",
+    "build (windows-py310-pluggy)",
+    "build (ubuntu-py311)",
+    "build (windows-py313)",
+    "build (doctesting)",
+    "build (ubuntu-py310-unittest-twisted25)",
+    "build (windows-py312)",
+    "build (windows-py310-xdist)",
+    "build (plugins)",
+    "build (ubuntu-py315)",
+    "build (ubuntu-py310-unittest-twisted24)",
+    "build (ubuntu-py312)",
+    "build (windows-py314)",
+    "build (macos-py314)",
+    "build (ubuntu-py310-freeze)",
+    "build (windows-py310-unittest-twisted25)",
+    "build (ubuntu-py313-pexpect)",
+    "build (macos-py313)",
+    "build (ubuntu-py310-lsof-numpy-pexpect)",
+    "build (windows-py315)",
+    "build (macos-py312)",
+    "build (windows-py310-unittest-twisted24)",
+    "build (ubuntu-pypy3-xdist)",
+    "build (windows-py311)",
+    "build (ubuntu-py310-pluggy)",
+    "build (macos-py315)",
+    "build (ubuntu-py314)",
+    "build (macos-py310)",
+    "build (ubuntu-py310-xdist)",
+    "check"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=14950, tier=high(>=10k)"
+}

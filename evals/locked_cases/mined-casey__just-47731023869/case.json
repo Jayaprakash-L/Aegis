@@ -1,0 +1,37 @@
+{
+  "id": "mined-casey__just-47731023869",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "casey/just",
+  "failing_sha": "468e6dc9e0cd00bb55078c9abb66c524dc8ffb58",
+  "run_id": "47731023869",
+  "step": "Clippy",
+  "category": "build_error",
+  "ground_truth": {
+    "files": [
+      "src/subcommand.rs"
+    ],
+    "changed_line_ranges": {
+      "src/subcommand.rs": [
+        [
+          510,
+          521
+        ]
+      ]
+    },
+    "summary": "Reform"
+  },
+  "workflow_name": "CI",
+  "workflow_id": "15347358",
+  "job_names": [
+    "msrv",
+    "lint",
+    "test (ubuntu-latest)",
+    "pages",
+    "test (windows-latest)",
+    "test (macos-latest)"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=37103, tier=high(>=10k)"
+}

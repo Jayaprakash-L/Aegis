@@ -1,0 +1,140 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`invalid-destructuring-arr.js format[__babel_estree] 1`] = `
+"Invalid optional chaining in the left-hand side of array destructuring pattern. (1:2)
+> 1 | [a?.b] = [];
+    |  ^
+  2 |
+Cause: Invalid optional chaining in the left-hand side of array destructuring pattern. (1:1)"
+`;
+
+exports[`invalid-destructuring-arr.js format[acorn] 1`] = `
+"Optional chaining cannot appear in left-hand side (1:2)
+> 1 | [a?.b] = [];
+    |  ^
+  2 |
+Cause: Optional chaining cannot appear in left-hand side (1:1)"
+`;
+
+exports[`invalid-destructuring-arr.js format[babel] 1`] = `
+"Invalid optional chaining in the left-hand side of array destructuring pattern. (1:2)
+> 1 | [a?.b] = [];
+    |  ^
+  2 |
+Cause: Invalid optional chaining in the left-hand side of array destructuring pattern. (1:1)"
+`;
+
+exports[`invalid-destructuring-arr.js format[espree] 1`] = `
+"Optional chaining cannot appear in left-hand side (1:2)
+> 1 | [a?.b] = [];
+    |  ^
+  2 |
+Cause: Optional chaining cannot appear in left-hand side"
+`;
+
+exports[`invalid-destructuring-arr.js format[meriyah] 1`] = `
+"Invalid left-hand side in assignment (1:10)
+> 1 | [a?.b] = [];
+    |          ^
+  2 |
+Cause: [1:9-1:10]: Invalid left-hand side in assignment"
+`;
+
+exports[`invalid-destructuring-arr.js format[oxc] 1`] = `
+"Cannot assign to this expression (1:2)
+> 1 | [a?.b] = [];
+    |  ^^^^
+  2 |"
+`;
+
+exports[`invalid-destructuring-arr.js format[yuku] 1`] = `
+"The left-hand side of an assignment expression may not be an optional property access (1:2)
+> 1 | [a?.b] = [];
+    |  ^^^^
+  2 |"
+`;
+
+exports[`invalid-destructuring-obj.js format[__babel_estree] 1`] = `
+"Invalid optional chaining in the left-hand side of object destructuring pattern. (1:10)
+> 1 | ({ prop: a?.b } = {});
+    |          ^
+  2 |
+Cause: Invalid optional chaining in the left-hand side of object destructuring pattern. (1:9)"
+`;
+
+exports[`invalid-destructuring-obj.js format[acorn] 1`] = `
+"Optional chaining cannot appear in left-hand side (1:10)
+> 1 | ({ prop: a?.b } = {});
+    |          ^
+  2 |
+Cause: Optional chaining cannot appear in left-hand side (1:9)"
+`;
+
+exports[`invalid-destructuring-obj.js format[babel] 1`] = `
+"Invalid optional chaining in the left-hand side of object destructuring pattern. (1:10)
+> 1 | ({ prop: a?.b } = {});
+    |          ^
+  2 |
+Cause: Invalid optional chaining in the left-hand side of object destructuring pattern. (1:9)"
+`;
+
+exports[`invalid-destructuring-obj.js format[espree] 1`] = `
+"Optional chaining cannot appear in left-hand side (1:10)
+> 1 | ({ prop: a?.b } = {});
+    |          ^
+  2 |
+Cause: Optional chaining cannot appear in left-hand side"
+`;
+
+exports[`invalid-destructuring-obj.js format[meriyah] 1`] = `
+"Invalid left-hand side in assignment (1:19)
+> 1 | ({ prop: a?.b } = {});
+    |                   ^
+  2 |
+Cause: [1:18-1:19]: Invalid left-hand side in assignment"
+`;
+
+exports[`invalid-destructuring-obj.js format[oxc] 1`] = `
+"Cannot assign to this expression (1:10)
+> 1 | ({ prop: a?.b } = {});
+    |          ^^^^
+  2 |"
+`;
+
+exports[`invalid-destructuring-obj.js format[yuku] 1`] = `
+"The left-hand side of an assignment expression may not be an optional property access (1:10)
+> 1 | ({ prop: a?.b } = {});
+    |          ^^^^
+  2 |"
+`;
+
+exports[`invalid-fn-param.js format[__babel_estree] 1`] = `
+"Unexpected token, expected "," (1:13)
+> 1 | function f(a?.b) {}
+    |             ^
+  2 |
+Cause: Unexpected token, expected "," (1:12)"
+`;
+
+exports[`invalid-fn-param.js format[acorn] 1`] = `
+"Unexpected token (1:13)
+> 1 | function f(a?.b) {}
+    |             ^
+  2 |
+Cause: Unexpected token (1:12)"
+`;
+
+exports[`invalid-fn-param.js format[babel] 1`] = `
+"Unexpected token, expected "," (1:13)
+> 1 | function f(a?.b) {}
+    |             ^
+  2 |
+Cause: Unexpected token, expected "," (1:12)"
+`;
+
+exports[`invalid-fn-param.js format[espree] 1`] = `
+"Unexpected token ?. (1:13)
+> 1 | function f(a?.b) {}
+    |             ^
+  2 |
+Cause: Unexpected token

@@ -1,0 +1,52 @@
+{
+  "id": "mined-serde-rs__serde-38837402048",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "serde-rs/serde",
+  "failing_sha": "6693a89cca77e0151437da1c7f890090b9ebf04c",
+  "run_id": "38837402048",
+  "step": "Run cd serde && cargo clippy --features rc,unstable -- -Dclippy::all -Dclippy::pedantic",
+  "category": "build_error",
+  "ground_truth": {
+    "files": [
+      "serde/src/integer128.rs",
+      "test_suite/tests/test_deprecated.rs"
+    ],
+    "changed_line_ranges": {
+      "serde/src/integer128.rs": [
+        [
+          1,
+          11
+        ]
+      ],
+      "test_suite/tests/test_deprecated.rs": [
+        [
+          1,
+          5
+        ]
+      ]
+    },
+    "summary": "Merge pull request #3113 from serde-rs/deprecatedsince"
+  },
+  "workflow_name": "CI",
+  "workflow_id": "1182843",
+  "job_names": [
+    "Miri",
+    "Rust nightly",
+    "Test suite (windows)",
+    "Test suite",
+    "Rust beta",
+    "Rust stable",
+    "Minimal versions",
+    "Rust 1.56.0",
+    "Rust 1.60.0",
+    "Clippy",
+    "Rust 1.71.0",
+    "Rust nightly (windows)",
+    "Documentation",
+    "Outdated"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=11178, tier=high(>=10k)"
+}

@@ -1,0 +1,52 @@
+{
+  "id": "mined-pdm-project__pdm-45518899972",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "pdm-project/pdm",
+  "failing_sha": "7825ffa8a7b51ed56a0bcecd5248b5f90c080e22",
+  "run_id": "45518899972",
+  "step": "Run Tests",
+  "category": "build_error",
+  "ground_truth": {
+    "files": [
+      "tests/test_integration.py"
+    ],
+    "changed_line_ranges": {
+      "tests/test_integration.py": [
+        [
+          3,
+          9
+        ]
+      ]
+    },
+    "summary": "test: drop Python 3.9 from integration tests (#4028)"
+  },
+  "workflow_name": "Tests",
+  "workflow_id": "629286",
+  "job_names": [
+    "Pack",
+    "Testing (3.10, macos-latest, pip)",
+    "Testing (pypy-3.11, ubuntu-latest, pip)",
+    "Testing (3.10, ubuntu-latest, pip)",
+    "Testing (3.13, windows-latest, pip)",
+    "Testing (3.14, macos-latest, pip)",
+    "Testing (3.14, ubuntu-latest, pip)",
+    "Testing (3.13, ubuntu-latest, pip)",
+    "Testing (3.11, macos-latest, pip)",
+    "Testing (3.10, windows-latest, pip)",
+    "Testing (3.12, ubuntu-latest, script)",
+    "Testing (3.12, ubuntu-latest, pip)",
+    "Testing (3.15, windows-latest, pip)",
+    "Testing (3.15, macos-latest, pip)",
+    "Testing (3.12, macos-latest, pip)",
+    "Testing (3.12, windows-latest, pip)",
+    "Testing (3.15, ubuntu-latest, pip)",
+    "Testing (3.11, ubuntu-latest, pip)",
+    "Testing (3.13, macos-latest, pip)",
+    "Testing (3.14, windows-latest, pip)",
+    "Testing (3.11, windows-latest, pip)"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=8816, tier=mid(1k-10k)"
+}

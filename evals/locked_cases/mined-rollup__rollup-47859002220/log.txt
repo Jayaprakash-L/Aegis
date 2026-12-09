@@ -1,0 +1,1647 @@
+2026-12-07T15:50:37.2811818Z Current runner version: '2.338.2'
+2026-12-07T15:50:37.2834766Z ##[group]Runner Image Provisioner
+2026-12-07T15:50:37.2835621Z Hosted Compute Agent
+2026-12-07T15:50:37.2836180Z Version: 20261111.635
+2026-12-07T15:50:37.2837012Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-07T15:50:37.2837663Z Build Date: 2026-11-11T01:49:01Z
+2026-12-07T15:50:37.2838270Z Worker ID: {eecfcd4e-29cc-4a0a-839b-48973a3b59c6}
+2026-12-07T15:50:37.2838947Z Region: centralus
+2026-12-07T15:50:37.2839439Z Cloud: Azure
+2026-12-07T15:50:37.2839894Z ##[endgroup]
+2026-12-07T15:50:37.2841153Z ##[group]Operating System
+2026-12-07T15:50:37.2841692Z Ubuntu
+2026-12-07T15:50:37.2842223Z 26.04.1
+2026-12-07T15:50:37.2842729Z LTS
+2026-12-07T15:50:37.2843174Z ##[endgroup]
+2026-12-07T15:50:37.2843703Z ##[group]Runner Image
+2026-12-07T15:50:37.2844235Z Image: ubuntu-26.04
+2026-12-07T15:50:37.2844779Z Version: 20261129.15.1
+2026-12-07T15:50:37.2845887Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-07T15:50:37.2847450Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-07T15:50:37.2848276Z ##[endgroup]
+2026-12-07T15:50:37.2849333Z ##[group]GITHUB_TOKEN Permissions
+2026-12-07T15:50:37.2851236Z Contents: read
+2026-12-07T15:50:37.2851825Z Metadata: read
+2026-12-07T15:50:37.2852334Z ##[endgroup]
+2026-12-07T15:50:37.2854255Z Secret source: Actions
+2026-12-07T15:50:37.2855161Z Cache mode: write
+2026-12-07T15:50:37.2856075Z Prepare workflow directory
+2026-12-07T15:50:37.3202189Z Prepare all required actions
+2026-12-07T15:50:37.3246137Z Getting action download info
+2026-12-07T15:50:37.5753979Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-07T15:50:37.8500146Z Download action repository 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1' (SHA:949feb2413d6458794dcd2491c4babbbce0c15c1)
+2026-12-07T15:50:38.2917906Z Complete job name: Lint and Audit
+2026-12-07T15:50:38.3725864Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-07T15:50:38.3727104Z with:
+2026-12-07T15:50:38.3727544Z   repository: rollup/rollup
+2026-12-07T15:50:38.3731343Z   token: ***
+2026-12-07T15:50:38.3731773Z   ssh-strict: true
+2026-12-07T15:50:38.3732199Z   ssh-user: git
+2026-12-07T15:50:38.3732629Z   persist-credentials: true
+2026-12-07T15:50:38.3733109Z   clean: true
+2026-12-07T15:50:38.3733539Z   sparse-checkout-cone-mode: true
+2026-12-07T15:50:38.3734050Z   fetch-depth: 1
+2026-12-07T15:50:38.3734482Z   fetch-tags: false
+2026-12-07T15:50:38.3735053Z   show-progress: true
+2026-12-07T15:50:38.3735488Z   lfs: false
+2026-12-07T15:50:38.3735911Z   submodules: false
+2026-12-07T15:50:38.3736456Z   set-safe-directory: true
+2026-12-07T15:50:38.3736956Z   allow-unsafe-pr-checkout: false
+2026-12-07T15:50:38.3737693Z env:
+2026-12-07T15:50:38.3738070Z   DEBUG: napi:*
+2026-12-07T15:50:38.3738483Z   APP_NAME: rollup
+2026-12-07T15:50:38.3739004Z   MACOSX_DEPLOYMENT_TARGET: 10.13
+2026-12-07T15:50:38.3739500Z ##[endgroup]
+2026-12-07T15:50:38.6134998Z Syncing repository: rollup/rollup
+2026-12-07T15:50:38.6137190Z ##[group]Getting Git version info
+2026-12-07T15:50:38.6137880Z Working directory is '/home/runner/work/rollup/rollup'
+2026-12-07T15:50:38.6138896Z [command]/usr/bin/git version
+2026-12-07T15:50:38.6144332Z git version 2.56.1
+2026-12-07T15:50:38.6162519Z ##[endgroup]
+2026-12-07T15:50:38.6172491Z Temporarily overriding HOME='/home/runner/work/_temp/b104d574-6041-49fb-9c5c-f5d56eed08d5' before making global git config changes
+2026-12-07T15:50:38.6174369Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T15:50:38.6177063Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rollup/rollup
+2026-12-07T15:50:38.6234824Z Deleting the contents of '/home/runner/work/rollup/rollup'
+2026-12-07T15:50:38.6238177Z ##[group]Determining repository object format
+2026-12-07T15:50:38.6239399Z ##[endgroup]
+2026-12-07T15:50:38.6243366Z ##[group]Initializing the repository
+2026-12-07T15:50:38.6244044Z [command]/usr/bin/git init /home/runner/work/rollup/rollup
+2026-12-07T15:50:38.6321020Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-07T15:50:38.6322208Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-07T15:50:38.6323191Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-07T15:50:38.6323982Z hint: call:
+2026-12-07T15:50:38.6324491Z hint:
+2026-12-07T15:50:38.6325096Z hint: 	git config --global init.defaultBranch <name>
+2026-12-07T15:50:38.6325766Z hint:
+2026-12-07T15:50:38.6326586Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-07T15:50:38.6327984Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-07T15:50:38.6328887Z hint:
+2026-12-07T15:50:38.6329578Z hint: 	git branch -m <name>
+2026-12-07T15:50:38.6330350Z hint:
+2026-12-07T15:50:38.6331490Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-07T15:50:38.6333151Z Initialized empty Git repository in /home/runner/work/rollup/rollup/.git/
+2026-12-07T15:50:38.6339919Z [command]/usr/bin/git remote add origin https://github.com/rollup/rollup
+2026-12-07T15:50:38.6387992Z ##[endgroup]
+2026-12-07T15:50:38.6388796Z ##[group]Disabling automatic garbage collection
+2026-12-07T15:50:38.6391037Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-07T15:50:38.6428386Z ##[endgroup]
+2026-12-07T15:50:38.6429723Z ##[group]Setting up auth
+2026-12-07T15:50:38.6430570Z Removing SSH command configuration
+2026-12-07T15:50:38.6431840Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T15:50:38.6467102Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T15:50:38.6836150Z Removing HTTP extra header
+2026-12-07T15:50:38.6841974Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T15:50:38.6875517Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T15:50:38.7147812Z Removing includeIf entries pointing to credentials config files
+2026-12-07T15:50:38.7149041Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T15:50:38.7181203Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-07T15:50:38.7448145Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-ab3145fb-746f-42ec-b098-b6c272da18f2.config http.https://github.com/.extraheader Authorization: [REDACTED]
+2026-12-07T15:50:38.7483891Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/rollup/rollup/.git.path /home/runner/work/_temp/git-credentials-ab3145fb-746f-42ec-b098-b6c272da18f2.config
+2026-12-07T15:50:38.7513012Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/rollup/rollup/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-ab3145fb-746f-42ec-b098-b6c272da18f2.config
+2026-12-07T15:50:38.7642952Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-ab3145fb-746f-42ec-b098-b6c272da18f2.config
+2026-12-07T15:50:38.7677471Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-ab3145fb-746f-42ec-b098-b6c272da18f2.config
+2026-12-07T15:50:38.7707546Z ##[endgroup]
+2026-12-07T15:50:38.7708284Z ##[group]Fetching the repository
+2026-12-07T15:50:38.7713996Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +e37ae649efb9e306ef299b858471058dc0092a02:refs/remotes/pull/6722/merge
+2026-12-07T15:50:39.7738222Z From https://github.com/rollup/rollup
+2026-12-07T15:50:39.7739688Z  * [new ref]           e37ae649efb9e306ef299b858471058dc0092a02 -> pull/6722/merge
+2026-12-07T15:50:39.7743287Z ##[endgroup]
+2026-12-07T15:50:39.7744378Z ##[group]Determining the checkout info
+2026-12-07T15:50:39.7745576Z ##[endgroup]
+2026-12-07T15:50:39.7748635Z [command]/usr/bin/git sparse-checkout disable
+2026-12-07T15:50:39.7799691Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-07T15:50:39.7831536Z ##[group]Checking out the ref
+2026-12-07T15:50:39.7834224Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/6722/merge
+2026-12-07T15:50:40.4843999Z Note: switching to 'refs/remotes/pull/6722/merge'.
+2026-12-07T15:50:40.4844537Z 
+2026-12-07T15:50:40.4844863Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-07T15:50:40.4845678Z changes and commit them, and you can discard any commits you make in this
+2026-12-07T15:50:40.4846629Z state without impacting any branches by switching back to a branch.
+2026-12-07T15:50:40.4847054Z 
+2026-12-07T15:50:40.4847357Z If you want to create a new branch to retain commits you create, you may
+2026-12-07T15:50:40.4848063Z do so (now or later) by using -c with the switch command. Example:
+2026-12-07T15:50:40.4848467Z 
+2026-12-07T15:50:40.4848649Z   git switch -c <new-branch-name>
+2026-12-07T15:50:40.4848920Z 
+2026-12-07T15:50:40.4849095Z Or undo this operation with:
+2026-12-07T15:50:40.4849375Z 
+2026-12-07T15:50:40.4849540Z   git switch -
+2026-12-07T15:50:40.4849794Z 
+2026-12-07T15:50:40.4850177Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-07T15:50:40.4850610Z 
+2026-12-07T15:50:40.4851191Z HEAD is now at e37ae649 Merge 6b6f43fd9647673255db44a0aae46c9e970341f8 into 2505c6fbaf1c69d36e6b81ba048213b263eb6259
+2026-12-07T15:50:40.4858908Z ##[endgroup]
+2026-12-07T15:50:40.4907819Z [command]/usr/bin/git log -1 --format=%H
+2026-12-07T15:50:40.4935815Z e37ae649efb9e306ef299b858471058dc0092a02
+2026-12-07T15:50:40.5294454Z ##[group]Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+2026-12-07T15:50:40.5294890Z with:
+2026-12-07T15:50:40.5295130Z   node-version: 24.10.0
+2026-12-07T15:50:40.5295390Z   check-latest: false
+2026-12-07T15:50:40.5297780Z   token: ***
+2026-12-07T15:50:40.5298047Z   package-manager-cache: true
+2026-12-07T15:50:40.5298322Z env:
+2026-12-07T15:50:40.5298551Z   DEBUG: napi:*
+2026-12-07T15:50:40.5298819Z   APP_NAME: rollup
+2026-12-07T15:50:40.5299087Z   MACOSX_DEPLOYMENT_TARGET: 10.13
+2026-12-07T15:50:40.5299371Z ##[endgroup]
+2026-12-07T15:50:40.6448567Z Attempting to download 24.10.0...
+2026-12-07T15:50:41.5693890Z Acquiring 24.10.0 - x64 from https://github.com/actions/node-versions/releases/download/24.10.0-18453495281/node-24.10.0-linux-x64.tar.gz
+2026-12-07T15:50:42.2000098Z Extracting ...
+2026-12-07T15:50:42.2118138Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/c839d76a-6918-41d0-94f5-e112e456c015 -f /home/runner/work/_temp/697c102e-b21a-46bf-ad06-667dfd1f4294
+2026-12-07T15:50:42.9188155Z Adding to the cache ...
+2026-12-07T15:50:45.2943217Z ##[group]Environment details
+2026-12-07T15:50:45.5099393Z node: v24.10.0
+2026-12-07T15:50:45.5099749Z npm: 11.6.1
+2026-12-07T15:50:45.5100005Z yarn: 1.22.22
+2026-12-07T15:50:45.5100699Z ##[endgroup]
+2026-12-07T15:50:45.5408561Z Prepare all required actions
+2026-12-07T15:50:45.5409077Z Getting action download info
+2026-12-07T15:50:45.6366578Z Download action repository 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9' (SHA:55cc8345863c7cc4c66a329aec7e433d2d1c52a9)
+2026-12-07T15:50:45.7619681Z ##[group]Run ./.github/actions/install-and-cache-node-deps
+2026-12-07T15:50:45.7620000Z env:
+2026-12-07T15:50:45.7620187Z   DEBUG: napi:*
+2026-12-07T15:50:45.7620373Z   APP_NAME: rollup
+2026-12-07T15:50:45.7620579Z   MACOSX_DEPLOYMENT_TARGET: 10.13
+2026-12-07T15:50:45.7620807Z ##[endgroup]
+2026-12-07T15:50:45.7675146Z ##[start-action display=Restore Node dependencies cache;id=__self.cache-node-modules]
+2026-12-07T15:50:45.9361293Z ##[group]Run actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+2026-12-07T15:50:45.9361634Z with:
+2026-12-07T15:50:45.9361834Z   path: node_modules
+~/.npm
+
+2026-12-07T15:50:45.9362596Z   key: node-modules-Linux-X64-15016a850cedfc193e34300bacf1be8648abb4dda761bad7d9e3350b0837845c-b769c82a60178cf4d25eea24b8c539628d965d1a49b53bc1fc74b30efb00e4b8
+2026-12-07T15:50:45.9363489Z   restore-keys: node-modules-Linux-X64-15016a850cedfc193e34300bacf1be8648abb4dda761bad7d9e3350b0837845c-
+2026-12-07T15:50:45.9363959Z   enableCrossOsArchive: false
+2026-12-07T15:50:45.9364186Z   fail-on-cache-miss: false
+2026-12-07T15:50:45.9364396Z   lookup-only: false
+2026-12-07T15:50:45.9364588Z env:
+2026-12-07T15:50:45.9364784Z   DEBUG: napi:*
+2026-12-07T15:50:45.9364967Z   APP_NAME: rollup
+2026-12-07T15:50:45.9365176Z   MACOSX_DEPLOYMENT_TARGET: 10.13
+2026-12-07T15:50:45.9365398Z ##[endgroup]
+2026-12-07T15:50:46.2290470Z Cache not found for input keys: node-modules-Linux-X64-15016a850cedfc193e34300bacf1be8648abb4dda761bad7d9e3350b0837845c-b769c82a60178cf4d25eea24b8c539628d965d1a49b53bc1fc74b30efb00e4b8, node-modules-Linux-X64-15016a850cedfc193e34300bacf1be8648abb4dda761bad7d9e3350b0837845c-
+2026-12-07T15:50:46.2389097Z ##[end-action id=__self.cache-node-modules;outcome=success;conclusion=success;duration_ms=471]
+2026-12-07T15:50:46.2393402Z ##[start-action display=Pin npm version;id=__self.__run]
+2026-12-07T15:50:46.2437409Z ##[group]Run npm config set prefix ~/.npm-global
+2026-12-07T15:50:46.2437815Z npm config set prefix ~/.npm-global
+2026-12-07T15:50:46.2438095Z npm install -g npm@11.21.0
+2026-12-07T15:50:46.2438361Z echo "$HOME/.npm-global/bin" >> $GITHUB_PATH
+2026-12-07T15:50:46.2473315Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T15:50:46.2473618Z env:
+2026-12-07T15:50:46.2473797Z   DEBUG: napi:*
+2026-12-07T15:50:46.2473983Z   APP_NAME: rollup
+2026-12-07T15:50:46.2474199Z   MACOSX_DEPLOYMENT_TARGET: 10.13
+2026-12-07T15:50:46.2474423Z ##[endgroup]
+2026-12-07T15:50:49.2939152Z 
+2026-12-07T15:50:49.2939827Z added 1 package in 3s
+2026-12-07T15:50:49.2940095Z 
+2026-12-07T15:50:49.2949191Z 15 packages are looking for funding
+2026-12-07T15:50:49.2949670Z   run `npm fund` for details
+2026-12-07T15:50:49.3429803Z ##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=3103]
+2026-12-07T15:50:49.3432296Z ##[start-action display=Install Node dependencies;id=__self.__run_2]
+2026-12-07T15:50:49.3487790Z ##[group]Run npm config set prefix ~/.npm-global
+2026-12-07T15:50:49.3488146Z npm config set prefix ~/.npm-global
+2026-12-07T15:50:49.3488423Z npm install -g npm@11.21.0
+2026-12-07T15:50:49.3488708Z echo "$HOME/.npm-global/bin" >> $GITHUB_PATH
+2026-12-07T15:50:49.3489073Z npm install --ignore-scripts && npm run prepare:patch
+2026-12-07T15:50:49.3521793Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T15:50:49.3522104Z env:
+2026-12-07T15:50:49.3522275Z   DEBUG: napi:*
+2026-12-07T15:50:49.3522461Z   APP_NAME: rollup
+2026-12-07T15:50:49.3522661Z   MACOSX_DEPLOYMENT_TARGET: 10.13
+2026-12-07T15:50:49.3522883Z ##[endgroup]
+2026-12-07T15:50:50.8203264Z 
+2026-12-07T15:50:50.8203782Z changed 10 packages in 1s
+2026-12-07T15:50:51.3673825Z npm warn EBADENGINE Unsupported engine {
+2026-12-07T15:50:51.3674774Z npm warn EBADENGINE   package: '@napi-rs/lzma@1.5.3',
+2026-12-07T15:50:51.3675255Z npm warn EBADENGINE   required: { node: '^22.20 || ^24.12 || >=25' },
+2026-12-07T15:50:51.3675724Z npm warn EBADENGINE   current: { node: 'v24.10.0', npm: '11.21.0' }
+2026-12-07T15:50:51.3676340Z npm warn EBADENGINE }
+2026-12-07T15:50:53.0732708Z npm warn deprecated sourcemap-codec@1.4.8: Please use @jridgewell/sourcemap-codec instead
+2026-12-07T15:50:54.7757599Z npm warn deprecated acorn-import-assertions@1.9.0: package has been renamed to acorn-import-attributes
+2026-12-07T15:50:55.4894593Z npm warn deprecated @npmcli/ci-detect@3.0.2: this package has been deprecated, use `ci-info` instead
+2026-12-07T15:50:56.5418401Z npm warn deprecated acorn-dynamic-import@4.0.0: This is probably built in to whatever tool you're using. If you still need it... idk
+2026-12-07T15:51:06.2165595Z 
+2026-12-07T15:51:06.2166554Z added 935 packages, and audited 937 packages in 15s
+2026-12-07T15:51:06.2166823Z 
+2026-12-07T15:51:06.2168805Z 235 packages are looking for funding
+2026-12-07T15:51:06.2169205Z   run `npm fund` for details
+2026-12-07T15:51:06.2266815Z 
+2026-12-07T15:51:06.2281839Z 6 vulnerabilities (5 moderate, 1 high)
+2026-12-07T15:51:06.2282678Z 
+2026-12-07T15:51:06.2283076Z To address issues that do not require attention, run:
+2026-12-07T15:51:06.2286384Z   npm audit fix
+2026-12-07T15:51:06.2288375Z 
+2026-12-07T15:51:06.2288843Z To address all issues (including breaking changes), run:
+2026-12-07T15:51:06.2291094Z   npm audit fix --force
+2026-12-07T15:51:06.2291479Z 
+2026-12-07T15:51:06.2291739Z Run `npm audit` for details.
+2026-12-07T15:51:06.3819729Z 
+2026-12-07T15:51:06.3820313Z > rollup@5.0.0-5 prepare:patch
+2026-12-07T15:51:06.3820605Z > patch-package
+2026-12-07T15:51:06.3820727Z 
+2026-12-07T15:51:06.4920556Z patch-package 8.0.1
+2026-12-07T15:51:06.4921518Z Applying patches...
+2026-12-07T15:51:06.4952560Z @types/rimraf@3.0.2 ✔
+2026-12-07T15:51:06.4993051Z @vueuse/core@12.8.2 ✔
+2026-12-07T15:51:06.4999393Z fixturify@3.0.0 ✔
+2026-12-07T15:51:06.5018290Z vitepress@1.6.4 ✔
+2026-12-07T15:51:06.5118856Z ##[end-action id=__self.__run_2;outcome=success;conclusion=success;duration_ms=17168]
+2026-12-07T15:51:06.5122186Z ##[start-action display=Ensure napi-rs cross-toolchain platform binding is present;id=__self.__run_3]
+2026-12-07T15:51:06.5147949Z ##[group]Run set -e
+2026-12-07T15:51:06.5148224Z set -e
+2026-12-07T15:51:06.5148483Z binding=node_modules/@napi-rs/lzma-linux-x64-gnu
+2026-12-07T15:51:06.5148829Z if [ ! -f "$binding/package.json" ]; then
+2026-12-07T15:51:06.5149326Z   echo "Repairing missing @napi-rs/lzma-linux-x64-gnu from its pinned lockfile tarball (rollup#6461)."
+2026-12-07T15:51:06.5149804Z   rm -rf "$binding"
+2026-12-07T15:51:06.5150253Z   url=$(node -p "require('./package-lock.json').packages['node_modules/@napi-rs/lzma-linux-x64-gnu'].resolved")
+2026-12-07T15:51:06.5150916Z   integrity=$(node -p "require('./package-lock.json').packages['node_modules/@napi-rs/lzma-linux-x64-gnu'].integrity")
+2026-12-07T15:51:06.5151405Z   curl -fsSL "$url" -o /tmp/lzma-binding.tgz
+2026-12-07T15:51:06.5151674Z   node -e "
+2026-12-07T15:51:06.5151915Z     const crypto = require('node:crypto');
+2026-12-07T15:51:06.5152197Z     const fs = require('node:fs');
+2026-12-07T15:51:06.5152507Z     const [algo, expected] = '$integrity'.split('-', 2);
+2026-12-07T15:51:06.5153006Z     const actual = crypto.createHash(algo).update(fs.readFileSync('/tmp/lzma-binding.tgz')).digest('base64');
+2026-12-07T15:51:06.5153563Z     if (actual !== expected) { console.error('integrity mismatch'); process.exit(1); }
+2026-12-07T15:51:06.5153915Z   "
+2026-12-07T15:51:06.5154109Z   mkdir -p "$binding"
+2026-12-07T15:51:06.5154434Z   tar -xzf /tmp/lzma-binding.tgz -C "$binding" --strip-components=1
+2026-12-07T15:51:06.5154776Z   rm /tmp/lzma-binding.tgz
+2026-12-07T15:51:06.5155184Z fi
+2026-12-07T15:51:06.5155401Z if [ ! -f "$binding/package.json" ]; then
+2026-12-07T15:51:06.5155929Z   echo "::error::@napi-rs/lzma-linux-x64-gnu is missing from node_modules; napi build --use-napi-cross fails without it (rollup#6461)."
+2026-12-07T15:51:06.5156585Z   exit 1
+2026-12-07T15:51:06.5156766Z fi
+2026-12-07T15:51:06.5188936Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T15:51:06.5189240Z env:
+2026-12-07T15:51:06.5189432Z   DEBUG: napi:*
+2026-12-07T15:51:06.5189625Z   APP_NAME: rollup
+2026-12-07T15:51:06.5190018Z   MACOSX_DEPLOYMENT_TARGET: 10.13
+2026-12-07T15:51:06.5190248Z ##[endgroup]
+2026-12-07T15:51:06.5246008Z Repairing missing @napi-rs/lzma-linux-x64-gnu from its pinned lockfile tarball (rollup#6461).
+2026-12-07T15:51:07.2792324Z ##[end-action id=__self.__run_3;outcome=success;conclusion=success;duration_ms=766]
+2026-12-07T15:51:07.2794663Z ##[start-action display=Save Node dependencies cache;id=__self.__actions_cache]
+2026-12-07T15:51:07.2803142Z ##[end-action id=__self.__actions_cache;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-07T15:51:07.2835273Z ##[group]Run npm run ci:lint
+2026-12-07T15:51:07.2835538Z npm run ci:lint
+2026-12-07T15:51:07.2869856Z shell: /usr/bin/bash -e {0}
+2026-12-07T15:51:07.2870079Z env:
+2026-12-07T15:51:07.2870255Z   DEBUG: napi:*
+2026-12-07T15:51:07.2870446Z   APP_NAME: rollup
+2026-12-07T15:51:07.2870657Z   MACOSX_DEPLOYMENT_TARGET: 10.13
+2026-12-07T15:51:07.2870882Z ##[endgroup]
+2026-12-07T15:51:07.3781833Z 
+2026-12-07T15:51:07.7027539Z > rollup@5.0.0-5 ci:lint
+2026-12-07T15:51:07.7028824Z > concurrently -c red,yellow,green,blue 'npm:lint:js:nofix' 'npm:lint:native-js' 'npm:lint:markdown:nofix' 'npm:lint:rust:nofix'
+2026-12-07T15:51:07.7029482Z 
+2026-12-07T15:51:07.7029623Z [lint:js:nofix] 
+2026-12-07T15:51:07.7043492Z [lint:js:nofix] > rollup@5.0.0-5 lint:js:nofix
+2026-12-07T15:51:07.7057700Z [lint:js:nofix] > eslint . --cache --concurrency auto
+2026-12-07T15:51:07.7058326Z [lint:js:nofix] 
+2026-12-07T15:51:07.7076849Z [lint:markdown:nofix] 
+2026-12-07T15:51:07.7103781Z [lint:markdown:nofix] > rollup@5.0.0-5 lint:markdown:nofix
+2026-12-07T15:51:07.7104816Z [lint:markdown:nofix] > prettier --check "**/*.md"
+2026-12-07T15:51:07.7105487Z [lint:markdown:nofix] 
+2026-12-07T15:51:07.7217094Z [lint:native-js] 
+2026-12-07T15:51:07.7217935Z [lint:native-js] > rollup@5.0.0-5 lint:native-js
+2026-12-07T15:51:07.7218635Z [lint:native-js] > node scripts/lint-native-js.js
+2026-12-07T15:51:07.7219213Z [lint:native-js] 
+2026-12-07T15:51:07.7328312Z [lint:rust:nofix] 
+2026-12-07T15:51:07.7357501Z [lint:rust:nofix] > rollup@5.0.0-5 lint:rust:nofix
+2026-12-07T15:51:07.7383352Z [lint:rust:nofix] > cd rust && cargo fmt --check && cargo clippy
+2026-12-07T15:51:07.7407111Z [lint:rust:nofix] 
+2026-12-07T15:51:07.7757336Z [lint:native-js] npm run lint:native-js exited with code 0
+2026-12-07T15:51:07.7975280Z [lint:rust:nofix] info: syncing channel updates for nightly-2026-09-11-x86_64-unknown-linux-gnu
+2026-12-07T15:51:07.8039326Z [lint:markdown:nofix] Checking formatting...
+2026-12-07T15:51:08.4153162Z [lint:rust:nofix] info: latest update on 2026-09-11 for version 1.100.0-nightly (67eda617e 2026-09-10)
+2026-12-07T15:51:08.4156090Z [lint:rust:nofix] info: downloading 7 components
+2026-12-07T15:51:13.4951364Z [lint:markdown:nofix] All matched files use Prettier code style!
+2026-12-07T15:51:13.5731647Z [lint:markdown:nofix] npm run lint:markdown:nofix exited with code 0
+2026-12-07T15:51:27.3621031Z [lint:rust:nofix] warn: the missing active toolchain `nightly-2026-09-11-x86_64-unknown-linux-gnu` has been auto-installed
+2026-12-07T15:51:27.3623006Z [lint:rust:nofix] warn: this might cause rustup commands to take longer time to finish than expected
+2026-12-07T15:51:27.3624240Z [lint:rust:nofix] info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+2026-12-07T15:51:27.5997974Z [lint:rust:nofix]     Updating crates.io index
+2026-12-07T15:51:28.5482576Z [lint:rust:nofix]  Downloading crates ...
+2026-12-07T15:51:28.6390511Z [lint:rust:nofix]   Downloaded arrayvec v0.7.9
+2026-12-07T15:51:28.6424613Z [lint:rust:nofix]   Downloaded allocator-api2 v0.2.22
+2026-12-07T15:51:28.6487134Z [lint:rust:nofix]   Downloaded phf_shared v0.14.0
+2026-12-07T15:51:28.6488336Z [lint:rust:nofix]   Downloaded anyhow v1.0.105
+2026-12-07T15:51:28.6537329Z [lint:rust:nofix]   Downloaded phf_macros v0.14.0
+2026-12-07T15:51:28.6547367Z [lint:rust:nofix]   Downloaded ar_archive_writer v0.5.5
+2026-12-07T15:51:28.6631352Z [lint:rust:nofix]   Downloaded potential_utf v0.1.6
+2026-12-07T15:51:28.6635585Z [lint:rust:nofix]   Downloaded proc-macro2 v1.0.107
+2026-12-07T15:51:28.6667059Z [lint:rust:nofix]   Downloaded castaway v0.2.4
+2026-12-07T15:51:28.6682080Z [lint:rust:nofix]   Downloaded pin-project-lite v0.2.19
+2026-12-07T15:51:28.6815933Z [lint:rust:nofix]   Downloaded semver v1.0.28
+2026-12-07T15:51:28.6829264Z [lint:rust:nofix]   Downloaded better_scoped_tls v2.0.0
+2026-12-07T15:51:28.6837334Z [lint:rust:nofix]   Downloaded cfg-if v1.0.5
+2026-12-07T15:51:28.6851117Z [lint:rust:nofix]   Downloaded scoped-tls v1.0.1
+2026-12-07T15:51:28.6863973Z [lint:rust:nofix]   Downloaded base64-simd v0.8.0
+2026-12-07T15:51:28.6914471Z [lint:rust:nofix]   Downloaded siphasher v1.0.4
+2026-12-07T15:51:28.6933785Z [lint:rust:nofix]   Downloaded debugid v0.8.0
+2026-12-07T15:51:28.6938670Z [lint:rust:nofix]   Downloaded funty v2.0.0
+2026-12-07T15:51:28.6955535Z [lint:rust:nofix]   Downloaded serde_derive v1.0.229
+2026-12-07T15:51:28.7015052Z [lint:rust:nofix]   Downloaded stable_deref_trait v1.2.1
+2026-12-07T15:51:28.7038849Z [lint:rust:nofix]   Downloaded scopeguard v1.2.0
+2026-12-07T15:51:28.7053482Z [lint:rust:nofix]   Downloaded static_assertions v1.1.0
+2026-12-07T15:51:28.7088779Z [lint:rust:nofix]   Downloaded tap v1.0.1
+2026-12-07T15:51:28.7127525Z [lint:rust:nofix]   Downloaded base-encode v0.3.1
+2026-12-07T15:51:28.7167427Z [lint:rust:nofix]   Downloaded itoa v1.0.19
+2026-12-07T15:51:28.7229495Z [lint:rust:nofix]   Downloaded outref v0.5.2
+2026-12-07T15:51:28.7247264Z [lint:rust:nofix]   Downloaded bytes-str v0.2.9
+2026-12-07T15:51:28.7250008Z [lint:rust:nofix]   Downloaded napi-sys v3.4.1
+2026-12-07T15:51:28.7260728Z [lint:rust:nofix]   Downloaded num_cpus v1.17.0
+2026-12-07T15:51:28.7261862Z [lint:rust:nofix]   Downloaded futures-macro v0.3.34
+2026-12-07T15:51:28.7291230Z [lint:rust:nofix]   Downloaded equivalent v1.0.3
+2026-12-07T15:51:28.7316561Z [lint:rust:nofix]   Downloaded futures-io v0.3.34
+2026-12-07T15:51:28.7317363Z [lint:rust:nofix]   Downloaded ast_node v8.0.0
+2026-12-07T15:51:28.7318104Z [lint:rust:nofix]   Downloaded nohash-hasher v0.2.0
+2026-12-07T15:51:28.7318736Z [lint:rust:nofix]   Downloaded from_variant v4.0.0
+2026-12-07T15:51:28.7319399Z [lint:rust:nofix]   Downloaded idna_adapter v1.2.2
+2026-12-07T15:51:28.7320093Z [lint:rust:nofix]   Downloaded swc_ecma_codegen v34.0.2
+2026-12-07T15:51:28.7320913Z [lint:rust:nofix]   Downloaded swc_eq_ignore_macros v2.0.0
+2026-12-07T15:51:28.7321649Z [lint:rust:nofix]   Downloaded zerofrom v0.1.8
+2026-12-07T15:51:28.7338279Z [lint:rust:nofix]   Downloaded futures-sink v0.3.34
+2026-12-07T15:51:28.7357834Z [lint:rust:nofix]   Downloaded heck v0.5.0
+2026-12-07T15:51:28.7365494Z [lint:rust:nofix]   Downloaded par-core v2.0.0
+2026-12-07T15:51:28.7366548Z [lint:rust:nofix]   Downloaded swc_ecma_codegen_macros v3.0.0
+2026-12-07T15:51:28.7371738Z [lint:rust:nofix]   Downloaded wasm-bindgen-shared v0.2.130
+2026-12-07T15:51:28.7372307Z [lint:rust:nofix]   Downloaded zerofrom-derive v0.1.8
+2026-12-07T15:51:28.7383820Z [lint:rust:nofix]   Downloaded string_enum v2.0.0
+2026-12-07T15:51:28.7419535Z [lint:rust:nofix]   Downloaded swc_config v7.0.0
+2026-12-07T15:51:28.7427893Z [lint:rust:nofix]   Downloaded swc_config_macro v2.0.0
+2026-12-07T15:51:28.7428628Z [lint:rust:nofix]   Downloaded wasm-bindgen-macro v0.2.130
+2026-12-07T15:51:28.7438225Z [lint:rust:nofix]   Downloaded radix_fmt v1.0.0
+2026-12-07T15:51:28.7446131Z [lint:rust:nofix]   Downloaded form_urlencoded v1.2.3
+2026-12-07T15:51:28.7453433Z [lint:rust:nofix]   Downloaded if_chain v1.0.3
+2026-12-07T15:51:28.7467035Z [lint:rust:nofix]   Downloaded new_debug_unreachable v1.0.6
+2026-12-07T15:51:28.7476792Z [lint:rust:nofix]   Downloaded futures-core v0.3.34
+2026-12-07T15:51:28.7498052Z [lint:rust:nofix]   Downloaded is-macro v0.3.8
+2026-12-07T15:51:28.7502600Z [lint:rust:nofix]   Downloaded mimalloc-safe v0.1.71
+2026-12-07T15:51:28.7518576Z [lint:rust:nofix]   Downloaded percent-encoding v2.3.2
+2026-12-07T15:51:28.7528636Z [lint:rust:nofix]   Downloaded seq-macro v0.3.6
+2026-12-07T15:51:28.7548183Z [lint:rust:nofix]   Downloaded swc_macros_common v1.0.2
+2026-12-07T15:51:28.7559749Z [lint:rust:nofix]   Downloaded swc_visit v3.0.0
+2026-12-07T15:51:28.7568789Z [lint:rust:nofix]   Downloaded utf8_iter v1.1.0
+2026-12-07T15:51:28.7584866Z [lint:rust:nofix]   Downloaded rustc-hash v2.1.3
+2026-12-07T15:51:28.7597041Z [lint:rust:nofix]   Downloaded radium v0.7.0
+2026-12-07T15:51:28.7607909Z [lint:rust:nofix]   Downloaded slab v0.4.12
+2026-12-07T15:51:28.7622422Z [lint:rust:nofix]   Downloaded stacker v0.1.25
+2026-12-07T15:51:28.7643383Z [lint:rust:nofix]   Downloaded autocfg v1.5.1
+2026-12-07T15:51:28.7662442Z [lint:rust:nofix]   Downloaded dashmap v6.2.1
+2026-12-07T15:51:28.7704617Z [lint:rust:nofix]   Downloaded data-encoding v2.11.1
+2026-12-07T15:51:28.7708564Z [lint:rust:nofix]   Downloaded find-msvc-tools v0.1.12
+2026-12-07T15:51:28.7730513Z [lint:rust:nofix]   Downloaded fixedbitset v0.5.9
+2026-12-07T15:51:28.7731210Z [lint:rust:nofix]   Downloaded foldhash v0.2.0
+2026-12-07T15:51:28.7750697Z [lint:rust:nofix]   Downloaded phf_generator v0.14.0
+2026-12-07T15:51:28.7756972Z [lint:rust:nofix]   Downloaded swc_compiler_base v68.0.1
+2026-12-07T15:51:28.7767657Z [lint:rust:nofix]   Downloaded synstructure v0.14.0
+2026-12-07T15:51:28.7778660Z [lint:rust:nofix]   Downloaded tinystr v0.8.5
+2026-12-07T15:51:28.7801483Z [lint:rust:nofix]   Downloaded vsimd v0.8.0
+2026-12-07T15:51:28.7824220Z [lint:rust:nofix]   Downloaded writeable v0.6.4
+2026-12-07T15:51:28.7847920Z [lint:rust:nofix]   Downloaded wyz v0.5.1
+2026-12-07T15:51:28.7859114Z [lint:rust:nofix]   Downloaded yoke-derive v0.8.4
+2026-12-07T15:51:28.7889651Z [lint:rust:nofix]   Downloaded zerovec-derive v0.11.7
+2026-12-07T15:51:28.7890300Z [lint:rust:nofix]   Downloaded cmake v0.1.58
+2026-12-07T15:51:28.7898490Z [lint:rust:nofix]   Downloaded displaydoc v0.2.7
+2026-12-07T15:51:28.7914736Z [lint:rust:nofix]   Downloaded either v1.19.0
+2026-12-07T15:51:28.7943784Z [lint:rust:nofix]   Downloaded fastrand v2.5.0
+2026-12-07T15:51:28.7994286Z [lint:rust:nofix]   Downloaded futures-executor v0.3.34
+2026-12-07T15:51:28.8004404Z [lint:rust:nofix]   Downloaded futures-task v0.3.34
+2026-12-07T15:51:28.8005105Z [lint:rust:nofix]   Downloaded lock_api v0.4.14
+2026-12-07T15:51:28.8005593Z [lint:rust:nofix]   Downloaded num-integer v0.1.47
+2026-12-07T15:51:28.8006078Z [lint:rust:nofix]   Downloaded psm v0.1.32
+2026-12-07T15:51:28.8027327Z [lint:rust:nofix]   Downloaded quote v1.0.47
+2026-12-07T15:51:28.8055479Z [lint:rust:nofix]   Downloaded swc_atoms v11.0.0
+2026-12-07T15:51:28.8066615Z [lint:rust:nofix]   Downloaded utf_types v1.0.0
+2026-12-07T15:51:28.8079253Z [lint:rust:nofix]   Downloaded xxhash-rust v0.8.21
+2026-12-07T15:51:28.8096833Z [lint:rust:nofix]   Downloaded napi-build v2.7.0
+2026-12-07T15:51:28.8117091Z [lint:rust:nofix]   Downloaded napi-derive v3.7.2
+2026-12-07T15:51:28.8121121Z [lint:rust:nofix]   Downloaded pathdiff v0.2.3
+2026-12-07T15:51:28.8139730Z [lint:rust:nofix]   Downloaded phf v0.14.0
+2026-12-07T15:51:28.8148152Z [lint:rust:nofix]   Downloaded shlex v2.0.1
+2026-12-07T15:51:28.8159257Z [lint:rust:nofix]   Downloaded smallvec v1.16.6
+2026-12-07T15:51:28.8197218Z [lint:rust:nofix]   Downloaded ascii v1.1.0
+2026-12-07T15:51:28.8199333Z [lint:rust:nofix]   Downloaded convert_case v0.12.0
+2026-12-07T15:51:28.8214750Z [lint:rust:nofix]   Downloaded dragonbox_ecma v0.1.12
+2026-12-07T15:51:28.8236749Z [lint:rust:nofix]   Downloaded futures-channel v0.3.34
+2026-12-07T15:51:28.8253352Z [lint:rust:nofix]   Downloaded swc_ecma_ast v31.0.1
+2026-12-07T15:51:28.8279196Z [lint:rust:nofix]   Downloaded tracing-attributes v0.1.31
+2026-12-07T15:51:28.8317237Z [lint:rust:nofix]   Downloaded triomphe v0.1.17
+2026-12-07T15:51:28.8337521Z [lint:rust:nofix]   Downloaded yoke v0.8.4
+2026-12-07T15:51:28.8350555Z [lint:rust:nofix]   Downloaded zmij v1.0.23
+2026-12-07T15:51:28.8368803Z [lint:rust:nofix]   Downloaded rustversion v1.0.23
+2026-12-07T15:51:28.8393147Z [lint:rust:nofix]   Downloaded tracing-core v0.1.36
+2026-12-07T15:51:28.8422410Z [lint:rust:nofix]   Downloaded unicode-id-start v1.5.0
+2026-12-07T15:51:28.8463781Z [lint:rust:nofix]   Downloaded unicode-ident v1.0.27
+2026-12-07T15:51:28.8544539Z [lint:rust:nofix]   Downloaded hstr v5.1.1
+2026-12-07T15:51:28.8545226Z [lint:rust:nofix]   Downloaded libloading v0.9.1
+2026-12-07T15:51:28.8545877Z [lint:rust:nofix]   Downloaded litemap v0.8.3
+2026-12-07T15:51:28.8558116Z [lint:rust:nofix]   Downloaded parking_lot v0.12.5
+2026-12-07T15:51:28.8610824Z [lint:rust:nofix]   Downloaded parking_lot_core v0.9.12
+2026-12-07T15:51:28.8628246Z [lint:rust:nofix]   Downloaded ryu-js v1.0.4
+2026-12-07T15:51:28.8648483Z [lint:rust:nofix]   Downloaded swc_ecma_hooks v3.0.0
+2026-12-07T15:51:28.8678534Z [lint:rust:nofix]   Downloaded swc_ecma_utils v37.1.0
+2026-12-07T15:51:28.8710985Z [lint:rust:nofix]   Downloaded url v2.5.9
+2026-12-07T15:51:28.8738092Z [lint:rust:nofix]   Downloaded uuid v1.29.3
+2026-12-07T15:51:28.8774444Z [lint:rust:nofix]   Downloaded wasm-bindgen v0.2.130
+2026-12-07T15:51:28.8808684Z [lint:rust:nofix]   Downloaded crossbeam-utils v0.8.23
+2026-12-07T15:51:28.8835622Z [lint:rust:nofix]   Downloaded once_cell v1.21.4
+2026-12-07T15:51:28.8866026Z [lint:rust:nofix]   Downloaded serde v1.0.229
+2026-12-07T15:51:28.8907154Z [lint:rust:nofix]   Downloaded serde_core v1.0.229
+2026-12-07T15:51:28.8923930Z [lint:rust:nofix]   Downloaded swc_ecma_transforms_optimization v55.0.1
+2026-12-07T15:51:28.8952991Z [lint:rust:nofix]   Downloaded unicode-segmentation v1.13.3
+2026-12-07T15:51:28.8986633Z [lint:rust:nofix]   Downloaded zerotrie v0.2.5
+2026-12-07T15:51:28.9032445Z [lint:rust:nofix]   Downloaded futures v0.3.34
+2026-12-07T15:51:28.9093666Z [lint:rust:nofix]   Downloaded globset v0.4.22
+2026-12-07T15:51:28.9108705Z [lint:rust:nofix]   Downloaded icu_provider v2.4.0
+2026-12-07T15:51:28.9135537Z [lint:rust:nofix]   Downloaded napi-derive-backend v8.0.0
+2026-12-07T15:51:28.9171478Z [lint:rust:nofix]   Downloaded swc_common v28.0.0
+2026-12-07T15:51:28.9194782Z [lint:rust:nofix]   Downloaded swc_ecma_transforms_base v52.0.2
+2026-12-07T15:51:28.9305430Z [lint:rust:nofix]   Downloaded swc_sourcemap v10.0.5
+2026-12-07T15:51:28.9360765Z [lint:rust:nofix]   Downloaded wasm-bindgen-macro-support v0.2.130
+2026-12-07T15:51:28.9379268Z [lint:rust:nofix]   Downloaded zerovec v0.11.9
+2026-12-07T15:51:28.9452885Z [lint:rust:nofix]   Downloaded num-traits v0.2.19
+2026-12-07T15:51:28.9475977Z [lint:rust:nofix]   Downloaded serde_json v1.0.154
+2026-12-07T15:51:28.9553836Z [lint:rust:nofix]   Downloaded base64 v0.23.1
+2026-12-07T15:51:28.9598465Z [lint:rust:nofix]   Downloaded bitflags v2.13.2
+2026-12-07T15:51:28.9642642Z [lint:rust:nofix]   Downloaded bytes v1.12.2
+2026-12-07T15:51:28.9682748Z [lint:rust:nofix]   Downloaded ctor v1.0.14
+2026-12-07T15:51:28.9708763Z [lint:rust:nofix]   Downloaded icu_normalizer_data v2.4.0
+2026-12-07T15:51:28.9738684Z [lint:rust:nofix]   Downloaded icu_locale_core v2.4.0
+2026-12-07T15:51:28.9809535Z [lint:rust:nofix]   Downloaded regex v1.13.2
+2026-12-07T15:51:28.9875834Z [lint:rust:nofix]   Downloaded bumpalo v3.20.4
+2026-12-07T15:51:28.9902945Z [lint:rust:nofix]   Downloaded cc v1.4.6
+2026-12-07T15:51:28.9935808Z [lint:rust:nofix]   Downloaded compact_str v0.10.0
+2026-12-07T15:51:28.9982274Z [lint:rust:nofix]   Downloaded icu_collections v2.4.0
+2026-12-07T15:51:29.0057744Z [lint:rust:nofix]   Downloaded memchr v2.8.3
+2026-12-07T15:51:29.0118216Z [lint:rust:nofix]   Downloaded aho-corasick v1.1.5
+2026-12-07T15:51:29.0174988Z [lint:rust:nofix]   Downloaded swc_ecma_parser v48.1.1
+2026-12-07T15:51:29.0267785Z [lint:rust:nofix]   Downloaded unicode-width v0.2.3
+2026-12-07T15:51:29.0300073Z [lint:rust:nofix]   Downloaded indexmap v2.14.2
+2026-12-07T15:51:29.0367490Z [lint:rust:nofix]   Downloaded num-bigint v0.4.8
+2026-12-07T15:51:29.0389797Z [lint:rust:nofix]   Downloaded swc_ecma_minifier v65.0.3
+2026-12-07T15:51:29.0491592Z [lint:rust:nofix]   Downloaded syn v3.0.10
+2026-12-07T15:51:29.0618472Z [lint:rust:nofix]   Downloaded swc_ecma_visit v31.0.0
+2026-12-07T15:51:29.0714600Z [lint:rust:nofix]   Downloaded syn v2.0.119
+2026-12-07T15:51:29.0837359Z [lint:rust:nofix]   Downloaded regex-syntax v0.8.12
+2026-12-07T15:51:29.0928794Z [lint:rust:nofix]   Downloaded hashbrown v0.14.5
+2026-12-07T15:51:29.0983920Z [lint:rust:nofix]   Downloaded idna v1.1.0
+2026-12-07T15:51:29.1011505Z [lint:rust:nofix]   Downloaded js-sys v0.3.107
+2026-12-07T15:51:29.1050684Z [lint:rust:nofix]   Downloaded regress v0.11.1
+2026-12-07T15:51:29.1167109Z [lint:rust:nofix]   Downloaded hashbrown v0.16.1
+2026-12-07T15:51:29.1198219Z [lint:rust:nofix]   Downloaded hashbrown v0.17.2
+2026-12-07T15:51:29.1268432Z [lint:rust:nofix]   Downloaded icu_properties v2.4.0
+2026-12-07T15:51:29.1301187Z [lint:rust:nofix]   Downloaded futures-util v0.3.34
+2026-12-07T15:51:29.1425250Z [lint:rust:nofix]   Downloaded tracing v0.1.44
+2026-12-07T15:51:29.1607790Z [lint:rust:nofix]   Downloaded par-iter v2.0.0
+2026-12-07T15:51:29.1667975Z [lint:rust:nofix]   Downloaded icu_properties_data v2.4.0
+2026-12-07T15:51:29.1789304Z [lint:rust:nofix]   Downloaded regex-automata v0.4.19
+2026-12-07T15:51:29.1943021Z [lint:rust:nofix]   Downloaded bitvec v1.1.1
+2026-12-07T15:51:29.2147746Z [lint:rust:nofix]   Downloaded napi v3.16.3
+2026-12-07T15:51:29.2234831Z [lint:rust:nofix]   Downloaded object v0.39.1
+2026-12-07T15:51:29.2368489Z [lint:rust:nofix]   Downloaded bstr v1.14.0
+2026-12-07T15:51:29.2488208Z [lint:rust:nofix]   Downloaded console_error_panic_hook v0.1.7
+2026-12-07T15:51:29.2517967Z [lint:rust:nofix]   Downloaded icu_normalizer v2.4.0
+2026-12-07T15:51:29.2619116Z [lint:rust:nofix]   Downloaded petgraph v0.7.1
+2026-12-07T15:51:29.2838076Z [lint:rust:nofix]   Downloaded libc v0.2.191
+2026-12-07T15:51:29.3330612Z [lint:rust:nofix]   Downloaded libmimalloc-sys2 v0.1.67
+2026-12-07T15:51:29.5264727Z [lint:rust:nofix]    Compiling unicode-ident v1.0.27
+2026-12-07T15:51:29.5270002Z [lint:rust:nofix]    Compiling proc-macro2 v1.0.107
+2026-12-07T15:51:29.5270763Z [lint:rust:nofix]    Compiling quote v1.0.47
+2026-12-07T15:51:29.5271589Z [lint:rust:nofix]     Checking stable_deref_trait v1.2.1
+2026-12-07T15:51:29.5756537Z [lint:rust:nofix]     Checking memchr v2.8.3
+2026-12-07T15:51:29.6260545Z [lint:rust:nofix]     Checking cfg-if v1.0.5
+2026-12-07T15:51:29.6642448Z [lint:rust:nofix]    Compiling serde_core v1.0.229
+2026-12-07T15:51:29.7929992Z [lint:rust:nofix]    Compiling libc v0.2.191
+2026-12-07T15:51:30.2668149Z [lint:rust:nofix]     Checking smallvec v1.16.6
+2026-12-07T15:51:30.7257525Z [lint:rust:nofix]     Checking litemap v0.8.3
+2026-12-07T15:51:30.8867794Z [lint:rust:nofix]    Compiling syn v3.0.10
+2026-12-07T15:51:30.9744618Z [lint:rust:nofix]    Compiling syn v2.0.119
+2026-12-07T15:51:31.4407795Z [lint:rust:nofix]     Checking writeable v0.6.4
+2026-12-07T15:51:31.7697617Z [lint:rust:nofix]     Checking utf_types v1.0.0
+2026-12-07T15:51:32.1247791Z [lint:rust:nofix]    Compiling serde v1.0.229
+2026-12-07T15:51:32.3918799Z [lint:rust:nofix]     Checking utf8_iter v1.1.0
+2026-12-07T15:51:32.4907555Z [lint:rust:nofix]     Checking once_cell v1.21.4
+2026-12-07T15:51:32.7137809Z [lint:rust:nofix]    Compiling icu_properties_data v2.4.0
+2026-12-07T15:51:32.8488361Z [lint:rust:nofix]    Compiling icu_normalizer_data v2.4.0
+2026-12-07T15:51:33.3277899Z [lint:rust:nofix]    Compiling shlex v2.0.1
+2026-12-07T15:51:33.4260677Z [lint:rust:nofix]    Compiling find-msvc-tools v0.1.12
+2026-12-07T15:51:33.5087899Z [lint:rust:nofix]    Compiling zmij v1.0.23
+2026-12-07T15:51:33.6740857Z [lint:rust:nofix]     Checking pin-project-lite v0.2.19
+2026-12-07T15:51:33.7207807Z [lint:rust:nofix]    Compiling cc v1.4.6
+2026-12-07T15:51:33.8487851Z [lint:rust:nofix]    Compiling parking_lot_core v0.9.12
+2026-12-07T15:51:34.1039711Z [lint:rust:nofix]    Compiling radium v0.7.0
+2026-12-07T15:51:34.3407787Z [lint:rust:nofix]     Checking rustc-hash v2.1.3
+2026-12-07T15:51:34.4453422Z [lint:rust:nofix]    Compiling autocfg v1.5.1
+2026-12-07T15:51:34.9357809Z [lint:rust:nofix]    Compiling num-traits v0.2.19
+2026-12-07T15:51:35.5501543Z [lint:rust:nofix]    Compiling serde_json v1.0.154
+2026-12-07T15:51:35.5648324Z [lint:rust:nofix]     Checking tap v1.0.1
+2026-12-07T15:51:35.6740915Z [lint:rust:nofix]     Checking hashbrown v0.14.5
+2026-12-07T15:51:35.7032553Z [lint:rust:nofix]     Checking percent-encoding v2.3.2
+2026-12-07T15:51:35.8257750Z [lint:rust:nofix]    Compiling synstructure v0.14.0
+2026-12-07T15:51:36.6716861Z [lint:rust:nofix]     Checking itoa v1.0.19
+2026-12-07T15:51:36.7061010Z [lint:rust:nofix]    Compiling swc_macros_common v1.0.2
+2026-12-07T15:51:36.8597715Z [lint:rust:nofix]     Checking scopeguard v1.2.0
+2026-12-07T15:51:36.9197999Z [lint:rust:nofix]     Checking lock_api v0.4.14
+2026-12-07T15:51:37.1983201Z [lint:rust:nofix]     Checking form_urlencoded v1.2.3
+2026-12-07T15:51:37.4168775Z [lint:rust:nofix]     Checking wyz v0.5.1
+2026-12-07T15:51:37.8038446Z [lint:rust:nofix]     Checking funty v2.0.0
+2026-12-07T15:51:37.8656839Z [lint:rust:nofix]    Compiling anyhow v1.0.105
+2026-12-07T15:51:37.9658036Z [lint:rust:nofix]    Compiling zerofrom-derive v0.1.8
+2026-12-07T15:51:38.1548318Z [lint:rust:nofix]    Compiling yoke-derive v0.8.4
+2026-12-07T15:51:38.2477951Z [lint:rust:nofix]    Compiling zerovec-derive v0.11.7
+2026-12-07T15:51:39.1677785Z [lint:rust:nofix]    Compiling displaydoc v0.2.7
+2026-12-07T15:51:39.3624410Z [lint:rust:nofix]     Checking zerofrom v0.1.8
+2026-12-07T15:51:39.4708003Z [lint:rust:nofix]    Compiling serde_derive v1.0.229
+2026-12-07T15:51:39.5109591Z [lint:rust:nofix]     Checking yoke v0.8.4
+2026-12-07T15:51:39.7457895Z [lint:rust:nofix]     Checking bytes v1.12.2
+2026-12-07T15:51:39.7947896Z [lint:rust:nofix]     Checking zerovec v0.11.9
+2026-12-07T15:51:39.9738526Z [lint:rust:nofix]     Checking zerotrie v0.2.5
+2026-12-07T15:51:40.3437738Z [lint:rust:nofix]    Compiling siphasher v1.0.4
+2026-12-07T15:51:40.3887818Z [lint:rust:nofix]     Checking uuid v1.29.3
+2026-12-07T15:51:40.5117774Z [lint:rust:nofix]     Checking outref v0.5.2
+2026-12-07T15:51:40.5969284Z [lint:rust:nofix]     Checking vsimd v0.8.0
+2026-12-07T15:51:40.6788307Z [lint:rust:nofix]    Compiling phf_shared v0.14.0
+2026-12-07T15:51:40.7127774Z [lint:rust:nofix]     Checking tinystr v0.8.5
+2026-12-07T15:51:40.9318995Z [lint:rust:nofix]     Checking icu_locale_core v2.4.0
+2026-12-07T15:51:40.9577642Z [lint:rust:nofix]     Checking potential_utf v0.1.6
+2026-12-07T15:51:41.1047845Z [lint:rust:nofix]     Checking icu_collections v2.4.0
+2026-12-07T15:51:41.1927619Z [lint:rust:nofix]     Checking base64-simd v0.8.0
+2026-12-07T15:51:41.4094847Z [lint:rust:nofix]     Checking bitvec v1.1.1
+2026-12-07T15:51:41.8140472Z [lint:rust:nofix]     Checking icu_provider v2.4.0
+2026-12-07T15:51:42.0087712Z [lint:rust:nofix]     Checking icu_properties v2.4.0
+2026-12-07T15:51:42.5017878Z [lint:rust:nofix]     Checking icu_normalizer v2.4.0
+2026-12-07T15:51:43.5147605Z [lint:rust:nofix]     Checking idna_adapter v1.2.2
+2026-12-07T15:51:43.6127683Z [lint:rust:nofix]     Checking idna v1.1.0
+2026-12-07T15:51:43.8727779Z [lint:rust:nofix]     Checking data-encoding v2.11.1
+2026-12-07T15:51:43.9207695Z [lint:rust:nofix]     Checking url v2.5.9
+2026-12-07T15:51:44.2177857Z [lint:rust:nofix]     Checking unicode-id-start v1.5.0
+2026-12-07T15:51:44.3387603Z [lint:rust:nofix]     Checking triomphe v0.1.17
+2026-12-07T15:51:44.4800798Z [lint:rust:nofix]     Checking bytes-str v0.2.9
+2026-12-07T15:51:44.4908810Z [lint:rust:nofix]     Checking debugid v0.8.0
+2026-12-07T15:51:44.5870728Z [lint:rust:nofix]     Checking either v1.19.0
+2026-12-07T15:51:44.5971312Z [lint:rust:nofix]     Checking if_chain v1.0.3
+2026-12-07T15:51:44.6341025Z [lint:rust:nofix]    Compiling fastrand v2.5.0
+2026-12-07T15:51:44.7427646Z [lint:rust:nofix]     Checking new_debug_unreachable v1.0.6
+2026-12-07T15:51:44.8147721Z [lint:rust:nofix]     Checking hstr v5.1.1
+2026-12-07T15:51:44.8248595Z [lint:rust:nofix]    Compiling phf_generator v0.14.0
+2026-12-07T15:51:44.8267111Z [lint:rust:nofix]     Checking swc_sourcemap v10.0.5
+2026-12-07T15:51:44.8676443Z [lint:rust:nofix]     Checking num-integer v0.1.47
+2026-12-07T15:51:45.0607886Z [lint:rust:nofix]    Compiling tracing-attributes v0.1.31
+2026-12-07T15:51:45.1519001Z [lint:rust:nofix]     Checking tracing-core v0.1.36
+2026-12-07T15:51:45.2390373Z [lint:rust:nofix]    Compiling rustversion v1.0.23
+2026-12-07T15:51:45.5550072Z [lint:rust:nofix]    Compiling object v0.39.1
+2026-12-07T15:51:45.8048204Z [lint:rust:nofix]     Checking scoped-tls v1.0.1
+2026-12-07T15:51:45.8697639Z [lint:rust:nofix]     Checking better_scoped_tls v2.0.0
+2026-12-07T15:51:45.8920552Z [lint:rust:nofix]    Compiling phf_macros v0.14.0
+2026-12-07T15:51:45.9242177Z [lint:rust:nofix]     Checking num-bigint v0.4.8
+2026-12-07T15:51:45.9306113Z [lint:rust:nofix]     Checking swc_atoms v11.0.0
+2026-12-07T15:51:46.0660362Z [lint:rust:nofix]     Checking swc_visit v3.0.0
+2026-12-07T15:51:46.4413666Z [lint:rust:nofix]    Compiling from_variant v4.0.0
+2026-12-07T15:51:46.6036373Z [lint:rust:nofix]    Compiling ast_node v8.0.0
+2026-12-07T15:51:46.6667837Z [lint:rust:nofix]     Checking tracing v0.1.44
+2026-12-07T15:51:46.7047618Z [lint:rust:nofix]    Compiling swc_eq_ignore_macros v2.0.0
+2026-12-07T15:51:46.9367958Z [lint:rust:nofix]     Checking parking_lot v0.12.5
+2026-12-07T15:51:47.1337831Z [lint:rust:nofix]    Compiling heck v0.5.0
+2026-12-07T15:51:47.2765444Z [lint:rust:nofix]     Checking equivalent v1.0.3
+2026-12-07T15:51:47.3159736Z [lint:rust:nofix]     Checking bitflags v2.13.2
+2026-12-07T15:51:47.3819486Z [lint:rust:nofix]     Checking unicode-width v0.2.3
+2026-12-07T15:51:47.4453793Z [lint:rust:nofix]    Compiling is-macro v0.3.8
+2026-12-07T15:51:47.4813747Z [lint:rust:nofix]     Checking phf v0.14.0
+2026-12-07T15:51:48.0171606Z [lint:rust:nofix]    Compiling string_enum v2.0.0
+2026-12-07T15:51:48.0538462Z [lint:rust:nofix]     Checking hashbrown v0.17.2
+2026-12-07T15:51:48.1337838Z [lint:rust:nofix]     Checking swc_common v28.0.0
+2026-12-07T15:51:48.5963768Z [lint:rust:nofix]    Compiling dragonbox_ecma v0.1.12
+2026-12-07T15:51:48.6440620Z [lint:rust:nofix]     Checking indexmap v2.14.2
+2026-12-07T15:51:48.8457480Z [lint:rust:nofix]    Compiling stacker v0.1.25
+2026-12-07T15:51:49.0773381Z [lint:rust:nofix]     Checking par-core v2.0.0
+2026-12-07T15:51:49.1451241Z [lint:rust:nofix]     Checking aho-corasick v1.1.5
+2026-12-07T15:51:49.5497912Z [lint:rust:nofix]    Compiling crossbeam-utils v0.8.23
+2026-12-07T15:51:49.8463154Z [lint:rust:nofix]     Checking regex-syntax v0.8.12
+2026-12-07T15:51:50.1792107Z [lint:rust:nofix]     Checking swc_ecma_ast v31.0.1
+2026-12-07T15:51:50.2602709Z [lint:rust:nofix]    Compiling wasm-bindgen-shared v0.2.130
+2026-12-07T15:51:50.8307678Z [lint:rust:nofix]     Checking num_cpus v1.17.0
+2026-12-07T15:51:51.7872003Z [lint:rust:nofix]    Compiling seq-macro v0.3.6
+2026-12-07T15:51:51.9096648Z [lint:rust:nofix]     Checking regex-automata v0.4.19
+2026-12-07T15:51:52.1697616Z [lint:rust:nofix]     Checking allocator-api2 v0.2.22
+2026-12-07T15:51:52.7377577Z [lint:rust:nofix]     Checking foldhash v0.2.0
+2026-12-07T15:51:52.9109940Z [lint:rust:nofix]     Checking futures-core v0.3.34
+2026-12-07T15:51:53.0637578Z [lint:rust:nofix]     Checking futures-sink v0.3.34
+2026-12-07T15:51:53.1637802Z [lint:rust:nofix]     Checking futures-channel v0.3.34
+2026-12-07T15:51:53.5111109Z [lint:rust:nofix]    Compiling ar_archive_writer v0.5.5
+2026-12-07T15:51:53.8897808Z [lint:rust:nofix]     Checking regex v1.13.2
+2026-12-07T15:51:53.9137730Z [lint:rust:nofix]     Checking hashbrown v0.16.1
+2026-12-07T15:51:54.1717807Z [lint:rust:nofix]     Checking dashmap v6.2.1
+2026-12-07T15:51:54.6297629Z [lint:rust:nofix]     Checking castaway v0.2.4
+2026-12-07T15:51:54.7117645Z [lint:rust:nofix]    Compiling futures-macro v0.3.34
+2026-12-07T15:51:54.7797569Z [lint:rust:nofix]    Compiling psm v0.1.32
+2026-12-07T15:51:54.8187854Z [lint:rust:nofix]     Checking bstr v1.14.0
+2026-12-07T15:51:55.0798955Z [lint:rust:nofix]     Checking swc_ecma_visit v31.0.0
+2026-12-07T15:51:55.2752980Z [lint:rust:nofix]     Checking static_assertions v1.1.0
+2026-12-07T15:51:55.3192095Z [lint:rust:nofix]     Checking fixedbitset v0.5.9
+2026-12-07T15:51:55.4702860Z [lint:rust:nofix]     Checking slab v0.4.12
+2026-12-07T15:51:55.5891228Z [lint:rust:nofix]     Checking futures-task v0.3.34
+2026-12-07T15:51:55.7326180Z [lint:rust:nofix]     Checking futures-io v0.3.34
+2026-12-07T15:51:55.7535362Z [lint:rust:nofix]     Checking petgraph v0.7.1
+2026-12-07T15:51:55.7857882Z [lint:rust:nofix]     Checking futures-util v0.3.34
+2026-12-07T15:51:57.5047730Z [lint:rust:nofix]     Checking compact_str v0.10.0
+2026-12-07T15:51:57.5927688Z [lint:rust:nofix]     Checking swc_ecma_parser v48.1.1
+2026-12-07T15:51:57.8827830Z [lint:rust:nofix]     Checking globset v0.4.22
+2026-12-07T15:51:58.1628592Z [lint:rust:nofix]     Checking regress v0.11.1
+2026-12-07T15:51:59.6407605Z [lint:rust:nofix]    Compiling swc_config_macro v2.0.0
+2026-12-07T15:51:59.9367613Z [lint:rust:nofix]    Compiling swc_ecma_codegen_macros v3.0.0
+2026-12-07T15:52:00.0837752Z [lint:rust:nofix]     Checking swc_ecma_utils v37.1.0
+2026-12-07T15:52:00.6279831Z [lint:rust:nofix]    Compiling bumpalo v3.20.4
+2026-12-07T15:52:00.8997712Z [lint:rust:nofix]    Compiling napi-build v2.7.0
+2026-12-07T15:52:00.9547306Z [lint:rust:nofix]     Checking ascii v1.1.0
+2026-12-07T15:52:01.1129771Z [lint:rust:nofix]    Compiling wasm-bindgen-macro-support v0.2.130
+2026-12-07T15:52:01.2798238Z [lint:rust:nofix]     Checking swc_config v7.0.0
+2026-12-07T15:52:01.5213362Z [lint:rust:nofix]     Checking swc_ecma_codegen v34.0.2
+2026-12-07T15:52:01.7287567Z [lint:rust:nofix]     Checking swc_ecma_hooks v3.0.0
+2026-12-07T15:52:03.1886776Z [lint:rust:nofix]     Checking par-iter v2.0.0
+2026-12-07T15:52:05.1867758Z [lint:rust:nofix]    Compiling wasm-bindgen v0.2.130
+2026-12-07T15:52:05.3717653Z [lint:rust:nofix]    Compiling cmake v0.1.58
+2026-12-07T15:52:05.8107786Z [lint:rust:nofix]     Checking swc_ecma_transforms_base v52.0.2
+2026-12-07T15:52:05.8244769Z [lint:rust:nofix]     Checking ryu-js v1.0.4
+2026-12-07T15:52:06.0348435Z [lint:rust:nofix]     Checking arrayvec v0.7.9
+2026-12-07T15:52:06.1760129Z [lint:rust:nofix]     Checking radix_fmt v1.0.0
+2026-12-07T15:52:06.2810150Z [lint:rust:nofix]    Compiling libmimalloc-sys2 v0.1.67
+2026-12-07T15:52:06.6451559Z [lint:rust:nofix]    Compiling napi-sys v3.4.1
+2026-12-07T15:52:06.7242597Z [lint:rust:nofix]     Checking pathdiff v0.2.3
+2026-12-07T15:52:06.7816079Z [lint:rust:nofix]    Compiling unicode-segmentation v1.13.3
+2026-12-07T15:52:06.8463012Z [lint:rust:nofix]     Checking base64 v0.23.1
+2026-12-07T15:52:07.3247978Z [lint:rust:nofix]     Checking swc_ecma_transforms_optimization v55.0.1
+2026-12-07T15:52:07.4422038Z [lint:rust:nofix]    Compiling convert_case v0.12.0
+2026-12-07T15:52:07.7137565Z [lint:rust:nofix]    Compiling napi v3.16.3
+2026-12-07T15:52:07.8311027Z [lint:rust:nofix]     Checking futures-executor v0.3.34
+2026-12-07T15:52:07.9085167Z [lint:rust:nofix]     Checking libloading v0.9.1
+2026-12-07T15:52:08.0046520Z [lint:rust:nofix]    Compiling semver v1.0.28
+2026-12-07T15:52:08.3228167Z [lint:rust:nofix]     Checking xxhash-rust v0.8.21
+2026-12-07T15:52:08.5217804Z [lint:rust:nofix]     Checking base-encode v0.3.1
+2026-12-07T15:52:08.5411830Z [lint:rust:nofix]     Checking swc_ecma_minifier v65.0.3
+2026-12-07T15:52:08.6345874Z [lint:rust:nofix]     Checking xxhash v0.0.0 (/home/runner/work/rollup/rollup/rust/xxhash)
+2026-12-07T15:52:08.6808577Z [lint:rust:nofix]    Compiling napi-derive-backend v8.0.0
+2026-12-07T15:52:10.2302014Z [lint:rust:nofix]    Compiling wasm-bindgen-macro v0.2.130
+2026-12-07T15:52:11.3447629Z [lint:js:nofix] npm run lint:js:nofix exited with code 0
+2026-12-07T15:52:11.8137675Z [lint:rust:nofix]     Checking futures v0.3.34
+2026-12-07T15:52:11.8617945Z [lint:rust:nofix]    Compiling bindings_napi v0.0.0 (/home/runner/work/rollup/rollup/rust/bindings_napi)
+2026-12-07T15:52:11.8830859Z [lint:rust:nofix]     Checking nohash-hasher v0.2.0
+2026-12-07T15:52:11.9247656Z [lint:rust:nofix]     Checking ctor v1.0.14
+2026-12-07T15:52:11.9636447Z [lint:rust:nofix]     Checking console_error_panic_hook v0.1.7
+2026-12-07T15:52:12.0048667Z [lint:rust:nofix]     Checking js-sys v0.3.107
+2026-12-07T15:52:13.1365165Z [lint:rust:nofix]     Checking swc_compiler_base v68.0.1
+2026-12-07T15:52:13.1811284Z [lint:rust:nofix]     Checking mimalloc-safe v0.1.71
+2026-12-07T15:52:13.2131425Z [lint:rust:nofix]    Compiling napi-derive v3.7.2
+2026-12-07T15:52:13.3437977Z [lint:rust:nofix]     Checking parse_ast v0.0.0 (/home/runner/work/rollup/rollup/rust/parse_ast)
+2026-12-07T15:52:17.7484405Z [lint:rust:nofix]     Checking bindings_wasm v0.0.0 (/home/runner/work/rollup/rollup/rust/bindings_wasm)
+2026-12-07T15:52:17.8116921Z [lint:rust:nofix]     Finished `dev` profile [unoptimized + debuginfo] target(s) in 50.25s
+2026-12-07T15:52:17.8993499Z [lint:rust:nofix] npm run lint:rust:nofix exited with code 0
+2026-12-07T15:52:17.9143770Z ##[group]Run npm run test:scripts
+2026-12-07T15:52:17.9144069Z npm run test:scripts
+2026-12-07T15:52:17.9175413Z shell: /usr/bin/bash -e {0}
+2026-12-07T15:52:17.9175631Z env:
+2026-12-07T15:52:17.9175800Z   DEBUG: napi:*
+2026-12-07T15:52:17.9175980Z   APP_NAME: rollup
+2026-12-07T15:52:17.9176179Z   MACOSX_DEPLOYMENT_TARGET: 10.13
+2026-12-07T15:52:17.9176720Z ##[endgroup]
+2026-12-07T15:52:18.0032755Z 
+2026-12-07T15:52:18.0033567Z > rollup@5.0.0-5 test:scripts
+2026-12-07T15:52:18.0034148Z > mocha --timeout 30000 'scripts/test/*.test.ts'
+2026-12-07T15:52:18.0034475Z 
+2026-12-07T15:52:18.2966751Z 
+2026-12-07T15:52:18.2969833Z 
+2026-12-07T15:52:18.2974040Z   buffer-format
+2026-12-07T15:52:18.2998604Z     ✔ matches the committed scripts/buffer-format.json
+2026-12-07T15:52:18.3018885Z     ✔ writes tab-indented JSON with a trailing newline that can be read back
+2026-12-07T15:52:18.3031841Z     ✔ reads a missing file as absent but rejects an unreadable one
+2026-12-07T15:52:18.3034602Z     ✔ has nothing to do when the recorded layout is up to date
+2026-12-07T15:52:18.3039660Z     ✔ requires a new version and the committed file when the layout changed
+2026-12-07T15:52:18.3041476Z     ✔ accepts a layout change with an increased version
+2026-12-07T15:52:18.3044028Z     ✔ rejects a layout change without an increased version
+2026-12-07T15:52:18.3046692Z     ✔ rewrites the file without failing when only the version changed
+2026-12-07T15:52:18.3048587Z     ✔ rejects a decreased version even when the layout did not change
+2026-12-07T15:52:18.3050408Z     ✔ asks to commit the file when it did not exist before
+2026-12-07T15:52:18.3051586Z 
+2026-12-07T15:52:18.3052719Z   check-buffer-format
+2026-12-07T15:52:18.3902624Z     ✔ passes against the committed file (84ms)
+2026-12-07T15:52:18.4710281Z     ✔ fails when the layout changed without an increased version (80ms)
+2026-12-07T15:52:18.5533207Z     ✔ fails when the previous file is missing (82ms)
+2026-12-07T15:52:18.6310438Z     ✔ fails with a usage error (77ms)
+2026-12-07T15:52:18.6310816Z 
+2026-12-07T15:52:18.6310958Z   check-release
+2026-12-07T15:52:18.6376918Z     ✔ prints an error and exits with code 1 when not in release mode
+2026-12-07T15:52:18.6405968Z     ✔ completes without exiting when in release mode
+2026-12-07T15:52:18.6406489Z 
+2026-12-07T15:52:18.6406822Z   postpublish
+2026-12-07T15:52:18.8296649Z -------------------------------------------------------------------------------
+2026-12-07T15:52:18.8298048Z This script will create the release in GitHub and post comments to all released
+2026-12-07T15:52:18.8298989Z PRs and resolved issues. It is only run from CI.
+2026-12-07T15:52:18.8299862Z -------------------------------------------------------------------------------
+2026-12-07T15:52:19.3636179Z Added release comment to #101.
+2026-12-07T15:52:19.8645214Z Added fix comment to #201 via #101.
+2026-12-07T15:52:20.3654312Z Added release comment to #102.
+2026-12-07T15:52:20.8663403Z Added fix comment to #202 via #102.
+2026-12-07T15:52:20.8664672Z 
+2026-12-07T15:52:20.8665304Z Run> git branch documentation-published --force v4.9.1
+2026-12-07T15:52:20.8711488Z Finished> git branch documentation-published --force v4.9.1
+2026-12-07T15:52:20.8712190Z 
+2026-12-07T15:52:20.8712383Z 
+2026-12-07T15:52:20.8712751Z Run> git push --force origin documentation-published
+2026-12-07T15:52:20.8855263Z To /home/runner/work/rollup/rollup/tmp/release-scripts-izCaug/origin.git
+2026-12-07T15:52:20.8856020Z  * [new branch]      documentation-published -> documentation-published
+2026-12-07T15:52:20.8862444Z Finished> git push --force origin documentation-published
+2026-12-07T15:52:20.8862825Z 
+2026-12-07T15:52:20.9062224Z     ✔ creates a GitHub release and release comments for a regular release (2265ms)
+2026-12-07T15:52:21.0418348Z -------------------------------------------------------------------------------
+2026-12-07T15:52:21.0418935Z This script will create the release in GitHub and post comments to all released
+2026-12-07T15:52:21.0419360Z PRs and resolved issues. It is only run from CI.
+2026-12-07T15:52:21.0419759Z -------------------------------------------------------------------------------
+2026-12-07T15:52:21.5602470Z Added release comment to #101.
+2026-12-07T15:52:22.0612373Z Added fix comment to #201 via #101.
+2026-12-07T15:52:22.0613044Z 
+2026-12-07T15:52:22.0613471Z Run> git branch documentation-published --force v4.9.1
+2026-12-07T15:52:22.0661427Z Finished> git branch documentation-published --force v4.9.1
+2026-12-07T15:52:22.0662017Z 
+2026-12-07T15:52:22.0662280Z 
+2026-12-07T15:52:22.0662777Z Run> git push --force origin documentation-published
+2026-12-07T15:52:22.0812805Z To /home/runner/work/rollup/rollup/tmp/release-scripts-C4kP3s/origin.git
+2026-12-07T15:52:22.0813565Z  * [new branch]      documentation-published -> documentation-published
+2026-12-07T15:52:22.0819938Z Finished> git push --force origin documentation-published
+2026-12-07T15:52:22.0820293Z 
+2026-12-07T15:52:22.0936724Z     ✔ creates release notes from a single-entry changelog with a links block for a regular release (1187ms)
+2026-12-07T15:52:22.2475633Z -------------------------------------------------------------------------------
+2026-12-07T15:52:22.2476342Z This script will create the release in GitHub and post comments to all released
+2026-12-07T15:52:22.2476867Z PRs and resolved issues. It is only run from CI.
+2026-12-07T15:52:22.2477396Z -------------------------------------------------------------------------------
+2026-12-07T15:52:22.7639711Z Added release comment to #104.
+2026-12-07T15:52:22.7760438Z     ✔ comments with a pre-release note but creates no release or documentation branch for a pre-release (682ms)
+2026-12-07T15:52:22.7760934Z 
+2026-12-07T15:52:22.7761044Z   prepare-release
+2026-12-07T15:52:22.9410114Z -----------------------------------------------------------------------------
+2026-12-07T15:52:22.9410972Z This script will create a release tag for you and guide you through writing a
+2026-12-07T15:52:22.9411846Z CHANGELOG entry for non-beta releases. The actual release will be performed
+2026-12-07T15:52:22.9412550Z by GitHub Actions once this script completes successfully.
+2026-12-07T15:52:22.9413222Z -----------------------------------------------------------------------------
+2026-12-07T15:52:22.9451846Z 
+2026-12-07T15:52:22.9452196Z Run> git pull --ff-only
+2026-12-07T15:52:22.9619450Z Already up to date.
+2026-12-07T15:52:22.9628000Z Finished> git pull --ff-only
+2026-12-07T15:52:22.9628311Z 
+2026-12-07T15:52:22.9743758Z 
+2026-12-07T15:52:22.9744381Z Preparing release for "master". Included PRs:
+2026-12-07T15:52:22.9745238Z https://github.com/rollup/rollup/pull/101: Fix a bug (@pr-author-101, @Fallback Author)
+2026-12-07T15:52:22.9746099Z https://github.com/rollup/rollup/pull/102: Add a feature (@pr-author-102)
+2026-12-07T15:52:22.9746620Z 
+2026-12-07T15:52:22.9800700Z A stub for the release notes was added to the beginning of "CHANGELOG.md".
+2026-12-07T15:52:22.9802000Z Please edit this file to add useful information about bug fixes, features and
+2026-12-07T15:52:22.9802797Z breaking changes in the release while the tests are running.
+2026-12-07T15:52:22.9803864Z 
+2026-12-07T15:52:22.9804163Z Run> npm ci --ignore-scripts
+2026-12-07T15:52:22.9834220Z Finished> npm ci --ignore-scripts
+2026-12-07T15:52:22.9834685Z 
+2026-12-07T15:52:22.9834958Z 
+2026-12-07T15:52:22.9835348Z Run> npm run check-audit
+2026-12-07T15:52:22.9863098Z Finished> npm run check-audit
+2026-12-07T15:52:22.9863511Z 
+2026-12-07T15:52:22.9863786Z 
+2026-12-07T15:52:22.9864530Z Run> npm run ci:lint
+2026-12-07T15:52:22.9892375Z Finished> npm run ci:lint
+2026-12-07T15:52:22.9892746Z 
+2026-12-07T15:52:22.9894396Z 
+2026-12-07T15:52:22.9894885Z Run> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:22.9924791Z Finished> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:22.9925306Z 
+2026-12-07T15:52:22.9928156Z You generated the following changelog entry:
+2026-12-07T15:52:22.9928603Z ## 4.9.1
+2026-12-07T15:52:22.9928751Z 
+2026-12-07T15:52:22.9928869Z _2026-12-07_
+2026-12-07T15:52:22.9928985Z 
+2026-12-07T15:52:22.9929062Z ### Bug Fixes
+2026-12-07T15:52:22.9929180Z 
+2026-12-07T15:52:22.9929281Z - [replace me] (#101)
+2026-12-07T15:52:22.9929416Z 
+2026-12-07T15:52:22.9929518Z ### Pull Requests
+2026-12-07T15:52:22.9929627Z 
+2026-12-07T15:52:22.9929969Z - [#101](https://github.com/rollup/rollup/pull/101): Fix a bug (@pr-author-101, @Fallback Author)
+2026-12-07T15:52:22.9930569Z - [#102](https://github.com/rollup/rollup/pull/102): Add a feature (@pr-author-102)
+2026-12-07T15:52:22.9930942Z 
+2026-12-07T15:52:22.9931237Z Run> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:22.9957669Z Finished> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:22.9958121Z 
+2026-12-07T15:52:22.9960036Z No further changes, continuing release.
+2026-12-07T15:52:22.9961175Z 
+2026-12-07T15:52:22.9961878Z Run> git add package.json package-lock.json browser/package.json CHANGELOG.md
+2026-12-07T15:52:23.0009555Z Finished> git add package.json package-lock.json browser/package.json CHANGELOG.md
+2026-12-07T15:52:23.0010028Z 
+2026-12-07T15:52:23.0010221Z 
+2026-12-07T15:52:23.0010509Z Run> git commit -m 4.9.1
+2026-12-07T15:52:23.0090588Z [master 937a5c6] 4.9.1
+2026-12-07T15:52:23.0091074Z  4 files changed, 20 insertions(+), 7 deletions(-)
+2026-12-07T15:52:23.0094860Z Finished> git commit -m 4.9.1
+2026-12-07T15:52:23.0095323Z 
+2026-12-07T15:52:23.0095595Z 
+2026-12-07T15:52:23.0095962Z Run> git tag v4.9.1
+2026-12-07T15:52:23.0136901Z Finished> git tag v4.9.1
+2026-12-07T15:52:23.0137277Z 
+2026-12-07T15:52:23.0138215Z 
+2026-12-07T15:52:23.0138633Z Run> git push origin HEAD
+2026-12-07T15:52:23.0162760Z 
+2026-12-07T15:52:23.0163360Z Run> git push origin v4.9.1
+2026-12-07T15:52:23.0336141Z To /home/runner/work/rollup/rollup/tmp/release-scripts-TuHXbi/origin.git
+2026-12-07T15:52:23.0337188Z    03c11f7..937a5c6  HEAD -> master
+2026-12-07T15:52:23.0343737Z Finished> git push origin HEAD
+2026-12-07T15:52:23.0347067Z 
+2026-12-07T15:52:23.0347690Z To /home/runner/work/rollup/rollup/tmp/release-scripts-TuHXbi/origin.git
+2026-12-07T15:52:23.0348282Z  * [new tag]         v4.9.1 -> v4.9.1
+2026-12-07T15:52:23.0351198Z Finished> git push origin v4.9.1
+2026-12-07T15:52:23.0351618Z 
+2026-12-07T15:52:23.0616099Z     ✔ creates, commits and pushes a patch release with a changelog stub after the changelog title (285ms)
+2026-12-07T15:52:23.1907688Z -----------------------------------------------------------------------------
+2026-12-07T15:52:23.1908257Z This script will create a release tag for you and guide you through writing a
+2026-12-07T15:52:23.1908777Z CHANGELOG entry for non-beta releases. The actual release will be performed
+2026-12-07T15:52:23.1909734Z by GitHub Actions once this script completes successfully.
+2026-12-07T15:52:23.1910214Z -----------------------------------------------------------------------------
+2026-12-07T15:52:23.1940727Z 
+2026-12-07T15:52:23.1941230Z Run> git pull --ff-only
+2026-12-07T15:52:23.2068808Z Already up to date.
+2026-12-07T15:52:23.2074572Z Finished> git pull --ff-only
+2026-12-07T15:52:23.2074981Z 
+2026-12-07T15:52:23.2174937Z 
+2026-12-07T15:52:23.2175465Z Preparing release for "master". Included PRs:
+2026-12-07T15:52:23.2176527Z https://github.com/rollup/rollup/pull/101: Fix a bug (@pr-author-101, @Fallback Author)
+2026-12-07T15:52:23.2177124Z https://github.com/rollup/rollup/pull/102: Add a feature (@pr-author-102)
+2026-12-07T15:52:23.2177381Z 
+2026-12-07T15:52:23.2219481Z A stub for the release notes was added to the beginning of "CHANGELOG.md".
+2026-12-07T15:52:23.2220139Z Please edit this file to add useful information about bug fixes, features and
+2026-12-07T15:52:23.2221070Z breaking changes in the release while the tests are running.
+2026-12-07T15:52:23.2222812Z 
+2026-12-07T15:52:23.2223252Z Run> npm ci --ignore-scripts
+2026-12-07T15:52:23.2251403Z Finished> npm ci --ignore-scripts
+2026-12-07T15:52:23.2251807Z 
+2026-12-07T15:52:23.2253402Z 
+2026-12-07T15:52:23.2254114Z Run> npm run check-audit
+2026-12-07T15:52:23.2281352Z Finished> npm run check-audit
+2026-12-07T15:52:23.2281780Z 
+2026-12-07T15:52:23.2282033Z 
+2026-12-07T15:52:23.2282421Z Run> npm run ci:lint
+2026-12-07T15:52:23.2309070Z Finished> npm run ci:lint
+2026-12-07T15:52:23.2309458Z 
+2026-12-07T15:52:23.2310221Z 
+2026-12-07T15:52:23.2310671Z Run> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:23.2337404Z Finished> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:23.2337887Z 
+2026-12-07T15:52:23.2339581Z You generated the following changelog entry:
+2026-12-07T15:52:23.2339878Z ## 4.9.1
+2026-12-07T15:52:23.2339989Z 
+2026-12-07T15:52:23.2340069Z _2026-12-07_
+2026-12-07T15:52:23.2340171Z 
+2026-12-07T15:52:23.2340250Z ### Bug Fixes
+2026-12-07T15:52:23.2340348Z 
+2026-12-07T15:52:23.2340451Z - [replace me] (#101)
+2026-12-07T15:52:23.2340575Z 
+2026-12-07T15:52:23.2340661Z ### Pull Requests
+2026-12-07T15:52:23.2340772Z 
+2026-12-07T15:52:23.2341105Z - [#101](https://github.com/rollup/rollup/pull/101): Fix a bug (@pr-author-101, @Fallback Author)
+2026-12-07T15:52:23.2341702Z - [#102](https://github.com/rollup/rollup/pull/102): Add a feature (@pr-author-102)
+2026-12-07T15:52:23.2342155Z 
+2026-12-07T15:52:23.2342465Z Run> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:23.2367679Z Finished> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:23.2368130Z 
+2026-12-07T15:52:23.2369673Z No further changes, continuing release.
+2026-12-07T15:52:23.2370883Z 
+2026-12-07T15:52:23.2371354Z Run> git add package.json package-lock.json browser/package.json CHANGELOG.md
+2026-12-07T15:52:23.2418520Z Finished> git add package.json package-lock.json browser/package.json CHANGELOG.md
+2026-12-07T15:52:23.2419150Z 
+2026-12-07T15:52:23.2419427Z 
+2026-12-07T15:52:23.2419820Z Run> git commit -m 4.9.1
+2026-12-07T15:52:23.2490560Z [master 8c9160f] 4.9.1
+2026-12-07T15:52:23.2491197Z  4 files changed, 20 insertions(+), 7 deletions(-)
+2026-12-07T15:52:23.2505858Z Finished> git commit -m 4.9.1
+2026-12-07T15:52:23.2510122Z 
+2026-12-07T15:52:23.2510565Z 
+2026-12-07T15:52:23.2510955Z Run> git tag v4.9.1
+2026-12-07T15:52:23.2538230Z Finished> git tag v4.9.1
+2026-12-07T15:52:23.2538559Z 
+2026-12-07T15:52:23.2539896Z 
+2026-12-07T15:52:23.2540240Z Run> git push origin HEAD
+2026-12-07T15:52:23.2564575Z 
+2026-12-07T15:52:23.2565609Z Run> git push origin v4.9.1
+2026-12-07T15:52:23.2729773Z To /home/runner/work/rollup/rollup/tmp/release-scripts-zHq5Cu/origin.git
+2026-12-07T15:52:23.2730649Z    224d15a..8c9160f  HEAD -> master
+2026-12-07T15:52:23.2735740Z To /home/runner/work/rollup/rollup/tmp/release-scripts-zHq5Cu/origin.git
+2026-12-07T15:52:23.2736646Z  * [new tag]         v4.9.1 -> v4.9.1
+2026-12-07T15:52:23.2737260Z Finished> git push origin HEAD
+2026-12-07T15:52:23.2737613Z 
+2026-12-07T15:52:23.2739118Z Finished> git push origin v4.9.1
+2026-12-07T15:52:23.2739501Z 
+2026-12-07T15:52:23.2988784Z     ✔ creates a patch release from a changelog with a single entry followed by a links block (237ms)
+2026-12-07T15:52:23.5247835Z -----------------------------------------------------------------------------
+2026-12-07T15:52:23.5248552Z This script will create a release tag for you and guide you through writing a
+2026-12-07T15:52:23.5249092Z CHANGELOG entry for non-beta releases. The actual release will be performed
+2026-12-07T15:52:23.5249592Z by GitHub Actions once this script completes successfully.
+2026-12-07T15:52:23.5250029Z -----------------------------------------------------------------------------
+2026-12-07T15:52:23.5286551Z 
+2026-12-07T15:52:23.5287073Z Run> git pull --ff-only
+2026-12-07T15:52:23.5424931Z Already up to date.
+2026-12-07T15:52:23.5432008Z Finished> git pull --ff-only
+2026-12-07T15:52:23.5432325Z 
+2026-12-07T15:52:23.5553712Z 
+2026-12-07T15:52:23.5554311Z Preparing release for "master". Included PRs:
+2026-12-07T15:52:23.5555181Z https://github.com/rollup/rollup/pull/101: Fix a bug (@pr-author-101, @Fallback Author)
+2026-12-07T15:52:23.5556060Z https://github.com/rollup/rollup/pull/102: Add a feature (@pr-author-102)
+2026-12-07T15:52:23.5556683Z 
+2026-12-07T15:52:23.5601648Z A stub for the release notes was added to the beginning of "CHANGELOG.md".
+2026-12-07T15:52:23.5602538Z Please edit this file to add useful information about bug fixes, features and
+2026-12-07T15:52:23.5603395Z breaking changes in the release while the tests are running.
+2026-12-07T15:52:23.5605325Z 
+2026-12-07T15:52:23.5605876Z Run> npm ci --ignore-scripts
+2026-12-07T15:52:23.5636996Z Finished> npm ci --ignore-scripts
+2026-12-07T15:52:23.5637389Z 
+2026-12-07T15:52:23.5637583Z 
+2026-12-07T15:52:23.5637845Z Run> npm run check-audit
+2026-12-07T15:52:23.5668588Z Finished> npm run check-audit
+2026-12-07T15:52:23.5669017Z 
+2026-12-07T15:52:23.5669291Z 
+2026-12-07T15:52:23.5669671Z Run> npm run ci:lint
+2026-12-07T15:52:23.5698593Z Finished> npm run ci:lint
+2026-12-07T15:52:23.5698977Z 
+2026-12-07T15:52:23.5700523Z 
+2026-12-07T15:52:23.5701028Z Run> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:23.5729596Z Finished> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:23.5729970Z 
+2026-12-07T15:52:23.5732790Z You generated the following changelog entry:
+2026-12-07T15:52:23.5733253Z ## 4.9.1
+2026-12-07T15:52:23.5733410Z 
+2026-12-07T15:52:23.5733532Z _2026-12-07_
+2026-12-07T15:52:23.5733688Z 
+2026-12-07T15:52:23.5733792Z ### Bug Fixes
+2026-12-07T15:52:23.5733951Z 
+2026-12-07T15:52:23.5734093Z - [replace me] (#101)
+2026-12-07T15:52:23.5734288Z 
+2026-12-07T15:52:23.5734427Z ### Pull Requests
+2026-12-07T15:52:23.5734587Z 
+2026-12-07T15:52:23.5735138Z - [#101](https://github.com/rollup/rollup/pull/101): Fix a bug (@pr-author-101, @Fallback Author)
+2026-12-07T15:52:23.5736099Z - [#102](https://github.com/rollup/rollup/pull/102): Add a feature (@pr-author-102)
+2026-12-07T15:52:23.5737048Z 
+2026-12-07T15:52:23.5737587Z Run> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:23.5764338Z Finished> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:23.5764852Z 
+2026-12-07T15:52:23.5766906Z No further changes, continuing release.
+2026-12-07T15:52:23.5768102Z 
+2026-12-07T15:52:23.5768673Z Run> git add package.json package-lock.json browser/package.json CHANGELOG.md
+2026-12-07T15:52:23.5817026Z Finished> git add package.json package-lock.json browser/package.json CHANGELOG.md
+2026-12-07T15:52:23.5817466Z 
+2026-12-07T15:52:23.5817648Z 
+2026-12-07T15:52:23.5817915Z Run> git commit -m 4.9.1
+2026-12-07T15:52:23.5896909Z [master 0d07b65] 4.9.1
+2026-12-07T15:52:23.5897252Z  4 files changed, 20 insertions(+), 7 deletions(-)
+2026-12-07T15:52:23.5900700Z Finished> git commit -m 4.9.1
+2026-12-07T15:52:23.5901113Z 
+2026-12-07T15:52:23.5905812Z 
+2026-12-07T15:52:23.5906651Z Run> git tag v4.9.1
+2026-12-07T15:52:23.5944350Z Finished> git tag v4.9.1
+2026-12-07T15:52:23.5944724Z 
+2026-12-07T15:52:23.5945696Z 
+2026-12-07T15:52:23.5946027Z Run> git push origin HEAD
+2026-12-07T15:52:23.5969655Z 
+2026-12-07T15:52:23.5970085Z Run> git push origin v4.9.1
+2026-12-07T15:52:23.6142442Z To /home/runner/work/rollup/rollup/tmp/release-scripts-j9xQzw/origin.git
+2026-12-07T15:52:23.6143270Z    d23d123..0d07b65  HEAD -> master
+2026-12-07T15:52:23.6148659Z Finished> git push origin HEAD
+2026-12-07T15:52:23.6149196Z 
+2026-12-07T15:52:23.6160368Z To /home/runner/work/rollup/rollup/tmp/release-scripts-j9xQzw/origin.git
+2026-12-07T15:52:23.6160990Z  * [new tag]         v4.9.1 -> v4.9.1
+2026-12-07T15:52:23.6164242Z Finished> git push origin v4.9.1
+2026-12-07T15:52:23.6164649Z 
+2026-12-07T15:52:23.6431805Z     ✔ derives the previous release from tags rather than changelog entries (344ms)
+2026-12-07T15:52:24.0441348Z -----------------------------------------------------------------------------
+2026-12-07T15:52:24.0442188Z This script will create a release tag for you and guide you through writing a
+2026-12-07T15:52:24.0442983Z CHANGELOG entry for non-beta releases. The actual release will be performed
+2026-12-07T15:52:24.0443662Z by GitHub Actions once this script completes successfully.
+2026-12-07T15:52:24.0444082Z -----------------------------------------------------------------------------
+2026-12-07T15:52:24.0473544Z 
+2026-12-07T15:52:24.0474025Z Run> git pull --ff-only
+2026-12-07T15:52:24.0606047Z Already up to date.
+2026-12-07T15:52:24.0613274Z Finished> git pull --ff-only
+2026-12-07T15:52:24.0613752Z 
+2026-12-07T15:52:24.0730592Z 
+2026-12-07T15:52:24.0731018Z Preparing release for "master". Included PRs:
+2026-12-07T15:52:24.0731599Z https://github.com/rollup/rollup/pull/101: Fix a bug (@pr-author-101, @Fallback Author)
+2026-12-07T15:52:24.0732158Z https://github.com/rollup/rollup/pull/102: Add a feature (@pr-author-102)
+2026-12-07T15:52:24.0732403Z 
+2026-12-07T15:52:24.0777642Z A stub for the release notes was added to the beginning of "CHANGELOG.md".
+2026-12-07T15:52:24.0778532Z Please edit this file to add useful information about bug fixes, features and
+2026-12-07T15:52:24.0779364Z breaking changes in the release while the tests are running.
+2026-12-07T15:52:24.0780413Z 
+2026-12-07T15:52:24.0780848Z Run> npm ci --ignore-scripts
+2026-12-07T15:52:24.0812705Z Finished> npm ci --ignore-scripts
+2026-12-07T15:52:24.0813155Z 
+2026-12-07T15:52:24.0813418Z 
+2026-12-07T15:52:24.0813800Z Run> npm run check-audit
+2026-12-07T15:52:24.0841771Z Finished> npm run check-audit
+2026-12-07T15:52:24.0842197Z 
+2026-12-07T15:52:24.0842464Z 
+2026-12-07T15:52:24.0842836Z Run> npm run ci:lint
+2026-12-07T15:52:24.0870527Z Finished> npm run ci:lint
+2026-12-07T15:52:24.0870920Z 
+2026-12-07T15:52:24.0872259Z 
+2026-12-07T15:52:24.0872729Z Run> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:24.0900193Z Finished> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:24.0900653Z 
+2026-12-07T15:52:24.0903971Z You generated the following changelog entry:
+2026-12-07T15:52:24.0904767Z ## 4.9.1
+2026-12-07T15:52:24.0904927Z 
+2026-12-07T15:52:24.0905069Z 
+2026-12-07T15:52:24.0905569Z Run> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:24.0905982Z _2026-12-07_
+2026-12-07T15:52:24.0906125Z 
+2026-12-07T15:52:24.0906389Z ### Bug Fixes
+2026-12-07T15:52:24.0906526Z 
+2026-12-07T15:52:24.0906660Z - [replace me] (#101)
+2026-12-07T15:52:24.0906844Z 
+2026-12-07T15:52:24.0906970Z ### Pull Requests
+2026-12-07T15:52:24.0907129Z 
+2026-12-07T15:52:24.0907633Z - [#101](https://github.com/rollup/rollup/pull/101): Fix a bug (@pr-author-101, @Fallback Author)
+2026-12-07T15:52:24.0908753Z - [#102](https://github.com/rollup/rollup/pull/102): Add a feature (@pr-author-102)
+2026-12-07T15:52:24.0933413Z Finished> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:24.0933866Z 
+2026-12-07T15:52:24.0936479Z No further changes, continuing release.
+2026-12-07T15:52:24.0937722Z 
+2026-12-07T15:52:24.0938478Z Run> git add package.json package-lock.json browser/package.json CHANGELOG.md
+2026-12-07T15:52:24.0986478Z Finished> git add package.json package-lock.json browser/package.json CHANGELOG.md
+2026-12-07T15:52:24.0987200Z 
+2026-12-07T15:52:24.0987461Z 
+2026-12-07T15:52:24.0987844Z Run> git commit -m 4.9.1
+2026-12-07T15:52:24.1062090Z [master f9f89a4] 4.9.1
+2026-12-07T15:52:24.1062674Z  4 files changed, 20 insertions(+), 7 deletions(-)
+2026-12-07T15:52:24.1065366Z Finished> git commit -m 4.9.1
+2026-12-07T15:52:24.1065705Z 
+2026-12-07T15:52:24.1066350Z 
+2026-12-07T15:52:24.1066717Z Run> git tag v4.9.1
+2026-12-07T15:52:24.1106655Z Finished> git tag v4.9.1
+2026-12-07T15:52:24.1107008Z 
+2026-12-07T15:52:24.1107307Z 
+2026-12-07T15:52:24.1107713Z Run> git push origin HEAD
+2026-12-07T15:52:24.1145999Z 
+2026-12-07T15:52:24.1147099Z Run> git push origin v4.9.1
+2026-12-07T15:52:24.1299140Z To /home/runner/work/rollup/rollup/tmp/release-scripts-UIMYMg/origin.git
+2026-12-07T15:52:24.1300130Z    c255959..f9f89a4  HEAD -> master
+2026-12-07T15:52:24.1305435Z Finished> git push origin HEAD
+2026-12-07T15:52:24.1305870Z 
+2026-12-07T15:52:24.1310281Z To /home/runner/work/rollup/rollup/tmp/release-scripts-UIMYMg/origin.git
+2026-12-07T15:52:24.1310874Z  * [new tag]         v4.9.1 -> v4.9.1
+2026-12-07T15:52:24.1315048Z Finished> git push origin v4.9.1
+2026-12-07T15:52:24.1315476Z 
+2026-12-07T15:52:24.1392160Z     ✔ uses only strict release tags as the previous release when a pre-release tag is among the ancestors (495ms)
+2026-12-07T15:52:24.2637897Z 
+2026-12-07T15:52:24.2638416Z Run> git pull --ff-only
+2026-12-07T15:52:24.2767656Z Already up to date.
+2026-12-07T15:52:24.2773503Z Finished> git pull --ff-only
+2026-12-07T15:52:24.2773951Z 
+2026-12-07T15:52:24.2926724Z 
+2026-12-07T15:52:24.2927201Z Run> npm ci --ignore-scripts
+2026-12-07T15:52:24.2954826Z Finished> npm ci --ignore-scripts
+2026-12-07T15:52:24.2955145Z 
+2026-12-07T15:52:24.2955342Z 
+2026-12-07T15:52:24.2955597Z Run> npm run check-audit
+2026-12-07T15:52:24.2981905Z Finished> npm run check-audit
+2026-12-07T15:52:24.2982261Z 
+2026-12-07T15:52:24.2982454Z 
+2026-12-07T15:52:24.2982703Z Run> npm run ci:lint
+2026-12-07T15:52:24.3011265Z Finished> npm run ci:lint
+2026-12-07T15:52:24.3011646Z 
+2026-12-07T15:52:24.3012819Z 
+2026-12-07T15:52:24.3013206Z Run> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:24.3041445Z Finished> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:24.3041821Z 
+2026-12-07T15:52:24.3044874Z 
+2026-12-07T15:52:24.3045397Z Run> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:24.3073814Z Finished> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:24.3074607Z 
+2026-12-07T15:52:24.3077921Z 
+2026-12-07T15:52:24.3078703Z Run> git add package.json package-lock.json browser/package.json CHANGELOG.md
+2026-12-07T15:52:24.3125782Z Finished> git add package.json package-lock.json browser/package.json CHANGELOG.md
+2026-12-07T15:52:24.3126590Z 
+2026-12-07T15:52:24.3126861Z 
+2026-12-07T15:52:24.3127255Z Run> git commit -m 4.9.1
+2026-12-07T15:52:24.3203540Z [master 0c3baf1] 4.9.1
+2026-12-07T15:52:24.3204014Z  4 files changed, 12 insertions(+), 7 deletions(-)
+2026-12-07T15:52:24.3207066Z Finished> git commit -m 4.9.1
+2026-12-07T15:52:24.3207647Z 
+2026-12-07T15:52:24.3208050Z 
+2026-12-07T15:52:24.3208355Z Run> git tag v4.9.1
+2026-12-07T15:52:24.3248702Z Finished> git tag v4.9.1
+2026-12-07T15:52:24.3248997Z 
+2026-12-07T15:52:24.3249664Z 
+2026-12-07T15:52:24.3249953Z Run> git push origin HEAD
+2026-12-07T15:52:24.3273646Z 
+2026-12-07T15:52:24.3274132Z Run> git push origin v4.9.1
+2026-12-07T15:52:24.3442399Z To /home/runner/work/rollup/rollup/tmp/release-scripts-VYjCm1/origin.git
+2026-12-07T15:52:24.3443742Z    b9e44a2..0c3baf1  HEAD -> master
+2026-12-07T15:52:24.3450104Z Finished> git push origin HEAD
+2026-12-07T15:52:24.3450786Z 
+2026-12-07T15:52:24.3451492Z To /home/runner/work/rollup/rollup/tmp/release-scripts-VYjCm1/origin.git
+2026-12-07T15:52:24.3452075Z  * [new tag]         v4.9.1 -> v4.9.1
+2026-12-07T15:52:24.3454714Z Finished> git push origin v4.9.1
+2026-12-07T15:52:24.3455333Z 
+2026-12-07T15:52:24.3765456Z     ✔ appends a generated pull request section to an existing entry without one (237ms)
+2026-12-07T15:52:24.5096433Z -----------------------------------------------------------------------------
+2026-12-07T15:52:24.5097297Z This script will create a release tag for you and guide you through writing a
+2026-12-07T15:52:24.5097955Z CHANGELOG entry for non-beta releases. The actual release will be performed
+2026-12-07T15:52:24.5098452Z by GitHub Actions once this script completes successfully.
+2026-12-07T15:52:24.5098893Z -----------------------------------------------------------------------------
+2026-12-07T15:52:24.5131820Z 
+2026-12-07T15:52:24.5134739Z Run> git pull --ff-only
+2026-12-07T15:52:24.5269291Z Already up to date.
+2026-12-07T15:52:24.5276180Z Finished> git pull --ff-only
+2026-12-07T15:52:24.5276756Z 
+2026-12-07T15:52:24.5392337Z 
+2026-12-07T15:52:24.5392802Z Preparing release for "master". Included PRs:
+2026-12-07T15:52:24.5393426Z https://github.com/rollup/rollup/pull/101: Fix a bug (@pr-author-101, @Fallback Author)
+2026-12-07T15:52:24.5394028Z https://github.com/rollup/rollup/pull/102: Add a feature (@pr-author-102)
+2026-12-07T15:52:24.5394300Z 
+2026-12-07T15:52:24.5449575Z 
+2026-12-07T15:52:24.5449957Z Run> npm ci --ignore-scripts
+2026-12-07T15:52:24.5482031Z Finished> npm ci --ignore-scripts
+2026-12-07T15:52:24.5482496Z 
+2026-12-07T15:52:24.5485814Z 
+2026-12-07T15:52:24.5486104Z Run> npm run check-audit
+2026-12-07T15:52:24.5513356Z Finished> npm run check-audit
+2026-12-07T15:52:24.5513668Z 
+2026-12-07T15:52:24.5513872Z 
+2026-12-07T15:52:24.5514142Z Run> npm run ci:lint
+2026-12-07T15:52:24.5544092Z Finished> npm run ci:lint
+2026-12-07T15:52:24.5544384Z 
+2026-12-07T15:52:24.5546132Z 
+2026-12-07T15:52:24.5546715Z Run> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:24.5579008Z Finished> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:24.5579433Z 
+2026-12-07T15:52:24.5581987Z You generated the following changelog entry:
+2026-12-07T15:52:24.5582310Z 
+2026-12-07T15:52:24.5582739Z Run> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:24.5583159Z ## 4.9.1
+2026-12-07T15:52:24.5583301Z 
+2026-12-07T15:52:24.5583414Z __2025-02-01__
+2026-12-07T15:52:24.5583937Z 
+2026-12-07T15:52:24.5584050Z ### Bug Fixes
+2026-12-07T15:52:24.5584197Z 
+2026-12-07T15:52:24.5584426Z - Handwritten, never automatically updated text.
+2026-12-07T15:52:24.5584700Z 
+2026-12-07T15:52:24.5584824Z ### Pull Requests
+2026-12-07T15:52:24.5584989Z 
+2026-12-07T15:52:24.5585521Z - [#101](https://github.com/rollup/rollup/pull/101): Fix a bug (@pr-author-101, @Fallback Author)
+2026-12-07T15:52:24.5586637Z - [#102](https://github.com/rollup/rollup/pull/102): Add a feature (@pr-author-102)
+2026-12-07T15:52:24.5618657Z Finished> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:24.5619073Z 
+2026-12-07T15:52:24.5621553Z No further changes, continuing release.
+2026-12-07T15:52:24.5622625Z 
+2026-12-07T15:52:24.5623329Z Run> git add package.json package-lock.json browser/package.json CHANGELOG.md
+2026-12-07T15:52:24.5673703Z Finished> git add package.json package-lock.json browser/package.json CHANGELOG.md
+2026-12-07T15:52:24.5674337Z 
+2026-12-07T15:52:24.5674537Z 
+2026-12-07T15:52:24.5674802Z Run> git commit -m 4.9.1
+2026-12-07T15:52:24.5753428Z [master 07fadf8] 4.9.1
+2026-12-07T15:52:24.5753907Z  4 files changed, 9 insertions(+), 8 deletions(-)
+2026-12-07T15:52:24.5757747Z Finished> git commit -m 4.9.1
+2026-12-07T15:52:24.5758175Z 
+2026-12-07T15:52:24.5758426Z 
+2026-12-07T15:52:24.5758781Z Run> git tag v4.9.1
+2026-12-07T15:52:24.5802615Z Finished> git tag v4.9.1
+2026-12-07T15:52:24.5803137Z 
+2026-12-07T15:52:24.5803613Z 
+2026-12-07T15:52:24.5804016Z Run> git push origin HEAD
+2026-12-07T15:52:24.5832941Z 
+2026-12-07T15:52:24.5833667Z Run> git push origin v4.9.1
+2026-12-07T15:52:24.6021500Z To /home/runner/work/rollup/rollup/tmp/release-scripts-6pFWqd/origin.git
+2026-12-07T15:52:24.6022494Z    fbb6606..07fadf8  HEAD -> master
+2026-12-07T15:52:24.6027971Z Finished> git push origin HEAD
+2026-12-07T15:52:24.6028445Z 
+2026-12-07T15:52:24.6046849Z To /home/runner/work/rollup/rollup/tmp/release-scripts-6pFWqd/origin.git
+2026-12-07T15:52:24.6047443Z  * [new tag]         v4.9.1 -> v4.9.1
+2026-12-07T15:52:24.6050129Z Finished> git push origin v4.9.1
+2026-12-07T15:52:24.6050498Z 
+2026-12-07T15:52:24.6308623Z     ✔ replaces a stale pull request section of a hand-edited entry in place (254ms)
+2026-12-07T15:52:24.7972757Z -----------------------------------------------------------------------------
+2026-12-07T15:52:24.7973350Z This script will create a release tag for you and guide you through writing a
+2026-12-07T15:52:24.7973921Z CHANGELOG entry for non-beta releases. The actual release will be performed
+2026-12-07T15:52:24.7974377Z by GitHub Actions once this script completes successfully.
+2026-12-07T15:52:24.7974804Z -----------------------------------------------------------------------------
+2026-12-07T15:52:24.8005808Z 
+2026-12-07T15:52:24.8006521Z Run> git pull --ff-only
+2026-12-07T15:52:24.8141317Z Already up to date.
+2026-12-07T15:52:24.8148201Z Finished> git pull --ff-only
+2026-12-07T15:52:24.8148490Z 
+2026-12-07T15:52:24.8257910Z 
+2026-12-07T15:52:24.8258479Z Preparing release for "master". Included PRs:
+2026-12-07T15:52:24.8259294Z https://github.com/rollup/rollup/pull/101: Fix a bug (@pr-author-101, @Fallback Author)
+2026-12-07T15:52:24.8260159Z https://github.com/rollup/rollup/pull/102: Add a feature (@pr-author-102)
+2026-12-07T15:52:24.8260451Z 
+2026-12-07T15:52:24.8310016Z 
+2026-12-07T15:52:24.8340876Z Run> npm ci --ignore-scripts
+2026-12-07T15:52:24.8341563Z Finished> npm ci --ignore-scripts
+2026-12-07T15:52:24.8341999Z 
+2026-12-07T15:52:24.8342277Z 
+2026-12-07T15:52:24.8342676Z Run> npm run check-audit
+2026-12-07T15:52:24.8371196Z Finished> npm run check-audit
+2026-12-07T15:52:24.8371640Z 
+2026-12-07T15:52:24.8371912Z 
+2026-12-07T15:52:24.8372643Z Run> npm run ci:lint
+2026-12-07T15:52:24.8400281Z Finished> npm run ci:lint
+2026-12-07T15:52:24.8400657Z 
+2026-12-07T15:52:24.8402085Z 
+2026-12-07T15:52:24.8402567Z Run> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:24.8430665Z Finished> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:24.8431151Z 
+2026-12-07T15:52:24.8433565Z You generated the following changelog entry:
+2026-12-07T15:52:24.8434034Z ## 4.9.1
+2026-12-07T15:52:24.8434185Z 
+2026-12-07T15:52:24.8434270Z __2025-02-01__
+2026-12-07T15:52:24.8434381Z 
+2026-12-07T15:52:24.8434456Z ### Bug Fixes
+2026-12-07T15:52:24.8435037Z 
+2026-12-07T15:52:24.8435293Z - Handwritten, never automatically updated text.
+2026-12-07T15:52:24.8435601Z 
+2026-12-07T15:52:24.8435736Z ### Pull Requests
+2026-12-07T15:52:24.8435900Z 
+2026-12-07T15:52:24.8436470Z - [#101](https://github.com/rollup/rollup/pull/101): Fix a bug (@pr-author-101, @Fallback Author)
+2026-12-07T15:52:24.8437129Z - [#102](https://github.com/rollup/rollup/pull/102): Add a feature (@pr-author-102)
+2026-12-07T15:52:24.8437404Z 
+2026-12-07T15:52:24.8437523Z 
+2026-12-07T15:52:24.8437829Z Run> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:24.8438114Z ### Something Custom
+2026-12-07T15:52:24.8438230Z 
+2026-12-07T15:52:24.8438393Z - Handwritten, never automatically updated note.
+2026-12-07T15:52:24.8462118Z Finished> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:24.8462790Z 
+2026-12-07T15:52:24.8464607Z No further changes, continuing release.
+2026-12-07T15:52:24.8465674Z 
+2026-12-07T15:52:24.8466548Z Run> git add package.json package-lock.json browser/package.json CHANGELOG.md
+2026-12-07T15:52:24.8513020Z Finished> git add package.json package-lock.json browser/package.json CHANGELOG.md
+2026-12-07T15:52:24.8513616Z 
+2026-12-07T15:52:24.8513802Z 
+2026-12-07T15:52:24.8514071Z Run> git commit -m 4.9.1
+2026-12-07T15:52:24.8584162Z [master 65daa9a] 4.9.1
+2026-12-07T15:52:24.8584573Z  4 files changed, 9 insertions(+), 8 deletions(-)
+2026-12-07T15:52:24.8587341Z Finished> git commit -m 4.9.1
+2026-12-07T15:52:24.8587639Z 
+2026-12-07T15:52:24.8587923Z 
+2026-12-07T15:52:24.8588184Z Run> git tag v4.9.1
+2026-12-07T15:52:24.8625962Z Finished> git tag v4.9.1
+2026-12-07T15:52:24.8626518Z 
+2026-12-07T15:52:24.8627314Z 
+2026-12-07T15:52:24.8627728Z Run> git push origin HEAD
+2026-12-07T15:52:24.8653949Z 
+2026-12-07T15:52:24.8654393Z Run> git push origin v4.9.1
+2026-12-07T15:52:24.9165683Z To /home/runner/work/rollup/rollup/tmp/release-scripts-T4bSSi/origin.git
+2026-12-07T15:52:24.9166350Z    bc9537e..65daa9a  HEAD -> master
+2026-12-07T15:52:24.9173398Z Finished> git push origin HEAD
+2026-12-07T15:52:24.9173764Z 
+2026-12-07T15:52:24.9185692Z To /home/runner/work/rollup/rollup/tmp/release-scripts-T4bSSi/origin.git
+2026-12-07T15:52:24.9186632Z  * [new tag]         v4.9.1 -> v4.9.1
+2026-12-07T15:52:24.9189550Z Finished> git push origin v4.9.1
+2026-12-07T15:52:24.9189938Z 
+2026-12-07T15:52:24.9452086Z     ✔ preserves a section following the pull request section when regenerating (314ms)
+2026-12-07T15:52:25.0764158Z -----------------------------------------------------------------------------
+2026-12-07T15:52:25.0764758Z This script will create a release tag for you and guide you through writing a
+2026-12-07T15:52:25.0765294Z CHANGELOG entry for non-beta releases. The actual release will be performed
+2026-12-07T15:52:25.0765783Z by GitHub Actions once this script completes successfully.
+2026-12-07T15:52:25.0766453Z -----------------------------------------------------------------------------
+2026-12-07T15:52:25.0799782Z 
+2026-12-07T15:52:25.0800280Z Run> git pull --ff-only
+2026-12-07T15:52:25.0936760Z Already up to date.
+2026-12-07T15:52:25.0943655Z Finished> git pull --ff-only
+2026-12-07T15:52:25.0944464Z 
+2026-12-07T15:52:25.1054190Z 
+2026-12-07T15:52:25.1054775Z Preparing release for "master". Included PRs:
+2026-12-07T15:52:25.1055630Z https://github.com/rollup/rollup/pull/101: Fix a bug (@pr-author-101, @Fallback Author)
+2026-12-07T15:52:25.1056715Z https://github.com/rollup/rollup/pull/102: Add a feature (@pr-author-102)
+2026-12-07T15:52:25.1057141Z 
+2026-12-07T15:52:25.1106192Z 
+2026-12-07T15:52:25.1106878Z Run> npm ci --ignore-scripts
+2026-12-07T15:52:25.1139237Z Finished> npm ci --ignore-scripts
+2026-12-07T15:52:25.1139711Z 
+2026-12-07T15:52:25.1139989Z 
+2026-12-07T15:52:25.1140703Z Run> npm run check-audit
+2026-12-07T15:52:25.1170015Z Finished> npm run check-audit
+2026-12-07T15:52:25.1170483Z 
+2026-12-07T15:52:25.1170762Z 
+2026-12-07T15:52:25.1171151Z Run> npm run ci:lint
+2026-12-07T15:52:25.1200177Z Finished> npm run ci:lint
+2026-12-07T15:52:25.1200587Z 
+2026-12-07T15:52:25.1201967Z 
+2026-12-07T15:52:25.1202351Z Run> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:25.1230941Z Finished> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:25.1231328Z 
+2026-12-07T15:52:25.1246117Z 
+2026-12-07T15:52:25.1246791Z You generated the following changelog entry:
+2026-12-07T15:52:25.1247451Z Run> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:25.1248110Z ## 4.9.1
+2026-12-07T15:52:25.1248275Z 
+2026-12-07T15:52:25.1248395Z __2025-02-01__
+2026-12-07T15:52:25.1248545Z 
+2026-12-07T15:52:25.1248664Z ### Bug Fixes
+2026-12-07T15:52:25.1248823Z 
+2026-12-07T15:52:25.1249074Z - Handwritten, never automatically updated text.
+2026-12-07T15:52:25.1249278Z 
+2026-12-07T15:52:25.1249369Z ### Pull Requests
+2026-12-07T15:52:25.1249487Z 
+2026-12-07T15:52:25.1249841Z - [#101](https://github.com/rollup/rollup/pull/101): Fix a bug (@pr-author-101, @Fallback Author)
+2026-12-07T15:52:25.1250458Z - [#102](https://github.com/rollup/rollup/pull/102): Add a feature (@pr-author-102)
+2026-12-07T15:52:25.1263234Z Finished> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:25.1264063Z 
+2026-12-07T15:52:25.1277282Z 
+2026-12-07T15:52:25.1277745Z No further changes, continuing release.
+2026-12-07T15:52:25.1278351Z Run> git add package.json package-lock.json browser/package.json CHANGELOG.md
+2026-12-07T15:52:25.1318704Z Finished> git add package.json package-lock.json browser/package.json CHANGELOG.md
+2026-12-07T15:52:25.1319415Z 
+2026-12-07T15:52:25.1319693Z 
+2026-12-07T15:52:25.1320131Z Run> git commit -m 4.9.1
+2026-12-07T15:52:25.1855987Z [master 31bf868] 4.9.1
+2026-12-07T15:52:25.1856579Z  4 files changed, 12 insertions(+), 7 deletions(-)
+2026-12-07T15:52:25.1861166Z Finished> git commit -m 4.9.1
+2026-12-07T15:52:25.1861592Z 
+2026-12-07T15:52:25.1861867Z 
+2026-12-07T15:52:25.1862244Z Run> git tag v4.9.1
+2026-12-07T15:52:25.1903992Z Finished> git tag v4.9.1
+2026-12-07T15:52:25.1904462Z 
+2026-12-07T15:52:25.1905028Z 
+2026-12-07T15:52:25.1929807Z Run> git push origin HEAD
+2026-12-07T15:52:25.1930219Z 
+2026-12-07T15:52:25.1930632Z Run> git push origin v4.9.1
+2026-12-07T15:52:25.2095384Z To /home/runner/work/rollup/rollup/tmp/release-scripts-2nb3qo/origin.git
+2026-12-07T15:52:25.2096093Z    0082d00..31bf868  HEAD -> master
+2026-12-07T15:52:25.2102140Z Finished> git push origin HEAD
+2026-12-07T15:52:25.2102867Z 
+2026-12-07T15:52:25.2107772Z To /home/runner/work/rollup/rollup/tmp/release-scripts-2nb3qo/origin.git
+2026-12-07T15:52:25.2108394Z  * [new tag]         v4.9.1 -> v4.9.1
+2026-12-07T15:52:25.2110830Z Finished> git push origin v4.9.1
+2026-12-07T15:52:25.2111154Z 
+2026-12-07T15:52:25.2365416Z     ✔ appends a generated pull request section cleanly to an entry at the end of the file (291ms)
+2026-12-07T15:52:25.3524942Z 
+2026-12-07T15:52:25.3525571Z Run> git pull --ff-only
+2026-12-07T15:52:25.3658046Z Already up to date.
+2026-12-07T15:52:25.3664924Z Finished> git pull --ff-only
+2026-12-07T15:52:25.3665361Z 
+2026-12-07T15:52:25.3813596Z 
+2026-12-07T15:52:25.3813992Z Run> npm ci --ignore-scripts
+2026-12-07T15:52:25.3844108Z Finished> npm ci --ignore-scripts
+2026-12-07T15:52:25.3844588Z 
+2026-12-07T15:52:25.3844868Z 
+2026-12-07T15:52:25.3845264Z Run> npm run check-audit
+2026-12-07T15:52:25.3874134Z Finished> npm run check-audit
+2026-12-07T15:52:25.3874964Z 
+2026-12-07T15:52:25.3875248Z 
+2026-12-07T15:52:25.3875646Z Run> npm run ci:lint
+2026-12-07T15:52:25.3903972Z Finished> npm run ci:lint
+2026-12-07T15:52:25.3904385Z 
+2026-12-07T15:52:25.3905672Z 
+2026-12-07T15:52:25.3906192Z Run> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:25.3935549Z Finished> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:25.3936054Z 
+2026-12-07T15:52:25.3939349Z 
+2026-12-07T15:52:25.3939874Z Run> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:25.3969115Z Finished> npx prettier --write CHANGELOG.md
+2026-12-07T15:52:25.3969653Z 
+2026-12-07T15:52:25.3972536Z 
+2026-12-07T15:52:25.3973099Z Run> git add package.json package-lock.json browser/package.json CHANGELOG.md
+2026-12-07T15:52:25.4020694Z Finished> git add package.json package-lock.json browser/package.json CHANGELOG.md
+2026-12-07T15:52:25.4021363Z 
+2026-12-07T15:52:25.4021626Z 
+2026-12-07T15:52:25.4025481Z Run> git commit -m 4.9.1
+2026-12-07T15:52:25.4098018Z [master 1a05ca8] 4.9.1
+2026-12-07T15:52:25.4098387Z  3 files changed, 7 insertions(+), 7 deletions(-)
+2026-12-07T15:52:25.4102075Z Finished> git commit -m 4.9.1
+2026-12-07T15:52:25.4102495Z 
+2026-12-07T15:52:25.4102809Z 
+2026-12-07T15:52:25.4103097Z Run> git tag v4.9.1
+2026-12-07T15:52:25.4143591Z Finished> git tag v4.9.1
+2026-12-07T15:52:25.4143999Z 
+2026-12-07T15:52:25.4144995Z 
+2026-12-07T15:52:25.4145387Z Run> git push origin HEAD
+2026-12-07T15:52:25.4171838Z 
+2026-12-07T15:52:25.4172619Z Run> git push origin v4.9.1
+2026-12-07T15:52:25.4333979Z To /home/runner/work/rollup/rollup/tmp/release-scripts-L5WgX2/origin.git
+2026-12-07T15:52:25.4334724Z    af643db..1a05ca8  HEAD -> master
+2026-12-07T15:52:25.4342964Z Finished> git push origin HEAD
+2026-12-07T15:52:25.4343450Z 
+2026-12-07T15:52:25.4343873Z To /home/runner/work/rollup/rollup/tmp/release-scripts-L5WgX2/origin.git
+2026-12-07T15:52:25.4344269Z  * [new tag]         v4.9.1 -> v4.9.1
+2026-12-07T15:52:25.4346080Z Finished> git push origin v4.9.1
+2026-12-07T15:52:25.4346626Z 
+2026-12-07T15:52:25.4613250Z     ✔ leaves an existing entry untouched when re-running produces no pull requests (224ms)
+2026-12-07T15:52:25.6884954Z -----------------------------------------------------------------------------
+2026-12-07T15:52:25.6885812Z This script will create a release tag for you and guide you through writing a
+2026-12-07T15:52:25.6886971Z CHANGELOG entry for non-beta releases. The actual release will be performed
+2026-12-07T15:52:25.6887720Z by GitHub Actions once this script completes successfully.
+2026-12-07T15:52:25.6888403Z -----------------------------------------------------------------------------
+2026-12-07T15:52:25.6921138Z 
+2026-12-07T15:52:25.6921586Z Run> git pull --ff-only
+2026-12-07T15:52:25.7050024Z Already up to date.
+2026-12-07T15:52:25.7056403Z Finished> git pull --ff-only
+2026-12-07T15:52:25.7056842Z 
+2026-12-07T15:52:25.7162556Z 
+2026-12-07T15:52:25.7163255Z Preparing release for "feature-something". Included PRs:
+2026-12-07T15:52:25.7164025Z https://github.com/rollup/rollup/pull/101: Fix a bug (@author-101)
+2026-12-07T15:52:25.7165237Z https://github.com/rollup/rollup/pull/102: Add a feature (@author-102)
+2026-12-07T15:52:25.7166091Z https://github.com/rollup/rollup/pull/103: Add something on a branch (#103) (@author-103)
+2026-12-07T15:52:25.7166778Z 
+2026-12-07T15:52:25.7203013Z 
+2026-12-07T15:52:25.7203462Z Run> npm ci --ignore-scripts
+2026-12-07T15:52:25.7231478Z Finished> npm ci --ignore-scripts
+2026-12-07T15:52:25.7231924Z 
+2026-12-07T15:52:25.7232172Z 
+2026-12-07T15:52:25.7232543Z Run> npm run check-audit
+2026-12-07T15:52:25.7258607Z Finished> npm run check-audit
+2026-12-07T15:52:25.7259287Z 
+2026-12-07T15:52:25.7259478Z 
+2026-12-07T15:52:25.7259721Z Run> npm run ci:lint
+2026-12-07T15:52:25.7285459Z Finished> npm run ci:lint
+2026-12-07T15:52:25.7285847Z 
+2026-12-07T15:52:25.7286779Z 
+2026-12-07T15:52:25.7287400Z Run> git add package.json package-lock.json browser/package.json
+2026-12-07T15:52:25.7330170Z Finished> git add package.json package-lock.json browser/package.json
+2026-12-07T15:52:25.7330729Z 
+2026-12-07T15:52:25.7330978Z 
+2026-12-07T15:52:25.7331371Z Run> git commit -m 4.9.1-0
+2026-12-07T15:52:25.7554493Z [feature-something d2d685b] 4.9.1-0
+2026-12-07T15:52:25.7557364Z  3 files changed, 7 insertions(+), 7 deletions(-)
+2026-12-07T15:52:25.7558203Z Finished> git commit -m 4.9.1-0
+2026-12-07T15:52:25.7558629Z 
+2026-12-07T15:52:25.7558814Z 
+2026-12-07T15:52:25.7559066Z Run> git tag v4.9.1-0
+2026-12-07T15:52:25.7602595Z Finished> git tag v4.9.1-0
+2026-12-07T15:52:25.7603011Z 
+2026-12-07T15:52:25.7603485Z 
+2026-12-07T15:52:25.7603898Z Run> git push origin HEAD
+2026-12-07T15:52:25.7628090Z 
+2026-12-07T15:52:25.7628551Z Run> git push origin v4.9.1-0
+2026-12-07T15:52:25.7946562Z To /home/runner/work/rollup/rollup/tmp/release-scripts-IzAW4f/origin.git
+2026-12-07T15:52:25.7947385Z  * [new tag]         v4.9.1-0 -> v4.9.1-0
+2026-12-07T15:52:25.7955803Z Finished> git push origin v4.9.1-0
+2026-12-07T15:52:25.7956437Z 
+2026-12-07T15:52:25.7956967Z To /home/runner/work/rollup/rollup/tmp/release-scripts-IzAW4f/origin.git
+2026-12-07T15:52:25.7957566Z    0ca8fd3..d2d685b  HEAD -> feature-something
+2026-12-07T15:52:25.7958097Z Finished> git push origin HEAD
+2026-12-07T15:52:25.7958475Z 
+2026-12-07T15:52:25.8212524Z     ✔ creates a pre-release on a feature branch without touching the changelog (359ms)
+2026-12-07T15:52:25.9611163Z -----------------------------------------------------------------------------
+2026-12-07T15:52:25.9611999Z This script will create a release tag for you and guide you through writing a
+2026-12-07T15:52:25.9612826Z CHANGELOG entry for non-beta releases. The actual release will be performed
+2026-12-07T15:52:25.9613524Z by GitHub Actions once this script completes successfully.
+2026-12-07T15:52:25.9614204Z -----------------------------------------------------------------------------
+2026-12-07T15:52:25.9644701Z 
+2026-12-07T15:52:25.9645173Z Run> git pull --ff-only
+2026-12-07T15:52:25.9774995Z Already up to date.
+2026-12-07T15:52:25.9781609Z Finished> git pull --ff-only
+2026-12-07T15:52:25.9782019Z 
+2026-12-07T15:52:25.9890615Z 
+2026-12-07T15:52:25.9891296Z Preparing release for "feature-something". Included PRs:
+2026-12-07T15:52:25.9892045Z https://github.com/rollup/rollup/pull/101: Fix a bug (@author-101)
+2026-12-07T15:52:25.9892816Z https://github.com/rollup/rollup/pull/102: Add a feature (@author-102)
+2026-12-07T15:52:25.9893204Z 
+2026-12-07T15:52:25.9930163Z 
+2026-12-07T15:52:25.9930627Z Run> npm ci --ignore-scripts
+2026-12-07T15:52:25.9958041Z Finished> npm ci --ignore-scripts
+2026-12-07T15:52:25.9958487Z 
+2026-12-07T15:52:25.9958755Z 
+2026-12-07T15:52:25.9959159Z Run> npm run check-audit
+2026-12-07T15:52:25.9986009Z Finished> npm run check-audit
+2026-12-07T15:52:25.9986578Z 
+2026-12-07T15:52:25.9986841Z 
+2026-12-07T15:52:25.9987209Z Run> npm run ci:lint
+2026-12-07T15:52:26.0013719Z Finished> npm run ci:lint
+2026-12-07T15:52:26.0014125Z 
+2026-12-07T15:52:26.0014393Z 
+2026-12-07T15:52:26.0015013Z Run> git add package.json package-lock.json browser/package.json
+2026-12-07T15:52:26.0062646Z Finished> git add package.json package-lock.json browser/package.json
+2026-12-07T15:52:26.0063580Z 
+2026-12-07T15:52:26.0064099Z 
+2026-12-07T15:52:26.0064661Z Run> git commit -m 4.9.1-0
+2026-12-07T15:52:26.0127867Z [feature-something 4e19794] 4.9.1-0
+2026-12-07T15:52:26.0128363Z  3 files changed, 7 insertions(+), 7 deletions(-)
+2026-12-07T15:52:26.0131098Z Finished> git commit -m 4.9.1-0
+2026-12-07T15:52:26.0131470Z 
+2026-12-07T15:52:26.0131877Z 
+2026-12-07T15:52:26.0132278Z Run> git tag v4.9.1-0
+2026-12-07T15:52:26.0166854Z Finished> git tag v4.9.1-0
+2026-12-07T15:52:26.0167247Z 
+2026-12-07T15:52:26.0167674Z 
+2026-12-07T15:52:26.0168038Z Run> git push origin HEAD
+2026-12-07T15:52:26.0189239Z 
+2026-12-07T15:52:26.0189681Z Run> git push origin v4.9.1-0
+2026-12-07T15:52:26.0353570Z To /home/runner/work/rollup/rollup/tmp/release-scripts-QlqAYZ/origin.git
+2026-12-07T15:52:26.0354229Z    2bd4e2f..4e19794  HEAD -> feature-something
+2026-12-07T15:52:26.0359906Z Finished> git push origin HEAD
+2026-12-07T15:52:26.0360336Z 
+2026-12-07T15:52:26.0367588Z To /home/runner/work/rollup/rollup/tmp/release-scripts-QlqAYZ/origin.git
+2026-12-07T15:52:26.0367981Z  * [new tag]         v4.9.1-0 -> v4.9.1-0
+2026-12-07T15:52:26.0370957Z Finished> git push origin v4.9.1-0
+2026-12-07T15:52:26.0371430Z 
+2026-12-07T15:52:26.0514789Z     ✔ ignores an invalid changelog file when preparing a pre-release (230ms)
+2026-12-07T15:52:26.0515202Z 
+2026-12-07T15:52:26.0515289Z   prepublish
+2026-12-07T15:52:26.1823515Z 
+2026-12-07T15:52:26.1823946Z Run> npm publish
+2026-12-07T15:52:26.1858184Z Finished> npm publish
+2026-12-07T15:52:26.1858893Z 
+2026-12-07T15:52:26.1900114Z 
+2026-12-07T15:52:26.1900525Z Run> npm publish
+2026-12-07T15:52:26.1932115Z Finished> npm publish
+2026-12-07T15:52:26.1932518Z 
+2026-12-07T15:52:26.1941379Z 
+2026-12-07T15:52:26.1941847Z Run> npm run prepublish:napi
+2026-12-07T15:52:26.2162277Z Finished> npm run prepublish:napi
+2026-12-07T15:52:26.2162804Z 
+2026-12-07T15:52:26.2242847Z     ✔ publishes browser and wasm-node packages before napi prepublish for a regular release (173ms)
+2026-12-07T15:52:26.4155803Z 
+2026-12-07T15:52:26.4156441Z Run> npm publish
+2026-12-07T15:52:26.4189838Z Finished> npm publish
+2026-12-07T15:52:26.4190317Z 
+2026-12-07T15:52:26.4218984Z 
+2026-12-07T15:52:26.4219287Z Run> npm publish
+2026-12-07T15:52:26.4249812Z Finished> npm publish
+2026-12-07T15:52:26.4250094Z 
+2026-12-07T15:52:26.4257931Z 
+2026-12-07T15:52:26.4258233Z Run> npm run prepublish:napi
+2026-12-07T15:52:26.4479654Z Finished> npm run prepublish:napi
+2026-12-07T15:52:26.4480144Z 
+2026-12-07T15:52:26.4760411Z     ✔ publishes a pre-release commit without reading the changelog (251ms)
+2026-12-07T15:52:26.5977116Z     ✔ fails without publishing anything when the changelog entry is missing for a regular release (122ms)
+2026-12-07T15:52:26.7178050Z     ✔ fails without publishing anything when the changelog entry contains placeholders (120ms)
+2026-12-07T15:52:26.7178555Z 
+2026-12-07T15:52:26.7178668Z   publish-wasm-node-package
+2026-12-07T15:52:27.2868689Z 
+2026-12-07T15:52:27.2869165Z Run> npm publish
+2026-12-07T15:52:27.2908185Z Finished> npm publish
+2026-12-07T15:52:27.2908683Z 
+2026-12-07T15:52:27.3159022Z     ✔ copies the package contents and publishes the wasm-node package (598ms)
+2026-12-07T15:52:27.3159532Z 
+2026-12-07T15:52:27.3159683Z   getPreviousReleaseTag
+2026-12-07T15:52:27.6711020Z     ✔ picks the semantically highest strict release tag even when it differs from the alphabetical maximum (355ms)
+2026-12-07T15:52:27.7867324Z     ✔ picks the semantically highest tag comparing semver, not lexicographically (115ms)
+2026-12-07T15:52:28.1388334Z     ✔ excludes the given tag (352ms)
+2026-12-07T15:52:28.2912278Z     ✔ ignores pre-release tags (152ms)
+2026-12-07T15:52:28.4436014Z     ✔ ignores release tags on side branches that are not ancestors of HEAD (152ms)
+2026-12-07T15:52:28.5670417Z     ✔ throws when no strict release tag is among the ancestors of HEAD (123ms)
+2026-12-07T15:52:28.5670776Z 
+2026-12-07T15:52:28.5672775Z 
+2026-12-07T15:52:28.5673542Z   41 passing (10s)
+2026-12-07T15:52:28.5673726Z 
+2026-12-07T15:52:28.5955341Z ##[group]Run npm run check-audit
+2026-12-07T15:52:28.5955633Z npm run check-audit
+2026-12-07T15:52:28.5987815Z shell: /usr/bin/bash -e {0}
+2026-12-07T15:52:28.5988037Z env:
+2026-12-07T15:52:28.5988205Z   DEBUG: napi:*
+2026-12-07T15:52:28.5988384Z   APP_NAME: rollup
+2026-12-07T15:52:28.5988582Z   MACOSX_DEPLOYMENT_TARGET: 10.13
+2026-12-07T15:52:28.5988801Z ##[endgroup]
+2026-12-07T15:52:28.6840107Z 
+2026-12-07T15:52:28.6840483Z > rollup@5.0.0-5 check-audit
+2026-12-07T15:52:28.6840897Z > check-audit
+2026-12-07T15:52:28.6841091Z 
+2026-12-07T15:52:28.7354373Z >>>> npm audit --json 
+2026-12-07T15:52:29.4282168Z Total of 24 actions to process
+2026-12-07T15:52:29.4316767Z --------------------------------------------------
+2026-12-07T15:52:29.4317857Z [high] tar: node-tar: Denial of service via unbounded memory allocation bypassing maxDecompressionRatio (1251643)
+2026-12-07T15:52:29.4318574Z   tar 
+2026-12-07T15:52:29.4318954Z --------------------------------------------------
+2026-12-07T15:52:29.4319932Z [moderate] glob: Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces (1251594)
+2026-12-07T15:52:29.4320621Z   c8>test-exclude>glob 
+2026-12-07T15:52:29.4320903Z --------------------------------------------------
+2026-12-07T15:52:29.4321495Z  😱   Unresolved issues found!
+2026-12-07T15:52:29.4321784Z --------------------------------------------------
+2026-12-07T15:52:29.4460543Z ##[error]Process completed with exit code 1.
+2026-12-07T15:52:29.4623867Z Post job cleanup.
+2026-12-07T15:52:29.5418051Z [command]/usr/bin/git version
+2026-12-07T15:52:29.5457565Z git version 2.56.1
+2026-12-07T15:52:29.5488061Z Temporarily overriding HOME='/home/runner/work/_temp/4f25b634-4254-4950-963d-b99ec348d9d0' before making global git config changes
+2026-12-07T15:52:29.5489264Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T15:52:29.5492919Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rollup/rollup
+2026-12-07T15:52:29.5522809Z Removing SSH command configuration
+2026-12-07T15:52:29.5527806Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T15:52:29.5568013Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T15:52:29.5857685Z Removing HTTP extra header
+2026-12-07T15:52:29.5862458Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T15:52:29.5897997Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T15:52:29.6191015Z Removing includeIf entries pointing to credentials config files
+2026-12-07T15:52:29.6196778Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T15:52:29.6227467Z includeif.gitdir:/home/runner/work/rollup/rollup/.git.path
+2026-12-07T15:52:29.6228241Z includeif.gitdir:/home/runner/work/rollup/rollup/.git/worktrees/*.path
+2026-12-07T15:52:29.6228890Z includeif.gitdir:/github/workspace/.git.path
+2026-12-07T15:52:29.6229466Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-07T15:52:29.6235823Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/rollup/rollup/.git.path
+2026-12-07T15:52:29.6260893Z /home/runner/work/_temp/git-credentials-ab3145fb-746f-42ec-b098-b6c272da18f2.config
+2026-12-07T15:52:29.6271069Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/rollup/rollup/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-ab3145fb\-746f\-42ec\-b098\-b6c272da18f2\.config
+2026-12-07T15:52:29.6309352Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/rollup/rollup/.git/worktrees/*.path
+2026-12-07T15:52:29.6337221Z /home/runner/work/_temp/git-credentials-ab3145fb-746f-42ec-b098-b6c272da18f2.config
+2026-12-07T15:52:29.6344525Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/rollup/rollup/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-ab3145fb\-746f\-42ec\-b098\-b6c272da18f2\.config
+2026-12-07T15:52:29.6380694Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-07T15:52:29.6406557Z /github/runner_temp/git-credentials-ab3145fb-746f-42ec-b098-b6c272da18f2.config
+2026-12-07T15:52:29.6413877Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-ab3145fb\-746f\-42ec\-b098\-b6c272da18f2\.config
+2026-12-07T15:52:29.6450044Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-07T15:52:29.6474659Z /github/runner_temp/git-credentials-ab3145fb-746f-42ec-b098-b6c272da18f2.config
+2026-12-07T15:52:29.6482095Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-ab3145fb\-746f\-42ec\-b098\-b6c272da18f2\.config
+2026-12-07T15:52:29.6518608Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-07T15:52:29.6818738Z Removing credentials config '/home/runner/work/_temp/git-credentials-ab3145fb-746f-42ec-b098-b6c272da18f2.config'
+2026-12-07T15:52:29.7010647Z Cleaning up orphan processes

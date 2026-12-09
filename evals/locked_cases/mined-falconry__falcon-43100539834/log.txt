@@ -1,0 +1,304 @@
+2026-11-11T21:11:21.7336310Z Current runner version: '2.338.2'
+2026-11-11T21:11:21.7371737Z ##[group]Runner Image Provisioner
+2026-11-11T21:11:21.7373108Z Hosted Compute Agent
+2026-11-11T21:11:21.7374100Z Version: 20261028.624
+2026-11-11T21:11:21.7375375Z Commit: 54898b74c23fde5556c9b3c3a2290865feef0dfe
+2026-11-11T21:11:21.7376617Z Build Date: 2026-10-28T21:51:42Z
+2026-11-11T21:11:21.7377940Z Worker ID: {9bbdba22-0b9f-44a9-9e8e-206ef653bd00}
+2026-11-11T21:11:21.7379217Z Region: eastus
+2026-11-11T21:11:21.7380190Z Cloud: Azure
+2026-11-11T21:11:21.7381400Z ##[endgroup]
+2026-11-11T21:11:21.7383820Z ##[group]Operating System
+2026-11-11T21:11:21.7385040Z Ubuntu
+2026-11-11T21:11:21.7385917Z 26.04.1
+2026-11-11T21:11:21.7386864Z LTS
+2026-11-11T21:11:21.7387762Z ##[endgroup]
+2026-11-11T21:11:21.7388818Z ##[group]Runner Image
+2026-11-11T21:11:21.7389916Z Image: ubuntu-26.04
+2026-11-11T21:11:21.7391139Z Version: 20261101.186.1
+2026-11-11T21:11:21.7393418Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261101.186/images/ubuntu/Ubuntu2604-Readme.md
+2026-11-11T21:11:21.7396169Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261101.186
+2026-11-11T21:11:21.7397944Z ##[endgroup]
+2026-11-11T21:11:21.7399854Z ##[group]GITHUB_TOKEN Permissions
+2026-11-11T21:11:21.7402744Z Contents: read
+2026-11-11T21:11:21.7403830Z Metadata: read
+2026-11-11T21:11:21.7404809Z ##[endgroup]
+2026-11-11T21:11:21.7407780Z Secret source: None
+2026-11-11T21:11:21.7409298Z Cache mode: write
+2026-11-11T21:11:21.7410544Z Prepare workflow directory
+2026-11-11T21:11:21.7902071Z Prepare all required actions
+2026-11-11T21:11:21.7973616Z Getting action download info
+2026-11-11T21:11:21.9698125Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-11T21:11:22.0919365Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-11-11T21:11:22.2639433Z Download action repository 'codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5' (SHA:303a32d7a59b442fa8d48b6a1cc6825c09c847a5)
+2026-11-11T21:11:22.4618574Z Getting action download info
+2026-11-11T21:11:22.5297898Z Download action repository 'actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd' (SHA:ed597411d8f924073f98dfc5c65a23a2325f34cd)
+2026-11-11T21:11:22.6776672Z Complete job name: tox -e mypy_tests
+2026-11-11T21:11:22.7883392Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-11T21:11:22.7884491Z with:
+2026-11-11T21:11:22.7884931Z   fetch-depth: 2
+2026-11-11T21:11:22.7885411Z   persist-credentials: false
+2026-11-11T21:11:22.7885954Z   repository: falconry/falcon
+2026-11-11T21:11:22.7889719Z   token: ***
+2026-11-11T21:11:22.7890209Z   ssh-strict: true
+2026-11-11T21:11:22.7890683Z   ssh-user: git
+2026-11-11T21:11:22.7891463Z   clean: true
+2026-11-11T21:11:22.7891921Z   sparse-checkout-cone-mode: true
+2026-11-11T21:11:22.7892453Z   fetch-tags: false
+2026-11-11T21:11:22.7892914Z   show-progress: true
+2026-11-11T21:11:22.7893366Z   lfs: false
+2026-11-11T21:11:22.7893801Z   submodules: false
+2026-11-11T21:11:22.7894262Z   set-safe-directory: true
+2026-11-11T21:11:22.7894777Z   allow-unsafe-pr-checkout: false
+2026-11-11T21:11:22.7895623Z ##[endgroup]
+2026-11-11T21:11:23.1143739Z Syncing repository: falconry/falcon
+2026-11-11T21:11:23.1147059Z ##[group]Getting Git version info
+2026-11-11T21:11:23.1148647Z Working directory is '/home/runner/work/falcon/falcon'
+2026-11-11T21:11:23.1151015Z [command]/usr/bin/git version
+2026-11-11T21:11:23.1152240Z git version 2.56.0
+2026-11-11T21:11:23.1163383Z ##[endgroup]
+2026-11-11T21:11:23.1174476Z Temporarily overriding HOME='/home/runner/work/_temp/dff2a17c-42d6-408d-af53-f0340fdb837f' before making global git config changes
+2026-11-11T21:11:23.1177510Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-11T21:11:23.1179964Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/falcon/falcon
+2026-11-11T21:11:23.1254167Z Deleting the contents of '/home/runner/work/falcon/falcon'
+2026-11-11T21:11:23.1257620Z ##[group]Determining repository object format
+2026-11-11T21:11:23.1259920Z ##[endgroup]
+2026-11-11T21:11:23.1261930Z ##[group]Initializing the repository
+2026-11-11T21:11:23.1264144Z [command]/usr/bin/git init /home/runner/work/falcon/falcon
+2026-11-11T21:11:23.1398753Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-11T21:11:23.1400074Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-11T21:11:23.1401457Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-11T21:11:23.1402426Z hint: call:
+2026-11-11T21:11:23.1402990Z hint:
+2026-11-11T21:11:23.1403668Z hint: 	git config --global init.defaultBranch <name>
+2026-11-11T21:11:23.1404444Z hint:
+2026-11-11T21:11:23.1405177Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-11T21:11:23.1406267Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-11T21:11:23.1407175Z hint:
+2026-11-11T21:11:23.1407781Z hint: 	git branch -m <name>
+2026-11-11T21:11:23.1408443Z hint:
+2026-11-11T21:11:23.1409382Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-11T21:11:23.1419458Z Initialized empty Git repository in /home/runner/work/falcon/falcon/.git/
+2026-11-11T21:11:23.1430292Z [command]/usr/bin/git remote add origin https://github.com/falconry/falcon
+2026-11-11T21:11:23.1479400Z ##[endgroup]
+2026-11-11T21:11:23.1480345Z ##[group]Disabling automatic garbage collection
+2026-11-11T21:11:23.1483798Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-11T21:11:23.1517240Z ##[endgroup]
+2026-11-11T21:11:23.1519002Z ##[group]Setting up auth
+2026-11-11T21:11:23.1520062Z Removing SSH command configuration
+2026-11-11T21:11:23.1523323Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-11T21:11:23.1555599Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-11T21:11:23.2021820Z Removing HTTP extra header
+2026-11-11T21:11:23.2027730Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-11T21:11:23.2062640Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-11T21:11:23.2331102Z Removing includeIf entries pointing to credentials config files
+2026-11-11T21:11:23.2335872Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-11T21:11:23.2367919Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-11T21:11:23.2637110Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-f07c6a53-c55f-41b1-9756-115477e2c697.config http.https://github.com/.extraheader Authorization: [REDACTED]
+2026-11-11T21:11:23.2675561Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/falcon/falcon/.git.path /home/runner/work/_temp/git-credentials-f07c6a53-c55f-41b1-9756-115477e2c697.config
+2026-11-11T21:11:23.2709720Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/falcon/falcon/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-f07c6a53-c55f-41b1-9756-115477e2c697.config
+2026-11-11T21:11:23.2743987Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-f07c6a53-c55f-41b1-9756-115477e2c697.config
+2026-11-11T21:11:23.2775538Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-f07c6a53-c55f-41b1-9756-115477e2c697.config
+2026-11-11T21:11:23.2805991Z ##[endgroup]
+2026-11-11T21:11:23.2807990Z ##[group]Fetching the repository
+2026-11-11T21:11:23.2814560Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin +2a65d64d5a4af448d8a9225994de5fc1947e6a61:refs/remotes/pull/2793/merge
+2026-11-11T21:11:23.6949134Z From https://github.com/falconry/falcon
+2026-11-11T21:11:23.6951997Z  * [new ref]         2a65d64d5a4af448d8a9225994de5fc1947e6a61 -> pull/2793/merge
+2026-11-11T21:11:23.6957773Z ##[endgroup]
+2026-11-11T21:11:23.6959785Z ##[group]Determining the checkout info
+2026-11-11T21:11:23.6962544Z ##[endgroup]
+2026-11-11T21:11:23.6964440Z [command]/usr/bin/git sparse-checkout disable
+2026-11-11T21:11:23.7018775Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-11T21:11:23.7053250Z ##[group]Checking out the ref
+2026-11-11T21:11:23.7055807Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/2793/merge
+2026-11-11T21:11:23.7437085Z Note: switching to 'refs/remotes/pull/2793/merge'.
+2026-11-11T21:11:23.7438334Z 
+2026-11-11T21:11:23.7439168Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-11T21:11:23.7442582Z changes and commit them, and you can discard any commits you make in this
+2026-11-11T21:11:23.7445566Z state without impacting any branches by switching back to a branch.
+2026-11-11T21:11:23.7447531Z 
+2026-11-11T21:11:23.7448629Z If you want to create a new branch to retain commits you create, you may
+2026-11-11T21:11:23.7451483Z do so (now or later) by using -c with the switch command. Example:
+2026-11-11T21:11:23.7453396Z 
+2026-11-11T21:11:23.7454062Z   git switch -c <new-branch-name>
+2026-11-11T21:11:23.7455085Z 
+2026-11-11T21:11:23.7455745Z Or undo this operation with:
+2026-11-11T21:11:23.7456714Z 
+2026-11-11T21:11:23.7457321Z   git switch -
+2026-11-11T21:11:23.7458243Z 
+2026-11-11T21:11:23.7459634Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-11T21:11:23.7461760Z 
+2026-11-11T21:11:23.7463703Z HEAD is now at 2a65d64 Merge 3e20256901a3edc3ae66174e3ca949d47863dd51 into cc398138f532d796cd80c3fbe41826dca8974800
+2026-11-11T21:11:23.7469832Z ##[endgroup]
+2026-11-11T21:11:23.7510912Z [command]/usr/bin/git log -1 --format=%H
+2026-11-11T21:11:23.7539810Z 2a65d64d5a4af448d8a9225994de5fc1947e6a61
+2026-11-11T21:11:23.7552907Z ##[group]Removing auth
+2026-11-11T21:11:23.7554504Z Removing SSH command configuration
+2026-11-11T21:11:23.7558031Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-11T21:11:23.7599226Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-11T21:11:23.7900193Z Removing HTTP extra header
+2026-11-11T21:11:23.7904171Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-11T21:11:23.7942490Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-11T21:11:23.8241180Z Removing includeIf entries pointing to credentials config files
+2026-11-11T21:11:23.8245208Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-11T21:11:23.8270629Z includeif.gitdir:/home/runner/work/falcon/falcon/.git.path
+2026-11-11T21:11:23.8275628Z includeif.gitdir:/home/runner/work/falcon/falcon/.git/worktrees/*.path
+2026-11-11T21:11:23.8278849Z includeif.gitdir:/github/workspace/.git.path
+2026-11-11T21:11:23.8281804Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-11T21:11:23.8287682Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/falcon/falcon/.git.path
+2026-11-11T21:11:23.8308800Z /home/runner/work/_temp/git-credentials-f07c6a53-c55f-41b1-9756-115477e2c697.config
+2026-11-11T21:11:23.8332820Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/falcon/falcon/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-f07c6a53\-c55f\-41b1\-9756\-115477e2c697\.config
+2026-11-11T21:11:23.8361594Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/falcon/falcon/.git/worktrees/*.path
+2026-11-11T21:11:23.8384801Z /home/runner/work/_temp/git-credentials-f07c6a53-c55f-41b1-9756-115477e2c697.config
+2026-11-11T21:11:23.8397940Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/falcon/falcon/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-f07c6a53\-c55f\-41b1\-9756\-115477e2c697\.config
+2026-11-11T21:11:23.8438015Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-11T21:11:23.8460607Z /github/runner_temp/git-credentials-f07c6a53-c55f-41b1-9756-115477e2c697.config
+2026-11-11T21:11:23.8470097Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-f07c6a53\-c55f\-41b1\-9756\-115477e2c697\.config
+2026-11-11T21:11:23.8506321Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-11T21:11:23.8531619Z /github/runner_temp/git-credentials-f07c6a53-c55f-41b1-9756-115477e2c697.config
+2026-11-11T21:11:23.8541952Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-f07c6a53\-c55f\-41b1\-9756\-115477e2c697\.config
+2026-11-11T21:11:23.8574465Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-11T21:11:23.8841109Z Removing credentials config '/home/runner/work/_temp/git-credentials-f07c6a53-c55f-41b1-9756-115477e2c697.config'
+2026-11-11T21:11:23.8848031Z ##[endgroup]
+2026-11-11T21:11:23.9256296Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-11-11T21:11:23.9258016Z with:
+2026-11-11T21:11:23.9258898Z   python-version: 3.14
+2026-11-11T21:11:23.9259900Z   check-latest: false
+2026-11-11T21:11:23.9269498Z   token: ***
+2026-11-11T21:11:23.9271105Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-11-11T21:11:23.9272851Z   update-environment: true
+2026-11-11T21:11:23.9273935Z   allow-prereleases: false
+2026-11-11T21:11:23.9274987Z   freethreaded: false
+2026-11-11T21:11:23.9275948Z ##[endgroup]
+2026-11-11T21:11:24.0512102Z ##[group]Installed versions
+2026-11-11T21:11:24.0642281Z Successfully set up CPython (3.14.10)
+2026-11-11T21:11:24.0645368Z ##[endgroup]
+2026-11-11T21:11:24.0830047Z ##[group]Run python -m pip install --upgrade pip
+2026-11-11T21:11:24.0831933Z python -m pip install --upgrade pip
+2026-11-11T21:11:24.0833546Z pip install --upgrade coverage setuptools tox wheel
+2026-11-11T21:11:24.0835027Z python --version
+2026-11-11T21:11:24.0836061Z pip --version
+2026-11-11T21:11:24.0837068Z tox --version
+2026-11-11T21:11:24.0838114Z coverage --version
+2026-11-11T21:11:24.0989092Z shell: /usr/bin/bash -e {0}
+2026-11-11T21:11:24.0990181Z env:
+2026-11-11T21:11:24.0991462Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-11T21:11:24.0993359Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-11-11T21:11:24.0995238Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-11T21:11:24.0996912Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-11T21:11:24.0998585Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-11T21:11:24.1000338Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-11-11T21:11:24.1001903Z ##[endgroup]
+2026-11-11T21:11:26.5491278Z Requirement already satisfied: pip in /opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages (26.2.2)
+2026-11-11T21:11:26.6660412Z Collecting pip
+2026-11-11T21:11:26.6916506Z   Downloading pip-26.3-py3-none-any.whl.metadata (4.6 kB)
+2026-11-11T21:11:26.7012711Z Downloading pip-26.3-py3-none-any.whl (2.0 MB)
+2026-11-11T21:11:26.7345674Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 74.4 MB/s  0:00:00
+2026-11-11T21:11:26.8843597Z Installing collected packages: pip
+2026-11-11T21:11:26.8845031Z   Attempting uninstall: pip
+2026-11-11T21:11:26.8867882Z     Found existing installation: pip 26.2.2
+2026-11-11T21:11:26.9436041Z     Uninstalling pip-26.2.2:
+2026-11-11T21:11:26.9490365Z       Successfully uninstalled pip-26.2.2
+2026-11-11T21:11:28.2125774Z Successfully installed pip-26.3
+2026-11-11T21:11:29.1015535Z Collecting coverage
+2026-11-11T21:11:29.1679749Z   Downloading coverage-7.17.2-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (8.1 kB)
+2026-11-11T21:11:29.2676118Z Collecting setuptools
+2026-11-11T21:11:29.2856625Z   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-11-11T21:11:29.3534760Z Collecting tox
+2026-11-11T21:11:29.3717197Z   Downloading tox-4.67.13-py3-none-any.whl.metadata (4.0 kB)
+2026-11-11T21:11:29.4035516Z Collecting wheel
+2026-11-11T21:11:29.4218465Z   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+2026-11-11T21:11:29.4540429Z Collecting cachetools>=7.0.3 (from tox)
+2026-11-11T21:11:29.4721542Z   Downloading cachetools-8.0.0-py3-none-any.whl.metadata (5.6 kB)
+2026-11-11T21:11:29.4984120Z Collecting colorama>=0.4.6 (from tox)
+2026-11-11T21:11:29.5178692Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-11-11T21:11:29.5544378Z Collecting filelock>=3.25 (from tox)
+2026-11-11T21:11:29.5755115Z   Downloading filelock-4.2.10-py3-none-any.whl.metadata (2.3 kB)
+2026-11-11T21:11:29.6019372Z Collecting packaging>=26 (from tox)
+2026-11-11T21:11:29.6206126Z   Downloading packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+2026-11-11T21:11:29.6517995Z Collecting platformdirs>=4.9.4 (from tox)
+2026-11-11T21:11:29.6698945Z   Downloading platformdirs-4.14.5-py3-none-any.whl.metadata (5.7 kB)
+2026-11-11T21:11:29.6946010Z Collecting pluggy>=1.6 (from tox)
+2026-11-11T21:11:29.7125289Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-11-11T21:11:29.7392529Z Collecting pyproject-api>=1.10 (from tox)
+2026-11-11T21:11:29.7572692Z   Downloading pyproject_api-1.12.5-py3-none-any.whl.metadata (2.3 kB)
+2026-11-11T21:11:29.7823118Z Collecting python-discovery>=1.9 (from tox)
+2026-11-11T21:11:29.8014145Z   Downloading python_discovery-1.9.5-py3-none-any.whl.metadata (4.2 kB)
+2026-11-11T21:11:29.8244141Z Collecting tomli-w>=1.2 (from tox)
+2026-11-11T21:11:29.8424291Z   Downloading tomli_w-1.2.0-py3-none-any.whl.metadata (5.7 kB)
+2026-11-11T21:11:29.8896701Z Collecting virtualenv>=21.1 (from tox)
+2026-11-11T21:11:29.9074944Z   Downloading virtualenv-21.15.6-py3-none-any.whl.metadata (4.1 kB)
+2026-11-11T21:11:29.9378241Z Collecting distlib<1,>=0.4.3 (from virtualenv>=21.1->tox)
+2026-11-11T21:11:29.9556536Z   Downloading distlib-0.4.4-py2.py3-none-any.whl.metadata (5.3 kB)
+2026-11-11T21:11:29.9846274Z Downloading coverage-7.17.2-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (262 kB)
+2026-11-11T21:11:30.0504352Z Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-11-11T21:11:30.0800414Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 27.8 MB/s  0:00:00
+2026-11-11T21:11:30.0985055Z Downloading tox-4.67.13-py3-none-any.whl (263 kB)
+2026-11-11T21:11:30.1201325Z Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-11-11T21:11:30.1405983Z Downloading cachetools-8.0.0-py3-none-any.whl (18 kB)
+2026-11-11T21:11:30.1602041Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-11-11T21:11:30.1813530Z Downloading filelock-4.2.10-py3-none-any.whl (218 kB)
+2026-11-11T21:11:30.2027712Z Downloading packaging-26.3-py3-none-any.whl (129 kB)
+2026-11-11T21:11:30.2268481Z Downloading platformdirs-4.14.5-py3-none-any.whl (35 kB)
+2026-11-11T21:11:30.2539930Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-11-11T21:11:30.2739839Z Downloading pyproject_api-1.12.5-py3-none-any.whl (14 kB)
+2026-11-11T21:11:30.2940510Z Downloading python_discovery-1.9.5-py3-none-any.whl (44 kB)
+2026-11-11T21:11:30.3140445Z Downloading tomli_w-1.2.0-py3-none-any.whl (6.7 kB)
+2026-11-11T21:11:30.3341212Z Downloading virtualenv-21.15.6-py3-none-any.whl (5.7 MB)
+2026-11-11T21:11:30.3812628Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.7/5.7 MB 122.1 MB/s  0:00:00
+2026-11-11T21:11:30.3995727Z Downloading distlib-0.4.4-py2.py3-none-any.whl (472 kB)
+2026-11-11T21:11:30.5219620Z Installing collected packages: distlib, tomli-w, setuptools, pluggy, platformdirs, packaging, filelock, coverage, colorama, cachetools, wheel, python-discovery, pyproject-api, virtualenv, tox
+2026-11-11T21:11:32.1708443Z 
+2026-11-11T21:11:32.1728774Z Successfully installed cachetools-8.0.0 colorama-0.4.6 coverage-7.17.2 distlib-0.4.4 filelock-4.2.10 packaging-26.3 platformdirs-4.14.5 pluggy-1.7.0 pyproject-api-1.12.5 python-discovery-1.9.5 setuptools-84.2.1 tomli-w-1.2.0 tox-4.67.13 virtualenv-21.15.6 wheel-0.48.0
+2026-11-11T21:11:32.2599595Z Python 3.14.10
+2026-11-11T21:11:32.4739278Z pip 26.3 from /opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/pip (python 3.14)
+2026-11-11T21:11:32.8328165Z 4.67.13 from /opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/tox/__init__.py
+2026-11-11T21:11:33.1268150Z Coverage.py, version 7.17.2 with C extension
+2026-11-11T21:11:33.1269177Z Full documentation is at https://coverage.readthedocs.io/en/7.17.2
+2026-11-11T21:11:33.1503051Z ##[group]Run tox -e mypy_tests
+2026-11-11T21:11:33.1503377Z tox -e mypy_tests
+2026-11-11T21:11:33.1554092Z shell: /usr/bin/bash -e {0}
+2026-11-11T21:11:33.1554336Z env:
+2026-11-11T21:11:33.1554597Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-11T21:11:33.1555031Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-11-11T21:11:33.1555467Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-11T21:11:33.1555853Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-11T21:11:33.1556233Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-11T21:11:33.1556647Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-11-11T21:11:33.1556965Z ##[endgroup]
+2026-11-11T21:11:33.7025181Z mypy_tests: install_deps> python -I -m pip install cheroot mypy types-aiofiles types-jsonschema types-PyYAML types-requests types-ujson types-waitress -r requirements/tests
+2026-11-11T21:11:45.3186257Z .pkg: install_requires> python -I -m pip install 'cython>=3.0.8; platform_python_implementation == "CPython"' 'setuptools>=77.0.3'
+2026-11-11T21:11:48.6175953Z .pkg: _optional_hooks> python /opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/pyproject_api/_backend.py True setuptools.build_meta
+2026-11-11T21:11:48.9256540Z .pkg: get_requires_for_build_sdist> python /opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/pyproject_api/_backend.py True setuptools.build_meta
+2026-11-11T21:11:49.3061287Z .pkg: freeze> python -m pip freeze --all
+2026-11-11T21:11:49.5429095Z .pkg: Cython==3.3.1,pip==26.3,setuptools==84.2.1
+2026-11-11T21:11:49.5433711Z .pkg: build_sdist> python /opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages/pyproject_api/_backend.py True setuptools.build_meta
+2026-11-11T21:11:50.2767287Z mypy_tests: install_package> python -I -m pip install --force-reinstall --no-deps /home/runner/work/falcon/falcon/.tox/.tmp/package/1/falcon-4.5.0.dev1.tar.gz
+2026-11-11T21:11:53.3410620Z mypy_tests: freeze> python -m pip freeze --all
+2026-11-11T21:11:53.5991467Z mypy_tests: aiofiles==25.1.0,anyio==4.16.0,ast_serialize==0.13.1,attrs==26.1.0,cbor2==6.2.1,certifi==2026.10.23,charset-normalizer==3.5.2,cheroot==11.1.2,click==8.5.1,coverage==7.17.2,falcon @ file:///home/runner/work/falcon/falcon/.tox/.tmp/package/1/falcon-4.5.0.dev1.tar.gz#sha256=b9665bd2b2f2fe54a2f7136d25f733ead5b6e3d0358bf36a1ee73301834c4b02,h11==0.16.0,httpcore==1.0.9,httpx==0.28.1,idna==3.20,iniconfig==2.3.1,jaraco.functools==4.6.0,librt==0.16.0,more-itertools==11.2.1,msgpack==1.2.4,msgspec==0.22.0,mujson==1.4,mypy==2.4.1,mypy_extensions==1.2.0,orjson==3.13.0,packaging==26.3,pathspec==1.1.1,pip==26.3,pluggy==1.7.0,Pygments==2.21.0,pytest==9.2.0,python-rapidjson==1.26,PyYAML==6.0.3,referencing==0.37.0,requests==2.34.2,rpds-py==2026.9.1,types-aiofiles==25.1.0.20261107,types-jsonschema==4.26.0.20261006,types-PyYAML==6.0.12.20261111,types-requests==2.33.0.20261030,types-ujson==5.10.0.20250822,types-waitress==3.0.1.20260724,typing_extensions==4.16.0,ujson==6.1.0,urllib3==2.8.0,uvicorn==0.54.0,websockets==17.4
+2026-11-11T21:11:53.5998073Z mypy_tests: commands[0]> python tools/clean.py falcon
+2026-11-11T21:11:53.6517458Z mypy_tests: commands[1]> mypy --strict e2e-tests/server
+2026-11-11T21:11:54.9132309Z falcon/util/uri.py:472: error: An overloaded function outside a stub file must have an implementation  [no-overload-impl]
+2026-11-11T21:11:54.9133622Z falcon/util/uri.py:503: error: Name "parse_host" already defined on line 472  [no-redef]
+2026-11-11T21:11:55.7001660Z pyproject.toml: note: unused section(s): module = ['cbor2', 'cython', 'daphne', 'falcon.cyutil.uri', 'granian', 'gunicorn', 'hypercorn', 'meinheld', 'mujson', 'pyximport', 'testtools', 'uvicorn']
+2026-11-11T21:11:55.7113749Z Found 2 errors in 1 file (checked 5 source files)
+2026-11-11T21:11:55.7232146Z mypy_tests: exit 1 (2.07 seconds) /home/runner/work/falcon/falcon> mypy --strict e2e-tests/server pid=2713
+2026-11-11T21:11:55.7251663Z   mypy_tests: FAIL code 1 (22.27=setup[20.15]+cmd[0.05,2.07] seconds)
+2026-11-11T21:11:55.7252279Z   evaluation failed :( (22.36 seconds)
+2026-11-11T21:11:55.7686919Z ##[error]Process completed with exit code 1.
+2026-11-11T21:11:55.7843582Z Post job cleanup.
+2026-11-11T21:11:55.8675838Z [command]/usr/bin/git version
+2026-11-11T21:11:55.8718516Z git version 2.56.0
+2026-11-11T21:11:55.8755331Z Temporarily overriding HOME='/home/runner/work/_temp/47c62f8c-7d23-439e-aad8-c37c97a64e88' before making global git config changes
+2026-11-11T21:11:55.8756758Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-11T21:11:55.8761114Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/falcon/falcon
+2026-11-11T21:11:55.8795005Z Removing SSH command configuration
+2026-11-11T21:11:55.8801416Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-11T21:11:55.8863091Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-11T21:11:55.9137031Z Removing HTTP extra header
+2026-11-11T21:11:55.9141773Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-11T21:11:55.9177483Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-11T21:11:55.9450354Z Removing includeIf entries pointing to credentials config files
+2026-11-11T21:11:55.9457362Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-11T21:11:55.9491399Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-11T21:11:55.9898559Z Cleaning up orphan processes

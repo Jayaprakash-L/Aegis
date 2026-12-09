@@ -1,0 +1,7 @@
+[
+  "pyproject.toml",
+  "testing/test_error_diffs.py",
+  "testing/test_pytester.py",
+  "testing/test_threadexception.py",
+  "testing/test_unraisableexception.py"
+]

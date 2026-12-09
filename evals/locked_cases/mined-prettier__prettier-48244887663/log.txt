@@ -1,0 +1,2086 @@
+2026-12-09T06:35:07.9815833Z Current runner version: '2.338.2'
+2026-12-09T06:35:07.9843010Z ##[group]Runner Image Provisioner
+2026-12-09T06:35:07.9843817Z Hosted Compute Agent
+2026-12-09T06:35:07.9844477Z Version: 20261111.635
+2026-12-09T06:35:07.9845069Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-09T06:35:07.9845774Z Build Date: 2026-11-11T01:49:01Z
+2026-12-09T06:35:07.9846408Z Worker ID: {14b38c6d-e57a-4176-9696-278e88b62d85}
+2026-12-09T06:35:07.9847077Z Region: westus3
+2026-12-09T06:35:07.9847639Z Cloud: Azure
+2026-12-09T06:35:07.9848140Z ##[endgroup]
+2026-12-09T06:35:07.9849803Z ##[group]Operating System
+2026-12-09T06:35:07.9850409Z Ubuntu
+2026-12-09T06:35:07.9850892Z 26.04.1
+2026-12-09T06:35:07.9851414Z LTS
+2026-12-09T06:35:07.9851890Z ##[endgroup]
+2026-12-09T06:35:07.9852377Z ##[group]Runner Image
+2026-12-09T06:35:07.9853022Z Image: ubuntu-26.04
+2026-12-09T06:35:07.9853556Z Version: 20261129.15.1
+2026-12-09T06:35:07.9854775Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-09T06:35:07.9856175Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-09T06:35:07.9857122Z ##[endgroup]
+2026-12-09T06:35:07.9858130Z ##[group]GITHUB_TOKEN Permissions
+2026-12-09T06:35:07.9860433Z Contents: read
+2026-12-09T06:35:07.9860968Z Metadata: read
+2026-12-09T06:35:07.9861549Z ##[endgroup]
+2026-12-09T06:35:07.9863667Z Secret source: Actions
+2026-12-09T06:35:07.9864611Z Cache mode: write
+2026-12-09T06:35:07.9865263Z Prepare workflow directory
+2026-12-09T06:35:08.0572550Z Prepare all required actions
+2026-12-09T06:35:08.0665506Z Getting action download info
+2026-12-09T06:35:08.5053024Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-09T06:35:08.5801225Z Download action repository 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+2026-12-09T06:35:09.3289063Z Complete job name: Test with npm
+2026-12-09T06:35:09.4437930Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-09T06:35:09.4440231Z with:
+2026-12-09T06:35:09.4441193Z   repository: prettier/prettier
+2026-12-09T06:35:09.4449797Z   token: ***
+2026-12-09T06:35:09.4450717Z   ssh-strict: true
+2026-12-09T06:35:09.4451663Z   ssh-user: git
+2026-12-09T06:35:09.4452617Z   persist-credentials: true
+2026-12-09T06:35:09.4453666Z   clean: true
+2026-12-09T06:35:09.4454627Z   sparse-checkout-cone-mode: true
+2026-12-09T06:35:09.4455785Z   fetch-depth: 1
+2026-12-09T06:35:09.4456785Z   fetch-tags: false
+2026-12-09T06:35:09.4457699Z   show-progress: true
+2026-12-09T06:35:09.4458625Z   lfs: false
+2026-12-09T06:35:09.4459609Z   submodules: false
+2026-12-09T06:35:09.4460546Z   set-safe-directory: true
+2026-12-09T06:35:09.4461599Z   allow-unsafe-pr-checkout: false
+2026-12-09T06:35:09.4463037Z env:
+2026-12-09T06:35:09.4463897Z   INSTALL_PACKAGE: true
+2026-12-09T06:35:09.4464911Z   PRETTIER_INSTALL_NPM_CLIENT: npm
+2026-12-09T06:35:09.4466093Z ##[endgroup]
+2026-12-09T06:35:09.7156984Z Syncing repository: prettier/prettier
+2026-12-09T06:35:09.7160273Z ##[group]Getting Git version info
+2026-12-09T06:35:09.7161672Z Working directory is '/home/runner/work/prettier/prettier'
+2026-12-09T06:35:09.7163700Z [command]/usr/bin/git version
+2026-12-09T06:35:09.7164813Z git version 2.56.1
+2026-12-09T06:35:09.7177150Z ##[endgroup]
+2026-12-09T06:35:09.7187947Z Temporarily overriding HOME='/home/runner/work/_temp/575a8c2c-a8cb-4d8a-afae-d28e526ade79' before making global git config changes
+2026-12-09T06:35:09.7191023Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-09T06:35:09.7193776Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/prettier/prettier
+2026-12-09T06:35:09.7257937Z Deleting the contents of '/home/runner/work/prettier/prettier'
+2026-12-09T06:35:09.7263211Z ##[group]Determining repository object format
+2026-12-09T06:35:09.7266348Z ##[endgroup]
+2026-12-09T06:35:09.7269387Z ##[group]Initializing the repository
+2026-12-09T06:35:09.7272090Z [command]/usr/bin/git init /home/runner/work/prettier/prettier
+2026-12-09T06:35:09.7367190Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-09T06:35:09.7369260Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-09T06:35:09.7371659Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-09T06:35:09.7373185Z hint: call:
+2026-12-09T06:35:09.7374042Z hint:
+2026-12-09T06:35:09.7375066Z hint: 	git config --global init.defaultBranch <name>
+2026-12-09T06:35:09.7376317Z hint:
+2026-12-09T06:35:09.7377492Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-09T06:35:09.7379336Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-09T06:35:09.7381204Z hint:
+2026-12-09T06:35:09.7382071Z hint: 	git branch -m <name>
+2026-12-09T06:35:09.7383046Z hint:
+2026-12-09T06:35:09.7384375Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-09T06:35:09.7400279Z Initialized empty Git repository in /home/runner/work/prettier/prettier/.git/
+2026-12-09T06:35:09.7412783Z [command]/usr/bin/git remote add origin https://github.com/prettier/prettier
+2026-12-09T06:35:09.7473283Z ##[endgroup]
+2026-12-09T06:35:09.7475686Z ##[group]Disabling automatic garbage collection
+2026-12-09T06:35:09.7477984Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-09T06:35:09.7514100Z ##[endgroup]
+2026-12-09T06:35:09.7516067Z ##[group]Setting up auth
+2026-12-09T06:35:09.7517279Z Removing SSH command configuration
+2026-12-09T06:35:09.7519324Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T06:35:09.7554972Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T06:35:09.7961527Z Removing HTTP extra header
+2026-12-09T06:35:09.7968635Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T06:35:09.8004605Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T06:35:09.8240354Z Removing includeIf entries pointing to credentials config files
+2026-12-09T06:35:09.8244985Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T06:35:09.8281522Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T06:35:09.8528333Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-b75c1bcf-d726-4b06-bf9a-b2c628828b8a.config http.https://github.com/.extraheader Authorization: [REDACTED]
+2026-12-09T06:35:09.8570850Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/prettier/prettier/.git.path /home/runner/work/_temp/git-credentials-b75c1bcf-d726-4b06-bf9a-b2c628828b8a.config
+2026-12-09T06:35:09.8606955Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/prettier/prettier/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-b75c1bcf-d726-4b06-bf9a-b2c628828b8a.config
+2026-12-09T06:35:09.8644673Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-b75c1bcf-d726-4b06-bf9a-b2c628828b8a.config
+2026-12-09T06:35:09.8680795Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-b75c1bcf-d726-4b06-bf9a-b2c628828b8a.config
+2026-12-09T06:35:09.8720282Z ##[endgroup]
+2026-12-09T06:35:09.8721795Z ##[group]Fetching the repository
+2026-12-09T06:35:09.8730150Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +e5620646f50219d42187450724d7c213fd177a4d:refs/remotes/pull/20721/merge
+2026-12-09T06:35:10.8416713Z From https://github.com/prettier/prettier
+2026-12-09T06:35:10.8417736Z  * [new ref]         e5620646f50219d42187450724d7c213fd177a4d -> pull/20721/merge
+2026-12-09T06:35:10.8420489Z ##[endgroup]
+2026-12-09T06:35:10.8421273Z ##[group]Determining the checkout info
+2026-12-09T06:35:10.8426502Z ##[endgroup]
+2026-12-09T06:35:10.8427524Z [command]/usr/bin/git sparse-checkout disable
+2026-12-09T06:35:10.8488482Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-09T06:35:10.8514720Z ##[group]Checking out the ref
+2026-12-09T06:35:10.8518734Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/20721/merge
+2026-12-09T06:35:11.1582490Z Note: switching to 'refs/remotes/pull/20721/merge'.
+2026-12-09T06:35:11.1583030Z 
+2026-12-09T06:35:11.1583496Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-09T06:35:11.1584299Z changes and commit them, and you can discard any commits you make in this
+2026-12-09T06:35:11.1584860Z state without impacting any branches by switching back to a branch.
+2026-12-09T06:35:11.1585183Z 
+2026-12-09T06:35:11.1585401Z If you want to create a new branch to retain commits you create, you may
+2026-12-09T06:35:11.1585918Z do so (now or later) by using -c with the switch command. Example:
+2026-12-09T06:35:11.1586190Z 
+2026-12-09T06:35:11.1586334Z   git switch -c <new-branch-name>
+2026-12-09T06:35:11.1586531Z 
+2026-12-09T06:35:11.1586669Z Or undo this operation with:
+2026-12-09T06:35:11.1586864Z 
+2026-12-09T06:35:11.1586991Z   git switch -
+2026-12-09T06:35:11.1587151Z 
+2026-12-09T06:35:11.1587386Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-09T06:35:11.1590673Z 
+2026-12-09T06:35:11.1591285Z HEAD is now at e562064 Merge d2f5d9f581859d6dc00966af87cefa4497ac10ed into 81209616ee00cbf5fcf34a12aaae7e02f60a9f95
+2026-12-09T06:35:11.1604070Z ##[endgroup]
+2026-12-09T06:35:11.1660440Z [command]/usr/bin/git log -1 --format=%H
+2026-12-09T06:35:11.1701560Z e5620646f50219d42187450724d7c213fd177a4d
+2026-12-09T06:35:11.2047899Z ##[group]Run actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+2026-12-09T06:35:11.2048379Z with:
+2026-12-09T06:35:11.2048642Z   node-version: 22
+2026-12-09T06:35:11.2048908Z   cache: yarn
+2026-12-09T06:35:11.2049182Z   check-latest: false
+2026-12-09T06:35:11.2049652Z   allow-alpha: false
+2026-12-09T06:35:11.2052086Z   token: ***
+2026-12-09T06:35:11.2052375Z   package-manager-cache: true
+2026-12-09T06:35:11.2052689Z env:
+2026-12-09T06:35:11.2052946Z   INSTALL_PACKAGE: true
+2026-12-09T06:35:11.2053255Z   PRETTIER_INSTALL_NPM_CLIENT: npm
+2026-12-09T06:35:11.2053568Z ##[endgroup]
+2026-12-09T06:35:11.3434560Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-09T06:35:11.4229005Z ##[group]Environment details
+2026-12-09T06:35:12.0241766Z node: v22.23.5
+2026-12-09T06:35:12.0243155Z npm: 10.9.9
+2026-12-09T06:35:12.0243820Z yarn: 4.19.0
+2026-12-09T06:35:12.0245464Z ##[endgroup]
+2026-12-09T06:35:12.0260305Z [command]/usr/local/bin/yarn --version
+2026-12-09T06:35:12.4047386Z 4.19.0
+2026-12-09T06:35:12.4271169Z [command]/usr/local/bin/yarn config get cacheFolder
+2026-12-09T06:35:12.8160381Z /home/runner/.yarn/berry/cache
+2026-12-09T06:35:12.8470287Z [command]/usr/local/bin/yarn config get enableGlobalCache
+2026-12-09T06:35:13.2309632Z true
+2026-12-09T06:35:13.4758767Z yarn cache is not found
+2026-12-09T06:35:13.4895316Z ##[group]Run yarn --immutable
+2026-12-09T06:35:13.4895728Z yarn --immutable
+2026-12-09T06:35:13.4930766Z shell: /usr/bin/bash -e {0}
+2026-12-09T06:35:13.4931108Z env:
+2026-12-09T06:35:13.4931373Z   INSTALL_PACKAGE: true
+2026-12-09T06:35:13.4931632Z   PRETTIER_INSTALL_NPM_CLIENT: npm
+2026-12-09T06:35:13.4931907Z ##[endgroup]
+2026-12-09T06:35:13.9666655Z ➤ YN0000: Yarn detected that the current workflow is executed from a public pull request. For safety the hardened mode has been enabled.
+2026-12-09T06:35:13.9670066Z ➤ YN0000: It will prevent malicious lockfile manipulations, in exchange for a slower install time. You can opt-out if necessary; check our documentation for more details.
+2026-12-09T06:35:13.9671707Z 
+2026-12-09T06:35:13.9672198Z ➤ YN0000: · Yarn 4.19.0
+2026-12-09T06:35:13.9801264Z ➤ YN0000: ┌ Resolution step
+2026-12-09T06:35:13.9802451Z ##[group]Resolution step
+2026-12-09T06:35:19.6735791Z ##[endgroup]
+2026-12-09T06:35:19.6741529Z ➤ YN0000: └ Completed in 5s 694ms
+2026-12-09T06:35:19.6770614Z ➤ YN0000: ┌ Post-resolution validation
+2026-12-09T06:35:19.6771743Z ##[group]Post-resolution validation
+2026-12-09T06:35:19.6773702Z ➤ YN0002: │ prettier@workspace:. doesn't provide rollup (pd38a67), requested by rollup-plugin-license.
+2026-12-09T06:35:19.6776443Z ➤ YN0086: │ Some peer dependencies are incorrectly met by your project; run yarn explain peer-requirements <hash> for details, where <hash> is the six-letter p-prefixed code.
+2026-12-09T06:35:19.6778723Z ➤ YN0086: │ Some peer dependencies are incorrectly met by dependencies; run yarn explain peer-requirements for details.
+2026-12-09T06:35:19.7158494Z ##[endgroup]
+2026-12-09T06:35:19.7159634Z ➤ YN0000: └ Completed
+2026-12-09T06:35:19.7163725Z ➤ YN0000: ┌ Fetch step
+2026-12-09T06:35:19.7164391Z ##[group]Fetch step
+2026-12-09T06:35:30.1316772Z ➤ YN0013: │ 912 packages were added to the project (+ 68.21 MiB).
+2026-12-09T06:35:30.1317991Z ##[endgroup]
+2026-12-09T06:35:30.1320661Z ➤ YN0000: └ Completed in 10s 416ms
+2026-12-09T06:35:30.1699295Z ➤ YN0000: ┌ Link step
+2026-12-09T06:35:30.1700276Z ##[group]Link step
+2026-12-09T06:35:35.7713137Z ➤ YN0004: │ @parcel/watcher@npm:2.6.0 lists build scripts, but all build scripts have been disabled.
+2026-12-09T06:35:35.7715032Z ➤ YN0004: │ esbuild@npm:0.28.2 lists build scripts, but all build scripts have been disabled.
+2026-12-09T06:35:35.7716587Z ➤ YN0004: │ puppeteer@npm:26.0.0 lists build scripts, but all build scripts have been disabled.
+2026-12-09T06:35:35.7720955Z ##[endgroup]
+2026-12-09T06:35:35.7725679Z ➤ YN0000: └ Completed in 5s 602ms
+2026-12-09T06:35:35.8374315Z Yarn plugin "prepare" running in "/home/runner/work/prettier/prettier".
+2026-12-09T06:35:38.1922320Z ➤ YN0000: · Done with warnings in 24s 226ms
+2026-12-09T06:35:38.3573706Z ##[group]Run yarn test:dev-package
+2026-12-09T06:35:38.3574049Z yarn test:dev-package
+2026-12-09T06:35:38.3594124Z shell: /usr/bin/bash -e {0}
+2026-12-09T06:35:38.3594406Z env:
+2026-12-09T06:35:38.3594623Z   INSTALL_PACKAGE: true
+2026-12-09T06:35:38.3594915Z   PRETTIER_INSTALL_NPM_CLIENT: npm
+2026-12-09T06:35:38.3595176Z ##[endgroup]
+2026-12-09T06:35:51.5230020Z Prettier installed
+2026-12-09T06:35:51.5230878Z     at /tmp/013d9ab4acc58f562e58b8da49403b45
+2026-12-09T06:35:51.5231576Z   from /home/runner/work/prettier/prettier
+2026-12-09T06:35:51.5232118Z   with npm
+2026-12-09T06:35:51.5232575Z     in 12022.180087ms.
+2026-12-09T06:36:03.1242586Z (node:2667) Warning: Failed to load the ES module: /home/runner/work/prettier/prettier/tests/integration/cli/config/rc-js/mjs-prettier-config-js-in-type-commonjs/prettier.config.js. Make sure to set "type": "module" in the nearest package.json file or use the .mjs extension.
+2026-12-09T06:36:03.1262216Z (Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-09T06:36:03.1264736Z (node:2667) Warning: Failed to load the ES module: /home/runner/work/prettier/prettier/tests/integration/cli/config/rc-js/mjs-prettierrc-js-in-type-commonjs/.prettierrc.js. Make sure to set "type": "module" in the nearest package.json file or use the .mjs extension.
+2026-12-09T06:36:03.6681006Z PASS tests/integration/__tests__/file-info.js (10.657 s)
+2026-12-09T06:36:03.6881057Z PASS tests/integration/__tests__/public-utilities.js
+2026-12-09T06:36:11.8744376Z PASS tests/integration/__tests__/config-resolution.js (18.912 s)
+2026-12-09T06:36:25.8011362Z PASS tests/integration/__tests__/patterns-dirs.js (21.435 s)
+2026-12-09T06:36:26.3841285Z PASS tests/unit/syntax-transform.js
+2026-12-09T06:36:26.5237699Z PASS tests/integration/__tests__/infer-parser.js (13.562 s)
+2026-12-09T06:36:32.8110750Z PASS tests/integration/__tests__/infer-plugins-ext-dir.js (6.364 s)
+2026-12-09T06:36:35.2402492Z PASS tests/format/typescript/_errors_/modifiers/format.test.js
+2026-12-09T06:36:36.0484699Z PASS tests/format/yaml/block-value/format.test.js
+2026-12-09T06:36:36.5742416Z PASS tests/format/js/babel-plugins/format.test.js
+2026-12-09T06:36:36.9101019Z PASS tests/format/html/whitespace/format.test.js
+2026-12-09T06:36:40.4519094Z PASS tests/integration/__tests__/with-config-precedence.js (13.797 s)
+2026-12-09T06:36:41.4588807Z PASS tests/integration/__tests__/config-invalid.js
+2026-12-09T06:36:45.2701201Z PASS tests/format/js/explicit-resource-management/format.test.js
+2026-12-09T06:36:45.3771342Z PASS tests/integration/__tests__/debug-api.js
+2026-12-09T06:36:46.0315466Z PASS tests/unit/invalid-config.js
+2026-12-09T06:36:46.0458615Z PASS tests/integration/__tests__/stdin-filepath.js
+2026-12-09T06:36:46.9901132Z PASS tests/format/json/_errors_/format.test.js
+2026-12-09T06:36:47.0940870Z PASS tests/unit/whitespace-utilities.js
+2026-12-09T06:36:49.2401382Z PASS tests/format/js/structs/parse/format.test.js
+2026-12-09T06:36:55.5231132Z PASS tests/integration/__tests__/patterns-glob.js (5.951 s)
+2026-12-09T06:36:55.5671286Z PASS tests/format/json/json-superset/format.test.js
+2026-12-09T06:36:55.6061248Z PASS tests/unit/doc-builders.js
+2026-12-09T06:36:55.6210987Z PASS tests/integration/__tests__/log-level.js (9.433 s)
+2026-12-09T06:36:59.8539345Z PASS tests/integration/__tests__/piped-output.js
+2026-12-09T06:37:00.0931134Z PASS tests/format/js/commonjs/format.test.js
+2026-12-09T06:37:00.0974982Z PASS tests/unit/ast-path.js
+2026-12-09T06:37:00.2271268Z PASS tests/format/handlebars/html-whitespace-sensitivity/format.test.js
+2026-12-09T06:37:00.5190898Z PASS tests/format/jsx/whitespace/format.test.js
+2026-12-09T06:37:00.6581379Z PASS tests/format/js/comments/trailing-spaces/format.test.js
+2026-12-09T06:37:02.7711331Z PASS tests/integration/__tests__/experimental-cli.js (7.108 s)
+2026-12-09T06:37:02.9862312Z PASS tests/integration/__tests__/with-parser-inference.js
+2026-12-09T06:37:02.9991499Z PASS tests/unit/editorconfig-to-prettier.js
+2026-12-09T06:37:03.0056625Z PASS tests/integration/__tests__/plugin-api-embed.js
+2026-12-09T06:37:03.0177674Z PASS tests/unit/get-printer-plugin-by-ast-format.js
+2026-12-09T06:37:03.0346999Z PASS tests/unit/get-parser-plugin-by-parser-name.js
+2026-12-09T06:37:03.0426745Z PASS tests/integration/__tests__/format-ast.js
+2026-12-09T06:37:09.4950120Z PASS tests/integration/__tests__/arg-parsing.js (6.101 s)
+2026-12-09T06:37:11.6190945Z PASS tests/dts/unit/run.js
+2026-12-09T06:37:12.4540321Z PASS tests/format/js/export-default/parentheses/format.test.js
+2026-12-09T06:37:12.9211146Z PASS tests/format/js/filtered-namespaces/parse/format.test.js
+2026-12-09T06:37:17.6153594Z PASS tests/integration/__tests__/patterns.js
+2026-12-09T06:37:18.1078191Z PASS tests/format/markdown/splitCjkText/format.test.js
+2026-12-09T06:37:18.1748803Z PASS tests/integration/__tests__/format.js
+2026-12-09T06:37:20.4175876Z PASS tests/integration/__tests__/config-file-typescript.js (17.644 s)
+2026-12-09T06:37:21.4851324Z PASS tests/format/markdown/auto-link/format.test.js
+2026-12-09T06:37:22.8481288Z PASS tests/integration/__tests__/plugin-resolution.js
+2026-12-09T06:37:26.1041191Z PASS tests/integration/__tests__/ignore-path.js (7.913 s)
+2026-12-09T06:37:26.6759139Z PASS tests/integration/__tests__/performance-flags.js
+2026-12-09T06:37:26.6835884Z PASS tests/unit/make-string.js
+2026-12-09T06:37:28.5684500Z PASS tests/format/js/cursor/format.test.js
+2026-12-09T06:37:29.0760991Z PASS tests/integration/__tests__/parser-api.js
+2026-12-09T06:37:29.0945288Z PASS tests/format/markdown/trim-space/format.test.js
+2026-12-09T06:37:29.1351313Z PASS tests/integration/__tests__/early-exit.js
+2026-12-09T06:37:32.8101413Z PASS tests/integration/__tests__/plugin-options-string.js
+2026-12-09T06:37:34.0205039Z PASS tests/integration/__tests__/special-characters-in-path.js
+2026-12-09T06:37:37.4881103Z PASS tests/integration/__tests__/debug-check.js
+2026-12-09T06:37:38.2451246Z PASS tests/integration/__tests__/ignore-in-subdirectories.js
+2026-12-09T06:37:38.2601097Z PASS tests/integration/__tests__/doc-builders.js
+2026-12-09T06:37:38.6628295Z PASS tests/unit/visitor-keys.js
+2026-12-09T06:37:38.6691165Z PASS tests/integration/__tests__/doc-utilities-clean-doc.js
+2026-12-09T06:37:38.6725652Z PASS tests/integration/__tests__/plugin-override-builtin-printers.js
+2026-12-09T06:37:38.7840821Z PASS tests/format/misc/parser-inference/format.test.js
+2026-12-09T06:37:41.0334559Z PASS tests/integration/__tests__/plugin-options.js
+2026-12-09T06:37:41.8721107Z PASS tests/unit/config-loader.js
+2026-12-09T06:37:41.8761038Z PASS tests/integration/__tests__/doc-trim.js
+2026-12-09T06:37:41.8860867Z PASS tests/unit/resolve-parser.js
+2026-12-09T06:37:42.4091200Z PASS tests/integration/__tests__/ignore-unknown.js
+2026-12-09T06:37:42.4114275Z PASS tests/integration/__tests__/printer-and-parser.js
+2026-12-09T06:37:45.2011054Z PASS tests/integration/__tests__/check.js
+2026-12-09T06:37:45.2058222Z PASS tests/unit/traverse-doc.js
+2026-12-09T06:37:45.2721134Z PASS tests/unit/doc-printer.js
+2026-12-09T06:37:45.2789635Z PASS tests/unit/builtin-plugins.js
+2026-12-09T06:37:45.5001286Z PASS tests/format/markdown/commonmark-test-suite-legacy/format.test.js
+2026-12-09T06:37:48.4441194Z PASS tests/integration/__tests__/debug-print-ast.js (6.552 s)
+2026-12-09T06:37:48.4719344Z PASS tests/integration/__tests__/with-node-modules.js
+2026-12-09T06:37:48.5942872Z FAIL tests/format/js/optional-chaining-assignment/format.test.js
+2026-12-09T06:37:48.5947252Z invalid-destructuring-arr.js > format[meriyah]
+2026-12-09T06:37:48.5948373Z     Error: expect(received).rejects.toThrowErrorMatchingSnapshot()
+2026-12-09T06:37:48.5949703Z     
+2026-12-09T06:37:48.5950797Z     Snapshot name: `invalid-destructuring-arr.js format[meriyah] 1`
+2026-12-09T06:37:48.5951725Z     
+2026-12-09T06:37:48.5952471Z     - Snapshot  - 3
+2026-12-09T06:37:48.5953157Z     + Received  + 3
+2026-12-09T06:37:48.5953829Z     
+2026-12-09T06:37:48.5954637Z     - Invalid left-hand side in assignment (1:10)
+2026-12-09T06:37:48.5956104Z     + Invalid left-hand side in assignment (1:2)
+2026-12-09T06:37:48.5957121Z       > 1 | [a?.b] = [];
+2026-12-09T06:37:48.5957815Z     -     |          ^
+2026-12-09T06:37:48.5958536Z     +     |  ^^^^
+2026-12-09T06:37:48.5959263Z         2 |
+2026-12-09T06:37:48.5960307Z     - Cause: [1:9-1:10]: Invalid left-hand side in assignment
+2026-12-09T06:37:48.5961468Z     + Cause: [1:1-1:5]: Invalid left-hand side in assignment
+2026-12-09T06:37:48.5963003Z         at Object.toThrowErrorMatchingSnapshot (/home/runner/work/prettier/prettier/node_modules/expect/build/index.js:2155:20)
+2026-12-09T06:37:48.5964898Z         at file:///home/runner/work/prettier/prettier/tests/config/format-test/test-format.js:17:48
+2026-12-09T06:37:48.5966411Z         at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+2026-12-09T06:37:48.5968075Z         at async onMessage (file:///home/runner/work/prettier/prettier/node_modules/tinypool/dist/entry/process.js:39:18)
+2026-12-09T06:37:48.5969136Z 
+2026-12-09T06:37:48.5969837Z invalid-destructuring-obj.js > format[meriyah]
+2026-12-09T06:37:48.5970888Z     Error: expect(received).rejects.toThrowErrorMatchingSnapshot()
+2026-12-09T06:37:48.5971878Z     
+2026-12-09T06:37:48.5972686Z     Snapshot name: `invalid-destructuring-obj.js format[meriyah] 1`
+2026-12-09T06:37:48.5973963Z     
+2026-12-09T06:37:48.5974602Z     - Snapshot  - 3
+2026-12-09T06:37:48.5975273Z     + Received  + 3
+2026-12-09T06:37:48.5975927Z     
+2026-12-09T06:37:48.5976558Z     - Invalid left-hand side in assignment (1:19)
+2026-12-09T06:37:48.5977380Z     + Invalid left-hand side in assignment (1:10)
+2026-12-09T06:37:48.6005612Z       > 1 | ({ prop: a?.b } = {});
+2026-12-09T06:37:48.6006820Z     -     |                   ^
+2026-12-09T06:37:48.6007732Z     +     |          ^^^^
+2026-12-09T06:37:48.6008408Z         2 |
+2026-12-09T06:37:48.6009317Z     - Cause: [1:18-1:19]: Invalid left-hand side in assignment
+2026-12-09T06:37:48.6010678Z     + Cause: [1:9-1:13]: Invalid left-hand side in assignment
+2026-12-09T06:37:48.6012208Z         at Object.toThrowErrorMatchingSnapshot (/home/runner/work/prettier/prettier/node_modules/expect/build/index.js:2155:20)
+2026-12-09T06:37:48.6014047Z         at file:///home/runner/work/prettier/prettier/tests/config/format-test/test-format.js:17:48
+2026-12-09T06:37:48.6015534Z         at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+2026-12-09T06:37:48.6017313Z         at async onMessage (file:///home/runner/work/prettier/prettier/node_modules/tinypool/dist/entry/process.js:39:18)
+2026-12-09T06:37:48.6018242Z 
+2026-12-09T06:37:48.6018786Z invalid-for-await-of.js > format[meriyah]
+2026-12-09T06:37:48.6019996Z     Error: expect(received).rejects.toThrowErrorMatchingSnapshot()
+2026-12-09T06:37:48.6021083Z     
+2026-12-09T06:37:48.6021958Z     Snapshot name: `invalid-for-await-of.js format[meriyah] 1`
+2026-12-09T06:37:48.6022905Z     
+2026-12-09T06:37:48.6023589Z     - Snapshot  - 3
+2026-12-09T06:37:48.6024258Z     + Received  + 3
+2026-12-09T06:37:48.6024970Z     
+2026-12-09T06:37:48.6025788Z     - Invalid left-hand side in for-of (1:11)
+2026-12-09T06:37:48.6026742Z     + Invalid left-hand side in for-of (1:6)
+2026-12-09T06:37:48.6027527Z       > 1 | for (a?.b of x);
+2026-12-09T06:37:48.6028214Z     -     |           ^^
+2026-12-09T06:37:48.6029042Z     +     |      ^^^^
+2026-12-09T06:37:48.6029904Z         2 |
+2026-12-09T06:37:48.6030768Z     - Cause: [1:10-1:12]: Invalid left-hand side in for-of
+2026-12-09T06:37:48.6031733Z     + Cause: [1:5-1:9]: Invalid left-hand side in for-of
+2026-12-09T06:37:48.6033185Z         at Object.toThrowErrorMatchingSnapshot (/home/runner/work/prettier/prettier/node_modules/expect/build/index.js:2155:20)
+2026-12-09T06:37:48.6035034Z         at file:///home/runner/work/prettier/prettier/tests/config/format-test/test-format.js:17:48
+2026-12-09T06:37:48.6036547Z         at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+2026-12-09T06:37:48.6038660Z         at async onMessage (file:///home/runner/work/prettier/prettier/node_modules/tinypool/dist/entry/process.js:39:18)
+2026-12-09T06:37:48.6040023Z 
+2026-12-09T06:37:48.6040492Z invalid-for-in.js > format[meriyah]
+2026-12-09T06:37:48.6041511Z     Error: expect(received).rejects.toThrowErrorMatchingSnapshot()
+2026-12-09T06:37:48.6042444Z     
+2026-12-09T06:37:48.6043162Z     Snapshot name: `invalid-for-in.js format[meriyah] 1`
+2026-12-09T06:37:48.6044183Z     
+2026-12-09T06:37:48.6044843Z     - Snapshot  - 3
+2026-12-09T06:37:48.6045530Z     + Received  + 3
+2026-12-09T06:37:48.6046202Z     
+2026-12-09T06:37:48.6046839Z     - Invalid left-hand side in for-in (1:11)
+2026-12-09T06:37:48.6047807Z     + Invalid left-hand side in for-in (1:6)
+2026-12-09T06:37:48.6048619Z       > 1 | for (a?.b in x);
+2026-12-09T06:37:48.6049298Z     -     |           ^^
+2026-12-09T06:37:48.6050197Z     +     |      ^^^^
+2026-12-09T06:37:48.6050783Z         2 |
+2026-12-09T06:37:48.6051649Z     - Cause: [1:10-1:12]: Invalid left-hand side in for-in
+2026-12-09T06:37:48.6052572Z     + Cause: [1:5-1:9]: Invalid left-hand side in for-in
+2026-12-09T06:37:48.6054120Z         at Object.toThrowErrorMatchingSnapshot (/home/runner/work/prettier/prettier/node_modules/expect/build/index.js:2155:20)
+2026-12-09T06:37:48.6055941Z         at file:///home/runner/work/prettier/prettier/tests/config/format-test/test-format.js:17:48
+2026-12-09T06:37:48.6057800Z         at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+2026-12-09T06:37:48.6111514Z         at async onMessage (file:///home/runner/work/prettier/prettier/node_modules/tinypool/dist/entry/process.js:39:18)
+2026-12-09T06:37:48.6112684Z 
+2026-12-09T06:37:48.6157553Z invalid-for-of.js > format[meriyah]
+2026-12-09T06:37:48.6191189Z     Error: expect(received).rejects.toThrowErrorMatchingSnapshot()
+2026-12-09T06:37:48.6220790Z     
+2026-12-09T06:37:48.6222018Z     Snapshot name: `invalid-for-of.js format[meriyah] 1`
+2026-12-09T06:37:48.6250853Z     
+2026-12-09T06:37:48.6286268Z     - Snapshot  - 3
+2026-12-09T06:37:48.6310974Z     + Received  + 3
+2026-12-09T06:37:48.6340842Z     
+2026-12-09T06:37:48.6342073Z     - Invalid left-hand side in for-of (1:11)
+2026-12-09T06:37:48.6355349Z     + Invalid left-hand side in for-of (1:6)
+2026-12-09T06:37:48.6356271Z       > 1 | for (a?.b of x);
+2026-12-09T06:37:48.6357193Z     -     |           ^^
+2026-12-09T06:37:48.6357945Z     +     |      ^^^^
+2026-12-09T06:37:48.6358639Z         2 |
+2026-12-09T06:37:48.6359672Z     - Cause: [1:10-1:12]: Invalid left-hand side in for-of
+2026-12-09T06:37:48.6360772Z     + Cause: [1:5-1:9]: Invalid left-hand side in for-of
+2026-12-09T06:37:48.6362328Z         at Object.toThrowErrorMatchingSnapshot (/home/runner/work/prettier/prettier/node_modules/expect/build/index.js:2155:20)
+2026-12-09T06:37:48.6364024Z         at file:///home/runner/work/prettier/prettier/tests/config/format-test/test-format.js:17:48
+2026-12-09T06:37:48.6365455Z         at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+2026-12-09T06:37:48.6367263Z         at async onMessage (file:///home/runner/work/prettier/prettier/node_modules/tinypool/dist/entry/process.js:39:18)
+2026-12-09T06:37:48.6368212Z 
+2026-12-09T06:37:48.6368932Z  › 5 snapshots failed.
+2026-12-09T06:37:48.6370074Z PASS tests/format/html/attributes/lowercase/format.test.js
+2026-12-09T06:37:48.6371262Z PASS tests/integration/__tests__/plugin-name.js
+2026-12-09T06:37:48.6429951Z PASS tests/unit/is-empty-doc.js
+2026-12-09T06:37:51.0283487Z PASS tests/integration/__tests__/list-different.js
+2026-12-09T06:37:51.0310603Z PASS tests/integration/__tests__/doc-mark-as-root.js
+2026-12-09T06:37:51.6165927Z PASS tests/integration/__tests__/invalid-ignore.js
+2026-12-09T06:37:52.1356503Z PASS tests/format/js/directives/format.test.js
+2026-12-09T06:37:52.8196848Z PASS tests/format/js/directives/comments/format.test.js
+2026-12-09T06:37:53.7879247Z PASS tests/integration/__tests__/support-info.js
+2026-12-09T06:37:53.7939387Z PASS tests/integration/__tests__/resolve-config-file.js
+2026-12-09T06:37:53.7980206Z PASS tests/unit/get-descendants.js
+2026-12-09T06:37:53.8692354Z PASS tests/format/handlebars/_errors_/format.test.js
+2026-12-09T06:37:54.4291559Z PASS tests/integration/__tests__/node-version-check.js (5.952 s)
+2026-12-09T06:37:55.0280920Z PASS tests/format/misc/empty/format.test.js
+2026-12-09T06:37:55.0345837Z PASS tests/integration/__tests__/print-doc-to-string.js
+2026-12-09T06:37:55.0400839Z PASS tests/integration/__tests__/line-suffix-boundary.js
+2026-12-09T06:37:55.0430824Z PASS tests/unit/print-doc-to-string.js
+2026-12-09T06:37:55.0471280Z PASS tests/unit/massage-ast.js
+2026-12-09T06:37:55.0520961Z PASS tests/format/vue/comments/trailing-spaces-in-js-comment/format.test.js
+2026-12-09T06:37:55.4230713Z PASS tests/integration/__tests__/cursor-offset.js
+2026-12-09T06:37:55.4260809Z PASS tests/integration/__tests__/doc-printer.js
+2026-12-09T06:37:55.8972071Z PASS tests/format/yaml/yaml-test-suite/format.test.js
+2026-12-09T06:37:55.9429250Z PASS tests/format/misc/_errors_/front-matter/format.test.js
+2026-12-09T06:37:55.9621138Z PASS tests/format/markdown/splitCjkText/nbsp/format.test.js
+2026-12-09T06:37:56.1172050Z PASS tests/format/markdown/gfm-test-suite/format.test.js
+2026-12-09T06:37:56.2170915Z PASS tests/format/js/_errors_/async-await/format.test.js
+2026-12-09T06:37:56.2220916Z PASS tests/integration/__tests__/plugins.js
+2026-12-09T06:37:56.2540815Z PASS tests/integration/__tests__/plugin-default-options.js
+2026-12-09T06:37:56.3150972Z PASS tests/format/js/_errors_/commonjs/format.test.js
+2026-12-09T06:37:58.6271231Z PASS tests/integration/__tests__/error-on-unmatched-pattern.js
+2026-12-09T06:37:58.6847366Z PASS tests/format/handlebars/element-node/format.test.js
+2026-12-09T06:37:58.8661985Z PASS tests/format/typescript/_errors_/empty-type-arguments-parameters/format.test.js
+2026-12-09T06:37:59.0328801Z PASS tests/format/misc/filename-matters/jsx-file-extension/format.test.js
+2026-12-09T06:37:59.1512871Z PASS tests/format/js/source-phase-imports/format.test.js
+2026-12-09T06:37:59.1690915Z PASS tests/unit/html-elements.js
+2026-12-09T06:38:00.0051181Z PASS tests/format/json/json-test-suite/format.test.js
+2026-12-09T06:38:00.0356285Z PASS tests/format/typescript/_errors_/tuple/format.test.js
+2026-12-09T06:38:00.1242230Z PASS tests/format/js/_errors_/invalid/format.test.js
+2026-12-09T06:38:00.1621170Z PASS tests/format/typescript/_errors_/enum/format.test.js
+2026-12-09T06:38:00.1750500Z PASS tests/format/misc/filename-matters/flow-ambient/format.test.js
+2026-12-09T06:38:00.2221534Z PASS tests/format/typescript/_errors_/invalid-interface-extends/format.test.js
+2026-12-09T06:38:00.3111791Z PASS tests/format/js/decorators/rest-parameters/format.test.js
+2026-12-09T06:38:00.3898461Z PASS tests/format/js/_errors_/partial-application/format.test.js
+2026-12-09T06:38:00.4043872Z PASS tests/format/js/_errors_/babel-plugins/format.test.js
+2026-12-09T06:38:02.8217001Z PASS tests/integration/__tests__/line-after-filepath-with-errors.js
+2026-12-09T06:38:02.8769019Z PASS tests/format/js/_errors_/for-of/format.test.js
+2026-12-09T06:38:04.9981497Z PASS tests/integration/__tests__/write.js
+2026-12-09T06:38:05.0006067Z PASS tests/integration/__tests__/plugin-cache.js
+2026-12-09T06:38:05.1830461Z PASS tests/format/js/empty/format.test.js
+2026-12-09T06:38:05.4020097Z PASS tests/format/js/ternaries/format.test.js (9.14 s)
+2026-12-09T06:38:05.4181617Z PASS tests/format/js/_errors_/reserved-word/format.test.js
+2026-12-09T06:38:05.4236143Z PASS tests/unit/errors.js
+2026-12-09T06:38:05.8070803Z PASS tests/format/js/decorator-auto-accessors/format.test.js
+2026-12-09T06:38:05.8124495Z PASS tests/format/markdown/splitCjkText/non-bmp/format.test.js
+2026-12-09T06:38:05.8462467Z PASS tests/format/jsx/jsx-test-suite/format.test.js
+2026-12-09T06:38:05.8465429Z PASS tests/format/js/_errors_/optional-chaining/format.test.js
+2026-12-09T06:38:05.8505384Z PASS tests/unit/strip-trailing-hardline.js
+2026-12-09T06:38:05.8891062Z PASS tests/format/misc/front-matter/with-plugins/format.test.js
+2026-12-09T06:38:06.4161383Z PASS tests/format/js/ignore/semi/format.test.js
+2026-12-09T06:38:06.4235424Z PASS tests/integration/__tests__/plugin-override-buitin-plugins.js
+2026-12-09T06:38:06.5233497Z PASS tests/format/js/deferred-reexports/format.test.js
+2026-12-09T06:38:06.6530165Z PASS tests/format/js/_errors_/import/format.test.js
+2026-12-09T06:38:06.8935716Z PASS tests/format/yaml/json-test-suite/format.test.js
+2026-12-09T06:38:07.1241539Z PASS tests/format/markdown/commonmark-test-suite/format.test.js
+2026-12-09T06:38:07.2261273Z PASS tests/format/typescript/_errors_/decrement-and-increment-operators/format.test.js
+2026-12-09T06:38:16.7441177Z PASS tests/format/less/less-test-suite/format.test.js (9.819 s)
+2026-12-09T06:38:18.6641489Z PASS tests/format/jsx/_errors_/invalid-jsx-text/format.test.js
+2026-12-09T06:38:18.6678536Z PASS tests/integration/__tests__/help-options.js (9.737 s)
+2026-12-09T06:38:18.6801449Z PASS tests/format/flow/_errors_/definite-assignment/format.test.js
+2026-12-09T06:38:18.7851136Z PASS tests/format/js/filtered-namespaces/format.test.js
+2026-12-09T06:38:18.8841033Z PASS tests/format/markdown/heading/setext/format.test.js
+2026-12-09T06:38:18.9911202Z PASS tests/format/js/_errors_/export-name/format.test.js
+2026-12-09T06:38:19.2891077Z PASS tests/format/js/identifier/await/format.test.js
+2026-12-09T06:38:19.3710932Z PASS tests/format/js/bom/format.test.js
+2026-12-09T06:38:19.4810985Z PASS tests/integration/__tests__/plugin-preprocess.js
+2026-12-09T06:38:19.5515226Z PASS tests/format/js/export-default/escaped/format.test.js
+2026-12-09T06:38:19.6041483Z PASS tests/format/js/module-block/format.test.js
+2026-12-09T06:38:19.6114903Z PASS tests/format/json/jsonc/empty/format.test.js
+2026-12-09T06:38:19.7041238Z PASS tests/format/vue/multiparser/format.test.js
+2026-12-09T06:38:19.7304046Z PASS tests/format/typescript/_errors_/invalid-interface-heritage-clause/format.test.js
+2026-12-09T06:38:20.0845670Z PASS tests/format/js/string-literal/format.test.js
+2026-12-09T06:38:20.0935980Z PASS tests/format/js/_errors_/decorators/format.test.js
+2026-12-09T06:38:20.3341237Z PASS tests/format/jsx/quotes/format.test.js
+2026-12-09T06:38:20.3777149Z PASS tests/format/yaml/block-literal/format.test.js
+2026-12-09T06:38:20.5041124Z PASS tests/integration/__tests__/ignore-absolute-path.js
+2026-12-09T06:38:20.5485362Z PASS tests/format/typescript/_errors_/type-only-import/format.test.js
+2026-12-09T06:38:21.2423649Z PASS tests/integration/__tests__/plugin-precedence.js
+2026-12-09T06:38:21.3840993Z PASS tests/format/jsx/deprecated-jsx-bracket-same-line-option/format.test.js
+2026-12-09T06:38:21.4000957Z PASS tests/format/js/_errors_/assignment/format.test.js
+2026-12-09T06:38:21.4991079Z PASS tests/format/typescript/error-recovery/format.test.js
+2026-12-09T06:38:21.5356132Z PASS tests/format/typescript/_errors_/duplicated-accessibility-modifiers/format.test.js
+2026-12-09T06:38:21.5443340Z PASS tests/format/angular/expression/arrow-function-options/format.test.js
+2026-12-09T06:38:21.5861005Z PASS tests/format/js/parentheses/format.test.js
+2026-12-09T06:38:21.6036603Z PASS tests/format/jsx/do-expression/format.test.js
+2026-12-09T06:38:21.6721316Z PASS tests/format/json/with-comment/format.test.js
+2026-12-09T06:38:21.7453329Z PASS tests/format/typescript/tsx/comma/format.test.js
+2026-12-09T06:38:21.8033441Z PASS tests/integration/__tests__/cache.js (149.263 s)
+2026-12-09T06:38:21.8867737Z PASS tests/format/js/binary-expression/long-chain/format.test.js
+2026-12-09T06:38:21.9322065Z PASS tests/format/js/_errors_/for-in-invalid-initializer/format.test.js
+2026-12-09T06:38:21.9787716Z PASS tests/format/js/filtered-namespaces/object-wrap/format.test.js
+2026-12-09T06:38:22.0055446Z PASS tests/format/typescript/_errors_/abstract-accessor-with-implementation/format.test.js
+2026-12-09T06:38:22.0391414Z PASS tests/format/js/filtered-namespaces/trailing-comma/format.test.js
+2026-12-09T06:38:22.0696600Z PASS tests/format/js/filtered-namespaces/bracket-spacing/format.test.js
+2026-12-09T06:38:22.2830750Z PASS tests/format/js/objects/format.test.js
+2026-12-09T06:38:22.3960595Z PASS tests/format/js/label/format.test.js
+2026-12-09T06:38:22.4629996Z PASS tests/format/js/filtered-namespaces/quote/format.test.js
+2026-12-09T06:38:22.5102089Z PASS tests/integration/__tests__/mockable.js
+2026-12-09T06:38:22.5150661Z PASS tests/format/js/_errors_/babel-plugins/babel-missing-plugins/format.test.js
+2026-12-09T06:38:22.5270757Z PASS tests/format/js/_errors_/private-fields-in-in/format.test.js
+2026-12-09T06:38:22.5741055Z PASS tests/format/js/_errors_/v8intrinsic/format.test.js
+2026-12-09T06:38:22.5952049Z PASS tests/format/js/_errors_/known-source-type/format.test.js
+2026-12-09T06:38:22.7265007Z PASS tests/format/json/json/format.test.js
+2026-12-09T06:38:23.0626918Z PASS tests/integration/__tests__/ignore-relative-path.js
+2026-12-09T06:38:23.0861973Z PASS tests/format/typescript/filtered-namespaces/format.test.js
+2026-12-09T06:38:23.1291352Z PASS tests/format/handlebars/style-tag/html-whitespace-sensitivity-ignore/format.test.js
+2026-12-09T06:38:23.4430322Z PASS tests/format/js/_errors_/class-property-named-constructor/format.test.js
+2026-12-09T06:38:23.5591176Z PASS tests/format/html/tags/format.test.js
+2026-12-09T06:38:23.6658591Z PASS tests/format/js/import-assertions/format.test.js
+2026-12-09T06:38:23.7531167Z PASS tests/format/html/comments/format.test.js
+2026-12-09T06:38:23.8198931Z PASS tests/format/typescript/conformance/classes/constructorDeclarations/constructorParameters/format.test.js
+2026-12-09T06:38:23.8235268Z PASS tests/format/markdown/list/empty-list-items/format.test.js
+2026-12-09T06:38:23.8550165Z PASS tests/format/js/_errors_/hack-pipeline/format.test.js
+2026-12-09T06:38:23.8592965Z PASS tests/format/misc/plugins/embed-async-printer/format.test.js
+2026-12-09T06:38:23.8651025Z PASS tests/format/misc/_errors_/broken-plugin/format.test.js
+2026-12-09T06:38:23.9327214Z PASS tests/format/graphql/graphql-test-suite/format.test.js
+2026-12-09T06:38:24.6019866Z PASS tests/format/vue/custom_block/format.test.js
+2026-12-09T06:38:24.9468722Z PASS tests/format/markdown/list/indent/format.test.js
+2026-12-09T06:38:25.1683603Z PASS tests/format/flow/mapped-types/format.test.js
+2026-12-09T06:38:25.2120707Z PASS tests/integration/__tests__/schema.js
+2026-12-09T06:38:25.2565413Z PASS tests/format/typescript/_errors_/interface/format.test.js
+2026-12-09T06:38:25.3199787Z PASS tests/format/angular/angular/format.test.js
+2026-12-09T06:38:25.3801192Z PASS tests/format/typescript/decorator-auto-accessors/format.test.js
+2026-12-09T06:38:25.5731062Z PASS tests/format/typescript/trailing-comma/format.test.js
+2026-12-09T06:38:25.6490997Z PASS tests/format/vue/with-plugins/format.test.js
+2026-12-09T06:38:26.9877946Z PASS tests/integration/__tests__/skip-folders.js
+2026-12-09T06:38:27.0680943Z PASS tests/format/js/shebang/format.test.js
+2026-12-09T06:38:27.1685255Z PASS tests/integration/__tests__/print-code.js
+2026-12-09T06:38:27.1763949Z PASS tests/format/misc/json-unknown-extension/format.test.js
+2026-12-09T06:38:27.1854914Z PASS tests/format/js/deferred-import-evaluation/format.test.js
+2026-12-09T06:38:27.2033958Z PASS tests/format/flow/_errors_/interface/format.test.js
+2026-12-09T06:38:27.2184548Z PASS tests/format/jsx/_errors_/unparenthesized-sequence-expression/format.test.js
+2026-12-09T06:38:27.2256740Z PASS tests/format/angular/let-declaration/minor-options/format.test.js
+2026-12-09T06:38:27.2981148Z PASS tests/format/flow/quote-props/format.test.js
+2026-12-09T06:38:27.3771243Z PASS tests/format/js/_errors_/deferred-import-evaluation/format.test.js
+2026-12-09T06:38:27.4687959Z PASS tests/format/typescript/declare/format.test.js
+2026-12-09T06:38:27.6211055Z PASS tests/format/markdown/wiki-link/format.test.js
+2026-12-09T06:38:27.6288827Z PASS tests/format/js/_errors_/export-default-from/format.test.js
+2026-12-09T06:38:27.9671105Z PASS tests/format/js/quote-props/format.test.js
+2026-12-09T06:38:28.1021060Z PASS tests/format/js/sloppy-mode/format.test.js
+2026-12-09T06:38:28.1551586Z PASS tests/format/typescript/_errors_/invalid-definite/format.test.js
+2026-12-09T06:38:28.6824606Z PASS tests/format/js/arrow-function/arrow-call/format.test.js
+2026-12-09T06:38:28.7958365Z PASS tests/integration/__tests__/debug-print-comments.js
+2026-12-09T06:38:28.8063563Z PASS tests/format/vue/custom_block/html-whitespace-sensitivity/format.test.js
+2026-12-09T06:38:29.1357252Z PASS tests/format/js/comments/format.test.js (5.145 s)
+2026-12-09T06:38:29.1396244Z PASS tests/format/misc/plugins/async-printer/format.test.js
+2026-12-09T06:38:29.1801141Z PASS tests/format/typescript/_errors_/class-property-named-constructor/format.test.js
+2026-12-09T06:38:29.1884628Z PASS tests/format/typescript/_errors_/abstract-method-with-implementation/format.test.js
+2026-12-09T06:38:29.2811028Z PASS tests/format/markdown/footnoteDefinition/format.test.js
+2026-12-09T06:38:29.3410539Z PASS tests/format/js/import-statement/long-module-name/format.test.js
+2026-12-09T06:38:29.3466388Z PASS tests/format/markdown/broken-plugins/format.test.js
+2026-12-09T06:38:29.3794232Z PASS tests/format/js/trailing-comma/format.test.js
+2026-12-09T06:38:29.3834809Z PASS tests/integration/__tests__/plugin-extensions.js
+2026-12-09T06:38:29.3904942Z PASS tests/format/vue/broken-plugins/format.test.js
+2026-12-09T06:38:29.4191073Z PASS tests/format/js/ternaries/parenthesis/format.test.js
+2026-12-09T06:38:29.4215063Z PASS tests/format/js/module-block/quote-props/format.test.js
+2026-12-09T06:38:29.7259386Z PASS tests/format/js/export/format.test.js
+2026-12-09T06:38:29.7565816Z PASS tests/format/typescript/_errors_/invalid-class-implements/format.test.js
+2026-12-09T06:38:29.8373640Z PASS tests/format/js/structs/comments/format.test.js
+2026-12-09T06:38:29.8518862Z PASS tests/format/js/bind-expression/no-semi/format.test.js
+2026-12-09T06:38:29.9021871Z PASS tests/format/js/multiparser-invalid/format.test.js
+2026-12-09T06:38:29.9030870Z PASS tests/format/js/for-statement/format.test.js
+2026-12-09T06:38:29.9207882Z PASS tests/format/js/function-sent/format.test.js
+2026-12-09T06:38:29.9616319Z PASS tests/format/js/import-sync/format.test.js
+2026-12-09T06:38:29.9674648Z PASS tests/integration/__tests__/cli.js
+2026-12-09T06:38:30.1910988Z PASS tests/format/js/discard-binding/format.test.js
+2026-12-09T06:38:30.2070843Z PASS tests/format/markdown/table/empty-table/format.test.js
+2026-12-09T06:38:30.3740273Z PASS tests/format/js/eol/format.test.js
+2026-12-09T06:38:30.4535774Z PASS tests/format/js/import-expression/format.test.js
+2026-12-09T06:38:30.4941146Z PASS tests/integration/__tests__/plugin-flush-line-suffix.js
+2026-12-09T06:38:30.5861113Z PASS tests/integration/__tests__/debug-print-doc.js
+2026-12-09T06:38:30.7081442Z PASS tests/format/js/destructuring-ignore/format.test.js
+2026-12-09T06:38:30.7377040Z PASS tests/format/js/_errors_/record/format.test.js
+2026-12-09T06:38:30.7669099Z PASS tests/format/yaml/json/trailing-comma/format.test.js
+2026-12-09T06:38:30.7790898Z PASS tests/format/js/object-property-ignore/format.test.js
+2026-12-09T06:38:30.7894325Z PASS tests/format/yaml/flow-sequence/trailing-comma/format.test.js
+2026-12-09T06:38:30.7971870Z PASS tests/format/yaml/flow-mapping/trailing-comma/format.test.js
+2026-12-09T06:38:30.8015478Z PASS tests/format/js/call-expression/invalid/format.test.js
+2026-12-09T06:38:30.9161835Z PASS tests/format/js/import-attributes/format.test.js
+2026-12-09T06:38:30.9408457Z PASS tests/format/yaml/quote/format.test.js
+2026-12-09T06:38:30.9418850Z PASS tests/format/typescript/quote-props/format.test.js
+2026-12-09T06:38:30.9571236Z PASS tests/format/js/_errors_/explicit-resource-management/format.test.js
+2026-12-09T06:38:31.0811168Z PASS tests/format/typescript/conformance/internalModules/importDeclarations/format.test.js
+2026-12-09T06:38:31.1111896Z PASS tests/format/typescript/conformance/classes/classDeclarations/classAbstractKeyword/format.test.js
+2026-12-09T06:38:31.1400824Z PASS tests/format/typescript/conformance/types/functions/format.test.js
+2026-12-09T06:38:31.1967505Z PASS tests/format/typescript/end-of-line/format.test.js
+2026-12-09T06:38:31.2950920Z PASS tests/format/markdown/inlineCode/format.test.js
+2026-12-09T06:38:31.3281615Z PASS tests/format/js/import-attributes/quote-props/format.test.js
+2026-12-09T06:38:31.3599820Z PASS tests/format/js/decorators/class-expression/format.test.js
+2026-12-09T06:38:31.3695400Z PASS tests/format/flow/filtered-namespaces/format.test.js
+2026-12-09T06:38:31.3881468Z PASS tests/format/typescript/type-parameters-arguments/trailing-comma/format.test.js
+2026-12-09T06:38:31.5001492Z PASS tests/format/js/destructuring-private-fields/format.test.js
+2026-12-09T06:38:31.5431184Z PASS tests/format/typescript/declare/trailing-comma/format.test.js
+2026-12-09T06:38:31.5621084Z PASS tests/format/typescript/interface2/break/format.test.js
+2026-12-09T06:38:31.7440970Z PASS tests/format/typescript/class/format.test.js
+2026-12-09T06:38:31.7620890Z PASS tests/format/flow/tuple-types/format.test.js
+2026-12-09T06:38:31.7853466Z PASS tests/format/typescript/tuple/format.test.js
+2026-12-09T06:38:31.7936645Z PASS tests/format/json/jsonc/quote-props/format.test.js
+2026-12-09T06:38:31.8617742Z PASS tests/format/yaml/mapping/format.test.js
+2026-12-09T06:38:31.9832592Z PASS tests/format/markdown/paragraph/format.test.js
+2026-12-09T06:38:31.9910798Z PASS tests/format/markdown/html/format.test.js
+2026-12-09T06:38:31.9991548Z PASS tests/format/graphql/trailing-comma/format.test.js
+2026-12-09T06:38:32.0523373Z PASS tests/format/angular/trailing-comma/format.test.js
+2026-12-09T06:38:32.0719863Z PASS tests/format/js/_errors_/newline-before-arrow/format.test.js
+2026-12-09T06:38:32.0811266Z PASS tests/format/json/_errors_/json-stringify/format.test.js
+2026-12-09T06:38:32.0941292Z PASS tests/format/json/jsonc/trialing-comma/format.test.js
+2026-12-09T06:38:32.1149291Z PASS tests/format/js/arrow-function/semi/format.test.js
+2026-12-09T06:38:32.1442198Z PASS tests/format/markdown/blockquote/format.test.js
+2026-12-09T06:38:32.1521444Z PASS tests/format/flow/type-parameters/trailing-comma/format.test.js
+2026-12-09T06:38:32.1821184Z PASS tests/format/flow/interface-types/break/format.test.js
+2026-12-09T06:38:32.1948489Z PASS tests/format/handlebars/front-matter/toml/format.test.js
+2026-12-09T06:38:32.2506179Z PASS tests/format/flow/object-inexact/format.test.js
+2026-12-09T06:38:32.2903782Z PASS tests/format/flow/function-parentheses/format.test.js
+2026-12-09T06:38:32.3068920Z PASS tests/format/typescript/_errors_/babel-ts/format.test.js
+2026-12-09T06:38:32.3671307Z PASS tests/format/misc/require-pragma/js/format.test.js
+2026-12-09T06:38:32.3770949Z PASS tests/format/typescript/intersection/format.test.js
+2026-12-09T06:38:32.3791054Z PASS tests/format/js/export-default/export-default-from/format.test.js
+2026-12-09T06:38:32.3900967Z PASS tests/format/js/arrow-function/arrows-bind/format.test.js
+2026-12-09T06:38:32.4057457Z PASS tests/format/js/throw-expression/format.test.js
+2026-12-09T06:38:32.4076377Z PASS tests/format/js/v8-intrinsic/format.test.js
+2026-12-09T06:38:32.4213794Z PASS tests/format/js/partial-application/format.test.js
+2026-12-09T06:38:32.4730933Z PASS tests/format/js/do-expression/format.test.js
+2026-12-09T06:38:32.5036712Z PASS tests/format/angular/interpolation-trailing-text/format.test.js
+2026-12-09T06:38:32.5230612Z PASS tests/format/typescript/custom/abstract/format.test.js
+2026-12-09T06:38:32.5286423Z PASS tests/format/js/pipeline-operator/format.test.js
+2026-12-09T06:38:32.5521961Z PASS tests/format/vue/multiparser/unknown/format.test.js
+2026-12-09T06:38:32.6211270Z PASS tests/format/js/bind-expression/format.test.js
+2026-12-09T06:38:32.6356803Z PASS tests/integration/__tests__/ignore-vcs-files.js
+2026-12-09T06:38:32.6431012Z PASS tests/unit/angular-blocks.js
+2026-12-09T06:38:32.6760727Z PASS tests/format/js/end-of-line/format.test.js
+2026-12-09T06:38:32.7000827Z PASS tests/format/typescript/_errors_/loop/format.test.js
+2026-12-09T06:38:32.8176582Z PASS tests/format/jsx/last-line/format.test.js
+2026-12-09T06:38:33.1211072Z PASS tests/format/js/identifier/parentheses/format.test.js
+2026-12-09T06:38:33.1300802Z PASS tests/format/lwc/lwc/format.test.js
+2026-12-09T06:38:33.1431031Z PASS tests/format/js/_errors_/variable-declarator/format.test.js
+2026-12-09T06:38:33.2951481Z PASS tests/format/js/class-private-field/format.test.js
+2026-12-09T06:38:33.3165905Z PASS tests/format/typescript/_errors_/module-declaration/format.test.js
+2026-12-09T06:38:33.3421200Z PASS tests/format/js/_errors_/for-in/format.test.js
+2026-12-09T06:38:33.4070665Z PASS tests/format/flow/enums/format.test.js
+2026-12-09T06:38:33.4941343Z PASS tests/format/js/logical-expression/multiple-comments/format.test.js
+2026-12-09T06:38:33.6771214Z PASS tests/format/js/call-expression/boolean/format.test.js
+2026-12-09T06:38:33.7512742Z PASS tests/format/js/binary-expression/mutiple-comments/format.test.js
+2026-12-09T06:38:33.8867993Z PASS tests/integration/__tests__/syntax-error.js
+2026-12-09T06:38:33.8887012Z PASS tests/format/vue/vue/format.test.js
+2026-12-09T06:38:33.9081030Z PASS tests/format/js/pipeline-operator/comments-pipeline-own-line/format.test.js
+2026-12-09T06:38:33.9407290Z PASS tests/format/js/import-assertions/bracket-spacing/format.test.js
+2026-12-09T06:38:33.9941040Z PASS tests/format/js/_errors_/import-attributes/format.test.js
+2026-12-09T06:38:34.0541585Z PASS tests/format/js/_errors_/identifier/format.test.js
+2026-12-09T06:38:34.1071290Z PASS tests/format/js/_errors_/deferred-reexports/format.test.js
+2026-12-09T06:38:34.1351243Z PASS tests/format/yaml/plain/format.test.js
+2026-12-09T06:38:34.1898437Z PASS tests/format/typescript/module/format.test.js
+2026-12-09T06:38:34.5060688Z PASS tests/format/js/await-expression/format.test.js
+2026-12-09T06:38:34.5866904Z PASS tests/format/jsx/attributes/blank-lines/format.test.js
+2026-12-09T06:38:34.6695653Z PASS tests/format/js/template-align/format.test.js
+2026-12-09T06:38:35.7631454Z PASS tests/format/js/multiparser-html/format.test.js
+2026-12-09T06:38:35.7916446Z PASS tests/format/markdown/jsx-semi/format.test.js
+2026-12-09T06:38:35.9421065Z PASS tests/format/js/binary-expression/format.test.js
+2026-12-09T06:38:35.9678824Z PASS tests/format/jsx/single-attribute-per-line/format.test.js
+2026-12-09T06:38:35.9720915Z PASS tests/format/markdown/link/quotes/format.test.js
+2026-12-09T06:38:36.1385449Z PASS tests/format/yaml/flow-sequence/format.test.js
+2026-12-09T06:38:36.1491000Z PASS tests/format/yaml/flow-mapping/format.test.js
+2026-12-09T06:38:36.9230754Z PASS tests/format/markdown/markdown/format.test.js
+2026-12-09T06:38:36.9884221Z PASS tests/format/typescript/arrows/format.test.js
+2026-12-09T06:38:37.0540992Z PASS tests/format/jsx/parentheses/format.test.js
+2026-12-09T06:38:37.0695217Z PASS tests/format/html/script/data-block/format.test.js
+2026-12-09T06:38:37.0770827Z PASS tests/format/typescript/_errors_/declare-function-with-body/format.test.js
+2026-12-09T06:38:37.4100866Z PASS tests/format/js/import-statement/format.test.js
+2026-12-09T06:38:37.5031528Z PASS tests/format/js/export-star/format.test.js
+2026-12-09T06:38:37.6020939Z PASS tests/format/js/arrow-function/format.test.js
+2026-12-09T06:38:37.6231580Z PASS tests/format/markdown/fenced-code-block/format.test.js
+2026-12-09T06:38:37.6842114Z PASS tests/format/js/bracket-spacing/format.test.js
+2026-12-09T06:38:37.7226024Z PASS tests/format/typescript/interface2/format.test.js
+2026-12-09T06:38:37.7351066Z PASS tests/format/typescript/_errors_/invalid-import-equals/format.test.js
+2026-12-09T06:38:37.8409576Z PASS tests/format/vue/indent/format.test.js
+2026-12-09T06:38:37.8711255Z PASS tests/format/js/trailing-whitespace/format.test.js
+2026-12-09T06:38:37.8975723Z PASS tests/format/js/decorators-export/format.test.js
+2026-12-09T06:38:37.9151337Z PASS tests/format/markdown/list/huge-first-number/format.test.js
+2026-12-09T06:38:38.1721347Z PASS tests/format/js/conditional-expression/format.test.js
+2026-12-09T06:38:38.3960899Z PASS tests/format/jsx/comments/format.test.js
+2026-12-09T06:38:38.4047650Z PASS tests/format/misc/filename-matters/html-doctype/format.test.js
+2026-12-09T06:38:38.7770919Z PASS tests/format/js/ignore/format.test.js
+2026-12-09T06:38:38.8271068Z PASS tests/format/flow/empty-parameters-with-arrow-function/format.test.js
+2026-12-09T06:38:38.8540943Z PASS tests/format/js/test-declarations/format.test.js
+2026-12-09T06:38:38.9511601Z PASS tests/format/typescript/object-type/empty/format.test.js
+2026-12-09T06:38:39.0111078Z PASS tests/format/typescript/angular-component-examples/format.test.js
+2026-12-09T06:38:39.1332539Z PASS tests/format/js/_errors_/discard-binding/format.test.js
+2026-12-09T06:38:39.4574789Z PASS tests/format/js/no-semi/format.test.js
+2026-12-09T06:38:39.5743435Z PASS tests/format/js/tab-width/format.test.js
+2026-12-09T06:38:39.6144683Z PASS tests/format/js/class/keyword-property/format.test.js
+2026-12-09T06:38:39.6266371Z PASS tests/format/angular/interpolation/format.test.js
+2026-12-09T06:38:39.6378080Z PASS tests/format/angular/bracket-same-line/format.test.js
+2026-12-09T06:38:39.6621581Z PASS tests/format/typescript/test-declarations/format.test.js
+2026-12-09T06:38:39.7300923Z PASS tests/format/jsx/spread/format.test.js
+2026-12-09T06:38:39.7391213Z PASS tests/format/markdown/linkReference/format.test.js
+2026-12-09T06:38:39.7738618Z PASS tests/format/html/bracket-same-line/format.test.js
+2026-12-09T06:38:39.8091433Z PASS tests/format/typescript/interface/long-type-parameters/format.test.js
+2026-12-09T06:38:39.8416477Z PASS tests/format/typescript/method-chain/object/format.test.js
+2026-12-09T06:38:39.8487178Z PASS tests/format/flow/this-annotation/parentheses/format.test.js
+2026-12-09T06:38:39.8716074Z PASS tests/format/flow/object-type/empty/format.test.js
+2026-12-09T06:38:39.9161006Z PASS tests/format/flow/match/from-hermes-repo/format.test.js
+2026-12-09T06:38:39.9623780Z PASS tests/format/vue/bracket-same-line/format.test.js
+2026-12-09T06:38:40.0232606Z PASS tests/format/scss/trailing-comma/format.test.js
+2026-12-09T06:38:40.0391107Z PASS tests/format/scss/string/format.test.js
+2026-12-09T06:38:40.1549327Z PASS tests/format/typescript/compiler/format.test.js
+2026-12-09T06:38:40.1550503Z PASS tests/format/scss/scss/format.test.js
+2026-12-09T06:38:40.1850887Z PASS tests/format/scss/mixin/format.test.js
+2026-12-09T06:38:40.2248843Z PASS tests/format/scss/math/format.test.js
+2026-12-09T06:38:40.2544296Z PASS tests/integration/__tests__/with-shebang.js
+2026-12-09T06:38:40.2646504Z PASS tests/format/scss/import/format.test.js
+2026-12-09T06:38:40.2714749Z PASS tests/format/scss/interpolation/format.test.js
+2026-12-09T06:38:40.2806533Z PASS tests/format/scss/flag/format.test.js
+2026-12-09T06:38:40.3005972Z PASS tests/format/scss/escape/format.test.js
+2026-12-09T06:38:40.3131290Z PASS tests/format/scss/directives/format.test.js
+2026-12-09T06:38:40.3440988Z PASS tests/format/scss/function/format.test.js
+2026-12-09T06:38:40.3530853Z PASS tests/format/flow/parameter-with-type/format.test.js
+2026-12-09T06:38:40.3560713Z PASS tests/format/scss/map/format.test.js
+2026-12-09T06:38:40.3620943Z PASS tests/format/flow/object-order/format.test.js
+2026-12-09T06:38:40.3650838Z PASS tests/format/handlebars/single-quote-option/format.test.js
+2026-12-09T06:38:40.3710816Z PASS tests/format/json/jsonc/single-quote/format.test.js
+2026-12-09T06:38:40.3764708Z PASS tests/format/flow/decorator/format.test.js
+2026-12-09T06:38:40.3834174Z PASS tests/format/html/pragma/format.test.js
+2026-12-09T06:38:40.3991289Z PASS tests/format/misc/embedded-language-formatting/in-markdown/format.test.js
+2026-12-09T06:38:40.4123166Z PASS tests/format/markdown/code/lwc/format.test.js
+2026-12-09T06:38:40.4189674Z PASS tests/format/markdown/code/angular/format.test.js
+2026-12-09T06:38:40.4220925Z PASS tests/format/flow/generic/format.test.js
+2026-12-09T06:38:40.4372600Z PASS tests/format/flow/constructor-types/format.test.js
+2026-12-09T06:38:40.4773395Z PASS tests/format/js/comments/html-like/format.test.js
+2026-12-09T06:38:40.6081374Z PASS tests/format/typescript/comments-2/format.test.js
+2026-12-09T06:38:40.7571090Z PASS tests/format/typescript/type-parameters-arguments/format.test.js
+2026-12-09T06:38:40.7660949Z PASS tests/format/flow/_errors_/invalid-match/format.test.js
+2026-12-09T06:38:40.8801065Z PASS tests/format/typescript/conditional-types/format.test.js
+2026-12-09T06:38:40.9770949Z PASS tests/format/misc/embedded-language-formatting/in-javascript/format.test.js
+2026-12-09T06:38:41.1181193Z PASS tests/format/js/quotes/format.test.js
+2026-12-09T06:38:41.1808494Z PASS tests/format/js/literal/format.test.js
+2026-12-09T06:38:41.2041468Z PASS tests/format/typescript/object-type/object-multiline/format.test.js
+2026-12-09T06:38:41.2201853Z PASS tests/format/misc/embedded-language-formatting/in-html/format.test.js
+2026-12-09T06:38:41.2491682Z PASS tests/format/html/svg/embeded/format.test.js
+2026-12-09T06:38:41.2611002Z PASS tests/format/js/decorators/format.test.js
+2026-12-09T06:38:41.2821720Z PASS tests/format/js/class/top-level-super/format.test.js
+2026-12-09T06:38:41.3121378Z PASS tests/format/jsx/binary-expressions/format.test.js
+2026-12-09T06:38:41.3200038Z PASS tests/format/misc/embedded-language-formatting/in-vue/format.test.js
+2026-12-09T06:38:41.3351025Z PASS tests/format/lwc/attribute/quotes/format.test.js
+2026-12-09T06:38:41.3380751Z PASS tests/format/flow/_errors_/record/format.test.js
+2026-12-09T06:38:41.3680877Z PASS tests/format/js/object-property-comment/format.test.js
+2026-12-09T06:38:41.4371100Z PASS tests/format/yaml/spec/format.test.js
+2026-12-09T06:38:41.4591900Z PASS tests/format/typescript/import-type/format.test.js
+2026-12-09T06:38:41.4695970Z PASS tests/format/typescript/const/format.test.js
+2026-12-09T06:38:41.4816191Z PASS tests/format/html/single-attribute-per-line/format.test.js
+2026-12-09T06:38:41.4966469Z PASS tests/format/markdown/break/list-item/format.test.js
+2026-12-09T06:38:41.5128135Z PASS tests/format/jsx/attributes/jsx-element-as-value/format.test.js
+2026-12-09T06:38:41.5598537Z PASS tests/format/typescript/interface/format.test.js
+2026-12-09T06:38:41.5766917Z PASS tests/format/graphql/bracket-spacing/format.test.js
+2026-12-09T06:38:41.6081582Z PASS tests/format/vue/single-attribute-per-line/format.test.js
+2026-12-09T06:38:41.6267941Z PASS tests/format/markdown/liquid/format.test.js
+2026-12-09T06:38:41.6416239Z PASS tests/format/markdown/long-table/format.test.js
+2026-12-09T06:38:41.6942177Z PASS tests/format/js/object-multiline/format.test.js
+2026-12-09T06:38:41.6961223Z PASS tests/format/js/in/format.test.js
+2026-12-09T06:38:41.7477884Z PASS tests/format/typescript/prettier-ignore/no-semi/format.test.js
+2026-12-09T06:38:41.8077713Z PASS tests/format/typescript/no-semi/format.test.js
+2026-12-09T06:38:41.8471151Z PASS tests/format/typescript/keywords/format.test.js
+2026-12-09T06:38:41.9511055Z PASS tests/format/js/functional-composition/format.test.js
+2026-12-09T06:38:41.9730809Z PASS tests/format/typescript/abstract-property/format.test.js
+2026-12-09T06:38:41.9801012Z PASS tests/format/typescript/arrow-function/format.test.js
+2026-12-09T06:38:42.0096444Z PASS tests/format/handlebars/sub-expression/format.test.js
+2026-12-09T06:38:42.0457437Z PASS tests/format/js/non-strict/format.test.js
+2026-12-09T06:38:42.1015495Z PASS tests/format/handlebars/concat-statement/format.test.js
+2026-12-09T06:38:42.1045590Z PASS tests/format/handlebars/mustache-statement/format.test.js
+2026-12-09T06:38:42.1090951Z PASS tests/format/flow/object-multiline/format.test.js
+2026-12-09T06:38:42.1140132Z PASS tests/format/typescript/conformance/types/ambient/format.test.js
+2026-12-09T06:38:42.1204877Z PASS tests/format/scss/configuration/format.test.js
+2026-12-09T06:38:42.1431445Z PASS tests/format/flow/template-literal-types/format.test.js
+2026-12-09T06:38:42.1521133Z PASS tests/format/typescript/satisfies-operators/format.test.js
+2026-12-09T06:38:42.1571012Z PASS tests/format/yaml/mapping/long-key/format.test.js
+2026-12-09T06:38:42.1611201Z PASS tests/format/mdx/import-export/format.test.js
+2026-12-09T06:38:42.1630417Z PASS tests/format/typescript/conformance/types/moduleDeclaration/format.test.js
+2026-12-09T06:38:42.1781426Z PASS tests/format/markdown/list/html-indent/format.test.js
+2026-12-09T06:38:42.1851106Z PASS tests/format/scss/quotes/format.test.js
+2026-12-09T06:38:42.1981032Z PASS tests/format/js/numeric-separators/format.test.js
+2026-12-09T06:38:42.2196997Z PASS tests/format/html/handlebars-venerable/format.test.js
+2026-12-09T06:38:42.2241911Z PASS tests/format/yaml/block-folded/format.test.js
+2026-12-09T06:38:42.2270534Z PASS tests/format/mjml/parse/mj-style/format.test.js
+2026-12-09T06:38:42.2291072Z PASS tests/format/mjml/parse/mj-raw/format.test.js
+2026-12-09T06:38:42.2370913Z PASS tests/format/js/new-target/format.test.js
+2026-12-09T06:38:42.2391051Z PASS tests/format/typescript/namespace/format.test.js
+2026-12-09T06:38:42.2451054Z PASS tests/format/typescript/custom/stability/format.test.js
+2026-12-09T06:38:42.2570781Z PASS tests/format/css/quotes/format.test.js
+2026-12-09T06:38:42.2580911Z PASS tests/format/css/front-matter/embedded-language-formatting/format.test.js
+2026-12-09T06:38:42.2830837Z PASS tests/format/misc/check-ignore-pragma/disabled/js/format.test.js
+2026-12-09T06:38:42.3297533Z PASS tests/format/misc/check-ignore-pragma/js/format.test.js
+2026-12-09T06:38:42.3341168Z PASS tests/format/typescript/type-arguments-bit-shift-left-like/format.test.js
+2026-12-09T06:38:42.3386006Z PASS tests/format/flow/declare-class/private-fields/format.test.js
+2026-12-09T06:38:42.3450987Z PASS tests/format/css/attribute/format.test.js
+2026-12-09T06:38:42.3692967Z PASS tests/format/yaml/sequence/format.test.js
+2026-12-09T06:38:42.3706913Z PASS tests/format/flow/type-declarations/format.test.js
+2026-12-09T06:38:42.3713985Z PASS tests/format/flow/namespace-export/format.test.js
+2026-12-09T06:38:42.3890998Z PASS tests/format/flow/definite-assignment/format.test.js
+2026-12-09T06:38:42.3910856Z PASS tests/format/flow/no-semi/format.test.js
+2026-12-09T06:38:42.4161248Z PASS tests/format/flow/abstract-class/format.test.js
+2026-12-09T06:38:42.4441144Z PASS tests/format/js/cursor/require-pragma/format.test.js
+2026-12-09T06:38:42.4551260Z PASS tests/format/js/rest/format.test.js
+2026-12-09T06:38:42.4641137Z PASS tests/format/markdown/indentation/format.test.js
+2026-12-09T06:38:42.5330742Z PASS tests/format/mdx/mdx/format.test.js
+2026-12-09T06:38:42.5434831Z PASS tests/format/js/error-recovery/format.test.js
+2026-12-09T06:38:42.5483262Z PASS tests/format/flow/writeonly/format.test.js
+2026-12-09T06:38:42.5514772Z PASS tests/format/js/method-chain/print-width-120/format.test.js
+2026-12-09T06:38:42.5552216Z PASS tests/format/mjml/mj-style/embedded-language-formatting-off/format.test.js
+2026-12-09T06:38:42.5585239Z PASS tests/format/handlebars/style-tag/embedded-language-formatting-off/format.test.js
+2026-12-09T06:38:42.5609630Z PASS tests/format/misc/insert-pragma/js/format.test.js
+2026-12-09T06:38:42.5613506Z PASS tests/format/handlebars/script-tag/embedded-language-formatting-off/format.test.js
+2026-12-09T06:38:42.5653383Z PASS tests/format/handlebars/front-matter/embedded-language-formatting-off/format.test.js
+2026-12-09T06:38:42.5681273Z PASS tests/format/angular/ng-non-bindable/embedded-language-formatting/format.test.js
+2026-12-09T06:38:42.5690333Z PASS tests/format/js/object-colon-bug/format.test.js
+2026-12-09T06:38:42.5741561Z PASS tests/format/angular/control-flow/embedded-language-formatting-off/format.test.js
+2026-12-09T06:38:42.5750804Z PASS tests/format/angular/interpolation/embedded-language-formatting-off/format.test.js
+2026-12-09T06:38:42.5790873Z PASS tests/format/html/pre-with-elements/format.test.js
+2026-12-09T06:38:42.5803776Z PASS tests/format/flow/ternary/format.test.js
+2026-12-09T06:38:42.5856441Z PASS tests/format/typescript/_errors_/arrow/format.test.js
+2026-12-09T06:38:42.5873428Z PASS tests/format/flow/enums-unknown-members/format.test.js
+2026-12-09T06:38:42.5898539Z PASS tests/format/js/sequence-expression/no-semi/format.test.js
+2026-12-09T06:38:42.5927380Z PASS tests/format/typescript/_errors_/value-of-abstract-property/format.test.js
+2026-12-09T06:38:42.5991199Z PASS tests/format/typescript/_errors_/mapped-type/format.test.js
+2026-12-09T06:38:42.6031305Z PASS tests/format/typescript/_errors_/jsx/format.test.js
+2026-12-09T06:38:42.6065226Z PASS tests/format/typescript/_errors_/import-attributes/format.test.js
+2026-12-09T06:38:42.6093616Z PASS tests/format/typescript/_errors_/import-reflection/format.test.js
+2026-12-09T06:38:42.6117420Z PASS tests/format/typescript/_errors_/function-type/format.test.js
+2026-12-09T06:38:42.6153933Z PASS tests/format/typescript/_errors_/export-declare/format.test.js
+2026-12-09T06:38:42.6208330Z PASS tests/format/typescript/_errors_/invalid-typescript-decorators/format.test.js
+2026-12-09T06:38:42.6209744Z PASS tests/format/typescript/_errors_/deferred-reexports/format.test.js
+2026-12-09T06:38:42.6247695Z PASS tests/format/vue/interpolation/embedded-language-formatting-off/format.test.js
+2026-12-09T06:38:42.6276394Z PASS tests/format/typescript/_errors_/catch-clause-with-initializer/format.test.js
+2026-12-09T06:38:42.6277882Z PASS tests/format/typescript/_errors_/declare-accessor/format.test.js
+2026-12-09T06:38:42.6377477Z PASS tests/format/misc/embedded-language-formatting/mdx/format.test.js
+2026-12-09T06:38:42.6401274Z PASS tests/format/misc/check-ignore-pragma/disabled/markdown/format.test.js
+2026-12-09T06:38:42.6432325Z PASS tests/format/mdx/embedded-language-formatting/format.test.js
+2026-12-09T06:38:42.6491710Z PASS tests/format/misc/check-ignore-pragma/disabled/graphql/format.test.js
+2026-12-09T06:38:42.6506048Z PASS tests/format/misc/check-ignore-pragma/markdown/format.test.js
+2026-12-09T06:38:42.6531639Z PASS tests/format/js/private-in/format.test.js
+2026-12-09T06:38:42.6532786Z PASS tests/format/misc/check-ignore-pragma/graphql/format.test.js
+2026-12-09T06:38:42.6575744Z PASS tests/format/misc/check-ignore-pragma/disabled/json5/format.test.js
+2026-12-09T06:38:42.6637593Z PASS tests/format/js/_errors_/regex-v-u-flags/format.test.js
+2026-12-09T06:38:42.6691125Z PASS tests/format/js/_errors_/literal/format.test.js
+2026-12-09T06:38:42.6751175Z PASS tests/format/js/_errors_/object/format.test.js
+2026-12-09T06:38:42.6799184Z PASS tests/format/misc/check-ignore-pragma/disabled/yaml/format.test.js
+2026-12-09T06:38:42.6872779Z PASS tests/format/misc/check-ignore-pragma/disabled/html/format.test.js
+2026-12-09T06:38:42.6874064Z PASS tests/format/yaml/root/format.test.js
+2026-12-09T06:38:42.6931434Z PASS tests/format/misc/check-ignore-pragma/json5/format.test.js
+2026-12-09T06:38:42.6960129Z PASS tests/format/markdown/multiparser-json/format.test.js
+2026-12-09T06:38:42.6976821Z PASS tests/format/flow/private-class-fields/format.test.js
+2026-12-09T06:38:42.7041906Z PASS tests/format/misc/check-ignore-pragma/disabled/vue/format.test.js
+2026-12-09T06:38:42.7091383Z PASS tests/format/misc/check-ignore-pragma/disabled/mdx/format.test.js
+2026-12-09T06:38:42.7129580Z PASS tests/format/misc/check-ignore-pragma/disabled/css/format.test.js
+2026-12-09T06:38:42.7181303Z PASS tests/format/js/reserved-word/format.test.js
+2026-12-09T06:38:42.7251236Z PASS tests/format/markdown/multiparser-js/format.test.js
+2026-12-09T06:38:42.7280826Z PASS tests/format/misc/check-ignore-pragma/yaml/format.test.js
+2026-12-09T06:38:42.7311116Z PASS tests/format/misc/require-pragma/markdown/format.test.js
+2026-12-09T06:38:42.7340939Z PASS tests/format/misc/check-ignore-pragma/html/format.test.js
+2026-12-09T06:38:42.7370771Z PASS tests/format/misc/check-ignore-pragma/json/format.test.js
+2026-12-09T06:38:42.7514235Z PASS tests/format/markdown/link/parser-regression/format.test.js
+2026-12-09T06:38:42.7540937Z PASS tests/format/markdown/blockquote/prose-wrap-always/format.test.js
+2026-12-09T06:38:42.7651079Z PASS tests/format/markdown/yaml/format.test.js
+2026-12-09T06:38:42.7680960Z PASS tests/format/markdown/word/format.test.js
+2026-12-09T06:38:42.7708863Z PASS tests/format/markdown/toml/format.test.js
+2026-12-09T06:38:42.7761117Z PASS tests/format/markdown/thematicBreak/format.test.js
+2026-12-09T06:38:42.7821065Z PASS tests/format/markdown/strong/format.test.js
+2026-12-09T06:38:42.7850804Z PASS tests/format/markdown/spec-legacy/format.test.js
+2026-12-09T06:38:42.7962143Z PASS tests/format/markdown/table/format.test.js
+2026-12-09T06:38:42.8030829Z PASS tests/format/markdown/list/parser-regression/format.test.js
+2026-12-09T06:38:42.8170847Z PASS tests/format/markdown/imageReference/format.test.js
+2026-12-09T06:38:42.8399279Z PASS tests/format/markdown/image/format.test.js
+2026-12-09T06:38:42.8411198Z PASS tests/format/markdown/link/format.test.js
+2026-12-09T06:38:42.8425138Z PASS tests/format/markdown/ignore/format.test.js
+2026-12-09T06:38:42.8471837Z PASS tests/format/markdown/footnoteReference/format.test.js
+2026-12-09T06:38:42.8520002Z PASS tests/format/markdown/heading/format.test.js
+2026-12-09T06:38:42.8570977Z PASS tests/format/markdown/footnote/format.test.js
+2026-12-09T06:38:42.8641348Z PASS tests/format/markdown/delete/format.test.js
+2026-12-09T06:38:42.8781109Z PASS tests/format/markdown/definition/format.test.js
+2026-12-09T06:38:42.8831271Z PASS tests/format/markdown/emphasis/format.test.js
+2026-12-09T06:38:42.8936009Z PASS tests/format/markdown/break/format.test.js
+2026-12-09T06:38:42.9131260Z PASS tests/format/flow/this-annotation/format.test.js
+2026-12-09T06:38:42.9165695Z PASS tests/format/json/json5-as-json-with-trailing-commas/format.test.js
+2026-12-09T06:38:42.9185312Z PASS tests/format/markdown/list/format.test.js
+2026-12-09T06:38:42.9239789Z PASS tests/format/misc/require-pragma/graphql/format.test.js
+2026-12-09T06:38:42.9365692Z PASS tests/format/misc/insert-pragma/markdown/format.test.js
+2026-12-09T06:38:42.9451156Z PASS tests/format/misc/check-ignore-pragma/vue/format.test.js
+2026-12-09T06:38:42.9480865Z PASS tests/format/js/import-attributes/bracket-spacing/format.test.js
+2026-12-09T06:38:42.9511092Z PASS tests/format/misc/check-ignore-pragma/mdx/format.test.js
+2026-12-09T06:38:42.9553862Z PASS tests/format/misc/check-ignore-pragma/css/format.test.js
+2026-12-09T06:38:42.9721422Z PASS tests/format/markdown/list/tab-width/format.test.js
+2026-12-09T06:38:42.9791184Z PASS tests/format/misc/insert-pragma/graphql/format.test.js
+2026-12-09T06:38:42.9880924Z PASS tests/format/misc/require-pragma/json5/format.test.js
+2026-12-09T06:38:42.9951275Z PASS tests/format/typescript/type-parameters-arguments/print-width-120/format.test.js
+2026-12-09T06:38:43.0030903Z PASS tests/format/flow/optional-indexed-access/format.test.js
+2026-12-09T06:38:43.0070805Z PASS tests/format/flow/indexed-access/format.test.js
+2026-12-09T06:38:43.0161515Z PASS tests/format/misc/require-pragma/json/format.test.js
+2026-12-09T06:38:43.0210805Z PASS tests/format/misc/require-pragma/html/format.test.js
+2026-12-09T06:38:43.0260928Z PASS tests/format/misc/insert-pragma/json5/format.test.js
+2026-12-09T06:38:43.0343661Z PASS tests/format/yaml/require-pragma/format.test.js
+2026-12-09T06:38:43.0461351Z PASS tests/format/yaml/block-folded/prose-wrap-never/format.test.js
+2026-12-09T06:38:43.0830854Z PASS tests/format/misc/require-pragma/vue/format.test.js
+2026-12-09T06:38:43.0980786Z PASS tests/format/misc/require-pragma/mdx/format.test.js
+2026-12-09T06:38:43.1270876Z PASS tests/format/misc/require-pragma/css/format.test.js
+2026-12-09T06:38:43.1330766Z PASS tests/format/misc/insert-pragma/json/format.test.js
+2026-12-09T06:38:43.1416766Z PASS tests/format/misc/insert-pragma/html/format.test.js
+2026-12-09T06:38:43.1471139Z PASS tests/format/yaml/insert-pragma/format.test.js
+2026-12-09T06:38:43.1567923Z PASS tests/format/markdown/code/format.test.js
+2026-12-09T06:38:43.1761173Z PASS tests/format/typescript/decorator-auto-accessors/no-semi/format.test.js
+2026-12-09T06:38:43.1956321Z PASS tests/format/typescript/interface/no-semi/format.test.js
+2026-12-09T06:38:43.2040857Z PASS tests/format/js/quotes/switch-quote/format.test.js
+2026-12-09T06:38:43.2211136Z PASS tests/format/js/multiparser-html/language-comment/format.test.js
+2026-12-09T06:38:43.2645822Z PASS tests/format/js/logical-assignment/inside-call/format.test.js
+2026-12-09T06:38:43.2811051Z PASS tests/format/js/import-statement/empty-import/format.test.js
+2026-12-09T06:38:43.3451096Z PASS tests/format/js/identifier/for-of/format.test.js
+2026-12-09T06:38:43.4253231Z PASS tests/format/js/multiparser-markdown/format.test.js
+2026-12-09T06:38:43.5301113Z PASS tests/format/js/if-statement/condition-break/format.test.js
+2026-12-09T06:38:43.5560863Z PASS tests/format/js/comments/tagged-template-literal/format.test.js
+2026-12-09T06:38:43.6552881Z PASS tests/format/js/embeded/indention/format.test.js
+2026-12-09T06:38:43.6831491Z PASS tests/format/js/comments/while-like/format.test.js
+2026-12-09T06:38:43.7110823Z PASS tests/format/js/comments/flow-types/format.test.js
+2026-12-09T06:38:43.7744703Z PASS tests/format/js/comments/in-list/format.test.js
+2026-12-09T06:38:43.7745716Z PASS tests/format/js/comments/function/format.test.js
+2026-12-09T06:38:43.7961185Z PASS tests/format/js/comments/first-argument/format.test.js
+2026-12-09T06:38:43.8120194Z PASS tests/format/js/comments/assignment/format.test.js
+2026-12-09T06:38:43.8301288Z PASS tests/format/js/class/empty/format.test.js
+2026-12-09T06:38:43.8951350Z PASS tests/format/js/call-expression/no-argument/format.test.js
+2026-12-09T06:38:43.9361294Z PASS tests/format/js/binary-expression/parentheses/format.test.js
+2026-12-09T06:38:44.0251496Z PASS tests/format/js/comments/between-head-and-body/format.test.js
+2026-12-09T06:38:44.1151269Z PASS tests/format/js/arrow-function/comments/format.test.js
+2026-12-09T06:38:44.1299876Z PASS tests/format/misc/insert-pragma/vue/format.test.js
+2026-12-09T06:38:44.1517485Z PASS tests/format/misc/insert-pragma/css/format.test.js
+2026-12-09T06:38:44.1586306Z PASS tests/format/angular/control-flow/small-print-width/format.test.js
+2026-12-09T06:38:44.1711035Z PASS tests/format/typescript/semi/format.test.js
+2026-12-09T06:38:44.2051321Z PASS tests/format/typescript/nosemi/format.test.js
+2026-12-09T06:38:44.2120689Z PASS tests/format/js/assignment-expression/comments/format.test.js
+2026-12-09T06:38:44.2198489Z PASS tests/format/js/with-statement/format.test.js
+2026-12-09T06:38:44.2455730Z PASS tests/format/js/while-statement/format.test.js
+2026-12-09T06:38:44.2646728Z PASS tests/format/js/call-expression/first-argument-expansion/format.test.js
+2026-12-09T06:38:44.2760983Z PASS tests/format/js/update-expression/format.test.js
+2026-12-09T06:38:44.2871109Z PASS tests/format/js/variable-declarator/format.test.js
+2026-12-09T06:38:44.3331026Z PASS tests/format/js/unicode/format.test.js
+2026-12-09T06:38:44.3431197Z PASS tests/format/js/try-statement/format.test.js
+2026-12-09T06:38:44.3885999Z PASS tests/format/js/throw-statement/format.test.js
+2026-12-09T06:38:44.5747900Z PASS tests/format/js/unary-expression/format.test.js
+2026-12-09T06:38:44.5790115Z PASS tests/format/js/switch/format.test.js
+2026-12-09T06:38:44.5931957Z PASS tests/format/js/string-width/format.test.js
+2026-12-09T06:38:44.6112931Z PASS tests/format/js/spread/format.test.js
+2026-12-09T06:38:44.7878221Z PASS tests/format/js/return-statement/format.test.js
+2026-12-09T06:38:44.9041092Z PASS tests/format/js/sequence-expression/format.test.js
+2026-12-09T06:38:44.9870792Z PASS tests/format/js/require-amd/format.test.js
+2026-12-09T06:38:45.0581370Z PASS tests/format/js/require/format.test.js
+2026-12-09T06:38:45.1220137Z PASS tests/format/js/regex-literal/format.test.js
+2026-12-09T06:38:45.3749556Z PASS tests/format/js/template-literals/format.test.js
+2026-12-09T06:38:45.4244069Z PASS tests/format/js/preserve-line/format.test.js
+2026-12-09T06:38:45.6191831Z PASS tests/format/js/performance/format.test.js
+2026-12-09T06:38:45.6395069Z PASS tests/format/js/optional-catch-binding/format.test.js
+2026-12-09T06:38:45.7022042Z PASS tests/format/js/range/format.test.js
+2026-12-09T06:38:45.7670819Z PASS tests/format/js/optional-chaining/format.test.js
+2026-12-09T06:38:45.7890127Z PASS tests/format/js/object-prop-break-in/format.test.js
+2026-12-09T06:38:45.8731006Z PASS tests/format/js/nullish-coalescing/format.test.js
+2026-12-09T06:38:45.8732096Z PASS tests/format/js/new-expression/format.test.js
+2026-12-09T06:38:46.0316737Z PASS tests/format/js/member-expression/format.test.js
+2026-12-09T06:38:46.2131019Z PASS tests/format/js/logical-expression/format.test.js
+2026-12-09T06:38:46.3080965Z PASS tests/format/js/logical-assignment/format.test.js
+2026-12-09T06:38:46.3280932Z PASS tests/format/js/literal-numeric-separator/format.test.js
+2026-12-09T06:38:46.3992736Z PASS tests/format/js/line-suffix-boundary/format.test.js
+2026-12-09T06:38:47.2931352Z PASS tests/format/js/last-argument-expansion/format.test.js
+2026-12-09T06:38:47.3217845Z PASS tests/format/js/line/format.test.js
+2026-12-09T06:38:47.3450282Z PASS tests/format/js/import-meta/format.test.js
+2026-12-09T06:38:47.5593308Z PASS tests/format/js/method-chain/format.test.js
+2026-12-09T06:38:47.5852768Z PASS tests/format/js/multiparser-css/format.test.js
+2026-12-09T06:38:47.6589719Z PASS tests/format/js/generator/format.test.js
+2026-12-09T06:38:47.6971262Z PASS tests/format/js/if-statement/format.test.js
+2026-12-09T06:38:47.7136488Z PASS tests/format/js/function-comments/format.test.js
+2026-12-09T06:38:47.7398267Z PASS tests/format/js/function-first-param/format.test.js
+2026-12-09T06:38:47.8167482Z PASS tests/format/js/export-default/format.test.js
+2026-12-09T06:38:47.8376887Z PASS tests/format/js/function/format.test.js
+2026-12-09T06:38:47.8469803Z PASS tests/format/js/for-of-statement/format.test.js
+2026-12-09T06:38:47.8767037Z PASS tests/format/js/empty-statement/format.test.js
+2026-12-09T06:38:47.9498085Z PASS tests/format/js/empty-paren-comment/format.test.js
+2026-12-09T06:38:47.9652580Z PASS tests/format/js/computed-props/format.test.js
+2026-12-09T06:38:47.9687419Z PASS tests/format/js/destructuring/format.test.js
+2026-12-09T06:38:47.9891634Z PASS tests/format/js/es6modules/format.test.js
+2026-12-09T06:38:48.0760999Z PASS tests/format/js/class-extends/format.test.js
+2026-12-09T06:38:48.0860373Z PASS tests/format/js/class-comment/format.test.js
+2026-12-09T06:38:48.2864993Z PASS tests/format/js/class/format.test.js
+2026-12-09T06:38:48.3524219Z PASS tests/format/js/binary-math/format.test.js
+2026-12-09T06:38:48.3950729Z PASS tests/format/js/break-calls/format.test.js
+2026-12-09T06:38:48.4096625Z PASS tests/format/js/bigint-literal/format.test.js
+2026-12-09T06:38:48.6715809Z PASS tests/format/js/chain-expression/format.test.js
+2026-12-09T06:38:48.6875428Z PASS tests/format/jsx/top-level-await/format.test.js
+2026-12-09T06:38:49.2399752Z PASS tests/format/js/array-exprssion/format.test.js
+2026-12-09T06:38:49.3084776Z PASS tests/format/jsx/text-wrap/format.test.js
+2026-12-09T06:38:49.3341792Z PASS tests/format/jsx/template/format.test.js
+2026-12-09T06:38:49.3911012Z PASS tests/format/js/assignment-expression/format.test.js
+2026-12-09T06:38:49.4880772Z PASS tests/format/jsx/split-attrs/format.test.js
+2026-12-09T06:38:49.5183525Z PASS tests/format/jsx/significant-space/format.test.js
+2026-12-09T06:38:49.5841202Z PASS tests/format/jsx/stateless-arrow-fn/format.test.js
+2026-12-09T06:38:49.6301044Z PASS tests/format/jsx/newlines/format.test.js
+2026-12-09T06:38:49.6351042Z PASS tests/format/jsx/namespace/format.test.js
+2026-12-09T06:38:49.6372201Z PASS tests/format/jsx/optional-chaining/format.test.js
+2026-12-09T06:38:49.6991146Z PASS tests/format/jsx/jsx-text/format.test.js
+2026-12-09T06:38:49.7040779Z PASS tests/format/jsx/multiline-assign/format.test.js
+2026-12-09T06:38:49.8111362Z PASS tests/format/jsx/fragment/format.test.js
+2026-12-09T06:38:49.8140874Z PASS tests/format/jsx/ignore/format.test.js
+2026-12-09T06:38:49.8707321Z PASS tests/format/jsx/escape/format.test.js
+2026-12-09T06:38:49.8919275Z PASS tests/format/jsx/embed/format.test.js
+2026-12-09T06:38:49.9186438Z PASS tests/format/jsx/fbt/format.test.js
+2026-12-09T06:38:49.9791025Z PASS tests/format/handlebars/whitespace/format.test.js
+2026-12-09T06:38:49.9861086Z PASS tests/format/html/_errors_/start-tag-comments/format.test.js
+2026-12-09T06:38:49.9921720Z PASS tests/format/handlebars/block-statement/print-width-5/format.test.js
+2026-12-09T06:38:49.9968489Z PASS tests/format/angular/narrow-width/format.test.js
+2026-12-09T06:38:50.0057218Z PASS tests/format/flow/tuples/unnamed-optional/format.test.js
+2026-12-09T06:38:50.0145044Z PASS tests/format/flow/declare-class/extends-call/format.test.js
+2026-12-09T06:38:50.0211033Z PASS tests/format/flow/import-type/format.test.js
+2026-12-09T06:38:50.0290964Z PASS tests/format/flow/import-require/format.test.js
+2026-12-09T06:38:50.0331287Z PASS tests/format/html/attributes/iframe-allow-attribute/small-print-width/format.test.js
+2026-12-09T06:38:50.0861412Z PASS tests/format/jsx/cursor/format.test.js
+2026-12-09T06:38:50.1001596Z PASS tests/format/typescript/template-literal-types/format.test.js
+2026-12-09T06:38:50.1079597Z PASS tests/format/js/comments-closure-typecast/no-semi/format.test.js
+2026-12-09T06:38:50.1231304Z PASS tests/format/typescript/key-remapping-in-mapped-types/format.test.js
+2026-12-09T06:38:50.1290070Z PASS tests/format/typescript/static-blocks/format.test.js
+2026-12-09T06:38:50.1306677Z PASS tests/format/html/attributes/no-semi/format.test.js
+2026-12-09T06:38:50.1355513Z PASS tests/format/vue/event-binding/no-semi/format.test.js
+2026-12-09T06:38:50.1433728Z PASS tests/format/flow/_errors_/babel-flow/format.test.js
+2026-12-09T06:38:50.1810836Z PASS tests/format/js/arrow-function/parenthesized-body/format.test.js
+2026-12-09T06:38:50.2312710Z PASS tests/format/js/top-level-await/format.test.js
+2026-12-09T06:38:50.2401117Z PASS tests/format/css/unicode-ranges/format.test.js
+2026-12-09T06:38:50.2480894Z PASS tests/format/css/selector/format.test.js
+2026-12-09T06:38:50.2547664Z PASS tests/format/css/media-query/format.test.js
+2026-12-09T06:38:50.2614621Z PASS tests/format/css/important/format.test.js
+2026-12-09T06:38:50.2661396Z PASS tests/format/css/ie-filters/format.test.js
+2026-12-09T06:38:50.2734254Z PASS tests/format/css/front-matter/format.test.js
+2026-12-09T06:38:50.2799259Z PASS tests/format/js/yield-exprsssion/format.test.js
+2026-12-09T06:38:50.3051853Z PASS tests/format/css/font/format.test.js
+2026-12-09T06:38:50.3082266Z PASS tests/format/css/custom-property-trailing-comma/format.test.js
+2026-12-09T06:38:50.3156157Z PASS tests/format/css/custom-properties/format.test.js
+2026-12-09T06:38:50.4091019Z PASS tests/format/typescript/union/comments/format.test.js
+2026-12-09T06:38:50.5021175Z PASS tests/format/typescript/type-parameters-arguments/consistent/format.test.js
+2026-12-09T06:38:50.5425100Z PASS tests/format/typescript/property-signature/consistent-with-flow/format.test.js
+2026-12-09T06:38:50.5721259Z PASS tests/format/typescript/jsx/expression-with-types/format.test.js
+2026-12-09T06:38:50.5810915Z PASS tests/format/jsx/jsx/format.test.js
+2026-12-09T06:38:50.5838817Z PASS tests/format/typescript/union/consistent-with-flow/format.test.js
+2026-12-09T06:38:50.5910234Z PASS tests/format/typescript/intersection/mutiple-comments/format.test.js
+2026-12-09T06:38:50.5991459Z PASS tests/format/typescript/declare/declare-module-empty/format.test.js
+2026-12-09T06:38:50.6612230Z PASS tests/format/typescript/intersection/consistent-with-flow/format.test.js
+2026-12-09T06:38:50.6741283Z PASS tests/format/typescript/interface2/comments-ts-and-flow/format.test.js
+2026-12-09T06:38:50.6793639Z PASS tests/format/typescript/comments/consistent-with-flow/format.test.js
+2026-12-09T06:38:50.6804585Z PASS tests/format/typescript/class-and-interface/long-type-parameters/format.test.js
+2026-12-09T06:38:50.6954944Z PASS tests/format/typescript/as/as-const/format.test.js
+2026-12-09T06:38:50.7101168Z PASS tests/format/typescript/as/comments/format.test.js
+2026-12-09T06:38:50.7260986Z PASS tests/format/flow/records/no-line-break-before-expression/format.test.js
+2026-12-09T06:38:50.7262633Z PASS tests/format/typescript/arrow-function/comments/format.test.js
+2026-12-09T06:38:50.7370896Z PASS tests/format/typescript/as/break-after-keyword/format.test.js
+2026-12-09T06:38:50.7405768Z PASS tests/format/flow/conditional-types/parentheses/format.test.js
+2026-12-09T06:38:50.7406918Z PASS tests/format/typescript/typeof/format.test.js
+2026-12-09T06:38:50.7572942Z PASS tests/format/typescript/multiparser-css/format.test.js
+2026-12-09T06:38:50.7931829Z PASS tests/format/typescript/functional-composition/format.test.js
+2026-12-09T06:38:50.8015427Z PASS tests/format/typescript/function/format.test.js
+2026-12-09T06:38:50.8625202Z PASS tests/format/typescript/non-null/format.test.js
+2026-12-09T06:38:50.8651207Z PASS tests/format/typescript/method-chain/format.test.js
+2026-12-09T06:38:50.8726616Z PASS tests/format/typescript/cursor/format.test.js
+2026-12-09T06:38:50.8950999Z PASS tests/format/flow/type-parameters/format.test.js
+2026-12-09T06:38:50.9031732Z PASS tests/format/typescript/classes/format.test.js
+2026-12-09T06:38:50.9336039Z PASS tests/format/markdown/list/blank-lines/format.test.js
+2026-12-09T06:38:50.9690739Z PASS tests/format/html/cdata/format.test.js
+2026-12-09T06:38:50.9780851Z PASS tests/format/json/range/json-stringify/format.test.js
+2026-12-09T06:38:51.0060853Z PASS tests/format/typescript/class-comment/format.test.js
+2026-12-09T06:38:51.0291020Z PASS tests/format/js/newline/format.test.js
+2026-12-09T06:38:51.0471069Z PASS tests/format/flow/conditional-types/format.test.js
+2026-12-09T06:38:51.0521084Z PASS tests/format/js/multiparser-text/format.test.js
+2026-12-09T06:38:51.1595888Z PASS tests/format/js/function-single-destructuring/format.test.js
+2026-12-09T06:38:51.1770773Z PASS tests/format/js/template/format.test.js
+2026-12-09T06:38:51.1830859Z PASS tests/format/js/multiparser-comments/format.test.js
+2026-12-09T06:38:51.1941048Z PASS tests/format/typescript/conformance/types/tuple/emptyTuples/format.test.js
+2026-12-09T06:38:51.2177369Z PASS tests/format/typescript/conformance/types/typeParameters/typeParameterLists/format.test.js
+2026-12-09T06:38:51.2301645Z PASS tests/format/typescript/conformance/classes/classDeclarations/classHeritageSpecification/format.test.js
+2026-12-09T06:38:51.2381240Z PASS tests/format/typescript/conformance/types/variableDeclarator/format.test.js
+2026-12-09T06:38:51.2386282Z PASS tests/format/typescript/conformance/types/any/format.test.js
+2026-12-09T06:38:51.2441170Z PASS tests/format/typescript/conformance/types/typeReference/format.test.js
+2026-12-09T06:38:51.2518397Z PASS tests/format/typescript/conformance/types/undefined/format.test.js
+2026-12-09T06:38:51.2561356Z PASS tests/format/typescript/conformance/types/typeParameter/format.test.js
+2026-12-09T06:38:51.2621037Z PASS tests/format/typescript/conformance/types/typeOperator/format.test.js
+2026-12-09T06:38:51.2778394Z PASS tests/format/typescript/conformance/types/thisType/format.test.js
+2026-12-09T06:38:51.2971074Z PASS tests/format/typescript/conformance/types/symbol/format.test.js
+2026-12-09T06:38:51.3031043Z PASS tests/format/typescript/conformance/types/parameterProperty/format.test.js
+2026-12-09T06:38:51.3171363Z PASS tests/format/typescript/conformance/types/nonNullExpression/format.test.js
+2026-12-09T06:38:51.3301079Z PASS tests/format/typescript/conformance/types/never/format.test.js
+2026-12-09T06:38:51.3361266Z PASS tests/format/typescript/conformance/types/namespaceExportDeclaration/format.test.js
+2026-12-09T06:38:51.3441110Z PASS tests/format/typescript/conformance/types/methodSignature/format.test.js
+2026-12-09T06:38:51.3590847Z PASS tests/format/typescript/conformance/types/mappedType/format.test.js
+2026-12-09T06:38:51.3678782Z PASS tests/format/typescript/conformance/types/lastTypeNode/format.test.js
+2026-12-09T06:38:51.3871020Z PASS tests/format/typescript/conformance/types/intersectionType/format.test.js
+2026-12-09T06:38:51.3961025Z PASS tests/format/typescript/conformance/types/interfaceDeclaration/format.test.js
+2026-12-09T06:38:51.4021016Z PASS tests/format/typescript/conformance/types/indexedAccesType/format.test.js
+2026-12-09T06:38:51.4101126Z PASS tests/format/typescript/conformance/types/importEqualsDeclaration/format.test.js
+2026-12-09T06:38:51.4231420Z PASS tests/format/typescript/conformance/types/firstTypeNode/format.test.js
+2026-12-09T06:38:51.4240958Z PASS tests/format/typescript/conformance/types/tuple/format.test.js
+2026-12-09T06:38:51.4281185Z PASS tests/format/typescript/conformance/types/enumDeclaration/format.test.js
+2026-12-09T06:38:51.4340950Z PASS tests/format/typescript/conformance/types/constructorType/format.test.js
+2026-12-09T06:38:51.4371033Z PASS tests/format/typescript/conformance/types/constKeyword/format.test.js
+2026-12-09T06:38:51.4491148Z PASS tests/format/typescript/conformance/interfaces/interfaceDeclarations/format.test.js
+2026-12-09T06:38:51.4588290Z PASS tests/format/typescript/conformance/expressions/asOperator/format.test.js
+2026-12-09T06:38:51.4660771Z PASS tests/format/typescript/conformance/expressions/functionCalls/format.test.js
+2026-12-09T06:38:51.4679058Z PASS tests/format/typescript/conformance/es6/templates/format.test.js
+2026-12-09T06:38:51.4780849Z PASS tests/format/typescript/conformance/declarationEmit/typePredicates/format.test.js
+2026-12-09T06:38:51.4860814Z PASS tests/format/typescript/conformance/es6/Symbols/format.test.js
+2026-12-09T06:38:51.4881448Z PASS tests/format/typescript/conformance/classes/classDeclarations/format.test.js
+2026-12-09T06:38:51.5111180Z PASS tests/format/typescript/conformance/types/union/format.test.js
+2026-12-09T06:38:51.5170892Z PASS tests/format/typescript/object-type/comments/format.test.js
+2026-12-09T06:38:51.5221247Z PASS tests/format/typescript/method-chain/18136-typescript/format.test.js
+2026-12-09T06:38:51.5297630Z PASS tests/format/typescript/interface2/comments-ts-only/format.test.js
+2026-12-09T06:38:51.5368046Z PASS tests/format/typescript/mapped-type/break-mode/format.test.js
+2026-12-09T06:38:51.5390795Z PASS tests/format/typescript/union/single-type/format.test.js
+2026-12-09T06:38:51.5478977Z PASS tests/format/typescript/import-type/comma/format.test.js
+2026-12-09T06:38:51.5501537Z PASS tests/format/typescript/import-type/attributes/format.test.js
+2026-12-09T06:38:51.5621400Z PASS tests/format/typescript/custom/new/format.test.js
+2026-12-09T06:38:51.5841035Z PASS tests/format/typescript/custom/module/format.test.js
+2026-12-09T06:38:51.5929667Z PASS tests/format/typescript/import-type/long-module-name/format.test.js
+2026-12-09T06:38:51.6031154Z PASS tests/format/typescript/custom/computedProperties/format.test.js
+2026-12-09T06:38:51.6039219Z PASS tests/format/typescript/custom/modifiers/format.test.js
+2026-12-09T06:38:51.6095225Z PASS tests/format/typescript/custom/typeParameters/format.test.js
+2026-12-09T06:38:51.6096528Z PASS tests/format/typescript/custom/declare/format.test.js
+2026-12-09T06:38:51.6142809Z PASS tests/format/typescript/custom/call/format.test.js
+2026-12-09T06:38:51.6156144Z PASS tests/format/typescript/conformance/comments/format.test.js
+2026-12-09T06:38:51.6301157Z PASS tests/format/typescript/conformance/ambient/format.test.js
+2026-12-09T06:38:51.6321787Z PASS tests/format/typescript/comments/before-body/format.test.js
+2026-12-09T06:38:51.6461505Z PASS tests/format/typescript/comments/first-argument/format.test.js
+2026-12-09T06:38:51.6651225Z PASS tests/format/typescript/class-and-interface/empty/format.test.js
+2026-12-09T06:38:51.6681233Z PASS tests/format/typescript/class-and-interface/heritage-break/format.test.js
+2026-12-09T06:38:51.7001911Z PASS tests/format/typescript/arrow-function/return-type/format.test.js
+2026-12-09T06:38:51.7211188Z PASS tests/format/typescript/update-expression/format.test.js
+2026-12-09T06:38:51.7241325Z PASS tests/format/typescript/unknown/format.test.js
+2026-12-09T06:38:51.7331108Z PASS tests/format/typescript/unique-symbol/format.test.js
+2026-12-09T06:38:51.7490840Z PASS tests/format/typescript/webhost/format.test.js
+2026-12-09T06:38:51.7741011Z PASS tests/format/typescript/typeof-this/format.test.js
+2026-12-09T06:38:51.7941065Z PASS tests/format/typescript/type-only-module-specifiers/format.test.js
+2026-12-09T06:38:51.8091763Z PASS tests/format/typescript/conformance/classes/format.test.js
+2026-12-09T06:38:51.8121831Z PASS tests/format/typescript/type-member-get-set/format.test.js
+2026-12-09T06:38:51.8611799Z PASS tests/format/typescript/type-alias/format.test.js
+2026-12-09T06:38:51.8881158Z PASS tests/format/typescript/top-level-await/format.test.js
+2026-12-09T06:38:51.8881971Z PASS tests/format/typescript/union/format.test.js
+2026-12-09T06:38:51.9261034Z PASS tests/format/typescript/ternaries/format.test.js
+2026-12-09T06:38:51.9374191Z PASS tests/format/typescript/template-literals/format.test.js
+2026-12-09T06:38:51.9437189Z PASS tests/format/typescript/symbol/format.test.js
+2026-12-09T06:38:51.9520746Z PASS tests/format/typescript/rest/format.test.js
+2026-12-09T06:38:51.9640750Z PASS tests/format/typescript/readonly/format.test.js
+2026-12-09T06:38:51.9671509Z PASS tests/format/typescript/rest-type/format.test.js
+2026-12-09T06:38:51.9710970Z PASS tests/format/typescript/tsx/format.test.js
+2026-12-09T06:38:51.9844284Z PASS tests/format/typescript/private-fields-in-in/format.test.js
+2026-12-09T06:38:51.9934430Z PASS tests/format/typescript/predicate-types/format.test.js
+2026-12-09T06:38:52.0100985Z PASS tests/format/typescript/parentheses/format.test.js
+2026-12-09T06:38:52.0256313Z PASS tests/format/typescript/override-modifiers/format.test.js
+2026-12-09T06:38:52.0291260Z PASS tests/format/typescript/prettier-ignore/format.test.js
+2026-12-09T06:38:52.0410711Z PASS tests/format/typescript/optional-type/format.test.js
+2026-12-09T06:38:52.0515079Z PASS tests/format/typescript/optional-method/format.test.js
+2026-12-09T06:38:52.0627815Z PASS tests/format/typescript/range/format.test.js
+2026-12-09T06:38:52.0831346Z PASS tests/format/typescript/optional-call/format.test.js
+2026-12-09T06:38:52.0891077Z PASS tests/format/typescript/optional-chaining/format.test.js
+2026-12-09T06:38:52.0994862Z PASS tests/format/typescript/never/format.test.js
+2026-12-09T06:38:52.1020992Z PASS tests/format/typescript/optional-variance/format.test.js
+2026-12-09T06:38:52.1460802Z PASS tests/format/typescript/new/format.test.js
+2026-12-09T06:38:52.1500815Z PASS tests/format/typescript/method/format.test.js
+2026-12-09T06:38:52.1710813Z PASS tests/format/typescript/mapped-type/format.test.js
+2026-12-09T06:38:52.1791063Z PASS tests/format/typescript/literal/format.test.js
+2026-12-09T06:38:52.1909087Z PASS tests/format/typescript/keyof/format.test.js
+2026-12-09T06:38:52.1990782Z PASS tests/format/typescript/intrinsic/format.test.js
+2026-12-09T06:38:52.2020925Z PASS tests/format/typescript/keyword-types/format.test.js
+2026-12-09T06:38:52.2230990Z PASS tests/format/typescript/infer-extends/format.test.js
+2026-12-09T06:38:52.2500028Z PASS tests/format/typescript/last-argument-expansion/format.test.js
+2026-12-09T06:38:52.2760991Z PASS tests/format/typescript/import-require/format.test.js
+2026-12-09T06:38:52.2773739Z PASS tests/format/typescript/index-signature/format.test.js
+2026-12-09T06:38:52.3092406Z PASS tests/format/typescript/import-export/format.test.js
+2026-12-09T06:38:52.3380654Z PASS tests/format/typescript/generic/format.test.js
+2026-12-09T06:38:52.3453906Z PASS tests/format/typescript/function-type/format.test.js
+2026-12-09T06:38:52.3541353Z PASS tests/format/typescript/export-default/format.test.js
+2026-12-09T06:38:52.3542479Z PASS tests/format/typescript/instantiation-expression/format.test.js
+2026-12-09T06:38:52.3680971Z PASS tests/format/typescript/enum/format.test.js
+2026-12-09T06:38:52.3710975Z PASS tests/format/typescript/explicit-resource-management/format.test.js
+2026-12-09T06:38:52.3791049Z PASS tests/format/typescript/export/format.test.js
+2026-12-09T06:38:52.3876298Z PASS tests/format/typescript/destructuring/format.test.js
+2026-12-09T06:38:52.3901009Z PASS tests/format/typescript/edge-cases/format.test.js
+2026-12-09T06:38:52.4031289Z PASS tests/format/typescript/definite/format.test.js
+2026-12-09T06:38:52.4243408Z PASS tests/format/typescript/dts-files/format.test.js
+2026-12-09T06:38:52.5070840Z PASS tests/format/typescript/decorators-ts/format.test.js
+2026-12-09T06:38:52.5471126Z PASS tests/format/typescript/decorators/format.test.js
+2026-12-09T06:38:52.5531334Z PASS tests/format/typescript/catch-clause/format.test.js
+2026-12-09T06:38:52.7600976Z PASS tests/format/typescript/cast/format.test.js
+2026-12-09T06:38:52.8050915Z PASS tests/format/typescript/call-signature/format.test.js
+2026-12-09T06:38:52.8420915Z PASS tests/format/typescript/chain-expression/format.test.js
+2026-12-09T06:38:52.8450704Z PASS tests/format/typescript/call/format.test.js
+2026-12-09T06:38:52.8551092Z PASS tests/format/typescript/break-calls/format.test.js
+2026-12-09T06:38:52.8661018Z PASS tests/format/typescript/binary-expressions/format.test.js
+2026-12-09T06:38:52.8801044Z PASS tests/format/typescript/bigint/format.test.js
+2026-12-09T06:38:52.8960826Z PASS tests/format/typescript/comments/format.test.js
+2026-12-09T06:38:52.9361101Z PASS tests/format/typescript/assert/format.test.js
+2026-12-09T06:38:52.9580796Z PASS tests/format/typescript/array/format.test.js
+2026-12-09T06:38:53.0581097Z PASS tests/format/typescript/argument-expansion/format.test.js
+2026-12-09T06:38:53.0614435Z PASS tests/format/typescript/assignment/format.test.js
+2026-12-09T06:38:53.0716016Z PASS tests/format/typescript/abstract-construct-types/format.test.js
+2026-12-09T06:38:53.0750804Z PASS tests/format/typescript/ambient/format.test.js
+2026-12-09T06:38:53.0808875Z PASS tests/format/typescript/abstract-class/format.test.js
+2026-12-09T06:38:53.0840825Z PASS tests/format/flow/flow-babel-only/format.test.js
+2026-12-09T06:38:53.0870756Z PASS tests/format/markdown/wiki-link/alias/format.test.js
+2026-12-09T06:38:53.0906510Z PASS tests/format/typescript/as/format.test.js
+2026-12-09T06:38:53.0940731Z PASS tests/format/markdown/list/task-list/format.test.js
+2026-12-09T06:38:53.1030924Z PASS tests/format/typescript/_errors_/babel-ts2/format.test.js
+2026-12-09T06:38:53.1101253Z PASS tests/format/markdown/linkReference/case-and-space/format.test.js
+2026-12-09T06:38:53.1130841Z PASS tests/format/markdown/list/html-before-nested-list/format.test.js
+2026-12-09T06:38:53.1157848Z PASS tests/format/markdown/multiparser-css/format.test.js
+2026-12-09T06:38:53.1229041Z PASS tests/format/markdown/html/html/format.test.js
+2026-12-09T06:38:53.1310898Z PASS tests/format/markdown/math/format.test.js
+2026-12-09T06:38:53.1320808Z PASS tests/format/markdown/front-matter/format.test.js
+2026-12-09T06:38:53.1351056Z PASS tests/format/graphql/_errors_/type-interfaces/format.test.js
+2026-12-09T06:38:53.1352380Z PASS tests/format/graphql/_errors_/descriptions-on-a-short-hand-query/format.test.js
+2026-12-09T06:38:53.1384675Z PASS tests/format/markdown/cursor/format.test.js
+2026-12-09T06:38:53.1529694Z PASS tests/format/handlebars/text-wrap/format.test.js
+2026-12-09T06:38:53.1539745Z PASS tests/format/angular/interpolation/html/format.test.js
+2026-12-09T06:38:53.1545033Z PASS tests/format/handlebars/style-tag/format.test.js
+2026-12-09T06:38:53.1661122Z PASS tests/format/handlebars/prettier-ignore/format.test.js
+2026-12-09T06:38:53.1716446Z PASS tests/format/handlebars/path-expressions/format.test.js
+2026-12-09T06:38:53.1777244Z PASS tests/format/handlebars/newline/format.test.js
+2026-12-09T06:38:53.1850909Z PASS tests/format/handlebars/last-line/format.test.js
+2026-12-09T06:38:53.1888103Z PASS tests/format/handlebars/script-tag/format.test.js
+2026-12-09T06:38:53.1938069Z PASS tests/format/handlebars/comment/format.test.js
+2026-12-09T06:38:53.1945300Z PASS tests/format/handlebars/escape/format.test.js
+2026-12-09T06:38:53.1981096Z PASS tests/format/handlebars/front-matter/format.test.js
+2026-12-09T06:38:53.2001095Z PASS tests/format/handlebars/block-param/format.test.js
+2026-12-09T06:38:53.2057341Z PASS tests/format/handlebars/attr-node/format.test.js
+2026-12-09T06:38:53.2084656Z PASS tests/format/graphql/variable-definitions/format.test.js
+2026-12-09T06:38:53.2126941Z PASS tests/format/graphql/union-types/format.test.js
+2026-12-09T06:38:53.2150987Z PASS tests/format/handlebars/basics/format.test.js
+2026-12-09T06:38:53.2181280Z PASS tests/format/graphql/type-extension-definition/format.test.js
+2026-12-09T06:38:53.2351131Z PASS tests/format/graphql/selection-set/format.test.js
+2026-12-09T06:38:53.2414769Z PASS tests/format/graphql/string/format.test.js
+2026-12-09T06:38:53.2431105Z PASS tests/format/graphql/schema/format.test.js
+2026-12-09T06:38:53.2450139Z PASS tests/format/graphql/scalar/format.test.js
+2026-12-09T06:38:53.2473667Z PASS tests/format/graphql/range/format.test.js
+2026-12-09T06:38:53.2480550Z PASS tests/format/graphql/prettier-ignore/format.test.js
+2026-12-09T06:38:53.2510905Z PASS tests/format/graphql/objects/format.test.js
+2026-12-09T06:38:53.2621399Z PASS tests/format/graphql/object-type-def/format.test.js
+2026-12-09T06:38:53.2665224Z PASS tests/format/graphql/lists/format.test.js
+2026-12-09T06:38:53.2704312Z PASS tests/format/handlebars/block-statement/format.test.js
+2026-12-09T06:38:53.2748882Z PASS tests/format/graphql/newline/format.test.js
+2026-12-09T06:38:53.2751660Z PASS tests/format/graphql/interface/format.test.js
+2026-12-09T06:38:53.2752701Z PASS tests/format/graphql/hello/format.test.js
+2026-12-09T06:38:53.2771743Z PASS tests/format/graphql/fragments/format.test.js
+2026-12-09T06:38:53.2805839Z PASS tests/format/graphql/kitchen-sink/format.test.js
+2026-12-09T06:38:53.2815283Z PASS tests/format/graphql/fragment-variables/format.test.js
+2026-12-09T06:38:53.2816277Z PASS tests/format/graphql/fragment-arguments/format.test.js
+2026-12-09T06:38:53.2867919Z PASS tests/format/graphql/directives/format.test.js
+2026-12-09T06:38:53.2868502Z PASS tests/format/graphql/enum/format.test.js
+2026-12-09T06:38:53.2891233Z PASS tests/format/graphql/fields/format.test.js
+2026-12-09T06:38:53.2893204Z PASS tests/format/graphql/directive-decl/format.test.js
+2026-12-09T06:38:53.2914338Z PASS tests/format/graphql/definitions/format.test.js
+2026-12-09T06:38:53.2944931Z PASS tests/format/graphql/deprecation/format.test.js
+2026-12-09T06:38:53.2970836Z PASS tests/format/graphql/arguments/format.test.js
+2026-12-09T06:38:53.3000605Z PASS tests/format/graphql/descriptions/format.test.js
+2026-12-09T06:38:53.3023280Z PASS tests/format/graphql/comments/format.test.js
+2026-12-09T06:38:53.3026948Z PASS tests/format/angular/upper-case/format.test.js
+2026-12-09T06:38:53.3086795Z PASS tests/format/angular/start-tag-comments/format.test.js
+2026-12-09T06:38:53.3110980Z PASS tests/format/angular/template-literal/format.test.js
+2026-12-09T06:38:53.3143929Z PASS tests/format/angular/shorthand/format.test.js
+2026-12-09T06:38:53.3181406Z PASS tests/format/angular/typeof-expression/format.test.js
+2026-12-09T06:38:53.3182535Z PASS tests/format/angular/regular-expression/format.test.js
+2026-12-09T06:38:53.3216189Z PASS tests/format/angular/ng-if-microsyntax/format.test.js
+2026-12-09T06:38:53.3223051Z PASS tests/format/angular/self-closing/format.test.js
+2026-12-09T06:38:53.3381295Z PASS tests/format/angular/inline-interpolation/format.test.js
+2026-12-09T06:38:53.3530873Z PASS tests/format/angular/ng-non-bindable/format.test.js
+2026-12-09T06:38:53.3690940Z PASS tests/format/angular/icu-expression/format.test.js
+2026-12-09T06:38:53.4027623Z PASS tests/format/angular/let-declaration/format.test.js
+2026-12-09T06:38:53.4201073Z PASS tests/format/angular/closing-tag/format.test.js
+2026-12-09T06:38:53.4361680Z PASS tests/format/angular/cdata/format.test.js
+2026-12-09T06:38:53.4481312Z PASS tests/format/angular/attribute-value-hugging/format.test.js
+2026-12-09T06:38:53.4745249Z PASS tests/format/angular/assignment-operator/format.test.js
+2026-12-09T06:38:53.4770737Z PASS tests/format/angular/_errors_/format.test.js
+2026-12-09T06:38:53.4797563Z PASS tests/format/json/range/json5/format.test.js
+2026-12-09T06:38:53.4835319Z PASS tests/format/json/range/jsonc/format.test.js
+2026-12-09T06:38:53.5476222Z PASS tests/format/angular/control-flow/format.test.js
+2026-12-09T06:38:53.5666006Z PASS tests/format/js/module-string-names/format.test.js
+2026-12-09T06:38:53.6098286Z PASS tests/format/angular/expression/format.test.js
+2026-12-09T06:38:53.6414199Z PASS tests/format/js/class-static-block/format.test.js
+2026-12-09T06:38:53.7010833Z PASS tests/format/misc/babel-redirect-to-babel-flow/format.test.js
+2026-12-09T06:38:53.7034702Z PASS tests/format/flow/flow-repo/config_module_system_node_resolve_dirname/subdir/custom_resolve_dir/testproj2/format.test.js
+2026-12-09T06:38:53.7068566Z PASS tests/format/flow/flow-repo/node_tests/package_file/bar_lib/format.test.js
+2026-12-09T06:38:53.7117627Z PASS tests/format/flow/flow-repo/node_tests/package_file_node__modules/foo/format.test.js
+2026-12-09T06:38:53.7157090Z PASS tests/format/flow/flow-repo/node_tests/json_file/package2/format.test.js
+2026-12-09T06:38:53.7160831Z PASS tests/format/flow/flow-repo/node_tests/basic_package/bar_lib/format.test.js
+2026-12-09T06:38:53.7183418Z PASS tests/format/flow/flow-repo/node_modules_with_symlinks/root/symlink_lib/format.test.js
+2026-12-09T06:38:53.7205835Z PASS tests/format/flow/flow-repo/node_haste/ws/test/format.test.js
+2026-12-09T06:38:53.7231894Z PASS tests/format/flow/flow-repo/node_haste/foo/bar/format.test.js
+2026-12-09T06:38:53.7250246Z PASS tests/format/flow/flow-repo/node_haste/external/_d3/format.test.js
+2026-12-09T06:38:53.7280992Z PASS tests/format/flow/flow-repo/librec/lib/B/format.test.js
+2026-12-09T06:38:53.7307919Z PASS tests/format/flow/flow-repo/librec/lib/A/format.test.js
+2026-12-09T06:38:53.7327358Z PASS tests/format/js/multiparser-graphql/format.test.js
+2026-12-09T06:38:53.7332405Z PASS tests/format/flow/flow-repo/include/foo/batman/format.test.js
+2026-12-09T06:38:53.7356754Z PASS tests/format/flow/flow-repo/declaration_files_incremental_haste/ws/test/format.test.js
+2026-12-09T06:38:53.7361843Z PASS tests/format/flow/flow-repo/declaration_files_incremental_haste/foo/bar/format.test.js
+2026-12-09T06:38:53.7387064Z PASS tests/format/flow/flow-repo/declaration_files_haste/ws/test/format.test.js
+2026-12-09T06:38:53.7397939Z PASS tests/format/flow/flow-repo/declaration_files_incremental_haste/external/_d3/format.test.js
+2026-12-09T06:38:53.7424616Z PASS tests/format/flow/flow-repo/declaration_files_haste/foo/bar/format.test.js
+2026-12-09T06:38:53.7432176Z PASS tests/format/flow/flow-repo/declaration_files_haste/external/_d3/format.test.js
+2026-12-09T06:38:53.7461271Z PASS tests/format/flow/flow-repo/config_module_system_node_resolve_dirname/custom_resolve_dir/testproj2/format.test.js
+2026-12-09T06:38:53.7491040Z PASS tests/format/flow/flow-repo/config_module_system_node_resolve_dirname/custom_resolve_dir/testproj/format.test.js
+2026-12-09T06:38:53.7520811Z PASS tests/format/flow/flow-repo/node_tests/url/format.test.js
+2026-12-09T06:38:53.7550747Z PASS tests/format/flow/flow-repo/node_tests/process/format.test.js
+2026-12-09T06:38:53.7552021Z PASS tests/format/flow/flow-repo/node_tests/timers/format.test.js
+2026-12-09T06:38:53.7561130Z PASS tests/format/flow/flow-repo/node_tests/path_package/format.test.js
+2026-12-09T06:38:53.7585990Z PASS tests/format/flow/flow-repo/node_tests/path_node_modules_with_short_main/format.test.js
+2026-12-09T06:38:53.7587304Z PASS tests/format/flow/flow-repo/node_tests/stream/format.test.js
+2026-12-09T06:38:53.7617388Z PASS tests/format/flow/flow-repo/node_tests/path_node_modules_without_main/format.test.js
+2026-12-09T06:38:53.7631526Z PASS tests/format/flow/flow-repo/node_tests/package_file/format.test.js
+2026-12-09T06:38:53.7653652Z PASS tests/format/flow/flow-repo/node_tests/path_node__modules/format.test.js
+2026-12-09T06:38:53.7681959Z PASS tests/format/flow/flow-repo/node_tests/os/format.test.js
+2026-12-09T06:38:53.7741028Z PASS tests/format/flow/flow-repo/node_tests/json_file/format.test.js
+2026-12-09T06:38:53.7777139Z PASS tests/format/flow/flow-repo/node_tests/fs/format.test.js
+2026-12-09T06:38:53.7841287Z PASS tests/format/flow/flow-repo/node_tests/crypto/format.test.js
+2026-12-09T06:38:53.7987589Z PASS tests/format/flow/flow-repo/node_tests/child_process/format.test.js
+2026-12-09T06:38:53.7989158Z PASS tests/format/flow/flow-repo/node_tests/basic_package/format.test.js
+2026-12-09T06:38:53.8021069Z PASS tests/format/flow/flow-repo/node_tests/basic_node_modules_with_path/format.test.js
+2026-12-09T06:38:53.8050961Z PASS tests/format/flow/flow-repo/node_tests/basic_node__modules/format.test.js
+2026-12-09T06:38:53.8080748Z PASS tests/format/flow/flow-repo/node_tests/buffer/format.test.js
+2026-12-09T06:38:53.8111157Z PASS tests/format/flow/flow-repo/node_tests/basic/format.test.js
+2026-12-09T06:38:53.8146040Z PASS tests/format/flow/flow-repo/node_tests/basic_file/format.test.js
+2026-12-09T06:38:53.8170784Z PASS tests/format/flow/flow-repo/node_tests/assert/format.test.js
+2026-12-09T06:38:53.8200760Z PASS tests/format/flow/flow-repo/union_new/lib/format.test.js
+2026-12-09T06:38:53.8261053Z PASS tests/format/flow/flow-repo/type_param_variance2/libs/format.test.js
+2026-12-09T06:38:53.8262007Z PASS tests/format/flow/flow-repo/this_type/lib/format.test.js
+2026-12-09T06:38:53.8281675Z PASS tests/format/flow/flow-repo/recheck-haste/tmp2A/format.test.js
+2026-12-09T06:38:53.8283714Z PASS tests/format/flow/flow-repo/static_overload/lib/format.test.js
+2026-12-09T06:38:53.8314659Z PASS tests/format/flow/flow-repo/recheck-haste/dir1B/format.test.js
+2026-12-09T06:38:53.8320060Z PASS tests/format/flow/flow-repo/recheck-haste/tmp1A/format.test.js
+2026-12-09T06:38:53.8321090Z PASS tests/format/flow/flow-repo/recheck/tmplibk/format.test.js
+2026-12-09T06:38:53.8322216Z PASS tests/format/flow/flow-repo/recheck/tmpk/format.test.js
+2026-12-09T06:38:53.8350698Z PASS tests/format/flow/flow-repo/recheck/tmp4f/format.test.js
+2026-12-09T06:38:53.8481105Z PASS tests/format/flow/flow-repo/recheck/tmp3f/format.test.js
+2026-12-09T06:38:53.8540854Z PASS tests/format/flow/flow-repo/recheck/tmp3e/format.test.js
+2026-12-09T06:38:53.8570843Z PASS tests/format/flow/flow-repo/recheck/tmp2e/format.test.js
+2026-12-09T06:38:53.8600715Z PASS tests/format/flow/flow-repo/recheck/tmp2f/format.test.js
+2026-12-09T06:38:53.8628354Z PASS tests/format/flow/flow-repo/recheck/tmp2c/format.test.js
+2026-12-09T06:38:53.8629867Z PASS tests/format/flow/flow-repo/recheck/tmp2b/format.test.js
+2026-12-09T06:38:53.8630865Z PASS tests/format/flow/flow-repo/recheck/tmp2a/format.test.js
+2026-12-09T06:38:53.8646960Z PASS tests/format/flow/flow-repo/recheck/tmp1j/format.test.js
+2026-12-09T06:38:53.8671039Z PASS tests/format/flow/flow-repo/recheck/tmp1i/format.test.js
+2026-12-09T06:38:53.8711036Z PASS tests/format/flow/flow-repo/recheck/tmp1h/format.test.js
+2026-12-09T06:38:53.8740957Z PASS tests/format/flow/flow-repo/recheck/tmp1f/format.test.js
+2026-12-09T06:38:53.8751241Z PASS tests/format/flow/flow-repo/recheck/tmp1e/format.test.js
+2026-12-09T06:38:53.8763171Z PASS tests/format/flow/flow-repo/recheck/tmp1g/format.test.js
+2026-12-09T06:38:53.8764554Z PASS tests/format/flow/flow-repo/recheck/tmp1d/format.test.js
+2026-12-09T06:38:53.8801118Z PASS tests/format/flow/flow-repo/recheck/tmp1c/format.test.js
+2026-12-09T06:38:53.8801976Z PASS tests/format/flow/flow-repo/recheck/tmp1b/format.test.js
+2026-12-09T06:38:53.8860965Z PASS tests/format/js/comments-closure-typecast/format.test.js
+2026-12-09T06:38:53.8874057Z PASS tests/format/flow/flow-repo/recheck/tmp1a/format.test.js
+2026-12-09T06:38:53.8892382Z PASS tests/format/flow/flow-repo/poly_overload/decls/format.test.js
+2026-12-09T06:38:53.8893659Z PASS tests/format/flow/flow-repo/node_modules_with_symlinks/symlink_lib_outside_root/format.test.js
+2026-12-09T06:38:53.8900618Z PASS tests/format/flow/flow-repo/node_haste/ws/format.test.js
+2026-12-09T06:38:53.8921240Z PASS tests/format/flow/flow-repo/node_modules_with_symlinks/root/format.test.js
+2026-12-09T06:38:53.8936042Z PASS tests/format/flow/flow-repo/overload/lib/format.test.js
+2026-12-09T06:38:53.8937428Z PASS tests/format/flow/flow-repo/modified_lib/lib/format.test.js
+2026-12-09T06:38:53.8980905Z PASS tests/format/flow/flow-repo/new_react/fakelib/format.test.js
+2026-12-09T06:38:53.9011026Z PASS tests/format/flow/flow-repo/libflow-typed/flow-typed/format.test.js
+2026-12-09T06:38:53.9040734Z PASS tests/format/flow/flow-repo/liberr/libs/format.test.js
+2026-12-09T06:38:53.9042301Z PASS tests/format/flow/flow-repo/module_not_found_errors/src/format.test.js
+2026-12-09T06:38:53.9071025Z PASS tests/format/flow/flow-repo/lib_interfaces/declarations/format.test.js
+2026-12-09T06:38:53.9100927Z PASS tests/format/flow/flow-repo/libdef_ignored_module/lib/format.test.js
+2026-12-09T06:38:53.9130876Z PASS tests/format/flow/flow-repo/jsx_intrinsics.custom/lib/format.test.js
+2026-12-09T06:38:53.9132219Z PASS tests/format/flow/flow-repo/intersection/lib/format.test.js
+2026-12-09T06:38:53.9161090Z PASS tests/format/flow/flow-repo/incremental_mixed_naming_cycle/tmp1/format.test.js
+2026-12-09T06:38:53.9191103Z PASS tests/format/flow/flow-repo/incremental_cycle_break/tmp1/format.test.js
+2026-12-09T06:38:53.9220826Z PASS tests/format/flow/flow-repo/incremental_cycle/tmp3/format.test.js
+2026-12-09T06:38:53.9221975Z PASS tests/format/flow/flow-repo/incremental_cycle/tmp2/format.test.js
+2026-12-09T06:38:53.9251598Z PASS tests/format/flow/flow-repo/incremental_basic/tmp3/format.test.js
+2026-12-09T06:38:53.9279944Z PASS tests/format/flow/flow-repo/incremental_cycle/tmp1/format.test.js
+2026-12-09T06:38:53.9281280Z PASS tests/format/flow/flow-repo/incremental_basic/tmp2/format.test.js
+2026-12-09T06:38:53.9282430Z PASS tests/format/flow/flow-repo/incremental_path/dir/format.test.js
+2026-12-09T06:38:53.9283590Z PASS tests/format/flow/flow-repo/incremental_basic/tmp1/format.test.js
+2026-12-09T06:38:53.9284673Z PASS tests/format/flow/flow-repo/include/included/format.test.js
+2026-12-09T06:38:53.9285803Z PASS tests/format/flow/flow-repo/haste_use_name_reducers/dir1/format.test.js
+2026-12-09T06:38:53.9287093Z PASS tests/format/flow/flow-repo/haste_use_name_reducers/dir2/format.test.js
+2026-12-09T06:38:53.9288247Z PASS tests/format/flow/flow-repo/haste_cycle/models/format.test.js
+2026-12-09T06:38:53.9289274Z PASS tests/format/flow/flow-repo/get-def2/lib/format.test.js
+2026-12-09T06:38:53.9310576Z PASS tests/format/flow/flow-repo/facebook_fbt_some/flow-typed/format.test.js
+2026-12-09T06:38:53.9341103Z PASS tests/format/flow/flow-repo/export_default/lib/format.test.js
+2026-12-09T06:38:53.9361210Z PASS tests/format/flow/flow-repo/get-def/helpers/format.test.js
+2026-12-09T06:38:53.9390996Z PASS tests/format/flow/flow-repo/es_declare_module/flow-typed/format.test.js
+2026-12-09T06:38:53.9414178Z PASS tests/format/flow/flow-repo/demo/1/format.test.js
+2026-12-09T06:38:53.9420022Z PASS tests/format/flow/flow-repo/declare_module_exports/flow-typed/format.test.js
+2026-12-09T06:38:53.9428268Z PASS tests/format/flow/flow-repo/declare_type/lib/format.test.js
+2026-12-09T06:38:53.9443842Z PASS tests/format/flow/flow-repo/demo/2/format.test.js
+2026-12-09T06:38:53.9444690Z PASS tests/format/flow/flow-repo/declaration_files_haste/ws/format.test.js
+2026-12-09T06:38:53.9450538Z PASS tests/format/flow/flow-repo/declaration_files_incremental_haste/ws/format.test.js
+2026-12-09T06:38:53.9453837Z PASS tests/format/flow/flow-repo/declare_class/lib/format.test.js
+2026-12-09T06:38:53.9481242Z PASS tests/format/flow/flow-repo/config_module_system_node_resolve_dirname/subdir/format.test.js
+2026-12-09T06:38:53.9507419Z PASS tests/format/flow/flow-repo/contents/no_flow/format.test.js
+2026-12-09T06:38:53.9509757Z PASS tests/format/flow/flow-repo/contents/ignore/format.test.js
+2026-12-09T06:38:53.9513845Z PASS tests/format/flow/flow-repo/config_module_name_mapper_PROJECT_ROOT-1.0/src/format.test.js
+2026-12-09T06:38:53.9525045Z PASS tests/format/flow/flow-repo/call_caching2/lib/format.test.js
+2026-12-09T06:38:53.9526112Z PASS tests/format/flow/flow-repo/config_ignore/dir/format.test.js
+2026-12-09T06:38:53.9545681Z PASS tests/format/flow/flow-repo/auxiliary/lib/format.test.js
+2026-12-09T06:38:53.9597890Z PASS tests/format/flow/flow-repo/annot/any/format.test.js
+2026-12-09T06:38:53.9599171Z PASS tests/format/flow/flow-repo/ambient_declarations/flow-typed/format.test.js
+2026-12-09T06:38:53.9609750Z PASS tests/format/flow/flow-repo/call_caching1/lib/format.test.js
+2026-12-09T06:38:53.9651302Z PASS tests/format/scss/stylefmt-repo/inline-comment/format.test.js
+2026-12-09T06:38:53.9681035Z PASS tests/format/yaml/flow-mapping/comments/format.test.js
+2026-12-09T06:38:53.9761236Z PASS tests/format/scss/stylefmt-repo/readme/format.test.js
+2026-12-09T06:38:53.9790983Z PASS tests/format/yaml/mapping/duplicated-keys/format.test.js
+2026-12-09T06:38:53.9820761Z PASS tests/format/scss/map/function-argument/format.test.js
+2026-12-09T06:38:53.9821988Z PASS tests/format/scss/function/if/format.test.js
+2026-12-09T06:38:53.9850963Z PASS tests/format/flow/object-inexact/comments/format.test.js
+2026-12-09T06:38:53.9880707Z PASS tests/format/flow/flow-repo/x/format.test.js
+2026-12-09T06:38:53.9910771Z PASS tests/format/flow/flow-repo/window/format.test.js
+2026-12-09T06:38:53.9940622Z PASS tests/format/flow/flow-repo/while/format.test.js
+2026-12-09T06:38:53.9970704Z PASS tests/format/flow/flow-repo/vim_emacs_errors/format.test.js
+2026-12-09T06:38:54.0020985Z PASS tests/format/flow/flow-repo/weakmode/format.test.js
+2026-12-09T06:38:54.0081294Z PASS tests/format/flow/flow-repo/value/format.test.js
+2026-12-09T06:38:54.0140942Z PASS tests/format/flow/flow-repo/unused_function_args/format.test.js
+2026-12-09T06:38:54.0195500Z PASS tests/format/flow/type-parameters/flow-only/format.test.js
+2026-12-09T06:38:54.0231058Z PASS tests/format/flow/flow-repo/unreachable/format.test.js
+2026-12-09T06:38:54.2150978Z PASS tests/format/flow/flow-repo/union_new/format.test.js
+2026-12-09T06:38:54.2250979Z PASS tests/format/flow/flow-repo/unicode/format.test.js
+2026-12-09T06:38:54.2370767Z PASS tests/format/flow/flow-repo/undefined/format.test.js
+2026-12-09T06:38:54.2401393Z PASS tests/format/flow/flow-repo/union-intersection/format.test.js
+2026-12-09T06:38:54.2421081Z PASS tests/format/flow/flow-repo/unchecked_node_module_vs_lib/format.test.js
+2026-12-09T06:38:54.2461138Z PASS tests/format/flow/flow-repo/unchecked_haste_module_vs_lib/format.test.js
+2026-12-09T06:38:54.2525906Z PASS tests/format/flow/flow-repo/typecast/format.test.js
+2026-12-09T06:38:54.2549814Z PASS tests/format/flow/flow-repo/unary/format.test.js
+2026-12-09T06:38:54.2580689Z PASS tests/format/flow/flow-repo/typeof/format.test.js
+2026-12-09T06:38:54.2640811Z PASS tests/format/flow/flow-repo/type_param_variance2/format.test.js
+2026-12-09T06:38:54.2688272Z PASS tests/format/flow/flow-repo/typeapp_perf/format.test.js
+2026-12-09T06:38:54.2731028Z PASS tests/format/flow/flow-repo/type_param_variance/format.test.js
+2026-12-09T06:38:54.2840886Z PASS tests/format/flow/flow-repo/type_param_defaults/format.test.js
+2026-12-09T06:38:54.2970907Z PASS tests/format/flow/flow-repo/type_param_scope/format.test.js
+2026-12-09T06:38:54.3001173Z PASS tests/format/flow/flow-repo/type_only_vars/format.test.js
+2026-12-09T06:38:54.3050990Z PASS tests/format/flow/flow-repo/type_args_strict/format.test.js
+2026-12-09T06:38:54.3090888Z PASS tests/format/flow/flow-repo/type_args_nonstrict/format.test.js
+2026-12-09T06:38:54.3200801Z PASS tests/format/flow/flow-repo/union/format.test.js
+2026-12-09T06:38:54.3230837Z PASS tests/format/flow/flow-repo/type-guards/format.test.js
+2026-12-09T06:38:54.3350953Z PASS tests/format/flow/flow-repo/type-destructors/format.test.js
+2026-12-09T06:38:54.3500779Z PASS tests/format/flow/flow-repo/tuples/format.test.js
+2026-12-09T06:38:54.3620896Z PASS tests/format/flow/flow-repo/type-at-pos/format.test.js
+2026-12-09T06:38:54.3674505Z PASS tests/format/flow/flow-repo/traits/format.test.js
+2026-12-09T06:38:54.3766465Z PASS tests/format/flow/flow-repo/traces/format.test.js
+2026-12-09T06:38:54.3880015Z PASS tests/format/flow/flow-repo/try/format.test.js
+2026-12-09T06:38:54.3881219Z PASS tests/format/flow/flow-repo/throw/format.test.js
+2026-12-09T06:38:54.3934090Z PASS tests/format/flow/flow-repo/this_ctor/format.test.js
+2026-12-09T06:38:54.4038397Z PASS tests/format/flow/flow-repo/this/format.test.js
+2026-12-09T06:38:54.4105361Z PASS tests/format/flow/flow-repo/template/format.test.js
+2026-12-09T06:38:54.4350975Z PASS tests/format/flow/flow-repo/this_type/format.test.js
+2026-12-09T06:38:54.4434260Z PASS tests/format/flow/flow-repo/taint/format.test.js
+2026-12-09T06:38:54.4501625Z PASS tests/format/flow/flow-repo/tagged-unions/format.test.js
+2026-12-09T06:38:54.4541999Z PASS tests/format/flow/flow-repo/symlink/format.test.js
+2026-12-09T06:38:54.4605133Z PASS tests/format/flow/flow-repo/symbol/format.test.js
+2026-12-09T06:38:54.4651848Z PASS tests/format/flow/flow-repo/suppress_traces/format.test.js
+2026-12-09T06:38:54.4675573Z PASS tests/format/flow/flow-repo/suppress_incremental/format.test.js
+2026-12-09T06:38:54.4761118Z PASS tests/format/flow/flow-repo/switch/format.test.js
+2026-12-09T06:38:54.4791449Z PASS tests/format/flow/flow-repo/suppress/format.test.js
+2026-12-09T06:38:54.4864420Z PASS tests/format/flow/flow-repo/suggest/format.test.js
+2026-12-09T06:38:54.4967143Z PASS tests/format/flow/flow-repo/super/format.test.js
+2026-12-09T06:38:54.5016726Z PASS tests/format/flow/flow-repo/structural_subtyping/format.test.js
+2026-12-09T06:38:54.5041186Z PASS tests/format/flow/flow-repo/strict_requires/format.test.js
+2026-12-09T06:38:54.5085948Z PASS tests/format/flow/flow-repo/statics/format.test.js
+2026-12-09T06:38:54.5109548Z PASS tests/format/flow/flow-repo/strict/format.test.js
+2026-12-09T06:38:54.5114325Z PASS tests/format/flow/flow-repo/static_overload/format.test.js
+2026-12-09T06:38:54.5202083Z PASS tests/format/flow/flow-repo/sketchy_null_default/format.test.js
+2026-12-09T06:38:54.5296263Z PASS tests/format/flow/flow-repo/simple_arrays/format.test.js
+2026-12-09T06:38:54.5423733Z PASS tests/format/flow/flow-repo/spread/format.test.js
+2026-12-09T06:38:54.5461525Z PASS tests/format/flow/flow-repo/singleton/format.test.js
+2026-12-09T06:38:54.5481383Z PASS tests/format/flow/flow-repo/shape/format.test.js
+2026-12-09T06:38:54.5551769Z PASS tests/format/flow/flow-repo/sealed_objects/format.test.js
+2026-12-09T06:38:54.5605867Z PASS tests/format/flow/flow-repo/sealed/format.test.js
+2026-12-09T06:38:54.5635020Z PASS tests/format/flow/flow-repo/seal/format.test.js
+2026-12-09T06:38:54.5682007Z PASS tests/format/flow/flow-repo/return/format.test.js
+2026-12-09T06:38:54.5751421Z PASS tests/format/flow/flow-repo/return_new/format.test.js
+2026-12-09T06:38:54.5818854Z PASS tests/format/flow/flow-repo/require/format.test.js
+2026-12-09T06:38:54.5834207Z PASS tests/format/flow/flow-repo/requireLazy/format.test.js
+2026-12-09T06:38:54.5847773Z PASS tests/format/flow/flow-repo/replace/format.test.js
+2026-12-09T06:38:54.5879230Z PASS tests/format/flow/flow-repo/regexp/format.test.js
+2026-12-09T06:38:54.5920773Z PASS tests/format/flow/flow-repo/reflection/format.test.js
+2026-12-09T06:38:54.6756058Z PASS tests/format/flow/flow-repo/type-printer/format.test.js
+2026-12-09T06:38:54.6804559Z PASS tests/format/flow/flow-repo/record/format.test.js
+2026-12-09T06:38:54.6848397Z PASS tests/format/flow/flow-repo/recheck-haste/format.test.js
+2026-12-09T06:38:54.6879329Z PASS tests/format/flow/flow-repo/array_spread/format.test.js
+2026-12-09T06:38:54.7092690Z PASS tests/format/flow/flow-repo/refi/format.test.js
+2026-12-09T06:38:54.7189171Z PASS tests/format/flow/flow-repo/recheck/format.test.js
+2026-12-09T06:38:54.7375723Z PASS tests/format/flow/flow-repo/react_modules/format.test.js
+2026-12-09T06:38:54.7408184Z PASS tests/format/flow/flow-repo/react_functional/format.test.js
+2026-12-09T06:38:54.7436652Z PASS tests/format/flow/flow-repo/rec/format.test.js
+2026-12-09T06:38:54.7476580Z PASS tests/format/flow/flow-repo/qualified/format.test.js
+2026-12-09T06:38:54.7611072Z PASS tests/format/flow/flow-repo/pure_component/format.test.js
+2026-12-09T06:38:54.7648161Z PASS tests/format/flow/flow-repo/refinements/format.test.js
+2026-12-09T06:38:54.7948658Z PASS tests/format/flow/flow-repo/private_class_fields/format.test.js
+2026-12-09T06:38:54.7982586Z PASS tests/format/flow/flow-repo/private/format.test.js
+2026-12-09T06:38:54.8068310Z PASS tests/format/flow/flow-repo/predicates-parsing/format.test.js
+2026-12-09T06:38:54.8130612Z PASS tests/format/flow/flow-repo/promises/format.test.js
+2026-12-09T06:38:54.8213677Z PASS tests/format/flow/flow-repo/predicates-inferred/format.test.js
+2026-12-09T06:38:54.8450641Z PASS tests/format/flow/flow-repo/predicates-abstract/format.test.js
+2026-12-09T06:38:54.8577727Z PASS tests/format/flow/flow-repo/poly_class_export/format.test.js
+2026-12-09T06:38:54.8634558Z PASS tests/format/flow/flow-repo/predicates-declared/format.test.js
+2026-12-09T06:38:54.8741149Z PASS tests/format/flow/flow-repo/plsummit/format.test.js
+2026-12-09T06:38:54.8773380Z PASS tests/format/flow/flow-repo/path/format.test.js
+2026-12-09T06:38:54.8779011Z PASS tests/format/flow/flow-repo/poly/format.test.js
+2026-12-09T06:38:54.8798329Z PASS tests/format/flow/flow-repo/parse_error_node/format.test.js
+2026-12-09T06:38:54.8808134Z PASS tests/format/flow/flow-repo/react/format.test.js
+2026-12-09T06:38:54.8813057Z PASS tests/format/flow/flow-repo/parse_error_haste/format.test.js
+2026-12-09T06:38:54.8835046Z PASS tests/format/flow/flow-repo/parse/format.test.js
+2026-12-09T06:38:54.8864031Z PASS tests/format/flow/flow-repo/optional_chaining/format.test.js
+2026-12-09T06:38:54.8986424Z PASS tests/format/flow/flow-repo/optional_props/format.test.js
+2026-12-09T06:38:54.9041091Z PASS tests/format/flow/flow-repo/objmap/format.test.js
+2026-12-09T06:38:54.9042324Z PASS tests/format/flow/flow-repo/overload/format.test.js
+2026-12-09T06:38:54.9121032Z PASS tests/format/flow/flow-repo/object_is/format.test.js
+2026-12-09T06:38:54.9210836Z PASS tests/format/flow/flow-repo/object_freeze/format.test.js
+2026-12-09T06:38:54.9241519Z PASS tests/format/flow/flow-repo/optional/format.test.js
+2026-12-09T06:38:54.9271703Z PASS tests/format/flow/flow-repo/objects/format.test.js
+2026-12-09T06:38:54.9294361Z PASS tests/format/flow/flow-repo/object_annot/format.test.js
+2026-12-09T06:38:54.9380700Z PASS tests/format/flow/flow-repo/object_assign/format.test.js
+2026-12-09T06:38:54.9428584Z PASS tests/format/flow/flow-repo/number_constants/format.test.js
+2026-12-09T06:38:54.9439819Z PASS tests/format/flow/flow-repo/object-method/format.test.js
+2026-12-09T06:38:54.9463847Z PASS tests/format/flow/flow-repo/node_modules_without_json/format.test.js
+2026-12-09T06:38:54.9498342Z PASS tests/format/flow/flow-repo/node_haste/format.test.js
+2026-12-09T06:38:54.9518188Z PASS tests/format/flow/flow-repo/nullable/format.test.js
+2026-12-09T06:38:54.9671305Z PASS tests/format/flow/flow-repo/object_api/format.test.js
+2026-12-09T06:38:54.9821125Z PASS tests/format/flow/flow-repo/namespace/format.test.js
+2026-12-09T06:38:54.9881244Z PASS tests/format/flow/flow-repo/name_prop/format.test.js
+2026-12-09T06:38:54.9931392Z PASS tests/format/flow/flow-repo/multiflow_with_flowlib/format.test.js
+2026-12-09T06:38:55.0190738Z PASS tests/format/flow/flow-repo/multiflow/format.test.js
+2026-12-09T06:38:55.0279207Z PASS tests/format/flow/flow-repo/new_spread/format.test.js
+2026-12-09T06:38:55.0331151Z PASS tests/format/flow/flow-repo/more_statics/format.test.js
+2026-12-09T06:38:55.0332806Z PASS tests/format/flow/flow-repo/new_react/format.test.js
+2026-12-09T06:38:55.0420824Z PASS tests/format/flow/flow-repo/more_generics/format.test.js
+2026-12-09T06:38:55.0530930Z PASS tests/format/flow/flow-repo/more_path/format.test.js
+2026-12-09T06:38:55.0581055Z PASS tests/format/flow/flow-repo/more_react/format.test.js
+2026-12-09T06:38:55.0596618Z PASS tests/format/flow/flow-repo/more_classes/format.test.js
+2026-12-09T06:38:55.0615811Z PASS tests/format/flow/flow-repo/more_annot/format.test.js
+2026-12-09T06:38:55.0643591Z PASS tests/format/flow/flow-repo/modules/format.test.js
+2026-12-09T06:38:55.0676009Z PASS tests/format/flow/flow-repo/modified_lib/format.test.js
+2026-12-09T06:38:55.0701260Z PASS tests/format/flow/flow-repo/module_redirect/format.test.js
+2026-12-09T06:38:55.0730955Z PASS tests/format/flow/flow-repo/module_use_strict/format.test.js
+2026-12-09T06:38:55.0795676Z PASS tests/format/flow/flow-repo/missing_annotation/format.test.js
+2026-12-09T06:38:55.0797021Z PASS tests/format/flow/flow-repo/method_properties/format.test.js
+2026-12-09T06:38:55.0888058Z PASS tests/format/flow/flow-repo/match_failure/format.test.js
+2026-12-09T06:38:55.0921036Z PASS tests/format/flow/flow-repo/misc/format.test.js
+2026-12-09T06:38:55.0941037Z PASS tests/format/flow/flow-repo/malformed_code/format.test.js
+2026-12-09T06:38:55.0980865Z PASS tests/format/flow/flow-repo/loners/format.test.js
+2026-12-09T06:38:55.1333539Z PASS tests/format/flow/flow-repo/logical/format.test.js
+2026-12-09T06:38:55.1491183Z PASS tests/format/flow/flow-repo/locals/format.test.js
+2026-12-09T06:38:55.1550030Z PASS tests/format/flow/flow-repo/literal/format.test.js
+2026-12-09T06:38:55.1574401Z PASS tests/format/flow/flow-repo/librec/format.test.js
+2026-12-09T06:38:55.1598367Z PASS tests/format/flow/flow-repo/libflow-typed/format.test.js
+2026-12-09T06:38:55.1640954Z PASS tests/format/flow/flow-repo/liberr/format.test.js
+2026-12-09T06:38:55.1671257Z PASS tests/format/flow/flow-repo/libdef_ignored_module/format.test.js
+2026-12-09T06:38:55.1721006Z PASS tests/format/flow/flow-repo/libconfig/format.test.js
+2026-12-09T06:38:55.1751613Z PASS tests/format/flow/flow-repo/lib/format.test.js
+2026-12-09T06:38:55.1808719Z PASS tests/format/flow/flow-repo/last_duplicate_property_wins/format.test.js
+2026-12-09T06:38:55.1838381Z PASS tests/format/flow/flow-repo/keyvalue/format.test.js
+2026-12-09T06:38:55.1900031Z PASS tests/format/flow/flow-repo/keys/format.test.js
+2026-12-09T06:38:55.2065908Z PASS tests/format/flow/flow-repo/jsx_intrinsics.custom/format.test.js
+2026-12-09T06:38:55.2155675Z PASS tests/format/flow/flow-repo/jsx_intrinsics.builtin/format.test.js
+2026-12-09T06:38:55.2214801Z PASS tests/format/flow/flow-repo/match/format.test.js
+2026-12-09T06:38:55.2275930Z PASS tests/format/flow/flow-repo/iter/format.test.js
+2026-12-09T06:38:55.2330885Z PASS tests/format/flow/flow-repo/issues-11/format.test.js
+2026-12-09T06:38:55.2443935Z PASS tests/format/flow/flow-repo/iterable/format.test.js
+2026-12-09T06:38:55.2490887Z PASS tests/format/flow/flow-repo/intersection/format.test.js
+2026-12-09T06:38:55.2521115Z PASS tests/format/flow/flow-repo/integration/format.test.js
+2026-12-09T06:38:55.2648140Z PASS tests/format/flow/flow-repo/mapped_types/format.test.js
+2026-12-09T06:38:55.2761025Z PASS tests/format/flow/flow-repo/instanceof/format.test.js
+2026-12-09T06:38:55.2830805Z PASS tests/format/flow/flow-repo/interface/format.test.js
+2026-12-09T06:38:55.2937898Z PASS tests/format/flow/flow-repo/indexer/format.test.js
+2026-12-09T06:38:55.2951457Z PASS tests/format/flow/flow-repo/incremental_non_flow_move/format.test.js
+2026-12-09T06:38:55.2981219Z PASS tests/format/flow/flow-repo/incremental_json/format.test.js
+2026-12-09T06:38:55.3011198Z PASS tests/format/flow/flow-repo/incremental_haste_name_reducers_duplicate/format.test.js
+2026-12-09T06:38:55.3041112Z PASS tests/format/flow/flow-repo/incremental_mixed_naming_cycle/format.test.js
+2026-12-09T06:38:55.3071067Z PASS tests/format/flow/flow-repo/incremental_duplicate_delete/format.test.js
+2026-12-09T06:38:55.3100671Z PASS tests/format/flow/flow-repo/init/format.test.js
+2026-12-09T06:38:55.3120787Z PASS tests/format/flow/flow-repo/incremental_haste_blacklist/format.test.js
+2026-12-09T06:38:55.3150774Z PASS tests/format/flow/flow-repo/incremental_cycle_break/format.test.js
+2026-12-09T06:38:55.3190923Z PASS tests/format/flow/flow-repo/incremental_cycle/format.test.js
+2026-12-09T06:38:55.3221162Z PASS tests/format/flow/flow-repo/incremental_delete/format.test.js
+2026-12-09T06:38:55.3222289Z PASS tests/format/flow/flow-repo/incremental_basic/format.test.js
+2026-12-09T06:38:55.3242897Z PASS tests/format/flow/flow-repo/include_suppressed/format.test.js
+2026-12-09T06:38:55.3250764Z PASS tests/format/flow/flow-repo/incremental/format.test.js
+2026-12-09T06:38:55.3290124Z PASS tests/format/flow/flow-repo/implements/format.test.js
+2026-12-09T06:38:55.3320672Z PASS tests/format/flow/flow-repo/immutable_methods/format.test.js
+2026-12-09T06:38:55.3346910Z PASS tests/format/flow/flow-repo/ignore_package/format.test.js
+2026-12-09T06:38:55.3373333Z PASS tests/format/flow/flow-repo/haste_use_name_reducers/format.test.js
+2026-12-09T06:38:55.3408747Z PASS tests/format/flow/flow-repo/haste_name_reducers_defaults/format.test.js
+2026-12-09T06:38:55.3448779Z PASS tests/format/flow/flow-repo/import_typeof/format.test.js
+2026-12-09T06:38:55.3450170Z PASS tests/format/flow/flow-repo/import_type/format.test.js
+2026-12-09T06:38:55.3457957Z PASS tests/format/flow/flow-repo/haste_dupe/format.test.js
+2026-12-09T06:38:55.3490936Z PASS tests/format/flow/flow-repo/haste_cycle/format.test.js
+2026-12-09T06:38:55.3507130Z PASS tests/format/flow/flow-repo/getters_and_setters_disabled/format.test.js
+2026-12-09T06:38:55.3543075Z PASS tests/format/flow/flow-repo/get-imports/format.test.js
+2026-12-09T06:38:55.3597016Z PASS tests/format/flow/flow-repo/get-def2/format.test.js
+2026-12-09T06:38:55.3629611Z PASS tests/format/flow/flow-repo/geolocation/format.test.js
+2026-12-09T06:38:55.3695358Z PASS tests/format/flow/flow-repo/generics/format.test.js
+2026-12-09T06:38:55.3713819Z PASS tests/format/flow/flow-repo/get-def/format.test.js
+2026-12-09T06:38:55.3740963Z PASS tests/format/flow/flow-repo/funrec/format.test.js
+2026-12-09T06:38:55.3861890Z PASS tests/format/flow/flow-repo/getters_and_setters_enabled/format.test.js
+2026-12-09T06:38:55.3960780Z PASS tests/format/flow/flow-repo/forof/format.test.js
+2026-12-09T06:38:55.4140788Z PASS tests/format/flow/flow-repo/for/format.test.js
+2026-12-09T06:38:55.4170941Z PASS tests/format/flow/flow-repo/focus-check/format.test.js
+2026-12-09T06:38:55.4224513Z PASS tests/format/flow/flow-repo/generators/format.test.js
+2026-12-09T06:38:55.4225559Z PASS tests/format/flow/flow-repo/flow_ast.template_strings/format.test.js
+2026-12-09T06:38:55.4226477Z PASS tests/format/flow/flow-repo/function/format.test.js
+2026-12-09T06:38:55.4270729Z PASS tests/format/flow/flow-repo/find-module/format.test.js
+2026-12-09T06:38:55.4309371Z PASS tests/format/flow/flow-repo/fixpoint/format.test.js
+2026-12-09T06:38:55.4341366Z PASS tests/format/flow/flow-repo/facebook_fbt_some/format.test.js
+2026-12-09T06:38:55.4350655Z PASS tests/format/flow/flow-repo/facebook_fbt_none/format.test.js
+2026-12-09T06:38:55.4369626Z PASS tests/format/flow/flow-repo/extensions/format.test.js
+2026-12-09T06:38:55.4491018Z PASS tests/format/flow/flow-repo/export_type/format.test.js
+2026-12-09T06:38:55.4511191Z PASS tests/format/flow/flow-repo/facebookisms/format.test.js
+2026-12-09T06:38:55.4523951Z PASS tests/format/flow/flow-repo/esproposal_export_star_as.warn/format.test.js
+2026-12-09T06:38:55.4538504Z PASS tests/format/flow/flow-repo/export_default/format.test.js
+2026-12-09T06:38:55.4621372Z PASS tests/format/flow/flow-repo/esproposal_export_star_as.ignore/format.test.js
+2026-12-09T06:38:55.4669139Z PASS tests/format/flow/flow-repo/esproposal_decorators.warn/format.test.js
+2026-12-09T06:38:55.4683639Z PASS tests/format/flow/flow-repo/esproposal_export_star_as.enable/format.test.js
+2026-12-09T06:38:55.4706936Z PASS tests/format/flow/flow-repo/esproposal_decorators.ignore/format.test.js
+2026-12-09T06:38:55.4741057Z PASS tests/format/flow/flow-repo/esproposal_class_static_fields.warn/format.test.js
+2026-12-09T06:38:55.4785504Z PASS tests/format/flow/flow-repo/esproposal_class_static_fields.ignore/format.test.js
+2026-12-09T06:38:55.4811247Z PASS tests/format/flow/flow-repo/esproposal_class_instance_fields.ignore/format.test.js
+2026-12-09T06:38:55.4841333Z PASS tests/format/flow/flow-repo/esproposal_class_instance_fields.warn/format.test.js
+2026-12-09T06:38:55.4861030Z PASS tests/format/flow/flow-repo/es_declare_module/format.test.js
+2026-12-09T06:38:55.4870550Z PASS tests/format/flow/flow-repo/fetch/format.test.js
+2026-12-09T06:38:55.4872478Z PASS tests/format/flow/flow-repo/error_messages/format.test.js
+2026-12-09T06:38:55.4900965Z PASS tests/format/flow/flow-repo/equals/format.test.js
+2026-12-09T06:38:55.4930799Z PASS tests/format/flow/flow-repo/enums/format.test.js
+2026-12-09T06:38:55.4960924Z PASS tests/format/flow/flow-repo/enumerror/format.test.js
+2026-12-09T06:38:55.4990865Z PASS tests/format/flow/flow-repo/encaps/format.test.js
+2026-12-09T06:38:55.5020817Z PASS tests/format/flow/flow-repo/duplicate_methods/format.test.js
+2026-12-09T06:38:55.5050855Z PASS tests/format/flow/flow-repo/dump-types/format.test.js
+2026-12-09T06:38:55.5209202Z PASS tests/format/flow/flow-repo/docblock_flow/format.test.js
+2026-12-09T06:38:55.5611082Z PASS tests/format/flow/flow-repo/es6modules/format.test.js
+2026-12-09T06:38:55.5670896Z PASS tests/format/flow/flow-repo/disjoint-union-perf/format.test.js
+2026-12-09T06:38:55.6129871Z PASS tests/format/flow/flow-repo/dom/format.test.js
+2026-12-09T06:38:55.6230987Z PASS tests/format/flow/flow-repo/dictionary/format.test.js
+2026-12-09T06:38:55.6250595Z PASS tests/format/flow/flow-repo/deps/format.test.js
+2026-12-09T06:38:55.6274008Z PASS tests/format/flow/flow-repo/destructuring/format.test.js
+2026-12-09T06:38:55.6300831Z PASS tests/format/flow/flow-repo/def_site_variance/format.test.js
+2026-12-09T06:38:55.6351242Z PASS tests/format/flow/flow-repo/declare_type/format.test.js
+2026-12-09T06:38:55.6352606Z PASS tests/format/flow/flow-repo/declare_module_exports/format.test.js
+2026-12-09T06:38:55.6353705Z PASS tests/format/flow/flow-repo/declare_fun/format.test.js
+2026-12-09T06:38:55.6371136Z PASS tests/format/flow/flow-repo/declare_class/format.test.js
+2026-12-09T06:38:55.6434518Z PASS tests/format/flow/flow-repo/declaration_files_incremental_node/format.test.js
+2026-12-09T06:38:55.6470778Z PASS tests/format/flow/flow-repo/declaration_files_node/format.test.js
+2026-12-09T06:38:55.6472488Z PASS tests/format/flow/flow-repo/declaration_files_incremental_haste_name_reducers/format.test.js
+2026-12-09T06:38:55.6549725Z PASS tests/format/flow/flow-repo/declaration_files_haste/format.test.js
+2026-12-09T06:38:55.6593289Z PASS tests/format/flow/flow-repo/date/format.test.js
+2026-12-09T06:38:55.6615582Z PASS tests/format/flow/flow-repo/declaration_files_incremental_haste/format.test.js
+2026-12-09T06:38:55.6658947Z PASS tests/format/flow/flow-repo/cycle/format.test.js
+2026-12-09T06:38:55.6697056Z PASS tests/format/flow/flow-repo/coverage/format.test.js
+2026-12-09T06:38:55.6698548Z PASS tests/format/flow/flow-repo/covariance/format.test.js
+2026-12-09T06:38:55.6761006Z PASS tests/format/flow/flow-repo/constructor_annots/format.test.js
+2026-12-09T06:38:55.6815783Z PASS tests/format/flow/flow-repo/constructor/format.test.js
+2026-12-09T06:38:55.6871213Z PASS tests/format/flow/flow-repo/const_params/format.test.js
+2026-12-09T06:38:55.6892253Z PASS tests/format/flow/flow-repo/config_munging_underscores2/format.test.js
+2026-12-09T06:38:55.6901393Z PASS tests/format/flow/flow-repo/core_tests/format.test.js
+2026-12-09T06:38:55.6952656Z PASS tests/format/flow/flow-repo/config_munging_underscores/format.test.js
+2026-12-09T06:38:55.7011943Z PASS tests/format/flow/flow-repo/declare_export/format.test.js
+2026-12-09T06:38:55.7015480Z PASS tests/format/flow/flow-repo/config_module_name_rewrite_node/format.test.js
+2026-12-09T06:38:55.7029770Z PASS tests/format/flow/flow-repo/config_module_system_node_resolve_dirname/format.test.js
+2026-12-09T06:38:55.7040681Z PASS tests/format/flow/flow-repo/config_module_name_mapper_filetype/format.test.js
+2026-12-09T06:38:55.7061465Z PASS tests/format/flow/flow-repo/config_ignore/format.test.js
+2026-12-09T06:38:55.7064313Z PASS tests/format/flow/flow-repo/config_module_name_mapper_PROJECT_ROOT-1.0/format.test.js
+2026-12-09T06:38:55.7088147Z PASS tests/format/flow/flow-repo/config_module_name_rewrite_haste/format.test.js
+2026-12-09T06:38:55.7112343Z PASS tests/format/flow/flow-repo/config_all_weak/format.test.js
+2026-12-09T06:38:55.7113357Z PASS tests/format/flow/flow-repo/config_all_false/format.test.js
+2026-12-09T06:38:55.7114205Z PASS tests/format/flow/flow-repo/config_file_extensions/format.test.js
+2026-12-09T06:38:55.7119636Z PASS tests/format/flow/flow-repo/config_all/format.test.js
+2026-12-09T06:38:55.7165916Z PASS tests/format/flow/flow-repo/commonjs/format.test.js
+2026-12-09T06:38:55.7252548Z PASS tests/format/flow/flow-repo/conditional/format.test.js
+2026-12-09T06:38:55.7276204Z PASS tests/format/flow/flow-repo/computed_props/format.test.js
+2026-12-09T06:38:55.7332380Z PASS tests/format/flow/flow-repo/closure/format.test.js
+2026-12-09T06:38:55.7371574Z PASS tests/format/flow/flow-repo/class_type/format.test.js
+2026-12-09T06:38:55.7425781Z PASS tests/format/flow/flow-repo/class_subtyping/format.test.js
+2026-12-09T06:38:55.7456275Z PASS tests/format/flow/flow-repo/class_statics/format.test.js
+2026-12-09T06:38:55.7471389Z PASS tests/format/flow/flow-repo/class_munging/format.test.js
+2026-12-09T06:38:55.7499047Z PASS tests/format/flow/flow-repo/class_method_default_parameters/format.test.js
+2026-12-09T06:38:55.7500609Z PASS tests/format/flow/flow-repo/classes/format.test.js
+2026-12-09T06:38:55.7527571Z PASS tests/format/flow/flow-repo/check-contents/format.test.js
+2026-12-09T06:38:55.7570029Z PASS tests/format/flow/flow-repo/callable/format.test.js
+2026-12-09T06:38:55.7608082Z PASS tests/format/flow/flow-repo/call_caching2/format.test.js
+2026-12-09T06:38:55.7649059Z PASS tests/format/flow/flow-repo/class_fields/format.test.js
+2026-12-09T06:38:55.7725126Z PASS tests/format/flow/flow-repo/call_caching1/format.test.js
+2026-12-09T06:38:55.7740873Z PASS tests/format/flow/flow-repo/builtins/format.test.js
+2026-12-09T06:38:55.7760599Z PASS tests/format/flow/flow-repo/builtin_uses/format.test.js
+2026-12-09T06:38:55.7794627Z PASS tests/format/flow/flow-repo/call_properties/format.test.js
+2026-12-09T06:38:55.7815068Z PASS tests/format/flow/flow-repo/break/format.test.js
+2026-12-09T06:38:55.7860746Z PASS tests/format/flow/flow-repo/bounded_poly/format.test.js
+2026-12-09T06:38:55.7950768Z PASS tests/format/flow/flow-repo/binary/format.test.js
+2026-12-09T06:38:55.7986893Z PASS tests/format/flow/flow-repo/auxiliary/format.test.js
+2026-12-09T06:38:55.8010772Z PASS tests/format/flow/flow-repo/bom/format.test.js
+2026-12-09T06:38:55.8066273Z PASS tests/format/flow/flow-repo/autocomplete/format.test.js
+2026-12-09T06:38:55.8120943Z PASS tests/format/flow/flow-repo/binding/format.test.js
+2026-12-09T06:38:55.8190789Z PASS tests/format/flow/flow-repo/arrows/format.test.js
+2026-12-09T06:38:55.8282232Z PASS tests/format/flow/flow-repo/async_iteration/format.test.js
+2026-12-09T06:38:55.8310873Z PASS tests/format/flow/flow-repo/arrays/format.test.js
+2026-12-09T06:38:55.8381826Z PASS tests/format/flow/flow-repo/async/format.test.js
+2026-12-09T06:38:55.8395970Z PASS tests/format/flow/flow-repo/arraylib/format.test.js
+2026-12-09T06:38:55.8434152Z PASS tests/format/flow/flow-repo/array-filter/format.test.js
+2026-12-09T06:38:55.8480200Z PASS tests/format/flow/flow-repo/annot2/format.test.js
+2026-12-09T06:38:55.8657367Z PASS tests/format/flow/flow-repo/any/format.test.js
+2026-12-09T06:38:55.8716410Z PASS tests/format/flow/flow-repo/arith/format.test.js
+2026-12-09T06:38:55.8760673Z PASS tests/format/flow/flow-repo/abnormal/format.test.js
+2026-12-09T06:38:55.8785609Z PASS tests/format/flow/method-chain/18136-flow/format.test.js
+2026-12-09T06:38:55.8854202Z PASS tests/format/flow/flow-repo/ambient_declarations/format.test.js
+2026-12-09T06:38:55.8855505Z PASS tests/format/flow/declare-function/anonymous-default-export/format.test.js
+2026-12-09T06:38:55.8881929Z PASS tests/format/flow/comments/before-body/format.test.js
+2026-12-09T06:38:55.8886873Z PASS tests/format/flow/comments/normal-comments/format.test.js
+2026-12-09T06:38:55.8921414Z PASS tests/format/flow/_errors_/import-reflection/format.test.js
+2026-12-09T06:38:55.8950915Z PASS tests/format/flow/class/heritage-break/format.test.js
+2026-12-09T06:38:55.8959301Z PASS tests/format/flow/_errors_/ambient/format.test.js
+2026-12-09T06:38:55.8970715Z PASS tests/format/flow/flow-repo/annot/format.test.js
+2026-12-09T06:38:55.9008636Z PASS tests/format/html/multiparser/unknown/format.test.js
+2026-12-09T06:38:55.9026273Z PASS tests/format/html/multiparser/ts/format.test.js
+2026-12-09T06:38:55.9063491Z PASS tests/format/html/multiparser/markdown/format.test.js
+2026-12-09T06:38:55.9116483Z PASS tests/format/html/multiparser/css/format.test.js
+2026-12-09T06:38:55.9170692Z PASS tests/format/html/multiparser/js/format.test.js
+2026-12-09T06:38:55.9187357Z PASS tests/format/html/attributes/iframe-allow-attribute/format.test.js
+2026-12-09T06:38:55.9310963Z PASS tests/format/yaml/prettier-ignore/format.test.js
+2026-12-09T06:38:55.9341123Z PASS tests/format/yaml/inline-extend-syntax/format.test.js
+2026-12-09T06:38:55.9461107Z PASS tests/format/html/tags/object-prototype-properties/format.test.js
+2026-12-09T06:38:55.9540913Z PASS tests/format/yaml/home-assistant/format.test.js
+2026-12-09T06:38:55.9740869Z PASS tests/format/yaml/document/format.test.js
+2026-12-09T06:38:55.9830864Z PASS tests/format/yaml/directive/format.test.js
+2026-12-09T06:38:55.9910965Z PASS tests/format/yaml/ansible/format.test.js
+2026-12-09T06:38:55.9920480Z PASS tests/format/yaml/alias/format.test.js
+2026-12-09T06:38:55.9952281Z PASS tests/format/yaml/_errors_/format.test.js
+2026-12-09T06:38:55.9980881Z PASS tests/format/scss/yaml/format.test.js
+2026-12-09T06:38:56.0100725Z PASS tests/format/yaml/comment/format.test.js
+2026-12-09T06:38:56.0160720Z PASS tests/format/scss/variables/format.test.js
+2026-12-09T06:38:56.0260900Z PASS tests/format/scss/atrule/format.test.js
+2026-12-09T06:38:56.0291165Z PASS tests/format/scss/no-semicolon/format.test.js
+2026-12-09T06:38:56.0357201Z PASS tests/format/scss/include/format.test.js
+2026-12-09T06:38:56.0520897Z PASS tests/format/scss/inline-url/format.test.js
+2026-12-09T06:38:56.0980703Z PASS tests/format/scss/case/format.test.js
+2026-12-09T06:38:56.1205193Z PASS tests/format/scss/comments/format.test.js
+2026-12-09T06:38:56.1230793Z PASS tests/format/scss/at-rule/format.test.js
+2026-12-09T06:38:56.1258637Z PASS tests/format/scss/_errors_/format.test.js
+2026-12-09T06:38:56.1310308Z PASS tests/format/mjml/mjml/format.test.js
+2026-12-09T06:38:56.1379297Z PASS tests/format/less/yaml/format.test.js
+2026-12-09T06:38:56.1422233Z PASS tests/format/less/variables/format.test.js
+2026-12-09T06:38:56.1487482Z PASS tests/format/less/selector/format.test.js
+2026-12-09T06:38:56.1489666Z PASS tests/format/mjml/mj-style/format.test.js
+2026-12-09T06:38:56.1620954Z PASS tests/format/less/postcss-8-improment/format.test.js
+2026-12-09T06:38:56.1650619Z PASS tests/format/scss/parens/format.test.js
+2026-12-09T06:38:56.1710816Z PASS tests/format/less/no-semicolon/format.test.js
+2026-12-09T06:38:56.1740740Z PASS tests/format/less/mixins/format.test.js
+2026-12-09T06:38:56.1770998Z PASS tests/format/less/media-query/format.test.js
+2026-12-09T06:38:56.1940772Z PASS tests/format/less/lookup/format.test.js
+2026-12-09T06:38:56.2080790Z PASS tests/format/less/interpolation/format.test.js
+2026-12-09T06:38:56.2111014Z PASS tests/format/less/inline-javascript/format.test.js
+2026-12-09T06:38:56.2151104Z PASS tests/format/less/important/format.test.js
+2026-12-09T06:38:56.2230792Z PASS tests/format/less/function-selector/format.test.js
+2026-12-09T06:38:56.2250596Z PASS tests/format/less/function-call/format.test.js
+2026-12-09T06:38:56.2290781Z PASS tests/format/less/empty/format.test.js
+2026-12-09T06:38:56.2690862Z PASS tests/format/less/parens/format.test.js
+2026-12-09T06:38:56.2720700Z PASS tests/format/less/custom-properties/format.test.js
+2026-12-09T06:38:56.2780916Z PASS tests/format/less/case/format.test.js
+2026-12-09T06:38:56.2840879Z PASS tests/format/less/at-rule-interpolation/format.test.js
+2026-12-09T06:38:56.2900707Z PASS tests/format/less/_errors_/format.test.js
+2026-12-09T06:38:56.2960639Z PASS tests/format/flow/variance/format.test.js
+2026-12-09T06:38:56.2990869Z PASS tests/format/flow/unique-symbol/format.test.js
+2026-12-09T06:38:56.3121713Z PASS tests/format/less/comments/format.test.js
+2026-12-09T06:38:56.3300990Z PASS tests/format/flow/union_intersection/format.test.js
+2026-12-09T06:38:56.3371071Z PASS tests/format/flow/union/format.test.js
+2026-12-09T06:38:56.3410906Z PASS tests/format/flow/typeof/format.test.js
+2026-12-09T06:38:56.3451070Z PASS tests/format/flow/type-spread/format.test.js
+2026-12-09T06:38:56.3480902Z PASS tests/format/flow/typeapp-call/format.test.js
+2026-12-09T06:38:56.3510906Z PASS tests/format/flow/type-guards/format.test.js
+2026-12-09T06:38:56.3515431Z PASS tests/format/flow/type-cast/format.test.js
+2026-12-09T06:38:56.3516163Z PASS tests/format/flow/type-alias/format.test.js
+2026-12-09T06:38:56.3548711Z PASS tests/format/flow/template/format.test.js
+2026-12-09T06:38:56.3597344Z PASS tests/format/flow/tuples/format.test.js
+2026-12-09T06:38:56.3713035Z PASS tests/format/flow/records/format.test.js
+2026-12-09T06:38:56.3789809Z PASS tests/format/flow/return-arrow/format.test.js
+2026-12-09T06:38:56.3827612Z PASS tests/format/flow/proto-props/format.test.js
+2026-12-09T06:38:56.3850953Z PASS tests/format/flow/range/format.test.js
+2026-12-09T06:38:56.3884070Z PASS tests/format/flow/parenthesis-return-type/format.test.js
+2026-12-09T06:38:56.3918307Z PASS tests/format/flow/parameter-properties/format.test.js
+2026-12-09T06:38:56.3923520Z PASS tests/format/flow/optional-indexer/format.test.js
+2026-12-09T06:38:56.3955458Z PASS tests/format/flow/optional-type-name/format.test.js
+2026-12-09T06:38:56.3990892Z PASS tests/format/flow/object-property-comment/format.test.js
+2026-12-09T06:38:56.4030956Z PASS tests/format/flow/object-comment/format.test.js
+2026-12-09T06:38:56.4031612Z PASS tests/format/less/less/format.test.js
+2026-12-09T06:38:56.4032632Z PASS tests/format/flow/mixins/format.test.js
+2026-12-09T06:38:56.4080132Z PASS tests/format/flow/method/format.test.js
+2026-12-09T06:38:56.4106727Z PASS tests/format/flow/literal/format.test.js
+2026-12-09T06:38:56.4191046Z PASS tests/format/flow/match/format.test.js
+2026-12-09T06:38:56.4246006Z PASS tests/format/flow/last-argument-expansion/format.test.js
+2026-12-09T06:38:56.4290754Z PASS tests/format/flow/keyof/format.test.js
+2026-12-09T06:38:56.4315574Z PASS tests/format/flow/maybe/format.test.js
+2026-12-09T06:38:56.4346795Z PASS tests/format/flow/jsx/format.test.js
+2026-12-09T06:38:56.4380763Z PASS tests/format/flow/interface-types/format.test.js
+2026-12-09T06:38:56.4381882Z PASS tests/format/flow/intersection/format.test.js
+2026-12-09T06:38:56.4408127Z PASS tests/format/flow/internal-slot/format.test.js
+2026-12-09T06:38:56.4440619Z PASS tests/format/flow/in-out-variance/format.test.js
+2026-12-09T06:38:56.4442534Z PASS tests/format/flow/import-type-specifier/format.test.js
+2026-12-09T06:38:56.4444934Z PASS tests/format/flow/implements/format.test.js
+2026-12-09T06:38:56.4494137Z PASS tests/format/flow/import/format.test.js
+2026-12-09T06:38:56.4600756Z PASS tests/format/flow/function-type-param/format.test.js
+2026-12-09T06:38:56.4610715Z PASS tests/format/flow/ignore/format.test.js
+2026-12-09T06:38:56.4660876Z PASS tests/format/flow/function/format.test.js
+2026-12-09T06:38:56.4729878Z PASS tests/format/flow/flow-intersection/format.test.js
+2026-12-09T06:38:56.4791128Z PASS tests/format/flow/function-single-destructuring/format.test.js
+2026-12-09T06:38:56.4850662Z PASS tests/format/flow/export/format.test.js
+2026-12-09T06:38:56.4881096Z PASS tests/format/flow/exact-object/format.test.js
+2026-12-09T06:38:56.4884826Z PASS tests/format/flow/hook/format.test.js
+2026-12-09T06:38:56.4925156Z PASS tests/format/flow/declare-type/format.test.js
+2026-12-09T06:38:56.4950849Z PASS tests/format/flow/declare-variable/format.test.js
+2026-12-09T06:38:56.4970940Z PASS tests/format/flow/declare-opaque-type/format.test.js
+2026-12-09T06:38:56.4982576Z PASS tests/format/flow/declare-interface/format.test.js
+2026-12-09T06:38:56.5010843Z PASS tests/format/flow/declare-global/format.test.js
+2026-12-09T06:38:56.5040845Z PASS tests/format/flow/conditional-types-comments/format.test.js
+2026-12-09T06:38:56.5073690Z PASS tests/format/flow/declare-function/format.test.js
+2026-12-09T06:38:56.5080441Z PASS tests/format/flow/cursor/format.test.js
+2026-12-09T06:38:56.5174873Z PASS tests/format/flow/declare-class/format.test.js
+2026-12-09T06:38:56.5220829Z PASS tests/format/flow/class-field/format.test.js
+2026-12-09T06:38:56.5280752Z PASS tests/format/flow/break-calls/format.test.js
+2026-12-09T06:38:56.5370992Z PASS tests/format/flow/await/format.test.js
+2026-12-09T06:38:56.5466208Z PASS tests/format/flow/comments/format.test.js
+2026-12-09T06:38:56.5521062Z PASS tests/format/flow/component/format.test.js
+2026-12-09T06:38:56.5566292Z PASS tests/format/flow/as-const/format.test.js
+2026-12-09T06:38:56.5610274Z PASS tests/format/flow/assignments/format.test.js
+2026-12-09T06:38:56.5640972Z PASS tests/format/flow/array-union/format.test.js
+2026-12-09T06:38:56.5644247Z PASS tests/format/flow/array-comments/format.test.js
+2026-12-09T06:38:56.5700755Z PASS tests/format/flow/annotation/format.test.js
+2026-12-09T06:38:56.5730702Z PASS tests/format/flow/all/format.test.js
+2026-12-09T06:38:56.5851024Z PASS tests/format/flow/_errors_/format.test.js
+2026-12-09T06:38:56.5917334Z PASS tests/format/html/yaml/format.test.js
+2026-12-09T06:38:56.5950752Z PASS tests/format/html/text/format.test.js
+2026-12-09T06:38:56.5995941Z PASS tests/format/json/range/format.test.js
+2026-12-09T06:38:56.6027236Z PASS tests/format/html/symbol_entities/format.test.js
+2026-12-09T06:38:56.6091038Z PASS tests/format/html/srcset/format.test.js
+2026-12-09T06:38:56.6119923Z PASS tests/format/html/svg/format.test.js
+2026-12-09T06:38:56.6197558Z PASS tests/format/flow/as-satisfies-expression/format.test.js
+2026-12-09T06:38:56.6233542Z PASS tests/format/html/next_empty_line/format.test.js
+2026-12-09T06:38:56.6235484Z PASS tests/format/html/prettier_ignore/format.test.js
+2026-12-09T06:38:56.6261740Z PASS tests/format/html/magic_comments/format.test.js
+2026-12-09T06:38:56.6290968Z PASS tests/format/html/interpolation/format.test.js
+2026-12-09T06:38:56.6355709Z PASS tests/format/html/script/format.test.js
+2026-12-09T06:38:56.6406781Z PASS tests/format/html/front-matter/format.test.js
+2026-12-09T06:38:56.6601282Z PASS tests/format/html/doctype_declarations/format.test.js
+2026-12-09T06:38:56.6824124Z PASS tests/format/html/cursor/format.test.js
+2026-12-09T06:38:56.6850901Z PASS tests/format/html/js/format.test.js
+2026-12-09T06:38:56.6906513Z PASS tests/format/html/case/format.test.js
+2026-12-09T06:38:56.7078064Z PASS tests/format/html/css/format.test.js
+2026-12-09T06:38:56.7104066Z PASS tests/format/html/aurelia/format.test.js
+2026-12-09T06:38:56.7142163Z PASS tests/format/css/stylefmt-repo/var-notation/format.test.js
+2026-12-09T06:38:56.7201487Z PASS tests/format/css/stylefmt-repo/vendor-prefix/format.test.js
+2026-12-09T06:38:56.7251159Z PASS tests/format/css/stylefmt-repo/values/format.test.js
+2026-12-09T06:38:56.7306311Z PASS tests/format/css/stylefmt-repo/shorthand-with-sass-variables/format.test.js
+2026-12-09T06:38:56.7343934Z PASS tests/format/css/stylefmt-repo/pseudo-element/format.test.js
+2026-12-09T06:38:56.7431426Z PASS tests/format/css/stylefmt-repo/nested-mixin-2/format.test.js
+2026-12-09T06:38:56.7563268Z PASS tests/format/css/stylefmt-repo/non-nested-combinator/format.test.js
+2026-12-09T06:38:56.7618509Z PASS tests/format/css/stylefmt-repo/nested-mixin/format.test.js
+2026-12-09T06:38:56.7644252Z PASS tests/format/html/attributes/format.test.js
+2026-12-09T06:38:56.7706120Z PASS tests/format/css/stylefmt-repo/nested-indention-2/format.test.js
+2026-12-09T06:38:56.7707486Z PASS tests/format/css/stylefmt-repo/nested-indention/format.test.js
+2026-12-09T06:38:56.7738882Z PASS tests/format/css/stylefmt-repo/nested/format.test.js
+2026-12-09T06:38:56.7820980Z PASS tests/format/css/stylefmt-repo/nested-atrule/format.test.js
+2026-12-09T06:38:56.7880859Z PASS tests/format/css/stylefmt-repo/nested-2/format.test.js
+2026-12-09T06:38:56.7910757Z PASS tests/format/css/stylefmt-repo/media-indent-with-import/format.test.js
+2026-12-09T06:38:56.7980807Z PASS tests/format/css/stylefmt-repo/media-indent/format.test.js
+2026-12-09T06:38:56.8021147Z PASS tests/format/css/stylefmt-repo/media-queries-ranges/format.test.js
+2026-12-09T06:38:56.8029801Z PASS tests/format/html/basics/format.test.js
+2026-12-09T06:38:56.8030791Z PASS tests/format/css/stylefmt-repo/important/format.test.js
+2026-12-09T06:38:56.8033415Z PASS tests/format/css/stylefmt-repo/lowercase/format.test.js
+2026-12-09T06:38:56.8035178Z PASS tests/format/css/stylefmt-repo/import/format.test.js
+2026-12-09T06:38:56.8065971Z PASS tests/format/css/stylefmt-repo/ie-hacks/format.test.js
+2026-12-09T06:38:56.8090137Z PASS tests/format/css/stylefmt-repo/font-face/format.test.js
+2026-12-09T06:38:56.8120840Z PASS tests/format/css/stylefmt-repo/data-url/format.test.js
+2026-12-09T06:38:56.8133675Z PASS tests/format/css/stylefmt-repo/custom-properties/format.test.js
+2026-12-09T06:38:56.8140644Z PASS tests/format/css/stylefmt-repo/custom-selectors/format.test.js
+2026-12-09T06:38:56.8164056Z PASS tests/format/css/stylefmt-repo/custom-media-queries/format.test.js
+2026-12-09T06:38:56.8189212Z PASS tests/format/css/stylefmt-repo/content/format.test.js
+2026-12-09T06:38:56.8219981Z PASS tests/format/css/stylefmt-repo/comment/format.test.js
+2026-12-09T06:38:56.8226633Z PASS tests/format/css/stylefmt-repo/font-shorthand/format.test.js
+2026-12-09T06:38:56.8238696Z PASS tests/format/css/stylefmt-repo/cssnext-example/format.test.js
+2026-12-09T06:38:56.8245649Z PASS tests/format/css/stylefmt-repo/color-hex-lowercase/format.test.js
+2026-12-09T06:38:56.8263418Z PASS tests/format/css/stylefmt-repo/comment-in-rules/format.test.js
+2026-12-09T06:38:56.8264359Z PASS tests/format/css/stylefmt-repo/charset-2/format.test.js
+2026-12-09T06:38:56.8287549Z PASS tests/format/css/stylefmt-repo/charset/format.test.js
+2026-12-09T06:38:56.8298432Z PASS tests/format/css/stylefmt-repo/attr-selector/format.test.js
+2026-12-09T06:38:56.8337202Z PASS tests/format/css/stylefmt-repo/at-media/format.test.js
+2026-12-09T06:38:56.8342706Z PASS tests/format/css/stylefmt-repo/at-apply/format.test.js
+2026-12-09T06:38:56.8511215Z PASS tests/format/vue/v-for/format.test.js
+2026-12-09T06:38:56.8541073Z PASS tests/format/vue/style/format.test.js
+2026-12-09T06:38:56.8604998Z PASS tests/format/vue/range/format.test.js
+2026-12-09T06:38:56.8690932Z PASS tests/format/vue/ts-expression/format.test.js
+2026-12-09T06:38:56.8730935Z PASS tests/format/vue/invalid/format.test.js
+2026-12-09T06:38:56.8792515Z PASS tests/format/vue/vue-3/format.test.js
+2026-12-09T06:38:56.9060810Z PASS tests/format/vue/interpolation/format.test.js
+2026-12-09T06:38:56.9091051Z PASS tests/format/vue/_errors_/format.test.js
+2026-12-09T06:38:56.9233196Z PASS tests/format/vue/html-vue/format.test.js
+2026-12-09T06:38:56.9295807Z PASS tests/format/css/variables/format.test.js
+2026-12-09T06:38:56.9369108Z PASS tests/format/css/type-function/format.test.js
+2026-12-09T06:38:56.9482345Z PASS tests/format/css/url/format.test.js
+2026-12-09T06:38:56.9540857Z PASS tests/format/css/yaml/format.test.js
+2026-12-09T06:38:56.9688557Z PASS tests/format/vue/event-binding/format.test.js
+2026-12-09T06:38:56.9769223Z PASS tests/format/css/units/format.test.js
+2026-12-09T06:38:56.9833832Z PASS tests/format/css/trailing-comma/format.test.js
+2026-12-09T06:38:56.9860831Z PASS tests/format/css/selector-string/format.test.js
+2026-12-09T06:38:56.9870559Z PASS tests/format/css/tailwind/format.test.js
+2026-12-09T06:38:56.9871607Z PASS tests/format/css/selector-call/format.test.js
+2026-12-09T06:38:56.9872642Z PASS tests/format/css/selector-list/format.test.js
+2026-12-09T06:38:56.9873565Z PASS tests/format/css/prefix/format.test.js
+2026-12-09T06:38:56.9900645Z PASS tests/format/css/range/format.test.js
+2026-12-09T06:38:57.0041025Z PASS tests/format/css/postcss-8-improment/format.test.js
+2026-12-09T06:38:57.0161175Z PASS tests/format/css/pseudo-call/format.test.js
+2026-12-09T06:38:57.0200801Z PASS tests/format/css/params/format.test.js
+2026-12-09T06:38:57.0291188Z PASS tests/format/css/postcss-plugins/format.test.js
+2026-12-09T06:38:57.0320986Z PASS tests/format/css/no-semicolon/format.test.js
+2026-12-09T06:38:57.0391100Z PASS tests/format/css/numbers/format.test.js
+2026-12-09T06:38:57.0480921Z PASS tests/format/css/loose/format.test.js
+2026-12-09T06:38:57.0485391Z PASS tests/format/css/modules/format.test.js
+2026-12-09T06:38:57.0561207Z PASS tests/format/css/long-rule/format.test.js
+2026-12-09T06:38:57.0710909Z PASS tests/format/css/indent/format.test.js
+2026-12-09T06:38:57.0770831Z PASS tests/format/css/grid/format.test.js
+2026-12-09T06:38:57.0933338Z PASS tests/format/css/fill-value/format.test.js
+2026-12-09T06:38:57.0934095Z PASS tests/format/css/inline-url/format.test.js
+2026-12-09T06:38:57.0934880Z PASS tests/format/css/escaped-attribute/format.test.js
+2026-12-09T06:38:57.0937102Z PASS tests/format/css/parens/format.test.js
+2026-12-09T06:38:57.0981441Z PASS tests/format/css/cursor/format.test.js
+2026-12-09T06:38:57.1120949Z PASS tests/format/css/empty/format.test.js
+2026-12-09T06:38:57.1150737Z PASS tests/format/css/composes/format.test.js
+2026-12-09T06:38:57.1450993Z PASS tests/format/css/combinator/format.test.js
+2026-12-09T06:38:57.1530895Z PASS tests/format/css/character-escaping/format.test.js
+2026-12-09T06:38:57.1660940Z PASS tests/format/css/case/format.test.js
+2026-12-09T06:38:57.1690680Z PASS tests/format/css/bom/format.test.js
+2026-12-09T06:38:57.1720621Z PASS tests/format/css/atword/format.test.js
+2026-12-09T06:38:57.1772943Z PASS tests/format/css/comments/format.test.js
+2026-12-09T06:38:57.1820972Z PASS tests/format/css/_errors_/format.test.js
+2026-12-09T06:38:57.2117334Z PASS tests/format/css/color/format.test.js
+2026-12-09T06:38:57.3790861Z PASS tests/format/css/atrule/format.test.js
+2026-12-09T06:38:57.5086845Z 
+2026-12-09T06:38:57.5088065Z Summary of all failing tests
+2026-12-09T06:38:57.5092875Z FAIL tests/format/js/optional-chaining-assignment/format.test.js
+2026-12-09T06:38:57.5093772Z invalid-destructuring-arr.js > format[meriyah]
+2026-12-09T06:38:57.5097375Z     Error: expect(received).rejects.toThrowErrorMatchingSnapshot()
+2026-12-09T06:38:57.5098028Z     
+2026-12-09T06:38:57.5099955Z     Snapshot name: `invalid-destructuring-arr.js format[meriyah] 1`
+2026-12-09T06:38:57.5100570Z     
+2026-12-09T06:38:57.5100921Z     - Snapshot  - 3
+2026-12-09T06:38:57.5101427Z     + Received  + 3
+2026-12-09T06:38:57.5101800Z     
+2026-12-09T06:38:57.5104073Z     - Invalid left-hand side in assignment (1:10)
+2026-12-09T06:38:57.5106440Z     + Invalid left-hand side in assignment (1:2)
+2026-12-09T06:38:57.5107492Z       > 1 | [a?.b] = [];
+2026-12-09T06:38:57.5108649Z     -     |          ^
+2026-12-09T06:38:57.5109666Z     +     |  ^^^^
+2026-12-09T06:38:57.5110162Z         2 |
+2026-12-09T06:38:57.5113640Z     - Cause: [1:9-1:10]: Invalid left-hand side in assignment
+2026-12-09T06:38:57.5115771Z     + Cause: [1:1-1:5]: Invalid left-hand side in assignment
+2026-12-09T06:38:57.5121536Z         at Object.toThrowErrorMatchingSnapshot (/home/runner/work/prettier/prettier/node_modules/expect/build/index.js:2155:20)
+2026-12-09T06:38:57.5124816Z         at file:///home/runner/work/prettier/prettier/tests/config/format-test/test-format.js:17:48
+2026-12-09T06:38:57.5127952Z         at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+2026-12-09T06:38:57.5134023Z         at async onMessage (file:///home/runner/work/prettier/prettier/node_modules/tinypool/dist/entry/process.js:39:18)
+2026-12-09T06:38:57.5134620Z 
+2026-12-09T06:38:57.5135074Z invalid-destructuring-obj.js > format[meriyah]
+2026-12-09T06:38:57.5138142Z     Error: expect(received).rejects.toThrowErrorMatchingSnapshot()
+2026-12-09T06:38:57.5138630Z     
+2026-12-09T06:38:57.5141621Z     Snapshot name: `invalid-destructuring-obj.js format[meriyah] 1`
+2026-12-09T06:38:57.5142088Z     
+2026-12-09T06:38:57.5142499Z     - Snapshot  - 3
+2026-12-09T06:38:57.5143183Z     + Received  + 3
+2026-12-09T06:38:57.5143507Z     
+2026-12-09T06:38:57.5150129Z     - Invalid left-hand side in assignment (1:19)
+2026-12-09T06:38:57.5153552Z     + Invalid left-hand side in assignment (1:10)
+2026-12-09T06:38:57.5154319Z       > 1 | ({ prop: a?.b } = {});
+2026-12-09T06:38:57.5154996Z     -     |                   ^
+2026-12-09T06:38:57.5155622Z     +     |          ^^^^
+2026-12-09T06:38:57.5156169Z         2 |
+2026-12-09T06:38:57.5156847Z     - Cause: [1:18-1:19]: Invalid left-hand side in assignment
+2026-12-09T06:38:57.5157620Z     + Cause: [1:9-1:13]: Invalid left-hand side in assignment
+2026-12-09T06:38:57.5191145Z         at Object.toThrowErrorMatchingSnapshot (/home/runner/work/prettier/prettier/node_modules/expect/build/index.js:2155:20)
+2026-12-09T06:38:57.5220844Z         at file:///home/runner/work/prettier/prettier/tests/config/format-test/test-format.js:17:48
+2026-12-09T06:38:57.5241352Z         at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+2026-12-09T06:38:57.5248782Z         at async onMessage (file:///home/runner/work/prettier/prettier/node_modules/tinypool/dist/entry/process.js:39:18)
+2026-12-09T06:38:57.5249748Z 
+2026-12-09T06:38:57.5249935Z invalid-for-await-of.js > format[meriyah]
+2026-12-09T06:38:57.5250394Z     Error: expect(received).rejects.toThrowErrorMatchingSnapshot()
+2026-12-09T06:38:57.5250751Z     
+2026-12-09T06:38:57.5251073Z     Snapshot name: `invalid-for-await-of.js format[meriyah] 1`
+2026-12-09T06:38:57.5251401Z     
+2026-12-09T06:38:57.5251604Z     - Snapshot  - 3
+2026-12-09T06:38:57.5251836Z     + Received  + 3
+2026-12-09T06:38:57.5252052Z     
+2026-12-09T06:38:57.5252306Z     - Invalid left-hand side in for-of (1:11)
+2026-12-09T06:38:57.5252649Z     + Invalid left-hand side in for-of (1:6)
+2026-12-09T06:38:57.5252955Z       > 1 | for (a?.b of x);
+2026-12-09T06:38:57.5253201Z     -     |           ^^
+2026-12-09T06:38:57.5253429Z     +     |      ^^^^
+2026-12-09T06:38:57.5254083Z         2 |
+2026-12-09T06:38:57.5254575Z     - Cause: [1:10-1:12]: Invalid left-hand side in for-of
+2026-12-09T06:38:57.5255004Z     + Cause: [1:5-1:9]: Invalid left-hand side in for-of
+2026-12-09T06:38:57.5255769Z         at Object.toThrowErrorMatchingSnapshot (/home/runner/work/prettier/prettier/node_modules/expect/build/index.js:2155:20)
+2026-12-09T06:38:57.5256772Z         at file:///home/runner/work/prettier/prettier/tests/config/format-test/test-format.js:17:48
+2026-12-09T06:38:57.5257393Z         at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+2026-12-09T06:38:57.5258089Z         at async onMessage (file:///home/runner/work/prettier/prettier/node_modules/tinypool/dist/entry/process.js:39:18)
+2026-12-09T06:38:57.5258505Z 
+2026-12-09T06:38:57.5258671Z invalid-for-in.js > format[meriyah]
+2026-12-09T06:38:57.5259070Z     Error: expect(received).rejects.toThrowErrorMatchingSnapshot()
+2026-12-09T06:38:57.5259583Z     
+2026-12-09T06:38:57.5259910Z     Snapshot name: `invalid-for-in.js format[meriyah] 1`
+2026-12-09T06:38:57.5260218Z     
+2026-12-09T06:38:57.5260419Z     - Snapshot  - 3
+2026-12-09T06:38:57.5260658Z     + Received  + 3
+2026-12-09T06:38:57.5260865Z     
+2026-12-09T06:38:57.5261116Z     - Invalid left-hand side in for-in (1:11)
+2026-12-09T06:38:57.5261598Z     + Invalid left-hand side in for-in (1:6)
+2026-12-09T06:38:57.5261887Z       > 1 | for (a?.b in x);
+2026-12-09T06:38:57.5262147Z     -     |           ^^
+2026-12-09T06:38:57.5262402Z     +     |      ^^^^
+2026-12-09T06:38:57.5262631Z         2 |
+2026-12-09T06:38:57.5262924Z     - Cause: [1:10-1:12]: Invalid left-hand side in for-in
+2026-12-09T06:38:57.5263315Z     + Cause: [1:5-1:9]: Invalid left-hand side in for-in
+2026-12-09T06:38:57.5263952Z         at Object.toThrowErrorMatchingSnapshot (/home/runner/work/prettier/prettier/node_modules/expect/build/index.js:2155:20)
+2026-12-09T06:38:57.5264706Z         at file:///home/runner/work/prettier/prettier/tests/config/format-test/test-format.js:17:48
+2026-12-09T06:38:57.5265343Z         at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+2026-12-09T06:38:57.5266039Z         at async onMessage (file:///home/runner/work/prettier/prettier/node_modules/tinypool/dist/entry/process.js:39:18)
+2026-12-09T06:38:57.5266458Z 
+2026-12-09T06:38:57.5266611Z invalid-for-of.js > format[meriyah]
+2026-12-09T06:38:57.5267010Z     Error: expect(received).rejects.toThrowErrorMatchingSnapshot()
+2026-12-09T06:38:57.5267364Z     
+2026-12-09T06:38:57.5267641Z     Snapshot name: `invalid-for-of.js format[meriyah] 1`
+2026-12-09T06:38:57.5267941Z     
+2026-12-09T06:38:57.5268173Z     - Snapshot  - 3
+2026-12-09T06:38:57.5268413Z     + Received  + 3
+2026-12-09T06:38:57.5268617Z     
+2026-12-09T06:38:57.5268864Z     - Invalid left-hand side in for-of (1:11)
+2026-12-09T06:38:57.5269196Z     + Invalid left-hand side in for-of (1:6)
+2026-12-09T06:38:57.5269864Z       > 1 | for (a?.b of x);
+2026-12-09T06:38:57.5270124Z     -     |           ^^
+2026-12-09T06:38:57.5270370Z     +     |      ^^^^
+2026-12-09T06:38:57.5270585Z         2 |
+2026-12-09T06:38:57.5270867Z     - Cause: [1:10-1:12]: Invalid left-hand side in for-of
+2026-12-09T06:38:57.5271246Z     + Cause: [1:5-1:9]: Invalid left-hand side in for-of
+2026-12-09T06:38:57.5271885Z         at Object.toThrowErrorMatchingSnapshot (/home/runner/work/prettier/prettier/node_modules/expect/build/index.js:2155:20)
+2026-12-09T06:38:57.5272653Z         at file:///home/runner/work/prettier/prettier/tests/config/format-test/test-format.js:17:48
+2026-12-09T06:38:57.5273270Z         at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+2026-12-09T06:38:57.5273964Z         at async onMessage (file:///home/runner/work/prettier/prettier/node_modules/tinypool/dist/entry/process.js:39:18)
+2026-12-09T06:38:57.5274377Z 
+2026-12-09T06:38:57.5274384Z 
+2026-12-09T06:38:57.5274500Z Snapshot Summary
+2026-12-09T06:38:57.5275274Z  › 5 snapshots failed from 1 test suite. Inspect your code changes or re-run jest with `-u` to update them.
+2026-12-09T06:38:57.5275914Z 
+2026-12-09T06:38:57.5276107Z Test Suites: 1 failed, 1616 passed, 1617 total
+2026-12-09T06:38:57.5276515Z Tests:       5 failed, 5 skipped, 34489 passed, 34499 total
+2026-12-09T06:38:57.5276916Z Snapshots:   5 failed, 14683 passed, 14688 total
+2026-12-09T06:38:57.5277232Z Time:        185.215 s
+2026-12-09T06:38:57.5277477Z Ran all test suites.
+2026-12-09T06:38:57.5294588Z Removing installed Prettier:
+2026-12-09T06:38:58.2028342Z  - /tmp/013d9ab4acc58f562e58b8da49403b45 DONE
+2026-12-09T06:38:58.2512074Z ##[error]Process completed with exit code 1.
+2026-12-09T06:38:58.2660588Z Post job cleanup.
+2026-12-09T06:38:58.3624825Z [command]/usr/bin/git version
+2026-12-09T06:38:58.3664036Z git version 2.56.1
+2026-12-09T06:38:58.3700274Z Temporarily overriding HOME='/home/runner/work/_temp/8363cd5d-06cd-4323-9e94-161bfe21345a' before making global git config changes
+2026-12-09T06:38:58.3702261Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-09T06:38:58.3706565Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/prettier/prettier
+2026-12-09T06:38:58.3739957Z Removing SSH command configuration
+2026-12-09T06:38:58.3747018Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-09T06:38:58.3786304Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-09T06:38:58.4052231Z Removing HTTP extra header
+2026-12-09T06:38:58.4057620Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-09T06:38:58.4093696Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-09T06:38:58.4352026Z Removing includeIf entries pointing to credentials config files
+2026-12-09T06:38:58.4359775Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-09T06:38:58.4386100Z includeif.gitdir:/home/runner/work/prettier/prettier/.git.path
+2026-12-09T06:38:58.4387074Z includeif.gitdir:/home/runner/work/prettier/prettier/.git/worktrees/*.path
+2026-12-09T06:38:58.4387848Z includeif.gitdir:/github/workspace/.git.path
+2026-12-09T06:38:58.4388430Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-09T06:38:58.4395402Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/prettier/prettier/.git.path
+2026-12-09T06:38:58.4421508Z /home/runner/work/_temp/git-credentials-b75c1bcf-d726-4b06-bf9a-b2c628828b8a.config
+2026-12-09T06:38:58.4432805Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/prettier/prettier/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-b75c1bcf\-d726\-4b06\-bf9a\-b2c628828b8a\.config
+2026-12-09T06:38:58.4484017Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/prettier/prettier/.git/worktrees/*.path
+2026-12-09T06:38:58.4509207Z /home/runner/work/_temp/git-credentials-b75c1bcf-d726-4b06-bf9a-b2c628828b8a.config
+2026-12-09T06:38:58.4519980Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/prettier/prettier/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-b75c1bcf\-d726\-4b06\-bf9a\-b2c628828b8a\.config
+2026-12-09T06:38:58.4571832Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-09T06:38:58.4614457Z /github/runner_temp/git-credentials-b75c1bcf-d726-4b06-bf9a-b2c628828b8a.config
+2026-12-09T06:38:58.4621290Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-b75c1bcf\-d726\-4b06\-bf9a\-b2c628828b8a\.config
+2026-12-09T06:38:58.4657798Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-09T06:38:58.4683085Z /github/runner_temp/git-credentials-b75c1bcf-d726-4b06-bf9a-b2c628828b8a.config
+2026-12-09T06:38:58.4692728Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-b75c1bcf\-d726\-4b06\-bf9a\-b2c628828b8a\.config
+2026-12-09T06:38:58.4729786Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-09T06:38:58.4997673Z Removing credentials config '/home/runner/work/_temp/git-credentials-b75c1bcf-d726-4b06-bf9a-b2c628828b8a.config'
+2026-12-09T06:38:58.5154120Z Cleaning up orphan processes

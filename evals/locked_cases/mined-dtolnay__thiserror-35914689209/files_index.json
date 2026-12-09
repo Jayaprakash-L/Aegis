@@ -1,0 +1,6 @@
+[
+  "Cargo.toml",
+  "rust-toolchain.toml",
+  "tests/test_source.rs",
+  "tests/test_transparent.rs"
+]

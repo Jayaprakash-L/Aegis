@@ -1,0 +1,45 @@
+{
+  "id": "mined-serde-rs__serde-42940880474",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "serde-rs/serde",
+  "failing_sha": "0db9b3b504bcb0a7fa9cf001429869519afd3e9a",
+  "run_id": "42940880474",
+  "step": "Run cd test_suite && cargo test --features unstable",
+  "category": "build_error",
+  "ground_truth": {
+    "files": [
+      "test_suite/tests/ui/with/incorrect_type.stderr"
+    ],
+    "changed_line_ranges": {
+      "test_suite/tests/ui/with/incorrect_type.stderr": [
+        [
+          44,
+          55
+        ]
+      ]
+    },
+    "summary": "Update ui test suite to nightly-2026-11-11"
+  },
+  "workflow_name": "CI",
+  "workflow_id": "1182843",
+  "job_names": [
+    "Test suite",
+    "Rust beta",
+    "Outdated",
+    "Rust 1.60.0",
+    "Rust nightly",
+    "Rust 1.71.0",
+    "Documentation",
+    "Rust 1.56.0",
+    "Rust nightly (windows)",
+    "Rust stable",
+    "Minimal versions",
+    "Clippy",
+    "Miri",
+    "Test suite (windows)"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=11178, tier=high(>=10k)"
+}

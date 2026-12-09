@@ -1,0 +1,37 @@
+{
+  "id": "mined-casey__just-37844461330",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "casey/just",
+  "failing_sha": "b0be748737d5503e8983f8c1e143722cc428827e",
+  "run_id": "37844461330",
+  "step": "Clippy",
+  "category": "build_error",
+  "ground_truth": {
+    "files": [
+      "Cargo.toml"
+    ],
+    "changed_line_ranges": {
+      "Cargo.toml": [
+        [
+          69,
+          74
+        ]
+      ]
+    },
+    "summary": "Modify"
+  },
+  "workflow_name": "CI",
+  "workflow_id": "15347358",
+  "job_names": [
+    "msrv",
+    "test (macos-latest)",
+    "test (ubuntu-latest)",
+    "pages",
+    "test (windows-latest)",
+    "lint"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=37103, tier=high(>=10k)"
+}

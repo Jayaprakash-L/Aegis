@@ -1,0 +1,60 @@
+{
+  "id": "mined-tornadoweb__tornado-45528393960",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "tornadoweb/tornado",
+  "failing_sha": "3c147d55476b8d4537e4854fb6900a6fc20fc01f",
+  "run_id": "45528393960",
+  "step": "Run cibuildwheel",
+  "category": "config_env",
+  "ground_truth": {
+    "files": [
+      ".github/workflows/build.yml",
+      ".github/workflows/test.yml"
+    ],
+    "changed_line_ranges": {
+      ".github/workflows/build.yml": [
+        [
+          90,
+          96
+        ]
+      ],
+      ".github/workflows/test.yml": [
+        [
+          312,
+          318
+        ]
+      ]
+    },
+    "summary": "Bump cibuildwheel versions."
+  },
+  "workflow_name": "Test",
+  "workflow_id": "17240169",
+  "job_names": [
+    "Run quick tests",
+    "Compare benchmarks with base branch",
+    "Test with cibuildwheel",
+    "Run mac tests",
+    "Test cog generation",
+    "Run windows tests",
+    "Measure test coverage",
+    "Analyze action configs with zizmor",
+    "Run fuzzers briefly",
+    "Run full tests (3.12, py312-full)",
+    "Run full tests (3.15t, py315t)",
+    "Run full tests (3.14t, py314t)",
+    "Run full tests (3.11.0, py311-full)",
+    "Run full tests (3.14, py314-full)",
+    "Run full tests (3.15, py315-full)",
+    "Run full tests (3.16t-dev, py316t)",
+    "Run full tests (3.11, py311-full)",
+    "Run full tests (3.16.0-alpha - 3.16, py316)",
+    "Run full tests (pypy-3.11-v8.x, pypy3)",
+    "Run full tests (3.13, py313-full)",
+    "Run full tests (3.13, docs)",
+    "Run full tests (pypy-3.12-v8.x, pypy3)"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=22183, tier=high(>=10k)"
+}

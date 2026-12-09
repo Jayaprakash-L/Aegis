@@ -1,0 +1,5 @@
+[
+  "Cargo.toml",
+  "rust-toolchain.toml",
+  "tests/test_lints.rs"
+]

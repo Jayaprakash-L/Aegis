@@ -1,0 +1,57 @@
+{
+  "id": "mined-dtolnay__thiserror-35914689209",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "dtolnay/thiserror",
+  "failing_sha": "07f09a2ec934df58508ce4fa5e7fbf27cca552c2",
+  "run_id": "35914689209",
+  "step": "Run cargo clippy --tests --workspace -- -Dclippy::all -Dclippy::pedantic",
+  "category": "build_error",
+  "ground_truth": {
+    "files": [
+      "tests/test_source.rs",
+      "tests/test_transparent.rs"
+    ],
+    "changed_line_ranges": {
+      "tests/test_source.rs": [
+        [
+          25,
+          38
+        ],
+        [
+          42,
+          48
+        ]
+      ],
+      "tests/test_transparent.rs": [
+        [
+          23,
+          29
+        ],
+        [
+          90,
+          96
+        ]
+      ]
+    },
+    "summary": "Resolve io_other_error clippy lint in tests"
+  },
+  "workflow_name": "CI",
+  "workflow_id": "1182716",
+  "job_names": [
+    "Outdated",
+    "Clippy",
+    "pre_ci / pre_ci",
+    "Documentation",
+    "Miri",
+    "Minimal versions",
+    "Rust 1.88.0",
+    "Rust stable",
+    "Rust 1.74.0",
+    "Rust beta",
+    "Rust nightly"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=5769, tier=mid(1k-10k)"
+}

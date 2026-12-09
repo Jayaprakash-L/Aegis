@@ -1,0 +1,5 @@
+[
+  "pyproject.toml",
+  "src/pdm/core.py",
+  "tests/test_integration.py"
+]

@@ -1,0 +1,48 @@
+{
+  "id": "mined-falconry__falcon-44876069247",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "falconry/falcon",
+  "failing_sha": "59244bb04e2cbb005b0b764db6cd163ce0da07b1",
+  "run_id": "44876069247",
+  "step": "Run tox inside sdist",
+  "category": "build_error",
+  "ground_truth": {
+    "files": [
+      "docs/user/faq.rst",
+      "requirements/tests"
+    ],
+    "changed_line_ranges": {
+      "docs/user/faq.rst": [
+        [
+          566,
+          583
+        ],
+        [
+          591,
+          598
+        ]
+      ],
+      "requirements/tests": [
+        [
+          22,
+          29
+        ]
+      ]
+    },
+    "summary": "chore(recipes): clean up test requirements to fix CI on 3.15 (#2818)"
+  },
+  "workflow_name": "test-tox-sdist",
+  "workflow_id": "120895452",
+  "job_names": [
+    "tox (python3.15)",
+    "tox (python3.10)",
+    "tox (python3.14)",
+    "tox (python3.13)",
+    "tox (python3.12)",
+    "tox (python3.11)"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=9822, tier=mid(1k-10k)"
+}

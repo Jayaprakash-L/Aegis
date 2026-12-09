@@ -1,0 +1,103 @@
+# Copyright 2013 by Rackspace Hosting, Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""HTTPError exception class."""
+
+from __future__ import annotations
+
+from collections.abc import MutableMapping
+from typing import TYPE_CHECKING
+import xml.etree.ElementTree as et
+
+from falcon.constants import MEDIA_JSON
+from falcon.util import deprecation
+from falcon.util import misc
+from falcon.util import uri
+
+if TYPE_CHECKING:
+    from falcon._typing import HeaderArg
+    from falcon._typing import Link
+    from falcon._typing import ResponseStatus
+    from falcon.media import BaseHandler
+
+
+class HTTPError(Exception):
+    """Represents a generic HTTP error.
+
+    Raise an instance or subclass of ``HTTPError`` to have Falcon return
+    a formatted error response and an appropriate HTTP status code
+    to the client when something goes wrong. JSON and XML media types
+    are supported by default.
+
+    To customize the error presentation, implement a custom error
+    serializer and set it on the :class:`~.App` instance via
+    :meth:`~.App.set_error_serializer`.
+
+    To customize what data is passed to the serializer, subclass
+    ``HTTPError`` and override the ``to_dict()`` method (``to_json()``
+    is implemented via ``to_dict()``).
+
+    `status` is the only positional argument allowed,
+    the other arguments are defined as keyword-only.
+
+    Args:
+        status (Union[str,int]): HTTP status code or line (e.g.,
+            ``'400 Bad Request'``). This may be set to a member of
+            :class:`http.HTTPStatus`, an HTTP status line string or byte
+            string (e.g., ``'200 OK'``), or an ``int``.
+
+    Keyword Args:
+        title (str): Human-friendly error title. If not provided, defaults
+            to the HTTP status line as determined by the ``status`` argument.
+        description (str): Human-friendly description of the error, along with
+            a helpful suggestion or two (default ``None``).
+        headers (dict or list): A ``dict`` of header names and values
+            to set, or a ``list`` of (*name*, *value*) tuples. Both *name* and
+            *value* must be of type ``str`` or ``StringType``, and only
+            character values 0x00 through 0xFF may be used on platforms that
+            use wide characters.
+
+            Note:
+                The Content-Type header, if present, will be overridden. If
+                you wish to return custom error messages, you can create
+                your own HTTP error class, and install an error handler
+                to convert it into an appropriate HTTP response for the
+                client
+
+            Note:
+                Falcon can process a list of ``tuple`` slightly faster
+                than a ``dict``.
+
+        href (str): A URL someone can visit to find out more information
+            (default ``None``). Unicode characters are percent-encoded.
+        href_text (str): If href is given, use this as the friendly
+            title/description for the link (default 'App documentation
+            for this error').
+        code (int): An internal code that customers can reference in their
+            support request or to help them when searching for knowledge
+            base articles related to this error (default ``None``).
+    """
+
+    __slots__ = (
+        'status',
+        'title',
+        'description',
+        'headers',
+        'link',
+        'code',
+    )
+
+    status: ResponseStatus
+    """HTTP status code or line (e.g., ``'200 OK'``).
+
+    This may be set to

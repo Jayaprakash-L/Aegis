@@ -1,0 +1,5 @@
+[
+  "Cargo.toml",
+  "test_suite/tests/ui/with/incorrect_type.rs",
+  "test_suite/tests/ui/with/incorrect_type.stderr"
+]

@@ -1,0 +1,77 @@
+{
+  "id": "mined-falconry__falcon-43862915190",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "falconry/falcon",
+  "failing_sha": "b1887203fa2562494213c2eb526e1c13da249cc1",
+  "run_id": "43862915190",
+  "step": "Run tox",
+  "category": "build_error",
+  "ground_truth": {
+    "files": [
+      "tests/test_recipes.py"
+    ],
+    "changed_line_ranges": {
+      "tests/test_recipes.py": [
+        [
+          1,
+          3
+        ],
+        [
+          80,
+          85
+        ],
+        [
+          164,
+          169
+        ],
+        [
+          212,
+          217
+        ]
+      ]
+    },
+    "summary": "test(recipes): skip PEP 604 annotated recipe tests on Python < 3.10"
+  },
+  "workflow_name": "tests",
+  "workflow_id": "2132961",
+  "job_names": [
+    "tox -e pep8-docstrings",
+    "tox -e ruff",
+    "tox -e twine_check",
+    "tox -e py313_cython",
+    "tox -e mypy_tests",
+    "tox -e pyright_tests",
+    "tox -e ws_tutorial",
+    "tox -e e2e_chrome",
+    "tox -e py311",
+    "tox -e granian",
+    "tox -e mypy",
+    "tox -e py314",
+    "tox -e zizmor_github",
+    "tox -e wsgi_servers",
+    "tox -e py315",
+    "tox -e look",
+    "tox -e py311_cython",
+    "tox -e py313",
+    "tox -e mintest",
+    "tox -e py314_nocover (macos)",
+    "tox -e asgilook",
+    "tox -e hypercorn",
+    "tox -e docs",
+    "tox -e py314_cython",
+    "tox -e py39",
+    "tox -e daphne",
+    "tox -e pypy3",
+    "tox -e py310",
+    "tox -e py310_cython",
+    "tox -e py315_cython",
+    "tox -e py314_nocover (windows)",
+    "tox -e py312",
+    "tox -e pep8",
+    "tox -e py312_cython"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=9822, tier=mid(1k-10k)"
+}

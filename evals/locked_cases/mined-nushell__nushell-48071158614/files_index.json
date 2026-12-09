@@ -1,0 +1,5 @@
+[
+  "Cargo.toml",
+  "crates/nu_plugin_gstat/src/gstat.rs",
+  "tests/repl/test_custom_commands.rs"
+]

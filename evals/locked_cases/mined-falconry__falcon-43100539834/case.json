@@ -1,0 +1,87 @@
+{
+  "id": "mined-falconry__falcon-43100539834",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "falconry/falcon",
+  "failing_sha": "3e20256901a3edc3ae66174e3ca949d47863dd51",
+  "run_id": "43100539834",
+  "step": "Run tox",
+  "category": "build_error",
+  "ground_truth": {
+    "files": [
+      "docs/_newsfragments/2756.bugfix.rst",
+      "falcon/util/uri.py",
+      "tests/test_utils.py"
+    ],
+    "changed_line_ranges": {
+      "docs/_newsfragments/2756.bugfix.rst": [
+        [
+          1,
+          3
+        ]
+      ],
+      "falcon/util/uri.py": [
+        [
+          479,
+          505
+        ],
+        [
+          561,
+          566
+        ]
+      ],
+      "tests/test_utils.py": [
+        [
+          524,
+          529
+        ],
+        [
+          565,
+          570
+        ]
+      ]
+    },
+    "summary": "fix(util): address review feedback on parse_host() port validation"
+  },
+  "workflow_name": "tests",
+  "workflow_id": "2132961",
+  "job_names": [
+    "tox -e pep8",
+    "tox -e ws_tutorial",
+    "tox -e twine_check",
+    "tox -e py311",
+    "tox -e mintest",
+    "tox -e py312",
+    "tox -e py313_cython",
+    "tox -e py310",
+    "tox -e py315_cython",
+    "tox -e py312_cython",
+    "tox -e e2e_chrome",
+    "tox -e wsgi_servers",
+    "tox -e daphne",
+    "tox -e py313",
+    "tox -e py314_cython",
+    "tox -e pypy3",
+    "tox -e pep8-docstrings",
+    "tox -e mypy_tests",
+    "tox -e py315",
+    "tox -e docs",
+    "tox -e hypercorn",
+    "tox -e py314",
+    "tox -e py314_nocover (macos)",
+    "tox -e py314_nocover (windows)",
+    "tox -e py311_cython",
+    "tox -e granian",
+    "tox -e look",
+    "tox -e py310_cython",
+    "tox -e asgilook",
+    "tox -e py39",
+    "tox -e zizmor_github",
+    "tox -e mypy",
+    "tox -e pyright_tests",
+    "tox -e ruff"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=9822, tier=mid(1k-10k)"
+}

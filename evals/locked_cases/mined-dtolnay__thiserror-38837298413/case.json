@@ -1,0 +1,42 @@
+{
+  "id": "mined-dtolnay__thiserror-38837298413",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "dtolnay/thiserror",
+  "failing_sha": "e7e9f4acbd12d8ee697f2cd60df8413f8563e617",
+  "run_id": "38837298413",
+  "step": "Run cargo clippy --tests --workspace -- -Dclippy::all -Dclippy::pedantic",
+  "category": "build_error",
+  "ground_truth": {
+    "files": [
+      "tests/test_lints.rs"
+    ],
+    "changed_line_ranges": {
+      "tests/test_lints.rs": [
+        [
+          1,
+          4
+        ]
+      ]
+    },
+    "summary": "Ignore deprecated_attributes_without_since pedantic clippy lint in test"
+  },
+  "workflow_name": "CI",
+  "workflow_id": "1182716",
+  "job_names": [
+    "Outdated",
+    "pre_ci / pre_ci",
+    "Clippy",
+    "Documentation",
+    "Miri",
+    "Rust 1.88.0",
+    "Minimal versions",
+    "Rust 1.77.0",
+    "Rust nightly",
+    "Rust beta",
+    "Rust stable"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=5769, tier=mid(1k-10k)"
+}

@@ -1,0 +1,856 @@
+2026-12-07T20:40:42.4448565Z Current runner version: '2.338.2'
+2026-12-07T20:40:42.4473807Z ##[group]Runner Image Provisioner
+2026-12-07T20:40:42.4474792Z Hosted Compute Agent
+2026-12-07T20:40:42.4475451Z Version: 20261111.635
+2026-12-07T20:40:42.4476172Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-07T20:40:42.4476961Z Build Date: 2026-11-11T01:49:01Z
+2026-12-07T20:40:42.4477718Z Worker ID: {a0d59517-ae74-408c-8519-63e30172e6d4}
+2026-12-07T20:40:42.4478487Z Region: westus3
+2026-12-07T20:40:42.4479076Z Cloud: Azure
+2026-12-07T20:40:42.4479619Z ##[endgroup]
+2026-12-07T20:40:42.4481292Z ##[group]Operating System
+2026-12-07T20:40:42.4482036Z Ubuntu
+2026-12-07T20:40:42.4482591Z 26.04.1
+2026-12-07T20:40:42.4483085Z LTS
+2026-12-07T20:40:42.4483654Z ##[endgroup]
+2026-12-07T20:40:42.4484199Z ##[group]Runner Image
+2026-12-07T20:40:42.4484881Z Image: ubuntu-26.04
+2026-12-07T20:40:42.4485486Z Version: 20261129.15.1
+2026-12-07T20:40:42.4486767Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-07T20:40:42.4488361Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-07T20:40:42.4489397Z ##[endgroup]
+2026-12-07T20:40:42.4490620Z ##[group]GITHUB_TOKEN Permissions
+2026-12-07T20:40:42.4492651Z Contents: read
+2026-12-07T20:40:42.4493256Z Metadata: read
+2026-12-07T20:40:42.4493787Z ##[endgroup]
+2026-12-07T20:40:42.4495945Z Secret source: None
+2026-12-07T20:40:42.4496864Z Cache mode: write
+2026-12-07T20:40:42.4497641Z Prepare workflow directory
+2026-12-07T20:40:42.4924661Z Prepare all required actions
+2026-12-07T20:40:42.4994664Z Getting action download info
+2026-12-07T20:40:42.8161060Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-07T20:40:42.9014230Z Download action repository 'dtolnay/rust-toolchain@stable' (SHA:39008827e6b4319a349e9a42dfc90579dd25f1ca)
+2026-12-07T20:40:43.1624867Z Download action repository 'Swatinem/rust-cache@v2' (SHA:d1527c8f67ef9af357290475d4af4b0fab8f12e0)
+2026-12-07T20:40:43.9836036Z Complete job name: clippy
+2026-12-07T20:40:44.0732137Z ##[group]Run actions/checkout@v7
+2026-12-07T20:40:44.0733159Z with:
+2026-12-07T20:40:44.0733692Z   repository: tokio-rs/tokio
+2026-12-07T20:40:44.0737673Z   token: ***
+2026-12-07T20:40:44.0738183Z   ssh-strict: true
+2026-12-07T20:40:44.0738701Z   ssh-user: git
+2026-12-07T20:40:44.0739212Z   persist-credentials: true
+2026-12-07T20:40:44.0739793Z   clean: true
+2026-12-07T20:40:44.0740475Z   sparse-checkout-cone-mode: true
+2026-12-07T20:40:44.0741090Z   fetch-depth: 1
+2026-12-07T20:40:44.0741600Z   fetch-tags: false
+2026-12-07T20:40:44.0742133Z   show-progress: true
+2026-12-07T20:40:44.0742658Z   lfs: false
+2026-12-07T20:40:44.0743150Z   submodules: false
+2026-12-07T20:40:44.0743682Z   set-safe-directory: true
+2026-12-07T20:40:44.0744267Z   allow-unsafe-pr-checkout: false
+2026-12-07T20:40:44.0745109Z env:
+2026-12-07T20:40:44.0745604Z   RUSTFLAGS: -Dwarnings
+2026-12-07T20:40:44.0746149Z   RUST_BACKTRACE: 1
+2026-12-07T20:40:44.0746717Z   RUSTUP_WINDOWS_PATH_ADD_BIN: 1
+2026-12-07T20:40:44.0747343Z   rust_stable: stable
+2026-12-07T20:40:44.0747879Z   rust_nightly: nightly-2026-03-01
+2026-12-07T20:40:44.0748487Z   rust_miri_nightly: nightly-2026-08-17
+2026-12-07T20:40:44.0749142Z   rust_emscripten_nightly: nightly-2026-08-17
+2026-12-07T20:40:44.0749817Z   emsdk_version: 7.0.0
+2026-12-07T20:40:44.0750462Z   rust_clippy: 1.95
+2026-12-07T20:40:44.0750970Z   rust_min: 1.85
+2026-12-07T20:40:44.0751494Z   TOKIO_STABLE_FEATURES: full,test-util
+2026-12-07T20:40:44.0752139Z ##[endgroup]
+2026-12-07T20:40:44.3162209Z Syncing repository: tokio-rs/tokio
+2026-12-07T20:40:44.3164424Z ##[group]Getting Git version info
+2026-12-07T20:40:44.3165575Z Working directory is '/home/runner/work/tokio/tokio'
+2026-12-07T20:40:44.3167167Z [command]/usr/bin/git version
+2026-12-07T20:40:44.3171812Z git version 2.56.1
+2026-12-07T20:40:44.3192445Z ##[endgroup]
+2026-12-07T20:40:44.3203138Z Temporarily overriding HOME='/home/runner/work/_temp/fa30e30c-0022-4539-95ec-deb51cf52ed6' before making global git config changes
+2026-12-07T20:40:44.3206051Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T20:40:44.3208020Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tokio/tokio
+2026-12-07T20:40:44.3264693Z Deleting the contents of '/home/runner/work/tokio/tokio'
+2026-12-07T20:40:44.3267250Z ##[group]Determining repository object format
+2026-12-07T20:40:44.3268863Z ##[endgroup]
+2026-12-07T20:40:44.3269762Z ##[group]Initializing the repository
+2026-12-07T20:40:44.3273397Z [command]/usr/bin/git init /home/runner/work/tokio/tokio
+2026-12-07T20:40:44.3372429Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-07T20:40:44.3373919Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-07T20:40:44.3375107Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-07T20:40:44.3376076Z hint: call:
+2026-12-07T20:40:44.3376709Z hint:
+2026-12-07T20:40:44.3377450Z hint: 	git config --global init.defaultBranch <name>
+2026-12-07T20:40:44.3378288Z hint:
+2026-12-07T20:40:44.3379074Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-07T20:40:44.3380483Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-07T20:40:44.3381970Z hint:
+2026-12-07T20:40:44.3382925Z hint: 	git branch -m <name>
+2026-12-07T20:40:44.3383802Z hint:
+2026-12-07T20:40:44.3384642Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-07T20:40:44.3385839Z Initialized empty Git repository in /home/runner/work/tokio/tokio/.git/
+2026-12-07T20:40:44.3393153Z [command]/usr/bin/git remote add origin https://github.com/tokio-rs/tokio
+2026-12-07T20:40:44.3437878Z ##[endgroup]
+2026-12-07T20:40:44.3438776Z ##[group]Disabling automatic garbage collection
+2026-12-07T20:40:44.3441248Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-07T20:40:44.3475135Z ##[endgroup]
+2026-12-07T20:40:44.3476203Z ##[group]Setting up auth
+2026-12-07T20:40:44.3479584Z Removing SSH command configuration
+2026-12-07T20:40:44.3481298Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T20:40:44.3513181Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T20:40:44.3896398Z Removing HTTP extra header
+2026-12-07T20:40:44.3902553Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T20:40:44.3935942Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T20:40:44.4295573Z Removing includeIf entries pointing to credentials config files
+2026-12-07T20:40:44.4297261Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T20:40:44.4299722Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-07T20:40:44.4521695Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-a71d53fb-1455-40b2-9d3f-83450e579747.config http.https://github.com/.extraheader Authorization: [REDACTED]
+2026-12-07T20:40:44.4560109Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/tokio/tokio/.git.path /home/runner/work/_temp/git-credentials-a71d53fb-1455-40b2-9d3f-83450e579747.config
+2026-12-07T20:40:44.4591020Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/tokio/tokio/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-a71d53fb-1455-40b2-9d3f-83450e579747.config
+2026-12-07T20:40:44.4624944Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-a71d53fb-1455-40b2-9d3f-83450e579747.config
+2026-12-07T20:40:44.4656166Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-a71d53fb-1455-40b2-9d3f-83450e579747.config
+2026-12-07T20:40:44.4684893Z ##[endgroup]
+2026-12-07T20:40:44.4685771Z ##[group]Fetching the repository
+2026-12-07T20:40:44.4692636Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +28b45e11a678e6dc161343a0e2b3a3edc0b69a72:refs/remotes/pull/8888/merge
+2026-12-07T20:40:45.2433559Z From https://github.com/tokio-rs/tokio
+2026-12-07T20:40:45.2435945Z  * [new ref]         28b45e11a678e6dc161343a0e2b3a3edc0b69a72 -> pull/8888/merge
+2026-12-07T20:40:45.2441546Z ##[endgroup]
+2026-12-07T20:40:45.2443674Z ##[group]Determining the checkout info
+2026-12-07T20:40:45.2446127Z ##[endgroup]
+2026-12-07T20:40:45.2447810Z [command]/usr/bin/git sparse-checkout disable
+2026-12-07T20:40:45.2498677Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-07T20:40:45.2529521Z ##[group]Checking out the ref
+2026-12-07T20:40:45.2533134Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/8888/merge
+2026-12-07T20:40:45.3133436Z Note: switching to 'refs/remotes/pull/8888/merge'.
+2026-12-07T20:40:45.3134853Z 
+2026-12-07T20:40:45.3135992Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-07T20:40:45.3138698Z changes and commit them, and you can discard any commits you make in this
+2026-12-07T20:40:45.3141601Z state without impacting any branches by switching back to a branch.
+2026-12-07T20:40:45.3142805Z 
+2026-12-07T20:40:45.3143625Z If you want to create a new branch to retain commits you create, you may
+2026-12-07T20:40:45.3145516Z do so (now or later) by using -c with the switch command. Example:
+2026-12-07T20:40:45.3146948Z 
+2026-12-07T20:40:45.3147603Z   git switch -c <new-branch-name>
+2026-12-07T20:40:45.3148571Z 
+2026-12-07T20:40:45.3149204Z Or undo this operation with:
+2026-12-07T20:40:45.3150139Z 
+2026-12-07T20:40:45.3150923Z   git switch -
+2026-12-07T20:40:45.3151787Z 
+2026-12-07T20:40:45.3152801Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-07T20:40:45.3154092Z 
+2026-12-07T20:40:45.3155671Z HEAD is now at 28b45e1 Merge 4492c1eadaafc1d701e518fd264543a6979c1631 into feddb7f71e17f7506df1119f9be10f8fdff78ca6
+2026-12-07T20:40:45.3160648Z ##[endgroup]
+2026-12-07T20:40:45.3198240Z [command]/usr/bin/git log -1 --format=%H
+2026-12-07T20:40:45.3226016Z 28b45e11a678e6dc161343a0e2b3a3edc0b69a72
+2026-12-07T20:40:45.3959618Z ##[group]Run dtolnay/rust-toolchain@stable
+2026-12-07T20:40:45.3961214Z with:
+2026-12-07T20:40:45.3962059Z   toolchain: 1.95
+2026-12-07T20:40:45.3962969Z   components: clippy
+2026-12-07T20:40:45.3963854Z env:
+2026-12-07T20:40:45.3964642Z   RUSTFLAGS: -Dwarnings
+2026-12-07T20:40:45.3965552Z   RUST_BACKTRACE: 1
+2026-12-07T20:40:45.3966472Z   RUSTUP_WINDOWS_PATH_ADD_BIN: 1
+2026-12-07T20:40:45.3967487Z   rust_stable: stable
+2026-12-07T20:40:45.3968439Z   rust_nightly: nightly-2026-03-01
+2026-12-07T20:40:45.3969560Z   rust_miri_nightly: nightly-2026-08-17
+2026-12-07T20:40:45.3971001Z   rust_emscripten_nightly: nightly-2026-08-17
+2026-12-07T20:40:45.3972186Z   emsdk_version: 7.0.0
+2026-12-07T20:40:45.3973098Z   rust_clippy: 1.95
+2026-12-07T20:40:45.3973953Z   rust_min: 1.85
+2026-12-07T20:40:45.3974851Z   TOKIO_STABLE_FEATURES: full,test-util
+2026-12-07T20:40:45.3975919Z ##[endgroup]
+2026-12-07T20:40:45.4057811Z ##[start-action display=Parse toolchain version;id=__dtolnay_rust-toolchain.parse]
+2026-12-07T20:40:45.4124378Z ##[group]Run if [[ -z $toolchain ]]; then
+2026-12-07T20:40:45.4125637Z if [[ -z $toolchain ]]; then
+2026-12-07T20:40:45.4128065Z   # GitHub does not enforce `required: true` inputs itself. https://github.com/actions/runner/issues/1070
+2026-12-07T20:40:45.4130643Z   echo "'toolchain' is a required input" >&2
+2026-12-07T20:40:45.4131863Z   exit 1
+2026-12-07T20:40:45.4133157Z elif [[ $toolchain =~ ^stable' '[0-9]+' '(year|month|week|day)s?' 'ago$ ]]; then
+2026-12-07T20:40:45.4134987Z   if [[ Linux == macOS ]]; then
+2026-12-07T20:40:45.4136991Z     echo "toolchain=1.$((($(date -v-$(sed 's/stable \([0-9]*\) \(.\).*/\1\2/' <<< $toolchain) +%s)/60/60/24-16569)/7/6))" >> $GITHUB_OUTPUT
+2026-12-07T20:40:45.4138986Z   else
+2026-12-07T20:40:45.4140762Z     echo "toolchain=1.$((($(date --date "${toolchain#stable }" +%s)/60/60/24-16569)/7/6))" >> $GITHUB_OUTPUT
+2026-12-07T20:40:45.4142603Z   fi
+2026-12-07T20:40:45.4143792Z elif [[ $toolchain =~ ^stable' 'minus' '[0-9]+' 'releases?$ ]]; then
+2026-12-07T20:40:45.4145844Z   echo "toolchain=1.$((($(date +%s)/60/60/24-16569)/7/6-${toolchain//[^0-9]/}))" >> $GITHUB_OUTPUT
+2026-12-07T20:40:45.4147650Z elif [[ $toolchain =~ ^1\.[0-9]+$ ]]; then
+2026-12-07T20:40:45.4149696Z   echo "toolchain=1.$((i=${toolchain#1.}, c=($(date +%s)/60/60/24-16569)/7/6, i+9*i*(10*i<=c)+90*i*(100*i<=c)))" >> $GITHUB_OUTPUT
+2026-12-07T20:40:45.4151760Z else
+2026-12-07T20:40:45.4152606Z   delimiter=EOF
+2026-12-07T20:40:45.4153836Z   while [[ $toolchain == *$delimiter* ]]; do delimiter+=_; done
+2026-12-07T20:40:45.4155877Z   printf 'toolchain<<%s\n%s\n%s\n' "$delimiter" "$toolchain" "$delimiter" >> $GITHUB_OUTPUT
+2026-12-07T20:40:45.4157554Z fi
+2026-12-07T20:40:45.4196690Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T20:40:45.4198006Z env:
+2026-12-07T20:40:45.4198796Z   RUSTFLAGS: -Dwarnings
+2026-12-07T20:40:45.4199716Z   RUST_BACKTRACE: 1
+2026-12-07T20:40:45.4200847Z   RUSTUP_WINDOWS_PATH_ADD_BIN: 1
+2026-12-07T20:40:45.4201871Z   rust_stable: stable
+2026-12-07T20:40:45.4202849Z   rust_nightly: nightly-2026-03-01
+2026-12-07T20:40:45.4203940Z   rust_miri_nightly: nightly-2026-08-17
+2026-12-07T20:40:45.4205135Z   rust_emscripten_nightly: nightly-2026-08-17
+2026-12-07T20:40:45.4206299Z   emsdk_version: 7.0.0
+2026-12-07T20:40:45.4207199Z   rust_clippy: 1.95
+2026-12-07T20:40:45.4208043Z   rust_min: 1.85
+2026-12-07T20:40:45.4208921Z   TOKIO_STABLE_FEATURES: full,test-util
+2026-12-07T20:40:45.4209995Z   toolchain: 1.95
+2026-12-07T20:40:45.4211133Z ##[endgroup]
+2026-12-07T20:40:45.4381163Z ##[end-action id=__dtolnay_rust-toolchain.parse;outcome=success;conclusion=success;duration_ms=31]
+2026-12-07T20:40:45.4389923Z ##[start-action display=Set $CARGO_HOME;id=__dtolnay_rust-toolchain.__run]
+2026-12-07T20:40:45.4450854Z ##[group]Run echo CARGO_HOME=${CARGO_HOME:-"$HOME/.cargo"} >> $GITHUB_ENV
+2026-12-07T20:40:45.4452696Z echo CARGO_HOME=${CARGO_HOME:-"$HOME/.cargo"} >> $GITHUB_ENV
+2026-12-07T20:40:45.4487518Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T20:40:45.4488827Z env:
+2026-12-07T20:40:45.4489615Z   RUSTFLAGS: -Dwarnings
+2026-12-07T20:40:45.4490720Z   RUST_BACKTRACE: 1
+2026-12-07T20:40:45.4491626Z   RUSTUP_WINDOWS_PATH_ADD_BIN: 1
+2026-12-07T20:40:45.4492639Z   rust_stable: stable
+2026-12-07T20:40:45.4493580Z   rust_nightly: nightly-2026-03-01
+2026-12-07T20:40:45.4494678Z   rust_miri_nightly: nightly-2026-08-17
+2026-12-07T20:40:45.4495865Z   rust_emscripten_nightly: nightly-2026-08-17
+2026-12-07T20:40:45.4497018Z   emsdk_version: 7.0.0
+2026-12-07T20:40:45.4497908Z   rust_clippy: 1.95
+2026-12-07T20:40:45.4498761Z   rust_min: 1.85
+2026-12-07T20:40:45.4499650Z   TOKIO_STABLE_FEATURES: full,test-util
+2026-12-07T20:40:45.4500974Z ##[endgroup]
+2026-12-07T20:40:45.4579239Z ##[end-action id=__dtolnay_rust-toolchain.__run;outcome=success;conclusion=success;duration_ms=18]
+2026-12-07T20:40:45.4585962Z ##[start-action display=Install rustup if needed;id=__dtolnay_rust-toolchain.__run_2]
+2026-12-07T20:40:45.4642576Z ##[group]Run if ! command -v rustup &>/dev/null; then
+2026-12-07T20:40:45.4643925Z if ! command -v rustup &>/dev/null; then
+2026-12-07T20:40:45.4646660Z   curl --proto '=https' --tlsv1.2 --retry 10 --retry-connrefused --location --silent --show-error --fail https://sh.rustup.rs | sh -s -- --default-toolchain none -y
+2026-12-07T20:40:45.4649549Z   echo "$CARGO_HOME/bin" >> $GITHUB_PATH
+2026-12-07T20:40:45.4650816Z fi
+2026-12-07T20:40:45.4682759Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T20:40:45.4684102Z env:
+2026-12-07T20:40:45.4684863Z   RUSTFLAGS: -Dwarnings
+2026-12-07T20:40:45.4685745Z   RUST_BACKTRACE: 1
+2026-12-07T20:40:45.4686616Z   RUSTUP_WINDOWS_PATH_ADD_BIN: 1
+2026-12-07T20:40:45.4687607Z   rust_stable: stable
+2026-12-07T20:40:45.4688536Z   rust_nightly: nightly-2026-03-01
+2026-12-07T20:40:45.4689602Z   rust_miri_nightly: nightly-2026-08-17
+2026-12-07T20:40:45.4690882Z   rust_emscripten_nightly: nightly-2026-08-17
+2026-12-07T20:40:45.4692019Z   emsdk_version: 7.0.0
+2026-12-07T20:40:45.4692893Z   rust_clippy: 1.95
+2026-12-07T20:40:45.4693732Z   rust_min: 1.85
+2026-12-07T20:40:45.4694602Z   TOKIO_STABLE_FEATURES: full,test-util
+2026-12-07T20:40:45.4695691Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T20:40:45.4696681Z ##[endgroup]
+2026-12-07T20:40:45.4773714Z ##[end-action id=__dtolnay_rust-toolchain.__run_2;outcome=success;conclusion=success;duration_ms=18]
+2026-12-07T20:40:45.4780431Z ##[start-action display=Install rustup if needed on windows;id=__dtolnay_rust-toolchain.__run_3]
+2026-12-07T20:40:45.4794591Z ##[end-action id=__dtolnay_rust-toolchain.__run_3;outcome=skipped;conclusion=skipped;duration_ms=0]
+2026-12-07T20:40:45.4806339Z ##[start-action display=rustup toolchain install 1.95;id=__dtolnay_rust-toolchain.__run_4]
+2026-12-07T20:40:45.4851663Z ##[group]Run set -f  # split targets and components on commas and whitespace, without glob expansion
+2026-12-07T20:40:45.4854093Z set -f  # split targets and components on commas and whitespace, without glob expansion
+2026-12-07T20:40:45.4855781Z flags=()
+2026-12-07T20:40:45.4856854Z for t in ${targets//,/ }; do flags+=(--target "$t"); done
+2026-12-07T20:40:45.4858441Z for c in ${components//,/ }; do flags+=(--component "$c"); done
+2026-12-07T20:40:45.4860550Z if [[ $toolchain == nightly && -n $components ]]; then flags+=(--allow-downgrade); fi
+2026-12-07T20:40:45.4862213Z log=$(mktemp)
+2026-12-07T20:40:45.4863122Z trap 'rm -f "$log"' EXIT
+2026-12-07T20:40:45.4864135Z for attempt in 1 2 3 4 5; do
+2026-12-07T20:40:45.4866302Z   if rustup toolchain install "$toolchain" "${flags[@]}" --profile minimal --no-self-update --force-non-host 2>&1 | tee "$log"; then
+2026-12-07T20:40:45.4868465Z     break
+2026-12-07T20:40:45.4869462Z   else
+2026-12-07T20:40:45.4870527Z     status=$?
+2026-12-07T20:40:45.4871410Z   fi
+2026-12-07T20:40:45.4872530Z   if [[ $attempt == 5 ]] || ! grep -Fq 'checksum failed for ' "$log" \
+2026-12-07T20:40:45.4874619Z       || ! grep -Fq 'this is likely due to an ongoing update of the official release server' "$log"; then
+2026-12-07T20:40:45.4876404Z     exit "$status"
+2026-12-07T20:40:45.4877320Z   fi
+2026-12-07T20:40:45.4878681Z   echo "Retrying rustup toolchain install in 30 seconds (retry $attempt of 4)" >&2
+2026-12-07T20:40:45.4880507Z   sleep 30
+2026-12-07T20:40:45.4881353Z done
+2026-12-07T20:40:45.4915141Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T20:40:45.4916386Z env:
+2026-12-07T20:40:45.4917135Z   RUSTFLAGS: -Dwarnings
+2026-12-07T20:40:45.4917999Z   RUST_BACKTRACE: 1
+2026-12-07T20:40:45.4918861Z   RUSTUP_WINDOWS_PATH_ADD_BIN: 1
+2026-12-07T20:40:45.4919830Z   rust_stable: stable
+2026-12-07T20:40:45.4920991Z   rust_nightly: nightly-2026-03-01
+2026-12-07T20:40:45.4922051Z   rust_miri_nightly: nightly-2026-08-17
+2026-12-07T20:40:45.4923203Z   rust_emscripten_nightly: nightly-2026-08-17
+2026-12-07T20:40:45.4924318Z   emsdk_version: 7.0.0
+2026-12-07T20:40:45.4925160Z   rust_clippy: 1.95
+2026-12-07T20:40:45.4925954Z   rust_min: 1.85
+2026-12-07T20:40:45.4926805Z   TOKIO_STABLE_FEATURES: full,test-util
+2026-12-07T20:40:45.4928055Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T20:40:45.4929023Z   toolchain: 1.95
+2026-12-07T20:40:45.4929806Z   targets: 
+2026-12-07T20:40:45.4930827Z   components: clippy
+2026-12-07T20:40:45.4931705Z   RUSTUP_PERMIT_COPY_RENAME: 1
+2026-12-07T20:40:45.4932647Z ##[endgroup]
+2026-12-07T20:40:45.5443746Z info: syncing channel updates for 1.95-x86_64-unknown-linux-gnu
+2026-12-07T20:40:45.7284576Z info: latest update on 2026-04-16 for version 1.95.0 (59807616e 2026-04-14)
+2026-12-07T20:40:45.7286375Z info: downloading 4 components
+2026-12-07T20:40:53.7417501Z 
+2026-12-07T20:40:53.7497795Z   1.95-x86_64-unknown-linux-gnu installed - rustc 1.95.0 (59807616e 2026-04-14)
+2026-12-07T20:40:53.7498667Z 
+2026-12-07T20:40:53.7748099Z ##[end-action id=__dtolnay_rust-toolchain.__run_4;outcome=success;conclusion=success;duration_ms=8293]
+2026-12-07T20:40:53.7758014Z ##[start-action display=rustup default 1.95;id=__dtolnay_rust-toolchain.__run_5]
+2026-12-07T20:40:53.7814037Z ##[group]Run rustup default "$toolchain" --force-non-host
+2026-12-07T20:40:53.7814530Z rustup default "$toolchain" --force-non-host
+2026-12-07T20:40:53.7847138Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T20:40:53.7847551Z env:
+2026-12-07T20:40:53.7847795Z   RUSTFLAGS: -Dwarnings
+2026-12-07T20:40:53.7848071Z   RUST_BACKTRACE: 1
+2026-12-07T20:40:53.7848338Z   RUSTUP_WINDOWS_PATH_ADD_BIN: 1
+2026-12-07T20:40:53.7848635Z   rust_stable: stable
+2026-12-07T20:40:53.7848952Z   rust_nightly: nightly-2026-03-01
+2026-12-07T20:40:53.7849299Z   rust_miri_nightly: nightly-2026-08-17
+2026-12-07T20:40:53.7849666Z   rust_emscripten_nightly: nightly-2026-08-17
+2026-12-07T20:40:53.7850004Z   emsdk_version: 7.0.0
+2026-12-07T20:40:53.7850519Z   rust_clippy: 1.95
+2026-12-07T20:40:53.7850787Z   rust_min: 1.85
+2026-12-07T20:40:53.7851059Z   TOKIO_STABLE_FEATURES: full,test-util
+2026-12-07T20:40:53.7851384Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T20:40:53.7851680Z   toolchain: 1.95
+2026-12-07T20:40:53.7851925Z ##[endgroup]
+2026-12-07T20:40:53.7948670Z info: using existing install for 1.95-x86_64-unknown-linux-gnu
+2026-12-07T20:40:53.8005839Z info: default toolchain set to 1.95-x86_64-unknown-linux-gnu
+2026-12-07T20:40:53.8006396Z 
+2026-12-07T20:40:53.8075460Z   1.95-x86_64-unknown-linux-gnu unchanged - rustc 1.95.0 (59807616e 2026-04-14)
+2026-12-07T20:40:53.8075925Z 
+2026-12-07T20:40:53.8097547Z ##[end-action id=__dtolnay_rust-toolchain.__run_5;outcome=success;conclusion=success;duration_ms=33]
+2026-12-07T20:40:53.8102875Z ##[start-action display=Create cachekey;id=__dtolnay_rust-toolchain.rustc-version]
+2026-12-07T20:40:53.8132937Z ##[group]Run DATE=$(rustc +"$toolchain" --version --verbose | sed -ne 's/^commit-date: \(20[0-9][0-9]\)-\([01][0-9]\)-\([0-3][0-9]\)$/\1\2\3/p')
+2026-12-07T20:40:53.8133924Z DATE=$(rustc +"$toolchain" --version --verbose | sed -ne 's/^commit-date: \(20[0-9][0-9]\)-\([01][0-9]\)-\([0-3][0-9]\)$/\1\2\3/p')
+2026-12-07T20:40:53.8134671Z HASH=$(rustc +"$toolchain" --version --verbose | sed -ne 's/^commit-hash: //p')
+2026-12-07T20:40:53.8135263Z echo "cachekey=$(echo $DATE$HASH | head -c12)" >> $GITHUB_OUTPUT
+2026-12-07T20:40:53.8166537Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T20:40:53.8166944Z env:
+2026-12-07T20:40:53.8167184Z   RUSTFLAGS: -Dwarnings
+2026-12-07T20:40:53.8167453Z   RUST_BACKTRACE: 1
+2026-12-07T20:40:53.8167724Z   RUSTUP_WINDOWS_PATH_ADD_BIN: 1
+2026-12-07T20:40:53.8168019Z   rust_stable: stable
+2026-12-07T20:40:53.8168287Z   rust_nightly: nightly-2026-03-01
+2026-12-07T20:40:53.8168618Z   rust_miri_nightly: nightly-2026-08-17
+2026-12-07T20:40:53.8168975Z   rust_emscripten_nightly: nightly-2026-08-17
+2026-12-07T20:40:53.8169314Z   emsdk_version: 7.0.0
+2026-12-07T20:40:53.8169575Z   rust_clippy: 1.95
+2026-12-07T20:40:53.8169826Z   rust_min: 1.85
+2026-12-07T20:40:53.8170094Z   TOKIO_STABLE_FEATURES: full,test-util
+2026-12-07T20:40:53.8170682Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T20:40:53.8170979Z   toolchain: 1.95
+2026-12-07T20:40:53.8171411Z ##[endgroup]
+2026-12-07T20:40:53.8503619Z ##[end-action id=__dtolnay_rust-toolchain.rustc-version;outcome=success;conclusion=success;duration_ms=39]
+2026-12-07T20:40:53.8506777Z ##[start-action display=Disable incremental compilation;id=__dtolnay_rust-toolchain.__run_6]
+2026-12-07T20:40:53.8538319Z ##[group]Run if [ -z "${CARGO_INCREMENTAL+set}" ]; then
+2026-12-07T20:40:53.8538771Z if [ -z "${CARGO_INCREMENTAL+set}" ]; then
+2026-12-07T20:40:53.8539179Z   echo CARGO_INCREMENTAL=0 >> $GITHUB_ENV
+2026-12-07T20:40:53.8539530Z fi
+2026-12-07T20:40:53.8571908Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T20:40:53.8572317Z env:
+2026-12-07T20:40:53.8572564Z   RUSTFLAGS: -Dwarnings
+2026-12-07T20:40:53.8572839Z   RUST_BACKTRACE: 1
+2026-12-07T20:40:53.8573110Z   RUSTUP_WINDOWS_PATH_ADD_BIN: 1
+2026-12-07T20:40:53.8573411Z   rust_stable: stable
+2026-12-07T20:40:53.8573690Z   rust_nightly: nightly-2026-03-01
+2026-12-07T20:40:53.8574013Z   rust_miri_nightly: nightly-2026-08-17
+2026-12-07T20:40:53.8574383Z   rust_emscripten_nightly: nightly-2026-08-17
+2026-12-07T20:40:53.8574719Z   emsdk_version: 7.0.0
+2026-12-07T20:40:53.8574983Z   rust_clippy: 1.95
+2026-12-07T20:40:53.8575242Z   rust_min: 1.85
+2026-12-07T20:40:53.8575510Z   TOKIO_STABLE_FEATURES: full,test-util
+2026-12-07T20:40:53.8575846Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T20:40:53.8576139Z ##[endgroup]
+2026-12-07T20:40:53.8633354Z ##[end-action id=__dtolnay_rust-toolchain.__run_6;outcome=success;conclusion=success;duration_ms=12]
+2026-12-07T20:40:53.8635895Z ##[start-action display=Enable colors in Cargo output;id=__dtolnay_rust-toolchain.__run_7]
+2026-12-07T20:40:53.8665250Z ##[group]Run if [ -z "${CARGO_TERM_COLOR+set}" ]; then
+2026-12-07T20:40:53.8665691Z if [ -z "${CARGO_TERM_COLOR+set}" ]; then
+2026-12-07T20:40:53.8666097Z   echo CARGO_TERM_COLOR=always >> $GITHUB_ENV
+2026-12-07T20:40:53.8666454Z fi
+2026-12-07T20:40:53.8695910Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T20:40:53.8696330Z env:
+2026-12-07T20:40:53.8696571Z   RUSTFLAGS: -Dwarnings
+2026-12-07T20:40:53.8696844Z   RUST_BACKTRACE: 1
+2026-12-07T20:40:53.8697109Z   RUSTUP_WINDOWS_PATH_ADD_BIN: 1
+2026-12-07T20:40:53.8697398Z   rust_stable: stable
+2026-12-07T20:40:53.8697668Z   rust_nightly: nightly-2026-03-01
+2026-12-07T20:40:53.8697996Z   rust_miri_nightly: nightly-2026-08-17
+2026-12-07T20:40:53.8698354Z   rust_emscripten_nightly: nightly-2026-08-17
+2026-12-07T20:40:53.8698694Z   emsdk_version: 7.0.0
+2026-12-07T20:40:53.8699130Z   rust_clippy: 1.95
+2026-12-07T20:40:53.8699403Z   rust_min: 1.85
+2026-12-07T20:40:53.8699667Z   TOKIO_STABLE_FEATURES: full,test-util
+2026-12-07T20:40:53.8700007Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T20:40:53.8700570Z   CARGO_INCREMENTAL: 0
+2026-12-07T20:40:53.8700840Z ##[endgroup]
+2026-12-07T20:40:53.8759529Z ##[end-action id=__dtolnay_rust-toolchain.__run_7;outcome=success;conclusion=success;duration_ms=12]
+2026-12-07T20:40:53.8763781Z ##[start-action display=Enable Cargo sparse registry;id=__dtolnay_rust-toolchain.__run_8]
+2026-12-07T20:40:53.8794547Z ##[group]Run # implemented in 1.66, stabilized in 1.68, made default in 1.70
+2026-12-07T20:40:53.8795122Z # implemented in 1.66, stabilized in 1.68, made default in 1.70
+2026-12-07T20:40:53.8795924Z if [ -z "${CARGO_REGISTRIES_CRATES_IO_PROTOCOL+set}" -o -f "/home/runner/work/_temp"/.implicit_cargo_registries_crates_io_protocol ]; then
+2026-12-07T20:40:53.8796793Z   if rustc +"$toolchain" --version --verbose | grep -q '^release: 1\.6[89]\.'; then
+2026-12-07T20:40:53.8797471Z     touch "/home/runner/work/_temp"/.implicit_cargo_registries_crates_io_protocol || true
+2026-12-07T20:40:53.8798083Z     echo CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse >> $GITHUB_ENV
+2026-12-07T20:40:53.8798669Z   elif rustc +"$toolchain" --version --verbose | grep -q '^release: 1\.6[67]\.'; then
+2026-12-07T20:40:53.8799320Z     touch "/home/runner/work/_temp"/.implicit_cargo_registries_crates_io_protocol || true
+2026-12-07T20:40:53.8800093Z     echo CARGO_REGISTRIES_CRATES_IO_PROTOCOL=git >> $GITHUB_ENV
+2026-12-07T20:40:53.8800727Z   fi
+2026-12-07T20:40:53.8800973Z fi
+2026-12-07T20:40:53.8830061Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T20:40:53.8830729Z env:
+2026-12-07T20:40:53.8830982Z   RUSTFLAGS: -Dwarnings
+2026-12-07T20:40:53.8831273Z   RUST_BACKTRACE: 1
+2026-12-07T20:40:53.8831546Z   RUSTUP_WINDOWS_PATH_ADD_BIN: 1
+2026-12-07T20:40:53.8831863Z   rust_stable: stable
+2026-12-07T20:40:53.8832154Z   rust_nightly: nightly-2026-03-01
+2026-12-07T20:40:53.8832488Z   rust_miri_nightly: nightly-2026-08-17
+2026-12-07T20:40:53.8832840Z   rust_emscripten_nightly: nightly-2026-08-17
+2026-12-07T20:40:53.8833180Z   emsdk_version: 7.0.0
+2026-12-07T20:40:53.8833447Z   rust_clippy: 1.95
+2026-12-07T20:40:53.8833698Z   rust_min: 1.85
+2026-12-07T20:40:53.8833963Z   TOKIO_STABLE_FEATURES: full,test-util
+2026-12-07T20:40:53.8834309Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T20:40:53.8834605Z   CARGO_INCREMENTAL: 0
+2026-12-07T20:40:53.8834874Z   CARGO_TERM_COLOR: always
+2026-12-07T20:40:53.8835146Z   toolchain: 1.95
+2026-12-07T20:40:53.8835388Z ##[endgroup]
+2026-12-07T20:40:53.9125333Z ##[end-action id=__dtolnay_rust-toolchain.__run_8;outcome=success;conclusion=success;duration_ms=36]
+2026-12-07T20:40:53.9129894Z ##[start-action display=Work around spurious network errors in curl 8.0;id=__dtolnay_rust-toolchain.__run_9]
+2026-12-07T20:40:53.9161140Z ##[group]Run # https://rust-lang.zulipchat.com/#narrow/stream/246057-t-cargo/topic/timeout.20investigation
+2026-12-07T20:40:53.9162034Z # https://rust-lang.zulipchat.com/#narrow/stream/246057-t-cargo/topic/timeout.20investigation
+2026-12-07T20:40:53.9162745Z if rustc +"$toolchain" --version --verbose | grep -q '^release: 1\.7[01]\.'; then
+2026-12-07T20:40:53.9163311Z   echo CARGO_HTTP_MULTIPLEXING=false >> $GITHUB_ENV
+2026-12-07T20:40:53.9163694Z fi
+2026-12-07T20:40:53.9195927Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T20:40:53.9196335Z env:
+2026-12-07T20:40:53.9196619Z   RUSTFLAGS: -Dwarnings
+2026-12-07T20:40:53.9196968Z   RUST_BACKTRACE: 1
+2026-12-07T20:40:53.9197236Z   RUSTUP_WINDOWS_PATH_ADD_BIN: 1
+2026-12-07T20:40:53.9197538Z   rust_stable: stable
+2026-12-07T20:40:53.9197806Z   rust_nightly: nightly-2026-03-01
+2026-12-07T20:40:53.9198126Z   rust_miri_nightly: nightly-2026-08-17
+2026-12-07T20:40:53.9198643Z   rust_emscripten_nightly: nightly-2026-08-17
+2026-12-07T20:40:53.9198996Z   emsdk_version: 7.0.0
+2026-12-07T20:40:53.9199256Z   rust_clippy: 1.95
+2026-12-07T20:40:53.9199502Z   rust_min: 1.85
+2026-12-07T20:40:53.9199762Z   TOKIO_STABLE_FEATURES: full,test-util
+2026-12-07T20:40:53.9200084Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T20:40:53.9200664Z   CARGO_INCREMENTAL: 0
+2026-12-07T20:40:53.9200939Z   CARGO_TERM_COLOR: always
+2026-12-07T20:40:53.9201209Z   toolchain: 1.95
+2026-12-07T20:40:53.9201478Z ##[endgroup]
+2026-12-07T20:40:53.9376434Z ##[end-action id=__dtolnay_rust-toolchain.__run_9;outcome=success;conclusion=success;duration_ms=24]
+2026-12-07T20:40:53.9381910Z ##[start-action display=rustc +1.95 --version --verbose;id=__dtolnay_rust-toolchain.__run_10]
+2026-12-07T20:40:53.9412116Z ##[group]Run rustc +"$toolchain" --version --verbose
+2026-12-07T20:40:53.9412581Z rustc +"$toolchain" --version --verbose
+2026-12-07T20:40:53.9443492Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T20:40:53.9443904Z env:
+2026-12-07T20:40:53.9444151Z   RUSTFLAGS: -Dwarnings
+2026-12-07T20:40:53.9444422Z   RUST_BACKTRACE: 1
+2026-12-07T20:40:53.9444695Z   RUSTUP_WINDOWS_PATH_ADD_BIN: 1
+2026-12-07T20:40:53.9444992Z   rust_stable: stable
+2026-12-07T20:40:53.9445268Z   rust_nightly: nightly-2026-03-01
+2026-12-07T20:40:53.9445586Z   rust_miri_nightly: nightly-2026-08-17
+2026-12-07T20:40:53.9445929Z   rust_emscripten_nightly: nightly-2026-08-17
+2026-12-07T20:40:53.9446275Z   emsdk_version: 7.0.0
+2026-12-07T20:40:53.9446718Z   rust_clippy: 1.95
+2026-12-07T20:40:53.9446964Z   rust_min: 1.85
+2026-12-07T20:40:53.9447226Z   TOKIO_STABLE_FEATURES: full,test-util
+2026-12-07T20:40:53.9447557Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T20:40:53.9447862Z   CARGO_INCREMENTAL: 0
+2026-12-07T20:40:53.9448124Z   CARGO_TERM_COLOR: always
+2026-12-07T20:40:53.9448391Z   toolchain: 1.95
+2026-12-07T20:40:53.9448635Z ##[endgroup]
+2026-12-07T20:40:53.9601656Z rustc 1.95.0 (59807616e 2026-04-14)
+2026-12-07T20:40:53.9602215Z binary: rustc
+2026-12-07T20:40:53.9603195Z commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+2026-12-07T20:40:53.9604249Z commit-date: 2026-04-14
+2026-12-07T20:40:53.9604891Z host: x86_64-unknown-linux-gnu
+2026-12-07T20:40:53.9605521Z release: 1.95.0
+2026-12-07T20:40:53.9606067Z LLVM version: 22.1.2
+2026-12-07T20:40:53.9619188Z ##[end-action id=__dtolnay_rust-toolchain.__run_10;outcome=success;conclusion=success;duration_ms=23]
+2026-12-07T20:40:53.9779109Z ##[group]Run Swatinem/rust-cache@v2
+2026-12-07T20:40:53.9779491Z with:
+2026-12-07T20:40:53.9779743Z   prefix-key: v0-rust
+2026-12-07T20:40:53.9780024Z   add-job-id-key: true
+2026-12-07T20:40:53.9780636Z   add-rust-environment-hash-key: true
+2026-12-07T20:40:53.9781017Z   cache-targets: true
+2026-12-07T20:40:53.9781295Z   cache-all-crates: false
+2026-12-07T20:40:53.9781593Z   cache-workspace-crates: false
+2026-12-07T20:40:53.9781888Z   save-if: true
+2026-12-07T20:40:53.9782140Z   cache-provider: github
+2026-12-07T20:40:53.9782412Z   cache-bin: true
+2026-12-07T20:40:53.9782662Z   lookup-only: false
+2026-12-07T20:40:53.9782920Z   cmd-format: {0}
+2026-12-07T20:40:53.9783160Z env:
+2026-12-07T20:40:53.9783405Z   RUSTFLAGS: -Dwarnings
+2026-12-07T20:40:53.9783671Z   RUST_BACKTRACE: 1
+2026-12-07T20:40:53.9783932Z   RUSTUP_WINDOWS_PATH_ADD_BIN: 1
+2026-12-07T20:40:53.9784223Z   rust_stable: stable
+2026-12-07T20:40:53.9784493Z   rust_nightly: nightly-2026-03-01
+2026-12-07T20:40:53.9784847Z   rust_miri_nightly: nightly-2026-08-17
+2026-12-07T20:40:53.9785196Z   rust_emscripten_nightly: nightly-2026-08-17
+2026-12-07T20:40:53.9785529Z   emsdk_version: 7.0.0
+2026-12-07T20:40:53.9785796Z   rust_clippy: 1.95
+2026-12-07T20:40:53.9786039Z   rust_min: 1.85
+2026-12-07T20:40:53.9786297Z   TOKIO_STABLE_FEATURES: full,test-util
+2026-12-07T20:40:53.9786619Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T20:40:53.9786912Z   CARGO_INCREMENTAL: 0
+2026-12-07T20:40:53.9787180Z   CARGO_TERM_COLOR: always
+2026-12-07T20:40:53.9787446Z ##[endgroup]
+2026-12-07T20:40:54.4083771Z ##[group]Cache Configuration
+2026-12-07T20:40:54.4084320Z Cache Provider:
+2026-12-07T20:40:54.4084683Z     github
+2026-12-07T20:40:54.4085002Z Workspaces:
+2026-12-07T20:40:54.4085354Z     /home/runner/work/tokio/tokio
+2026-12-07T20:40:54.4085792Z Cache Paths:
+2026-12-07T20:40:54.4086174Z     /home/runner/.cargo/bin
+2026-12-07T20:40:54.4086647Z     /home/runner/.cargo/.crates.toml
+2026-12-07T20:40:54.4087172Z     /home/runner/.cargo/.crates2.json
+2026-12-07T20:40:54.4087711Z     /home/runner/.cargo/registry
+2026-12-07T20:40:54.4088210Z     /home/runner/.cargo/git
+2026-12-07T20:40:54.4088690Z     /home/runner/work/tokio/tokio/target
+2026-12-07T20:40:54.4089196Z Restore Key:
+2026-12-07T20:40:54.4089628Z     v0-rust-clippy-Linux-x64-be4e3ebf
+2026-12-07T20:40:54.4090394Z Cache Key:
+2026-12-07T20:40:54.4090843Z     v0-rust-clippy-Linux-x64-be4e3ebf-1fb268f1
+2026-12-07T20:40:54.4091368Z .. Prefix:
+2026-12-07T20:40:54.4091754Z   - v0-rust-clippy-Linux-x64
+2026-12-07T20:40:54.4092269Z .. Environment considered:
+2026-12-07T20:40:54.4092721Z   - Rust Versions:
+2026-12-07T20:40:54.4093340Z     - 1.100.1 x86_64-unknown-linux-gnu 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+2026-12-07T20:40:54.4094230Z     - 1.95.0 x86_64-unknown-linux-gnu 59807616e1fa2540724bfbac14d7976d7e4a3860
+2026-12-07T20:40:54.4094932Z   - CARGO_HOME
+2026-12-07T20:40:54.4095326Z   - CARGO_INCREMENTAL
+2026-12-07T20:40:54.4095739Z   - CARGO_TERM_COLOR
+2026-12-07T20:40:54.4096119Z   - RUST_BACKTRACE
+2026-12-07T20:40:54.4096501Z   - RUSTFLAGS
+2026-12-07T20:40:54.4097267Z   - RUSTUP_WINDOWS_PATH_ADD_BIN
+2026-12-07T20:40:54.4097712Z .. Lockfiles considered:
+2026-12-07T20:40:54.4098179Z   - /home/runner/work/tokio/tokio/benches/Cargo.toml
+2026-12-07T20:40:54.4098785Z   - /home/runner/work/tokio/tokio/examples/Cargo.toml
+2026-12-07T20:40:54.4099445Z   - /home/runner/work/tokio/tokio/stress-test/Cargo.toml
+2026-12-07T20:40:54.4100397Z   - /home/runner/work/tokio/tokio/tests-build/Cargo.toml
+2026-12-07T20:40:54.4101194Z   - /home/runner/work/tokio/tokio/tests-integration/Cargo.toml
+2026-12-07T20:40:54.4101973Z   - /home/runner/work/tokio/tokio/tokio-macros/Cargo.toml
+2026-12-07T20:40:54.4102696Z   - /home/runner/work/tokio/tokio/tokio-stream/Cargo.toml
+2026-12-07T20:40:54.4103402Z   - /home/runner/work/tokio/tokio/tokio-test/Cargo.toml
+2026-12-07T20:40:54.4104118Z   - /home/runner/work/tokio/tokio/tokio-util/Cargo.toml
+2026-12-07T20:40:54.4104805Z   - /home/runner/work/tokio/tokio/tokio/Cargo.toml
+2026-12-07T20:40:54.4106095Z ##[endgroup]
+2026-12-07T20:40:54.4106369Z 
+2026-12-07T20:40:54.4106553Z ... Restoring cache ...
+2026-12-07T20:40:54.6438722Z No cache found.
+2026-12-07T20:40:54.6593865Z ##[group]Run cargo clippy --workspace --tests --no-deps --features $TOKIO_STABLE_FEATURES
+2026-12-07T20:40:54.6594546Z cargo clippy --workspace --tests --no-deps --features $TOKIO_STABLE_FEATURES
+2026-12-07T20:40:54.6595112Z # Removing the tokio workspace patch to check without path dependencies
+2026-12-07T20:40:54.6595563Z # (if not specified differently in the crate)
+2026-12-07T20:40:54.6595970Z perl -0 -i.bak -pe 's/\[patch\.crates-io\].+\n\[/[/s' Cargo.toml
+2026-12-07T20:40:54.6596542Z cargo clippy --workspace --exclude tokio --tests --no-deps --features $TOKIO_STABLE_FEATURES
+2026-12-07T20:40:54.6628393Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-07T20:40:54.6628752Z env:
+2026-12-07T20:40:54.6628947Z   RUSTFLAGS: -Dwarnings
+2026-12-07T20:40:54.6629176Z   RUST_BACKTRACE: 1
+2026-12-07T20:40:54.6629405Z   RUSTUP_WINDOWS_PATH_ADD_BIN: 1
+2026-12-07T20:40:54.6629649Z   rust_stable: stable
+2026-12-07T20:40:54.6629901Z   rust_nightly: nightly-2026-03-01
+2026-12-07T20:40:54.6630413Z   rust_miri_nightly: nightly-2026-08-17
+2026-12-07T20:40:54.6630736Z   rust_emscripten_nightly: nightly-2026-08-17
+2026-12-07T20:40:54.6631028Z   emsdk_version: 7.0.0
+2026-12-07T20:40:54.6631237Z   rust_clippy: 1.95
+2026-12-07T20:40:54.6631433Z   rust_min: 1.85
+2026-12-07T20:40:54.6631639Z   TOKIO_STABLE_FEATURES: full,test-util
+2026-12-07T20:40:54.6631919Z   CARGO_HOME: /home/runner/.cargo
+2026-12-07T20:40:54.6632172Z   CARGO_INCREMENTAL: 0
+2026-12-07T20:40:54.6632381Z   CARGO_TERM_COLOR: always
+2026-12-07T20:40:54.6632602Z   CACHE_ON_FAILURE: false
+2026-12-07T20:40:54.6632822Z ##[endgroup]
+2026-12-07T20:40:54.7265323Z     Updating crates.io index
+2026-12-07T20:40:55.3054222Z      Locking 201 packages to latest compatible versions
+2026-12-07T20:40:55.3116818Z       Adding criterion v0.5.1 (available: v0.8.2)
+2026-12-07T20:40:55.3140948Z       Adding hashbrown v0.15.5 (available: v0.17.2)
+2026-12-07T20:40:55.3160616Z       Adding minicov v0.3.8 (available: v0.3.9)
+2026-12-07T20:40:55.3165765Z       Adding mockall v0.13.1 (available: v0.15.0)
+2026-12-07T20:40:55.3175218Z       Adding parking_lot v0.12.5 (available: v0.13.0)
+2026-12-07T20:40:55.3192706Z       Adding rand v0.9.5 (available: v0.10.4)
+2026-12-07T20:40:55.3196002Z       Adding rand_chacha v0.9.0 (available: v0.10.0)
+2026-12-07T20:40:55.3295560Z       Adding tracing-mock v0.1.0-beta.1 (available: v0.1.0-beta.3)
+2026-12-07T20:40:55.3329605Z       Adding windows-sys v0.61.2 (available: v0.101.0)
+2026-12-07T20:40:55.3415389Z  Downloading crates ...
+2026-12-07T20:40:55.4012071Z   Downloaded anes v0.1.6
+2026-12-07T20:40:55.4136898Z   Downloaded async-stream-impl v0.3.6
+2026-12-07T20:40:55.4201898Z   Downloaded autocfg v1.5.1
+2026-12-07T20:40:55.4224821Z   Downloaded plotters-backend v0.3.7
+2026-12-07T20:40:55.4241030Z   Downloaded bit-vec v0.10.2
+2026-12-07T20:40:55.4258537Z   Downloaded bitflags v2.13.2
+2026-12-07T20:40:55.4305514Z   Downloaded either v1.19.0
+2026-12-07T20:40:55.4327598Z   Downloaded quote v1.0.47
+2026-12-07T20:40:55.4358192Z   Downloaded predicates v3.1.4
+2026-12-07T20:40:55.4389777Z   Downloaded rand_xorshift v0.5.0
+2026-12-07T20:40:55.4406426Z   Downloaded log v0.4.35
+2026-12-07T20:40:55.4435948Z   Downloaded mockall v0.13.1
+2026-12-07T20:40:55.4458521Z   Downloaded quick-error v1.2.3
+2026-12-07T20:40:55.4476260Z   Downloaded predicates-core v1.0.10
+2026-12-07T20:40:55.4492812Z   Downloaded rand_core v0.10.1
+2026-12-07T20:40:55.4514749Z   Downloaded predicates-tree v1.0.13
+2026-12-07T20:40:55.4532527Z   Downloaded oorandom v11.1.5
+2026-12-07T20:40:55.4553145Z   Downloaded thread_local v1.1.10
+2026-12-07T20:40:55.4577499Z   Downloaded tracing-attributes v0.1.31
+2026-12-07T20:40:55.4611514Z   Downloaded wait-timeout v0.2.1
+2026-12-07T20:40:55.4636724Z   Downloaded walkdir v2.5.1
+2026-12-07T20:40:55.4664890Z   Downloaded zmij v1.0.23
+2026-12-07T20:40:55.4690548Z   Downloaded termcolor v1.4.1
+2026-12-07T20:40:55.4715065Z   Downloaded trybuild v1.0.126
+2026-12-07T20:40:55.4775724Z   Downloaded unicode-ident v1.0.27
+2026-12-07T20:40:55.4809190Z   Downloaded serde_derive v1.0.229
+2026-12-07T20:40:55.4841001Z   Downloaded mio v1.2.5
+2026-12-07T20:40:55.4903550Z   Downloaded serde v1.0.229
+2026-12-07T20:40:55.4938107Z   Downloaded rayon v1.12.0
+2026-12-07T20:40:55.5029619Z   Downloaded serde_json v1.0.157
+2026-12-07T20:40:55.5101597Z   Downloaded zerocopy-derive v0.8.66
+2026-12-07T20:40:55.5226052Z   Downloaded tracing-subscriber v0.3.23
+2026-12-07T20:40:55.5305722Z   Downloaded winnow v1.0.5
+2026-12-07T20:40:55.5398676Z   Downloaded futures-util v0.3.34
+2026-12-07T20:40:55.5525420Z   Downloaded libm v0.2.16
+2026-12-07T20:40:55.5630967Z   Downloaded regex-syntax v0.8.12
+2026-12-07T20:40:55.5696486Z   Downloaded syn v3.0.10
+2026-12-07T20:40:55.5797613Z   Downloaded syn v2.0.119
+2026-12-07T20:40:55.5898270Z   Downloaded hashbrown v0.17.2
+2026-12-07T20:40:55.5949696Z   Downloaded zerocopy v0.8.66
+2026-12-07T20:40:55.6210764Z   Downloaded regex v1.13.2
+2026-12-07T20:40:55.6263964Z   Downloaded rustix v1.1.6
+2026-12-07T20:40:55.6521453Z   Downloaded plotters v0.3.7
+2026-12-07T20:40:55.6611647Z   Downloaded http v1.6.0
+2026-12-07T20:40:55.6649142Z   Downloaded tracing-log v0.2.0
+2026-12-07T20:40:55.6663601Z   Downloaded toml_edit v0.25.21+spec-1.1.0
+2026-12-07T20:40:55.6706362Z   Downloaded tracing v0.1.44
+2026-12-07T20:40:55.6858567Z   Downloaded sharded-slab v0.1.7
+2026-12-07T20:40:55.6890105Z   Downloaded serde_core v1.0.229
+2026-12-07T20:40:55.6916033Z   Downloaded rand v0.9.5
+2026-12-07T20:40:55.6952018Z   Downloaded tracing-core v0.1.36
+2026-12-07T20:40:55.6977489Z   Downloaded toml v1.2.3+spec-1.1.0
+2026-12-07T20:40:55.7015722Z   Downloaded tinytemplate v1.2.1
+2026-12-07T20:40:55.7031831Z   Downloaded regex-automata v0.4.19
+2026-12-07T20:40:55.7164813Z   Downloaded socket2 v0.6.5
+2026-12-07T20:40:55.7182030Z   Downloaded smallvec v1.16.6
+2026-12-07T20:40:55.7195149Z   Downloaded nix v0.32.0
+2026-12-07T20:40:55.7306022Z   Downloaded bytes v1.12.2
+2026-12-07T20:40:55.7342837Z   Downloaded proptest v1.12.0
+2026-12-07T20:40:55.7437146Z   Downloaded hashbrown v0.15.5
+2026-12-07T20:40:55.7482992Z   Downloaded criterion v0.5.1
+2026-12-07T20:40:55.7551500Z   Downloaded toml_writer v1.2.0+spec-1.1.0
+2026-12-07T20:40:55.7564216Z   Downloaded tempfile v3.27.0
+2026-12-07T20:40:55.7588130Z   Downloaded slab v0.4.12
+2026-12-07T20:40:55.7600335Z   Downloaded rand v0.10.4
+2026-12-07T20:40:55.7635911Z   Downloaded libc v0.2.191
+2026-12-07T20:40:55.8076430Z   Downloaded memchr v2.8.4
+2026-12-07T20:40:55.8127692Z   Downloaded itertools v0.10.5
+2026-12-07T20:40:55.8186787Z   Downloaded futures-concurrency v7.7.1
+2026-12-07T20:40:55.8263941Z   Downloaded clap_builder v4.6.10
+2026-12-07T20:40:55.8324529Z   Downloaded borsh v1.9.0
+2026-12-07T20:40:55.8413758Z   Downloaded toml_parser v1.1.7+spec-1.1.0
+2026-12-07T20:40:55.8435326Z   Downloaded toml_datetime v1.1.3+spec-1.1.0
+2026-12-07T20:40:55.8446841Z   Downloaded termtree v0.5.1
+2026-12-07T20:40:55.8457314Z   Downloaded rayon-core v1.13.0
+2026-12-07T20:40:55.8496474Z   Downloaded indexmap v2.14.2
+2026-12-07T20:40:55.8536620Z   Downloaded half v2.7.1
+2026-12-07T20:40:55.8561809Z   Downloaded futures-channel v0.3.34
+2026-12-07T20:40:55.8579158Z   Downloaded ciborium v0.2.2
+2026-12-07T20:40:55.8601331Z   Downloaded unarray v0.1.4
+2026-12-07T20:40:55.8612988Z   Downloaded target-tuple v1.0.2
+2026-12-07T20:40:55.8623742Z   Downloaded proc-macro2 v1.0.107
+2026-12-07T20:40:55.8651404Z   Downloaded pin-project v1.2.0
+2026-12-07T20:40:55.8778328Z   Downloaded parking_lot v0.12.5
+2026-12-07T20:40:55.8801799Z   Downloaded num-traits v0.2.19
+2026-12-07T20:40:55.8826179Z   Downloaded getrandom v0.4.4
+2026-12-07T20:40:55.8861329Z   Downloaded futures v0.3.34
+2026-12-07T20:40:55.8908089Z   Downloaded crossbeam-epoch v0.9.21
+2026-12-07T20:40:55.8931036Z   Downloaded chacha20 v0.10.2
+2026-12-07T20:40:55.8953718Z   Downloaded borsh-derive v1.9.0
+2026-12-07T20:40:55.8984664Z   Downloaded rusty-fork v0.3.1
+2026-12-07T20:40:55.8998540Z   Downloaded pin-project-lite v0.2.19
+2026-12-07T20:40:55.9060389Z   Downloaded pin-project-internal v1.2.0
+2026-12-07T20:40:55.9075282Z   Downloaded once_cell v1.21.4
+2026-12-07T20:40:55.9099168Z   Downloaded mockall_derive v0.13.1
+2026-12-07T20:40:55.9115562Z   Downloaded crossbeam-utils v0.8.23
+2026-12-07T20:40:55.9141399Z   Downloaded signal-hook-registry v1.4.9
+2026-12-07T20:40:55.9152601Z   Downloaded serde_spanned v1.1.3
+2026-12-07T20:40:55.9163278Z   Downloaded scopeguard v1.2.0
+2026-12-07T20:40:55.9174543Z   Downloaded same-file v1.0.6
+2026-12-07T20:40:55.9187213Z   Downloaded rand_core v0.9.5
+2026-12-07T20:40:55.9200565Z   Downloaded rand_chacha v0.9.0
+2026-12-07T20:40:55.9211747Z   Downloaded ppv-lite86 v0.2.21
+2026-12-07T20:40:55.9223861Z   Downloaded nu-ansi-term v0.50.3
+2026-12-07T20:40:55.9246158Z   Downloaded futures-executor v0.3.34
+2026-12-07T20:40:55.9264689Z   Downloaded fixedbitset v0.5.9
+2026-12-07T20:40:55.9282936Z   Downloaded fastrand v2.5.0
+2026-12-07T20:40:55.9296087Z   Downloaded core_detect v1.0.0
+2026-12-07T20:40:55.9311671Z   Downloaded glob v0.3.4
+2026-12-07T20:40:55.9330875Z   Downloaded futures-test v0.3.34
+2026-12-07T20:40:55.9364666Z   Downloaded futures-task v0.3.34
+2026-12-07T20:40:55.9382532Z   Downloaded fragile v2.1.0
+2026-12-07T20:40:55.9414552Z   Downloaded fnv v1.0.7
+2026-12-07T20:40:55.9426860Z   Downloaded errno v0.3.15
+2026-12-07T20:40:55.9447558Z   Downloaded criterion-plot v0.5.0
+2026-12-07T20:40:55.9464471Z   Downloaded itoa v1.0.19
+2026-12-07T20:40:55.9478317Z   Downloaded is-terminal v0.4.17
+2026-12-07T20:40:55.9486879Z   Downloaded futures-macro v0.3.34
+2026-12-07T20:40:55.9497284Z   Downloaded clap v4.6.10
+2026-12-07T20:40:55.9587527Z   Downloaded equivalent v1.0.3
+2026-12-07T20:40:55.9597859Z   Downloaded cpufeatures v0.3.1
+2026-12-07T20:40:55.9612214Z   Downloaded ciborium-io v0.2.2
+2026-12-07T20:40:55.9619910Z   Downloaded cfg_aliases v0.2.2
+2026-12-07T20:40:55.9629410Z   Downloaded plotters-svg v0.3.7
+2026-12-07T20:40:55.9637396Z   Downloaded parking_lot_core v0.9.12
+2026-12-07T20:40:55.9657374Z   Downloaded parking v2.2.1
+2026-12-07T20:40:55.9668167Z   Downloaded memoffset v0.9.1
+2026-12-07T20:40:55.9681091Z   Downloaded lock_api v0.4.14
+2026-12-07T20:40:55.9693132Z   Downloaded httpdate v1.0.3
+2026-12-07T20:40:55.9704786Z   Downloaded futures-core v0.3.34
+2026-12-07T20:40:55.9718257Z   Downloaded doc-comment v0.3.4
+2026-12-07T20:40:55.9728190Z   Downloaded matchers v0.2.0
+2026-12-07T20:40:55.9738256Z   Downloaded lazy_static v1.5.1
+2026-12-07T20:40:55.9754387Z   Downloaded getrandom v0.3.4
+2026-12-07T20:40:55.9786436Z   Downloaded downcast v0.11.0
+2026-12-07T20:40:55.9798408Z   Downloaded httparse v1.10.1
+2026-12-07T20:40:55.9822030Z   Downloaded futures-sink v0.3.34
+2026-12-07T20:40:55.9829858Z   Downloaded cfg-if v1.0.5
+2026-12-07T20:40:55.9842188Z   Downloaded futures-lite v2.7.0
+2026-12-07T20:40:55.9858710Z   Downloaded crossbeam-deque v0.8.8
+2026-12-07T20:40:55.9873431Z   Downloaded futures-io v0.3.34
+2026-12-07T20:40:55.9881585Z   Downloaded clap_lex v1.1.2
+2026-12-07T20:40:55.9891832Z   Downloaded ciborium-ll v0.2.2
+2026-12-07T20:40:55.9901941Z   Downloaded cast v0.3.0
+2026-12-07T20:40:55.9912918Z   Downloaded aho-corasick v1.1.5
+2026-12-07T20:40:55.9962452Z   Downloaded proc-macro-crate v3.5.0
+2026-12-07T20:40:55.9975059Z   Downloaded bit-set v0.11.1
+2026-12-07T20:40:55.9989052Z   Downloaded anstyle v1.0.15
+2026-12-07T20:40:56.0002861Z   Downloaded async-stream v0.3.6
+2026-12-07T20:40:56.0031664Z   Downloaded linux-raw-sys v0.12.1
+2026-12-07T20:40:56.2310548Z    Compiling proc-macro2 v1.0.107
+2026-12-07T20:40:56.2311907Z    Compiling quote v1.0.47
+2026-12-07T20:40:56.2312880Z    Compiling unicode-ident v1.0.27
+2026-12-07T20:40:56.2313644Z    Compiling libc v0.2.191
+2026-12-07T20:40:56.3048310Z     Checking pin-project-lite v0.2.19
+2026-12-07T20:40:56.3453942Z     Checking futures-core v0.3.34
+2026-12-07T20:40:56.4012717Z     Checking memchr v2.8.4
+2026-12-07T20:40:56.4191558Z     Checking bytes v1.12.2
+2026-12-07T20:40:56.8197880Z     Checking futures-io v0.3.34
+2026-12-07T20:40:56.8861781Z     Checking futures-sink v0.3.34
+2026-12-07T20:40:56.9321770Z     Checking futures-channel v0.3.34
+2026-12-07T20:40:57.0799392Z    Compiling syn v3.0.10
+2026-12-07T20:40:57.0891260Z     Checking futures-task v0.3.34
+2026-12-07T20:40:57.1164236Z     Checking slab v0.4.12
+2026-12-07T20:40:57.1781921Z     Checking hashbrown v0.15.5
+2026-12-07T20:40:57.2281774Z     Checking cfg-if v1.0.5
+2026-12-07T20:40:57.2541492Z    Compiling syn v2.0.119
+2026-12-07T20:40:57.6611739Z     Checking smallvec v1.16.6
+2026-12-07T20:40:57.8121561Z     Checking rand_core v0.10.1
+2026-12-07T20:40:57.9011729Z    Compiling getrandom v0.4.4
+2026-12-07T20:40:58.0491506Z     Checking fastrand v2.5.0
+2026-12-07T20:40:58.1751359Z    Compiling rustix v1.1.6
+2026-12-07T20:40:58.1952862Z     Checking errno v0.3.15
+2026-12-07T20:40:58.2651598Z     Checking signal-hook-registry v1.4.9
+2026-12-07T20:40:58.3853321Z     Checking socket2 v0.6.5
+2026-12-07T20:40:58.4137931Z     Checking mio v1.2.5
+2026-12-07T20:40:58.6471572Z     Checking bitflags v2.13.2
+2026-12-07T20:40:58.7511517Z     Checking linux-raw-sys v0.12.1
+2026-12-07T20:40:58.8341520Z     Checking once_cell v1.21.4
+2026-12-07T20:40:58.9581585Z    Compiling autocfg v1.5.1
+2026-12-07T20:40:59.2892438Z    Compiling num-traits v0.2.19
+2026-12-07T20:40:59.3781627Z    Compiling memoffset v0.9.1
+2026-12-07T20:40:59.4731593Z     Checking cpufeatures v0.3.1
+2026-12-07T20:40:59.5051456Z     Checking predicates-core v1.0.10
+2026-12-07T20:40:59.5832266Z    Compiling cfg_aliases v0.2.2
+2026-12-07T20:40:59.6261617Z    Compiling mockall_derive v0.13.1
+2026-12-07T20:40:59.7245245Z    Compiling nix v0.32.0
+2026-12-07T20:41:00.0121536Z     Checking chacha20 v0.10.2
+2026-12-07T20:41:00.2933504Z     Checking wait-timeout v0.2.1
+2026-12-07T20:41:00.3681599Z     Checking parking v2.2.1
+2026-12-07T20:41:00.4271354Z     Checking fnv v1.0.7
+2026-12-07T20:41:00.4963996Z     Checking anstyle v1.0.15
+2026-12-07T20:41:00.5811552Z     Checking tempfile v3.27.0
+2026-12-07T20:41:00.6251575Z     Checking quick-error v1.2.3
+2026-12-07T20:41:00.6678236Z     Checking bit-vec v0.10.2
+2026-12-07T20:41:00.7511723Z     Checking termtree v0.5.1
+2026-12-07T20:41:00.8381547Z     Checking bit-set v0.11.1
+2026-12-07T20:41:00.8491562Z     Checking predicates-tree v1.0.13
+2026-12-07T20:41:00.8961436Z     Checking rusty-fork v0.3.1
+2026-12-07T20:41:00.9481692Z     Checking predicates v3.1.4
+2026-12-07T20:41:01.0191872Z     Checking futures-lite v2.7.0
+2026-12-07T20:41:01.2559260Z    Compiling tokio-macros v2.7.2 (/home/runner/work/tokio/tokio/tokio-macros)
+2026-12-07T20:41:01.6961586Z    Compiling futures-macro v0.3.34
+2026-12-07T20:41:01.7902024Z    Compiling pin-project-internal v1.2.0
+2026-12-07T20:41:01.9011892Z     Checking tokio v1.54.1 (/home/runner/work/tokio/tokio/tokio)
+2026-12-07T20:41:02.2672869Z    Compiling async-stream-impl v0.3.6
+2026-12-07T20:41:02.3422074Z     Checking futures-util v0.3.34
+2026-12-07T20:41:02.6761907Z     Checking async-stream v0.3.6
+2026-12-07T20:41:02.7991607Z     Checking pin-project v1.2.0
+2026-12-07T20:41:02.8601385Z     Checking rand v0.10.4
+2026-12-07T20:41:03.3741541Z     Checking rand_xorshift v0.5.0
+2026-12-07T20:41:03.4242245Z     Checking fragile v2.1.0
+2026-12-07T20:41:03.6001904Z     Checking regex-syntax v0.8.12
+2026-12-07T20:41:05.0861209Z     Checking futures-executor v0.3.34
+2026-12-07T20:41:05.3103226Z     Checking futures v0.3.34
+2026-12-07T20:41:05.3621651Z     Checking futures-test v0.3.34
+2026-12-07T20:41:05.4391617Z     Checking downcast v0.11.0
+2026-12-07T20:41:05.5289589Z     Checking unarray v0.1.4
+2026-12-07T20:41:05.5631563Z     Checking fixedbitset v0.5.9
+2026-12-07T20:41:05.5745357Z     Checking core_detect v1.0.0
+2026-12-07T20:41:05.7094427Z     Checking futures-concurrency v7.7.1
+2026-12-07T20:41:05.7175543Z     Checking proptest v1.12.0
+2026-12-07T20:41:06.1242003Z     Checking mockall v0.13.1
+2026-12-07T20:41:07.5341653Z    Compiling parking_lot_core v0.9.12
+2026-12-07T20:41:07.5387243Z error: usage of `size_of::<T>()` to obtain the size of `T` in bits
+2026-12-07T20:41:07.5411094Z    --> tokio/src/runtime/scheduler/multi_thread/queue.rs:589:22
+2026-12-07T20:41:07.5440781Z     |
+2026-12-07T20:41:07.5474519Z 589 |     let steal = n >> (size_of::<UnsignedShort>() * 8);
+2026-12-07T20:41:07.5501655Z     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using: `UnsignedShort::BITS as usize`
+2026-12-07T20:41:07.5530771Z     |
+2026-12-07T20:41:07.5551636Z     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.95.0/index.html#manual_bits
+2026-12-07T20:41:07.5591234Z     = note: `-D clippy::manual-bits` implied by `-D warnings`
+2026-12-07T20:41:07.5621243Z     = help: to override `-D warnings` add `#[allow(clippy::manual_bits)]`
+2026-12-07T20:41:07.5650808Z 
+2026-12-07T20:41:07.5681242Z error: usage of `size_of::<T>()` to obtain the size of `T` in bits
+2026-12-07T20:41:07.5711043Z    --> tokio/src/runtime/scheduler/multi_thread/queue.rs:596:58
+2026-12-07T20:41:07.5740746Z     |
+2026-12-07T20:41:07.5771427Z 596 |     (real as UnsignedLong) | ((steal as UnsignedLong) << (size_of::<UnsignedShort>() * 8))
+2026-12-07T20:41:07.5801636Z     |                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using: `UnsignedShort::BITS as usize`
+2026-12-07T20:41:07.5830732Z     |
+2026-12-07T20:41:07.5861560Z     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.95.0/index.html#manual_bits
+2026-12-07T20:41:07.5890553Z 
+2026-12-07T20:41:07.6681377Z     Checking scopeguard v1.2.0
+2026-12-07T20:41:07.7091565Z     Checking lock_api v0.4.14
+2026-12-07T20:41:07.8712052Z    Compiling serde_core v1.0.229
+2026-12-07T20:41:07.9581543Z     Checking parking_lot v0.12.5
+2026-12-07T20:41:08.0889901Z    Compiling doc-comment v0.3.4
+2026-12-07T20:41:08.3131710Z    Compiling zmij v1.0.23
+2026-12-07T20:41:08.4991703Z    Compiling target-tuple v1.0.2
+2026-12-07T20:41:08.5231792Z error: could not compile `tokio` (lib) due to 2 previous errors
+2026-12-07T20:41:08.5232964Z warning: build failed, waiting for other jobs to finish...
+2026-12-07T20:41:09.9347354Z ##[error]Process completed with exit code 101.
+2026-12-07T20:41:09.9491756Z Post job cleanup.
+2026-12-07T20:41:10.0355424Z [command]/usr/bin/git version
+2026-12-07T20:41:10.0400049Z git version 2.56.1
+2026-12-07T20:41:10.0437742Z Temporarily overriding HOME='/home/runner/work/_temp/ce3f53ff-567c-4802-b5cb-89f59426be93' before making global git config changes
+2026-12-07T20:41:10.0439188Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-07T20:41:10.0444787Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tokio/tokio
+2026-12-07T20:41:10.0477669Z Removing SSH command configuration
+2026-12-07T20:41:10.0483948Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-07T20:41:10.0520072Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-07T20:41:10.0806973Z Removing HTTP extra header
+2026-12-07T20:41:10.0812735Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-07T20:41:10.0849571Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-07T20:41:10.1117338Z Removing includeIf entries pointing to credentials config files
+2026-12-07T20:41:10.1123896Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-07T20:41:10.1157055Z includeif.gitdir:/home/runner/work/tokio/tokio/.git.path
+2026-12-07T20:41:10.1157689Z includeif.gitdir:/home/runner/work/tokio/tokio/.git/worktrees/*.path
+2026-12-07T20:41:10.1158370Z includeif.gitdir:/github/workspace/.git.path
+2026-12-07T20:41:10.1159275Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-07T20:41:10.1168983Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/tokio/tokio/.git.path
+2026-12-07T20:41:10.1193447Z /home/runner/work/_temp/git-credentials-a71d53fb-1455-40b2-9d3f-83450e579747.config
+2026-12-07T20:41:10.1204013Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/tokio/tokio/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-a71d53fb\-1455\-40b2\-9d3f\-83450e579747\.config
+2026-12-07T20:41:10.1242816Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/tokio/tokio/.git/worktrees/*.path
+2026-12-07T20:41:10.1266444Z /home/runner/work/_temp/git-credentials-a71d53fb-1455-40b2-9d3f-83450e579747.config
+2026-12-07T20:41:10.1276400Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/tokio/tokio/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-a71d53fb\-1455\-40b2\-9d3f\-83450e579747\.config
+2026-12-07T20:41:10.1310823Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-07T20:41:10.1334057Z /github/runner_temp/git-credentials-a71d53fb-1455-40b2-9d3f-83450e579747.config
+2026-12-07T20:41:10.1342182Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-a71d53fb\-1455\-40b2\-9d3f\-83450e579747\.config
+2026-12-07T20:41:10.1374907Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-07T20:41:10.1397036Z /github/runner_temp/git-credentials-a71d53fb-1455-40b2-9d3f-83450e579747.config
+2026-12-07T20:41:10.1404894Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-a71d53fb\-1455\-40b2\-9d3f\-83450e579747\.config
+2026-12-07T20:41:10.1437806Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-07T20:41:10.1705074Z Removing credentials config '/home/runner/work/_temp/git-credentials-a71d53fb-1455-40b2-9d3f-83450e579747.config'
+2026-12-07T20:41:10.1872932Z Cleaning up orphan processes

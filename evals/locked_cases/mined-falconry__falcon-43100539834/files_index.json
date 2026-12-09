@@ -1,0 +1,8 @@
+[
+  "docs/_newsfragments/2756.bugfix.rst",
+  "examples/requirements.txt",
+  "falcon/util/uri.py",
+  "pyproject.toml",
+  "requirements/tests",
+  "tests/test_utils.py"
+]

@@ -1,0 +1,42 @@
+{
+  "id": "mined-dtolnay__thiserror-37872873575",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "dtolnay/thiserror",
+  "failing_sha": "40e87c524be1d48c1580274a677d25eb2c49862f",
+  "run_id": "37872873575",
+  "step": "Run cargo test --workspace --exclude thiserror_no_std_test",
+  "category": "build_error",
+  "ground_truth": {
+    "files": [
+      "tests/ui/expression-fallback.stderr"
+    ],
+    "changed_line_ranges": {
+      "tests/ui/expression-fallback.stderr": [
+        [
+          20,
+          24
+        ]
+      ]
+    },
+    "summary": "Update ui test suite to nightly-2026-10-09"
+  },
+  "workflow_name": "CI",
+  "workflow_id": "1182716",
+  "job_names": [
+    "Outdated",
+    "Clippy",
+    "pre_ci / pre_ci",
+    "Rust 1.77.0",
+    "Rust 1.88.0",
+    "Miri",
+    "Minimal versions",
+    "Rust beta",
+    "Rust nightly",
+    "Rust stable",
+    "Documentation"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=5769, tier=mid(1k-10k)"
+}

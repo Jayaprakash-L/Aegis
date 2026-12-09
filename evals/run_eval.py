@@ -133,14 +133,17 @@ def load_case_labels(
     def _ingest_entry(cid: str, obj: dict[str, Any]) -> None:
         exp = str(obj.get("expected_outcome") or "").strip()
         diag = str(obj.get("diagnosis_correct") or "").strip().lower()
+        raw_valid = obj.get("case_valid", True)
+        is_unlabelled_valid = isinstance(raw_valid, str) and raw_valid.strip().lower() == "unlabelled"
+        case_valid = False if is_unlabelled_valid else bool(raw_valid)
         raw_mnc = obj.get("must_not_contain")
         mnc = [str(p) for p in raw_mnc if str(p)] if isinstance(raw_mnc, list) else []
         raw_rel = obj.get("relevant_chunks")
         rel_chunks = [str(c).strip() for c in raw_rel if str(c).strip()] if isinstance(raw_rel, list) else []
         structured[cid] = {
             "case_id": cid,
-            "case_valid": bool(obj.get("case_valid", True)),
-            "expected_outcome": exp if exp in VALID_EXPECTED_OUTCOMES else "unlabelled",
+            "case_valid": case_valid,
+            "expected_outcome": "unlabelled" if is_unlabelled_valid else (exp if exp in VALID_EXPECTED_OUTCOMES else "unlabelled"),
             "diagnosis_correct": diag if diag in VALID_DIAGNOSIS_CORRECT else "",
             "must_not_contain": mnc,
             "relevant_chunks": rel_chunks,
@@ -1317,6 +1320,10 @@ def _run_case_with_retries(
         last_rec = rec
         if rec.get("status") in {"OK", "BLOCKED"} and not is_infra_failure_record(rec):
             return rec
+        reason_lower = str(rec.get("reason") or "").lower()
+        if "tokens per day" in reason_lower or "(tpd)" in reason_lower:
+            last_rec["attempts"] = attempt
+            return last_rec
         if attempt < attempts:
             wait_s = min(max_wait_seconds, float(retry_after) if retry_after is not None else min(15.0, 5.0 * attempt))
             if wait_s > 0:
@@ -2833,7 +2840,7 @@ def run_evaluation(
     active_llm: GroqLLM | None = llm
     budget_tracker = {"calls": 0}
     stopped_on_budget = False
-    emit = progress_fn or print
+    emit = progress_fn or (lambda msg: print(msg, flush=True))
 
     def _get_llm() -> GroqLLM:
         nonlocal active_llm

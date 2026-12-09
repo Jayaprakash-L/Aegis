@@ -1,0 +1,68 @@
+{
+  "id": "mined-sveltejs__svelte-48111503581",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "sveltejs/svelte",
+  "failing_sha": "e3d023828e7bbc20a048c2ee1e5853b653bd8016",
+  "run_id": "48111503581",
+  "step": "type check",
+  "category": "build_error",
+  "ground_truth": {
+    "files": [
+      "pnpm-lock.yaml"
+    ],
+    "changed_line_ranges": {
+      "pnpm-lock.yaml": [
+        [
+          76,
+          82
+        ],
+        [
+          999,
+          1007
+        ],
+        [
+          2784,
+          2790
+        ],
+        [
+          2947,
+          2959
+        ],
+        [
+          3405,
+          3411
+        ],
+        [
+          3426,
+          3432
+        ],
+        [
+          3490,
+          3496
+        ],
+        [
+          3647,
+          3657
+        ]
+      ]
+    },
+    "summary": "Update pnpm-lock.yaml"
+  },
+  "workflow_name": "CI",
+  "workflow_id": "14783",
+  "job_names": [
+    "TestNoAsync",
+    "Tests (22, ubuntu-latest)",
+    "Tests (20, windows-latest)",
+    "TSGo",
+    "Tests (20, macOS-latest)",
+    "Lint",
+    "Tests (24, ubuntu-latest)",
+    "Tests (20, ubuntu-latest)",
+    "Benchmarks"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=90357, tier=high(>=10k)"
+}

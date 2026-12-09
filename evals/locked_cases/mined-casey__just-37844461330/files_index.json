@@ -1,0 +1,6 @@
+[
+  "Cargo.toml",
+  "src/invocation_parser.rs",
+  "tests/choose.rs",
+  "tests/print.rs"
+]

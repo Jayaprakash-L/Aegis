@@ -1,0 +1,63 @@
+{
+  "id": "mined-pytest-dev__pytest-47758269378",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "pytest-dev/pytest",
+  "failing_sha": "37a0da397641f027ff6464c7cdf2273c837fb7f1",
+  "run_id": "47758269378",
+  "step": "Test with coverage",
+  "category": "test_failure",
+  "ground_truth": {
+    "files": [
+      "testing/test_pytester.py"
+    ],
+    "changed_line_ranges": {
+      "testing/test_pytester.py": [
+        [
+          652,
+          660
+        ]
+      ]
+    },
+    "summary": "Fix test_popen_explicit_env: close pipes and use DEVNULL for stdin"
+  },
+  "workflow_name": "test",
+  "workflow_id": "22158026",
+  "job_names": [
+    "package",
+    "build (windows-py311)",
+    "build (windows-py310-unittest-twisted25)",
+    "build (windows-py313)",
+    "build (windows-py310-unittest-asynctest)",
+    "build (ubuntu-py312)",
+    "build (ubuntu-py310-unittest-twisted24)",
+    "build (ubuntu-py314)",
+    "build (ubuntu-py310-freeze)",
+    "build (windows-py312)",
+    "build (windows-py310-pluggy)",
+    "build (ubuntu-py311)",
+    "build (macos-py312)",
+    "build (ubuntu-py310-pluggy)",
+    "build (ubuntu-py310-unittest-asynctest)",
+    "build (windows-py315)",
+    "build (plugins)",
+    "build (ubuntu-py310-unittest-twisted25)",
+    "build (doctesting)",
+    "build (windows-py310-xdist)",
+    "build (macos-py313)",
+    "build (macos-py310)",
+    "build (ubuntu-pypy3-xdist)",
+    "build (ubuntu-py313-pexpect)",
+    "build (ubuntu-py310-xdist)",
+    "build (macos-py315)",
+    "build (ubuntu-py310-lsof-numpy-pexpect)",
+    "build (windows-py310-unittest-twisted24)",
+    "build (macos-py314)",
+    "build (ubuntu-py315)",
+    "build (windows-py314)",
+    "check"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=14950, tier=high(>=10k)"
+}

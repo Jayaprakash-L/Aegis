@@ -1,0 +1,44 @@
+{
+  "id": "mined-nushell__nushell-48071158614",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "nushell/nushell",
+  "failing_sha": "7110eef2ca6fcc730b3dc92deaeb0f8464a940b6",
+  "run_id": "48071158614",
+  "step": "Test",
+  "category": "test_failure",
+  "ground_truth": {
+    "files": [
+      "crates/nu_plugin_gstat/src/gstat.rs"
+    ],
+    "changed_line_ranges": {
+      "crates/nu_plugin_gstat/src/gstat.rs": [
+        [
+          852,
+          862
+        ]
+      ]
+    },
+    "summary": "test(gstat): write the onbranch config through git2 for Windows paths"
+  },
+  "workflow_name": "Continuous Integration",
+  "workflow_id": "7519865",
+  "job_names": [
+    "MacOS / lint",
+    "Windows / nu-path / fuzz",
+    "Linux / lint",
+    "MacOS / root",
+    "Linux / nu-path / fuzz",
+    "WASM / root",
+    "Windows / lint",
+    "Linux / root",
+    "MacOS / nu-parser / fuzz",
+    "Windows / root",
+    "MacOS / nu-path / fuzz",
+    "Windows / nu-parser / fuzz",
+    "Linux / nu-parser / fuzz"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=41366, tier=high(>=10k)"
+}

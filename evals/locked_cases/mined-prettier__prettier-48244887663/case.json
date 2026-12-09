@@ -1,0 +1,50 @@
+{
+  "id": "mined-prettier__prettier-48244887663",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "prettier/prettier",
+  "failing_sha": "d2f5d9f581859d6dc00966af87cefa4497ac10ed",
+  "run_id": "48244887663",
+  "step": "Run Tests",
+  "category": "test_failure",
+  "ground_truth": {
+    "files": [
+      "tests/format/js/optional-chaining-assignment/__snapshots__/format.test.js.snap"
+    ],
+    "changed_line_ranges": {
+      "tests/format/js/optional-chaining-assignment/__snapshots__/format.test.js.snap": [
+        [
+          33,
+          43
+        ],
+        [
+          87,
+          97
+        ],
+        [
+          303,
+          313
+        ],
+        [
+          357,
+          367
+        ],
+        [
+          411,
+          421
+        ]
+      ]
+    },
+    "summary": "Update snapshot"
+  },
+  "workflow_name": "Dev Package Test",
+  "workflow_id": "1071086",
+  "job_names": [
+    "Test with npm",
+    "Test with pnpm",
+    "Test with yarn"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=52788, tier=high(>=10k)"
+}

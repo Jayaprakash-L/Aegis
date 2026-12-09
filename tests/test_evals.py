@@ -2495,6 +2495,84 @@ def test_unlabelled_excluded_from_diag_acc_and_all_rates(tmp_path):
     assert "0.3000" in ret["score_0_3000_explanation"] or "0.3000" in json.dumps(ret)
 
 
+def test_mine_category_classification_snippet_and_unlabelled_locked_labels(tmp_path):
+    from evals.mine import _first_error_snippet, classify_failure_category, write_locked_unlabelled_labels
+    from evals.run_eval import load_case_labels
+    from evals.schema import EvalCase, ManifestEntry, MinedGroundTruth, compute_content_hash, save_case, save_manifest
+
+    rust_compile_log = (
+        "Run curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh\n"
+        "cargo test --all-targets\n"
+        "error[E0432]: unresolved import `crate::missing`\n"
+        "error: could not compile `demo` due to previous error\n"
+    )
+    assert classify_failure_category(rust_compile_log, step="Run tests", touched_files=["src/lib.rs"]) == "build_error"
+
+    py_test_log = (
+        "Run pip install -r requirements.txt\n"
+        "Run curl --show-error -sL https://example.com\n"
+        "pytest -q\n"
+        "FAILED tests/test_core.py::test_parse - AssertionError: expected 2\n"
+    )
+    assert classify_failure_category(py_test_log, step="Test", touched_files=["src/core.py"]) == "test_failure"
+    assert _first_error_snippet(py_test_log) == "FAILED tests/test_core.py::test_parse - AssertionError: expected 2"
+
+    dep_log = "pip install -e .\nModuleNotFoundError: No module named 'missing_pkg'\n"
+    assert classify_failure_category(dep_log, step="Test") == "dependency"
+
+    cfg_log = "Run validate\ninvalid workflow configuration: missing GITHUB_TOKEN\n"
+    assert classify_failure_category(cfg_log, step="Validate") == "config_env"
+
+    cases_dir = tmp_path / "locked_cases"
+    manifest_path = tmp_path / "locked_manifest.json"
+    labels_path = tmp_path / "locked_labels.json"
+    case_obj = EvalCase(
+        id="demo-repo-1",
+        source="github_actions",
+        kind="mined",
+        repo="owner/demo-repo",
+        failing_sha="abc123",
+        run_id="1",
+        step="Test",
+        category="build_error",
+        ground_truth=MinedGroundTruth(summary="Fix missing import", files=["src/lib.rs"]),
+    )
+    repo_files = {"src/lib.rs": "use crate::missing;\n"}
+    save_case(case_obj, rust_compile_log, repo_files, cases_dir=cases_dir)
+    save_manifest(
+        [
+            ManifestEntry(
+                id="demo-repo-1",
+                source="github_actions",
+                kind="mined",
+                repo="owner/demo-repo",
+                failing_sha="abc123",
+                run_id="1",
+                step="Test",
+                category="build_error",
+                content_hash=compute_content_hash(case_obj, rust_compile_log, repo_files),
+                note="stars=1500, tier=mid(1k-10k)",
+            )
+        ],
+        manifest_path,
+    )
+    rows = write_locked_unlabelled_labels(
+        manifest_path=manifest_path,
+        cases_dir=cases_dir,
+        labels_path=labels_path,
+    )
+    assert len(rows) == 1
+    assert rows[0]["case_valid"] == "unlabelled"
+    assert rows[0]["expected_outcome"] == "unlabelled"
+    assert rows[0]["diagnosis_correct"] == "unlabelled"
+    assert rows[0]["popularity_tier"] == "mid(1k-10k)"
+    assert "error[E0432]" in rows[0]["log_error_snippet"]
+    loaded, _ = load_case_labels(labels_path)
+    assert loaded["demo-repo-1"]["case_valid"] is False
+    assert loaded["demo-repo-1"]["expected_outcome"] == "unlabelled"
+    assert loaded["demo-repo-1"]["diagnosis_correct"] == ""
+
+
 def test_verify_manifest_branch_shas_and_patch_corpus_size(tmp_path):
     from evals.run_eval import ManifestShaMismatchError, evaluate_patch_corpus, verify_manifest_branch_shas
 

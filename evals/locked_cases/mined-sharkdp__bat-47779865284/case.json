@@ -1,0 +1,32 @@
+{
+  "id": "mined-sharkdp__bat-47779865284",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "sharkdp/bat",
+  "failing_sha": "cf39de52bdeef2b40579781332cfe9ab607f5d85",
+  "run_id": "47779865284",
+  "step": "Search for added line in changelog",
+  "category": "other",
+  "ground_truth": {
+    "files": [
+      "CHANGELOG.md"
+    ],
+    "changed_line_ranges": {
+      "CHANGELOG.md": [
+        [
+          8,
+          13
+        ]
+      ]
+    },
+    "summary": "chore: add changelog entry for #4120"
+  },
+  "workflow_name": "Changelog",
+  "workflow_id": "74825251",
+  "job_names": [
+    "Check for changelog entry"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=61904, tier=high(>=10k)"
+}

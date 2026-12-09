@@ -1,0 +1,825 @@
+2026-11-27T11:27:57.0518875Z Current runner version: '2.338.2'
+2026-11-27T11:27:57.0547514Z ##[group]Runner Image Provisioner
+2026-11-27T11:27:57.0548654Z Hosted Compute Agent
+2026-11-27T11:27:57.0549422Z Version: 20261111.635
+2026-11-27T11:27:57.0550189Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-27T11:27:57.0551151Z Build Date: 2026-11-11T01:49:01Z
+2026-11-27T11:27:57.0552040Z Worker ID: {b7905fe7-cda0-4fb0-9b62-cf76fe06aab6}
+2026-11-27T11:27:57.0553171Z Region: eastus2
+2026-11-27T11:27:57.0554012Z Cloud: Azure
+2026-11-27T11:27:57.0554780Z ##[endgroup]
+2026-11-27T11:27:57.0556545Z ##[group]Operating System
+2026-11-27T11:27:57.0557456Z Ubuntu
+2026-11-27T11:27:57.0558089Z 26.04.1
+2026-11-27T11:27:57.0558722Z LTS
+2026-11-27T11:27:57.0559430Z ##[endgroup]
+2026-11-27T11:27:57.0560086Z ##[group]Runner Image
+2026-11-27T11:27:57.0560913Z Image: ubuntu-26.04
+2026-11-27T11:27:57.0561614Z Version: 20261116.202.1
+2026-11-27T11:27:57.0563295Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261116.202/images/ubuntu/Ubuntu2604-Readme.md
+2026-11-27T11:27:57.0565500Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261116.202
+2026-11-27T11:27:57.0566874Z ##[endgroup]
+2026-11-27T11:27:57.0570704Z ##[group]GITHUB_TOKEN Permissions
+2026-11-27T11:27:57.0573308Z Actions: read
+2026-11-27T11:27:57.0574363Z ArtifactMetadata: read
+2026-11-27T11:27:57.0575141Z Attestations: read
+2026-11-27T11:27:57.0576003Z Checks: read
+2026-11-27T11:27:57.0576668Z CodeQuality: read
+2026-11-27T11:27:57.0577389Z Contents: read
+2026-11-27T11:27:57.0578079Z Deployments: read
+2026-11-27T11:27:57.0578788Z Discussions: read
+2026-11-27T11:27:57.0579570Z Drives: read
+2026-11-27T11:27:57.0580230Z Issues: read
+2026-11-27T11:27:57.0581041Z Metadata: read
+2026-11-27T11:27:57.0581832Z Models: read
+2026-11-27T11:27:57.0582594Z Packages: read
+2026-11-27T11:27:57.0583251Z Pages: read
+2026-11-27T11:27:57.0584124Z PullRequests: read
+2026-11-27T11:27:57.0584844Z RepositoryProjects: read
+2026-11-27T11:27:57.0585588Z SecurityEvents: read
+2026-11-27T11:27:57.0586443Z Statuses: read
+2026-11-27T11:27:57.0587154Z VulnerabilityAlerts: read
+2026-11-27T11:27:57.0587993Z ##[endgroup]
+2026-11-27T11:27:57.0590446Z Secret source: None
+2026-11-27T11:27:57.0591638Z Cache mode: write
+2026-11-27T11:27:57.0592514Z Prepare workflow directory
+2026-11-27T11:27:57.0977460Z Prepare all required actions
+2026-11-27T11:27:57.1034151Z Getting action download info
+2026-11-27T11:27:57.2524102Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-11-27T11:27:57.3948800Z Download action repository 'actions/setup-python@v6' (SHA:ece7cb06caefa5fff74198d8649806c4678c61a1)
+2026-11-27T11:27:57.5646521Z Complete job name: Python 3.14
+2026-11-27T11:27:57.6361354Z ##[group]Run actions/checkout@v4
+2026-11-27T11:27:57.6362054Z with:
+2026-11-27T11:27:57.6362419Z   repository: encode/httpx
+2026-11-27T11:27:57.6365959Z   token: ***
+2026-11-27T11:27:57.6366324Z   ssh-strict: true
+2026-11-27T11:27:57.6366685Z   ssh-user: git
+2026-11-27T11:27:57.6367080Z   persist-credentials: true
+2026-11-27T11:27:57.6367488Z   clean: true
+2026-11-27T11:27:57.6367853Z   sparse-checkout-cone-mode: true
+2026-11-27T11:27:57.6368269Z   fetch-depth: 1
+2026-11-27T11:27:57.6368624Z   fetch-tags: false
+2026-11-27T11:27:57.6368979Z   show-progress: true
+2026-11-27T11:27:57.6369341Z   lfs: false
+2026-11-27T11:27:57.6369678Z   submodules: false
+2026-11-27T11:27:57.6370036Z   set-safe-directory: true
+2026-11-27T11:27:57.6370443Z   allow-unsafe-pr-checkout: false
+2026-11-27T11:27:57.6371063Z ##[endgroup]
+2026-11-27T11:27:57.9801474Z Syncing repository: encode/httpx
+2026-11-27T11:27:57.9804166Z ##[group]Getting Git version info
+2026-11-27T11:27:57.9805626Z Working directory is '/home/runner/work/httpx/httpx'
+2026-11-27T11:27:57.9806841Z [command]/usr/bin/git version
+2026-11-27T11:27:57.9824350Z git version 2.56.1
+2026-11-27T11:27:57.9840095Z ##[endgroup]
+2026-11-27T11:27:57.9853250Z Temporarily overriding HOME='/home/runner/work/_temp/81b544c2-3a72-4d71-a3d3-c179e8a8babc' before making global git config changes
+2026-11-27T11:27:57.9856697Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-27T11:27:57.9859095Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/httpx/httpx
+2026-11-27T11:27:57.9922455Z Deleting the contents of '/home/runner/work/httpx/httpx'
+2026-11-27T11:27:57.9926068Z ##[group]Initializing the repository
+2026-11-27T11:27:57.9929147Z [command]/usr/bin/git init /home/runner/work/httpx/httpx
+2026-11-27T11:27:58.0283427Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-27T11:27:58.0285496Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-27T11:27:58.0287382Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-27T11:27:58.0288885Z hint: call:
+2026-11-27T11:27:58.0289642Z hint:
+2026-11-27T11:27:58.0290614Z hint: 	git config --global init.defaultBranch <name>
+2026-11-27T11:27:58.0291878Z hint:
+2026-11-27T11:27:58.0293277Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-27T11:27:58.0295383Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-27T11:27:58.0296856Z hint:
+2026-11-27T11:27:58.0297628Z hint: 	git branch -m <name>
+2026-11-27T11:27:58.0298648Z hint:
+2026-11-27T11:27:58.0299882Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-27T11:27:58.0301843Z Initialized empty Git repository in /home/runner/work/httpx/httpx/.git/
+2026-11-27T11:27:58.0305608Z [command]/usr/bin/git remote add origin https://github.com/encode/httpx
+2026-11-27T11:27:58.0353442Z ##[endgroup]
+2026-11-27T11:27:58.0355280Z ##[group]Disabling automatic garbage collection
+2026-11-27T11:27:58.0356607Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-27T11:27:58.0481560Z ##[endgroup]
+2026-11-27T11:27:58.0482906Z ##[group]Setting up auth
+2026-11-27T11:27:58.0487171Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-27T11:27:58.0515957Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-27T11:27:58.0985701Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-27T11:27:58.1018558Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-27T11:27:58.1294891Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-27T11:27:58.1317904Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-27T11:27:58.1566586Z [command]/usr/bin/git config --local http.https://github.com/.extraheader Authorization: [REDACTED]
+2026-11-27T11:27:58.1601882Z ##[endgroup]
+2026-11-27T11:27:58.1603494Z ##[group]Fetching the repository
+2026-11-27T11:27:58.1612889Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +20a9f675dc7813c19ff75cabefc05a4d19905895:refs/remotes/pull/3877/merge
+2026-11-27T11:27:58.6795447Z From https://github.com/encode/httpx
+2026-11-27T11:27:58.6796530Z  * [new ref]         20a9f675dc7813c19ff75cabefc05a4d19905895 -> pull/3877/merge
+2026-11-27T11:27:58.6798443Z ##[endgroup]
+2026-11-27T11:27:58.6798997Z ##[group]Determining the checkout info
+2026-11-27T11:27:58.6800563Z ##[endgroup]
+2026-11-27T11:27:58.6805618Z [command]/usr/bin/git sparse-checkout disable
+2026-11-27T11:27:58.6909863Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-27T11:27:58.6938104Z ##[group]Checking out the ref
+2026-11-27T11:27:58.6938607Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/3877/merge
+2026-11-27T11:27:58.7110154Z Note: switching to 'refs/remotes/pull/3877/merge'.
+2026-11-27T11:27:58.7110930Z 
+2026-11-27T11:27:58.7111146Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-27T11:27:58.7111623Z changes and commit them, and you can discard any commits you make in this
+2026-11-27T11:27:58.7112081Z state without impacting any branches by switching back to a branch.
+2026-11-27T11:27:58.7112363Z 
+2026-11-27T11:27:58.7112638Z If you want to create a new branch to retain commits you create, you may
+2026-11-27T11:27:58.7113079Z do so (now or later) by using -c with the switch command. Example:
+2026-11-27T11:27:58.7113322Z 
+2026-11-27T11:27:58.7113456Z   git switch -c <new-branch-name>
+2026-11-27T11:27:58.7113847Z 
+2026-11-27T11:27:58.7114023Z Or undo this operation with:
+2026-11-27T11:27:58.7114264Z 
+2026-11-27T11:27:58.7114434Z   git switch -
+2026-11-27T11:27:58.7114707Z 
+2026-11-27T11:27:58.7114988Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-27T11:27:58.7115334Z 
+2026-11-27T11:27:58.7115749Z HEAD is now at 20a9f67 Merge 19c40efc430becd3815eccb9ce8bf7f5634e3fc7 into e347fb5e93b91f7cf63a575f595f33db8d90fe20
+2026-11-27T11:27:58.7119962Z ##[endgroup]
+2026-11-27T11:27:58.7163973Z [command]/usr/bin/git log -1 --format=%H
+2026-11-27T11:27:58.7185808Z 20a9f675dc7813c19ff75cabefc05a4d19905895
+2026-11-27T11:27:58.7524478Z ##[group]Run actions/setup-python@v6
+2026-11-27T11:27:58.7524893Z with:
+2026-11-27T11:27:58.7525197Z   python-version: 3.14
+2026-11-27T11:27:58.7525526Z   allow-prereleases: true
+2026-11-27T11:27:58.7525854Z   check-latest: false
+2026-11-27T11:27:58.7528101Z   token: ***
+2026-11-27T11:27:58.7528422Z   update-environment: true
+2026-11-27T11:27:58.7528767Z   freethreaded: false
+2026-11-27T11:27:58.7529086Z ##[endgroup]
+2026-11-27T11:27:58.9530727Z ##[group]Installed versions
+2026-11-27T11:27:58.9640909Z Successfully set up CPython (3.14.10)
+2026-11-27T11:27:58.9641939Z ##[endgroup]
+2026-11-27T11:27:58.9769093Z ##[group]Run scripts/install
+2026-11-27T11:27:58.9769607Z scripts/install
+2026-11-27T11:27:59.1819045Z shell: /usr/bin/bash -e {0}
+2026-11-27T11:27:59.1819467Z env:
+2026-11-27T11:27:59.1819875Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-27T11:27:59.1820419Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-11-27T11:27:59.1820936Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-27T11:27:59.1821427Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-27T11:27:59.1821884Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-27T11:27:59.1822354Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-11-27T11:27:59.1822776Z ##[endgroup]
+2026-11-27T11:27:59.1987077Z + [ -z true ]
+2026-11-27T11:27:59.1987603Z + PIP=pip
+2026-11-27T11:27:59.1988077Z + pip install -U pip
+2026-11-27T11:28:04.1831315Z Requirement already satisfied: pip in /opt/hostedtoolcache/Python/3.14.10/x64/lib/python3.14/site-packages (26.3)
+2026-11-27T11:28:04.5461763Z + pip install -r requirements.txt
+2026-11-27T11:28:04.8222321Z Obtaining file:///home/runner/work/httpx/httpx
+2026-11-27T11:28:04.8238072Z   Installing build dependencies: started
+2026-11-27T11:28:05.5875147Z   Installing build dependencies: finished with status 'done'
+2026-11-27T11:28:05.5879804Z   Checking if build backend supports build_editable: started
+2026-11-27T11:28:05.6492071Z   Checking if build backend supports build_editable: finished with status 'done'
+2026-11-27T11:28:05.6498113Z   Getting requirements to build editable: started
+2026-11-27T11:28:05.8062943Z   Getting requirements to build editable: finished with status 'done'
+2026-11-27T11:28:05.8073336Z   Installing backend dependencies: started
+2026-11-27T11:28:06.2269236Z   Installing backend dependencies: finished with status 'done'
+2026-11-27T11:28:06.2274830Z   Preparing editable metadata (pyproject.toml): started
+2026-11-27T11:28:06.4701800Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+2026-11-27T11:28:06.5342486Z Collecting chardet==5.2.0 (from -r requirements.txt (line 9))
+2026-11-27T11:28:06.5705073Z   Downloading chardet-5.2.0-py3-none-any.whl.metadata (3.4 kB)
+2026-11-27T11:28:06.5888098Z Collecting mkdocs==1.6.1 (from -r requirements.txt (line 12))
+2026-11-27T11:28:06.5951929Z   Downloading mkdocs-1.6.1-py3-none-any.whl.metadata (6.0 kB)
+2026-11-27T11:28:06.6204384Z Collecting mkautodoc==0.2.0 (from -r requirements.txt (line 13))
+2026-11-27T11:28:06.6275221Z   Downloading mkautodoc-0.2.0.tar.gz (4.8 kB)
+2026-11-27T11:28:06.6325547Z   Installing build dependencies: started
+2026-11-27T11:28:07.2709257Z   Installing build dependencies: finished with status 'done'
+2026-11-27T11:28:07.2713354Z   Getting requirements to build wheel: started
+2026-11-27T11:28:07.6505207Z   Getting requirements to build wheel: finished with status 'done'
+2026-11-27T11:28:07.6513555Z   Preparing metadata (pyproject.toml): started
+2026-11-27T11:28:07.8314222Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-11-27T11:28:07.8731532Z Collecting mkdocs-material==9.6.18 (from -r requirements.txt (line 14))
+2026-11-27T11:28:07.8806690Z   Downloading mkdocs_material-9.6.18-py3-none-any.whl.metadata (19 kB)
+2026-11-27T11:28:07.9311431Z Collecting build==1.3.0 (from -r requirements.txt (line 17))
+2026-11-27T11:28:07.9377538Z   Downloading build-1.3.0-py3-none-any.whl.metadata (5.6 kB)
+2026-11-27T11:28:07.9538414Z Collecting twine==7.0.0 (from -r requirements.txt (line 18))
+2026-11-27T11:28:07.9603436Z   Downloading twine-7.0.0-py3-none-any.whl.metadata (3.5 kB)
+2026-11-27T11:28:08.2562724Z Collecting coverage==7.10.6 (from coverage[toml]==7.10.6->-r requirements.txt (line 21))
+2026-11-27T11:28:08.2636852Z   Downloading coverage-7.10.6-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (8.9 kB)
+2026-11-27T11:28:08.3805210Z Collecting cryptography==45.0.7 (from -r requirements.txt (line 22))
+2026-11-27T11:28:08.3901768Z   Downloading cryptography-45.0.7-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (5.7 kB)
+2026-11-27T11:28:08.4707980Z Collecting mypy==1.17.1 (from -r requirements.txt (line 23))
+2026-11-27T11:28:08.4782327Z   Downloading mypy-1.17.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.2 kB)
+2026-11-27T11:28:08.5141311Z Collecting pytest==8.4.1 (from -r requirements.txt (line 24))
+2026-11-27T11:28:08.5207081Z   Downloading pytest-8.4.1-py3-none-any.whl.metadata (7.7 kB)
+2026-11-27T11:28:08.7770475Z Collecting ruff==0.12.11 (from -r requirements.txt (line 25))
+2026-11-27T11:28:08.7849989Z   Downloading ruff-0.12.11-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (25 kB)
+2026-11-27T11:28:08.8001989Z Collecting trio==0.31.0 (from -r requirements.txt (line 26))
+2026-11-27T11:28:08.8072156Z   Downloading trio-0.31.0-py3-none-any.whl.metadata (8.5 kB)
+2026-11-27T11:28:08.8203488Z Collecting trio-typing==0.10.0 (from -r requirements.txt (line 27))
+2026-11-27T11:28:08.8284005Z   Downloading trio_typing-0.10.0-py3-none-any.whl.metadata (10 kB)
+2026-11-27T11:28:08.8412670Z Collecting trustme==1.2.1 (from -r requirements.txt (line 28))
+2026-11-27T11:28:08.8481682Z   Downloading trustme-1.2.1-py3-none-any.whl.metadata (5.7 kB)
+2026-11-27T11:28:08.8681175Z Collecting uvicorn==0.38.0 (from -r requirements.txt (line 29))
+2026-11-27T11:28:08.8746768Z   Downloading uvicorn-0.38.0-py3-none-any.whl.metadata (6.8 kB)
+2026-11-27T11:28:08.8929271Z Collecting anyio (from httpx==0.29.0)
+2026-11-27T11:28:08.8992974Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-11-27T11:28:08.9167893Z Collecting certifi (from httpx==0.29.0)
+2026-11-27T11:28:08.9234311Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-11-27T11:28:08.9388772Z Collecting httpcore==1.* (from httpx==0.29.0)
+2026-11-27T11:28:08.9454645Z   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+2026-11-27T11:28:08.9605688Z Collecting idna (from httpx==0.29.0)
+2026-11-27T11:28:08.9670065Z   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+2026-11-27T11:28:09.0077833Z Collecting brotli (from httpx==0.29.0)
+2026-11-27T11:28:09.0142379Z   Downloading brotli-1.2.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.1 kB)
+2026-11-27T11:28:09.0561259Z Collecting click==8.* (from httpx==0.29.0)
+2026-11-27T11:28:09.0626887Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+2026-11-27T11:28:09.1088682Z Collecting pygments==2.* (from httpx==0.29.0)
+2026-11-27T11:28:09.1154535Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-11-27T11:28:09.1410532Z Collecting rich<15,>=10 (from httpx==0.29.0)
+2026-11-27T11:28:09.1476696Z   Downloading rich-14.3.4-py3-none-any.whl.metadata (18 kB)
+2026-11-27T11:28:09.3709933Z Collecting h2<5,>=3 (from httpx==0.29.0)
+2026-11-27T11:28:09.3776013Z   Downloading h2-4.4.1-py3-none-any.whl.metadata (3.8 kB)
+2026-11-27T11:28:09.3894902Z Collecting socksio==1.* (from httpx==0.29.0)
+2026-11-27T11:28:09.3958312Z   Downloading socksio-1.0.0-py3-none-any.whl.metadata (6.1 kB)
+2026-11-27T11:28:09.4423026Z Collecting zstandard>=0.18.0 (from httpx==0.29.0)
+2026-11-27T11:28:09.4490863Z   Downloading zstandard-0.25.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (3.3 kB)
+2026-11-27T11:28:09.4636878Z Collecting ghp-import>=1.0 (from mkdocs==1.6.1->-r requirements.txt (line 12))
+2026-11-27T11:28:09.4702395Z   Downloading ghp_import-2.1.0-py3-none-any.whl.metadata (7.2 kB)
+2026-11-27T11:28:09.4977690Z Collecting jinja2>=2.11.1 (from mkdocs==1.6.1->-r requirements.txt (line 12))
+2026-11-27T11:28:09.5045843Z   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+2026-11-27T11:28:09.5209075Z Collecting markdown>=3.3.6 (from mkdocs==1.6.1->-r requirements.txt (line 12))
+2026-11-27T11:28:09.5276248Z   Downloading markdown-3.11.4-py3-none-any.whl.metadata (5.1 kB)
+2026-11-27T11:28:09.5883018Z Collecting markupsafe>=2.0.1 (from mkdocs==1.6.1->-r requirements.txt (line 12))
+2026-11-27T11:28:09.5952697Z   Downloading markupsafe-3.0.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+2026-11-27T11:28:09.6079939Z Collecting mergedeep>=1.3.4 (from mkdocs==1.6.1->-r requirements.txt (line 12))
+2026-11-27T11:28:09.6145309Z   Downloading mergedeep-1.3.4-py3-none-any.whl.metadata (4.3 kB)
+2026-11-27T11:28:09.6266230Z Collecting mkdocs-get-deps>=0.2.0 (from mkdocs==1.6.1->-r requirements.txt (line 12))
+2026-11-27T11:28:09.6330228Z   Downloading mkdocs_get_deps-0.2.2-py3-none-any.whl.metadata (4.0 kB)
+2026-11-27T11:28:09.6407585Z Collecting packaging>=20.5 (from mkdocs==1.6.1->-r requirements.txt (line 12))
+2026-11-27T11:28:09.6416722Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-11-27T11:28:09.6482997Z Collecting pathspec>=0.11.1 (from mkdocs==1.6.1->-r requirements.txt (line 12))
+2026-11-27T11:28:09.6492001Z   Using cached pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+2026-11-27T11:28:09.6659786Z Collecting pyyaml-env-tag>=0.1 (from mkdocs==1.6.1->-r requirements.txt (line 12))
+2026-11-27T11:28:09.6726564Z   Downloading pyyaml_env_tag-1.1-py3-none-any.whl.metadata (5.5 kB)
+2026-11-27T11:28:09.7034630Z Collecting pyyaml>=5.1 (from mkdocs==1.6.1->-r requirements.txt (line 12))
+2026-11-27T11:28:09.7105191Z   Downloading pyyaml-6.0.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+2026-11-27T11:28:09.7625535Z Collecting watchdog>=2.0 (from mkdocs==1.6.1->-r requirements.txt (line 12))
+2026-11-27T11:28:09.7693395Z   Downloading watchdog-7.1.1-py3-none-manylinux_2_17_x86_64.whl.metadata (69 kB)
+2026-11-27T11:28:09.7916017Z Collecting babel~=2.10 (from mkdocs-material==9.6.18->-r requirements.txt (line 14))
+2026-11-27T11:28:09.7981141Z   Downloading babel-2.19.0-py3-none-any.whl.metadata (2.6 kB)
+2026-11-27T11:28:09.8208171Z Collecting backrefs~=5.7.post1 (from mkdocs-material==9.6.18->-r requirements.txt (line 14))
+2026-11-27T11:28:09.8282729Z   Downloading backrefs-5.9-py314-none-any.whl.metadata (3.2 kB)
+2026-11-27T11:28:09.8322927Z Collecting click==8.* (from httpx==0.29.0)
+2026-11-27T11:28:09.8388159Z   Downloading click-8.2.1-py3-none-any.whl.metadata (2.5 kB)
+2026-11-27T11:28:09.8532861Z Collecting colorama~=0.4 (from mkdocs-material==9.6.18->-r requirements.txt (line 14))
+2026-11-27T11:28:09.8598830Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-11-27T11:28:09.8754598Z Collecting mkdocs-material-extensions~=1.3 (from mkdocs-material==9.6.18->-r requirements.txt (line 14))
+2026-11-27T11:28:09.8818007Z   Downloading mkdocs_material_extensions-1.3.1-py3-none-any.whl.metadata (6.9 kB)
+2026-11-27T11:28:09.8971299Z Collecting paginate~=0.5 (from mkdocs-material==9.6.18->-r requirements.txt (line 14))
+2026-11-27T11:28:09.9038001Z   Downloading paginate-0.5.7-py2.py3-none-any.whl.metadata (11 kB)
+2026-11-27T11:28:09.9352733Z Collecting pymdown-extensions~=10.2 (from mkdocs-material==9.6.18->-r requirements.txt (line 14))
+2026-11-27T11:28:09.9436158Z   Downloading pymdown_extensions-10.21.3-py3-none-any.whl.metadata (3.1 kB)
+2026-11-27T11:28:09.9634997Z Collecting requests~=2.26 (from mkdocs-material==9.6.18->-r requirements.txt (line 14))
+2026-11-27T11:28:09.9701558Z   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+2026-11-27T11:28:09.9853162Z Collecting pyproject_hooks (from build==1.3.0->-r requirements.txt (line 17))
+2026-11-27T11:28:09.9923525Z   Downloading pyproject_hooks-1.3.3-py3-none-any.whl.metadata (1.3 kB)
+2026-11-27T11:28:10.0073361Z Collecting readme-renderer>=35.0 (from twine==7.0.0->-r requirements.txt (line 18))
+2026-11-27T11:28:10.0139530Z   Downloading readme_renderer-46.0-py3-none-any.whl.metadata (3.0 kB)
+2026-11-27T11:28:10.0285817Z Collecting requests-toolbelt!=0.9.0,>=0.8.0 (from twine==7.0.0->-r requirements.txt (line 18))
+2026-11-27T11:28:10.0351188Z   Downloading requests_toolbelt-1.0.0-py2.py3-none-any.whl.metadata (14 kB)
+2026-11-27T11:28:10.0576331Z Collecting urllib3>=1.26.0 (from twine==7.0.0->-r requirements.txt (line 18))
+2026-11-27T11:28:10.0643207Z   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+2026-11-27T11:28:10.0977343Z Collecting keyring>=21.2.0 (from twine==7.0.0->-r requirements.txt (line 18))
+2026-11-27T11:28:10.1045967Z   Downloading keyring-25.7.0-py3-none-any.whl.metadata (21 kB)
+2026-11-27T11:28:10.1198630Z Collecting rfc3986>=1.4.0 (from twine==7.0.0->-r requirements.txt (line 18))
+2026-11-27T11:28:10.1263226Z   Downloading rfc3986-2.0.0-py2.py3-none-any.whl.metadata (6.6 kB)
+2026-11-27T11:28:10.1479970Z Collecting id (from twine==7.0.0->-r requirements.txt (line 18))
+2026-11-27T11:28:10.1547140Z   Downloading id-1.6.1-py3-none-any.whl.metadata (5.1 kB)
+2026-11-27T11:28:10.2464224Z Collecting cffi>=1.14 (from cryptography==45.0.7->-r requirements.txt (line 22))
+2026-11-27T11:28:10.2532316Z   Downloading cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+2026-11-27T11:28:10.2713874Z Collecting typing_extensions>=4.6.0 (from mypy==1.17.1->-r requirements.txt (line 23))
+2026-11-27T11:28:10.2779129Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-11-27T11:28:10.2905277Z Collecting mypy_extensions>=1.0.0 (from mypy==1.17.1->-r requirements.txt (line 23))
+2026-11-27T11:28:10.2973946Z   Downloading mypy_extensions-1.2.0-py3-none-any.whl.metadata (1.1 kB)
+2026-11-27T11:28:10.3112784Z Collecting iniconfig>=1 (from pytest==8.4.1->-r requirements.txt (line 24))
+2026-11-27T11:28:10.3180299Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-11-27T11:28:10.3253454Z Collecting pluggy<2,>=1.5 (from pytest==8.4.1->-r requirements.txt (line 24))
+2026-11-27T11:28:10.3263106Z   Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-11-27T11:28:10.3402794Z Collecting attrs>=23.2.0 (from trio==0.31.0->-r requirements.txt (line 26))
+2026-11-27T11:28:10.3468478Z   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+2026-11-27T11:28:10.3756620Z Collecting sortedcontainers (from trio==0.31.0->-r requirements.txt (line 26))
+2026-11-27T11:28:10.3823437Z   Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl.metadata (10 kB)
+2026-11-27T11:28:10.3960639Z Collecting outcome (from trio==0.31.0->-r requirements.txt (line 26))
+2026-11-27T11:28:10.4026532Z   Downloading outcome-1.3.0.post0-py2.py3-none-any.whl.metadata (2.6 kB)
+2026-11-27T11:28:10.4156335Z Collecting sniffio>=1.3.0 (from trio==0.31.0->-r requirements.txt (line 26))
+2026-11-27T11:28:10.4223253Z   Downloading sniffio-1.3.1-py3-none-any.whl.metadata (3.9 kB)
+2026-11-27T11:28:10.4374446Z Collecting async-generator (from trio-typing==0.10.0->-r requirements.txt (line 27))
+2026-11-27T11:28:10.4445403Z   Downloading async_generator-1.10-py3-none-any.whl.metadata (4.9 kB)
+2026-11-27T11:28:10.4694684Z Collecting importlib-metadata (from trio-typing==0.10.0->-r requirements.txt (line 27))
+2026-11-27T11:28:10.4762255Z   Downloading importlib_metadata-10.2.0-py3-none-any.whl.metadata (4.6 kB)
+2026-11-27T11:28:10.4934987Z Collecting h11>=0.8 (from uvicorn==0.38.0->-r requirements.txt (line 29))
+2026-11-27T11:28:10.5001438Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+2026-11-27T11:28:10.5175798Z Collecting hyperframe<7,>=6.1 (from h2<5,>=3->httpx==0.29.0)
+2026-11-27T11:28:10.5241536Z   Downloading hyperframe-6.1.0-py3-none-any.whl.metadata (4.3 kB)
+2026-11-27T11:28:10.5368684Z Collecting hpack<5,>=4.2 (from h2<5,>=3->httpx==0.29.0)
+2026-11-27T11:28:10.5436682Z   Downloading hpack-4.2.0-py3-none-any.whl.metadata (3.3 kB)
+2026-11-27T11:28:10.6441071Z Collecting charset_normalizer<4,>=2 (from requests~=2.26->mkdocs-material==9.6.18->-r requirements.txt (line 14))
+2026-11-27T11:28:10.6511490Z   Downloading charset_normalizer-3.5.3-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-11-27T11:28:10.6734190Z Collecting markdown-it-py>=2.2.0 (from rich<15,>=10->httpx==0.29.0)
+2026-11-27T11:28:10.6801198Z   Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+2026-11-27T11:28:10.6983037Z Collecting pycparser (from cffi>=1.14->cryptography==45.0.7->-r requirements.txt (line 22))
+2026-11-27T11:28:10.7049545Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+2026-11-27T11:28:10.7196548Z Collecting python-dateutil>=2.8.1 (from ghp-import>=1.0->mkdocs==1.6.1->-r requirements.txt (line 12))
+2026-11-27T11:28:10.7260932Z   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+2026-11-27T11:28:10.7499796Z Collecting SecretStorage>=3.2 (from keyring>=21.2.0->twine==7.0.0->-r requirements.txt (line 18))
+2026-11-27T11:28:10.7568036Z   Downloading secretstorage-3.5.0-py3-none-any.whl.metadata (4.0 kB)
+2026-11-27T11:28:10.7704898Z Collecting jeepney>=0.4.2 (from keyring>=21.2.0->twine==7.0.0->-r requirements.txt (line 18))
+2026-11-27T11:28:10.7770914Z   Downloading jeepney-0.9.0-py3-none-any.whl.metadata (1.2 kB)
+2026-11-27T11:28:10.8061294Z Collecting jaraco.classes (from keyring>=21.2.0->twine==7.0.0->-r requirements.txt (line 18))
+2026-11-27T11:28:10.8128900Z   Downloading jaraco.classes-3.4.0-py3-none-any.whl.metadata (2.6 kB)
+2026-11-27T11:28:10.8293255Z Collecting jaraco.functools (from keyring>=21.2.0->twine==7.0.0->-r requirements.txt (line 18))
+2026-11-27T11:28:10.8360413Z   Downloading jaraco_functools-4.6.0-py3-none-any.whl.metadata (2.9 kB)
+2026-11-27T11:28:10.8517086Z Collecting jaraco.context (from keyring>=21.2.0->twine==7.0.0->-r requirements.txt (line 18))
+2026-11-27T11:28:10.8584255Z   Downloading jaraco_context-6.1.2-py3-none-any.whl.metadata (4.2 kB)
+2026-11-27T11:28:10.8984397Z Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich<15,>=10->httpx==0.29.0)
+2026-11-27T11:28:10.9056453Z   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+2026-11-27T11:28:10.9279416Z Collecting platformdirs>=2.2.0 (from mkdocs-get-deps>=0.2.0->mkdocs==1.6.1->-r requirements.txt (line 12))
+2026-11-27T11:28:10.9348903Z   Downloading platformdirs-4.14.8-py3-none-any.whl.metadata (5.7 kB)
+2026-11-27T11:28:10.9652174Z Collecting tzdata (from python-dateutil>=2.8.1->ghp-import>=1.0->mkdocs==1.6.1->-r requirements.txt (line 12))
+2026-11-27T11:28:10.9720396Z   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+2026-11-27T11:28:11.0135880Z Collecting nh3>=0.2.14 (from readme-renderer>=35.0->twine==7.0.0->-r requirements.txt (line 18))
+2026-11-27T11:28:11.0202364Z   Downloading nh3-0.3.8-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.0 kB)
+2026-11-27T11:28:11.0613289Z Collecting docutils>=0.21.2 (from readme-renderer>=35.0->twine==7.0.0->-r requirements.txt (line 18))
+2026-11-27T11:28:11.0680538Z   Downloading docutils-0.23-py3-none-any.whl.metadata (15 kB)
+2026-11-27T11:28:11.0992822Z Collecting zipp>=3.20 (from importlib-metadata->trio-typing==0.10.0->-r requirements.txt (line 27))
+2026-11-27T11:28:11.1061942Z   Downloading zipp-4.1.2-py3-none-any.whl.metadata (3.6 kB)
+2026-11-27T11:28:11.1193832Z Collecting lazy-importer>=0.1 (from importlib-metadata->trio-typing==0.10.0->-r requirements.txt (line 27))
+2026-11-27T11:28:11.1260056Z   Downloading lazy_importer-0.1.0-py3-none-any.whl.metadata (7.3 kB)
+2026-11-27T11:28:11.1449167Z Collecting more-itertools (from jaraco.classes->keyring>=21.2.0->twine==7.0.0->-r requirements.txt (line 18))
+2026-11-27T11:28:11.1515981Z   Downloading more_itertools-11.2.1-py3-none-any.whl.metadata (42 kB)
+2026-11-27T11:28:11.1686452Z Downloading chardet-5.2.0-py3-none-any.whl (199 kB)
+2026-11-27T11:28:11.1828554Z Downloading mkdocs-1.6.1-py3-none-any.whl (3.9 MB)
+2026-11-27T11:28:11.2144431Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 134.8 MB/s  0:00:00
+2026-11-27T11:28:11.2226504Z Downloading mkdocs_material-9.6.18-py3-none-any.whl (9.2 MB)
+2026-11-27T11:28:11.3028280Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.2/9.2 MB 115.3 MB/s  0:00:00
+2026-11-27T11:28:11.3096531Z Downloading build-1.3.0-py3-none-any.whl (23 kB)
+2026-11-27T11:28:11.3195163Z Downloading twine-7.0.0-py3-none-any.whl (43 kB)
+2026-11-27T11:28:11.3314075Z Downloading coverage-7.10.6-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (251 kB)
+2026-11-27T11:28:11.3401679Z Downloading cryptography-45.0.7-cp311-abi3-manylinux_2_34_x86_64.whl (4.5 MB)
+2026-11-27T11:28:11.3736930Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.5/4.5 MB 134.1 MB/s  0:00:00
+2026-11-27T11:28:11.3808793Z Downloading mypy-1.17.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (12.7 MB)
+2026-11-27T11:28:11.4946461Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.7/12.7 MB 111.7 MB/s  0:00:00
+2026-11-27T11:28:11.5014017Z Downloading pytest-8.4.1-py3-none-any.whl (365 kB)
+2026-11-27T11:28:11.5129473Z Downloading ruff-0.12.11-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (13.2 MB)
+2026-11-27T11:28:11.6256965Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 13.2/13.2 MB 116.8 MB/s  0:00:00
+2026-11-27T11:28:11.6381604Z Downloading trio-0.31.0-py3-none-any.whl (512 kB)
+2026-11-27T11:28:11.6511705Z Downloading trio_typing-0.10.0-py3-none-any.whl (42 kB)
+2026-11-27T11:28:11.6663518Z Downloading trustme-1.2.1-py3-none-any.whl (16 kB)
+2026-11-27T11:28:11.6744902Z Downloading uvicorn-0.38.0-py3-none-any.whl (68 kB)
+2026-11-27T11:28:11.6830001Z Downloading babel-2.19.0-py3-none-any.whl (11.0 MB)
+2026-11-27T11:28:11.7634969Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 11.0/11.0 MB 136.7 MB/s  0:00:00
+2026-11-27T11:28:11.7708978Z Downloading backrefs-5.9-py314-none-any.whl (411 kB)
+2026-11-27T11:28:11.7808766Z Downloading click-8.2.1-py3-none-any.whl (102 kB)
+2026-11-27T11:28:11.7902256Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-11-27T11:28:11.7987097Z Downloading h2-4.4.1-py3-none-any.whl (62 kB)
+2026-11-27T11:28:11.8071320Z Downloading hpack-4.2.0-py3-none-any.whl (34 kB)
+2026-11-27T11:28:11.8153938Z Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-11-27T11:28:11.8245885Z Downloading hyperframe-6.1.0-py3-none-any.whl (13 kB)
+2026-11-27T11:28:11.8326399Z Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+2026-11-27T11:28:11.8411003Z Downloading markdown-3.11.4-py3-none-any.whl (119 kB)
+2026-11-27T11:28:11.8498443Z Downloading mkdocs_material_extensions-1.3.1-py3-none-any.whl (8.7 kB)
+2026-11-27T11:28:11.8578727Z Downloading paginate-0.5.7-py2.py3-none-any.whl (13 kB)
+2026-11-27T11:28:11.8735672Z Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-11-27T11:28:11.8804529Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-11-27T11:28:11.9060954Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 42.0 MB/s  0:00:00
+2026-11-27T11:28:11.9129886Z Downloading pymdown_extensions-10.21.3-py3-none-any.whl (269 kB)
+2026-11-27T11:28:11.9450985Z Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+2026-11-27T11:28:11.9536821Z Downloading charset_normalizer-3.5.3-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+2026-11-27T11:28:11.9624659Z Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-11-27T11:28:11.9709329Z Downloading rich-14.3.4-py3-none-any.whl (310 kB)
+2026-11-27T11:28:11.9798023Z Downloading socksio-1.0.0-py3-none-any.whl (12 kB)
+2026-11-27T11:28:11.9876801Z Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-11-27T11:28:11.9958722Z Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+2026-11-27T11:28:12.0077960Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-11-27T11:28:12.0161326Z Downloading cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+2026-11-27T11:28:12.0250329Z Downloading ghp_import-2.1.0-py3-none-any.whl (11 kB)
+2026-11-27T11:28:12.0330049Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-11-27T11:28:12.0417538Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-11-27T11:28:12.0506066Z Downloading keyring-25.7.0-py3-none-any.whl (39 kB)
+2026-11-27T11:28:12.0621780Z Downloading jeepney-0.9.0-py3-none-any.whl (49 kB)
+2026-11-27T11:28:12.0705987Z Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-11-27T11:28:12.0790091Z Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-11-27T11:28:12.0870765Z Downloading markupsafe-3.0.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)
+2026-11-27T11:28:12.0952193Z Downloading mergedeep-1.3.4-py3-none-any.whl (6.4 kB)
+2026-11-27T11:28:12.1035066Z Downloading mkdocs_get_deps-0.2.2-py3-none-any.whl (9.6 kB)
+2026-11-27T11:28:12.1116151Z Downloading mypy_extensions-1.2.0-py3-none-any.whl (5.1 kB)
+2026-11-27T11:28:12.1141671Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+2026-11-27T11:28:12.1150117Z Using cached pathspec-1.1.1-py3-none-any.whl (57 kB)
+2026-11-27T11:28:12.1216101Z Downloading platformdirs-4.14.8-py3-none-any.whl (94 kB)
+2026-11-27T11:28:12.1359243Z Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+2026-11-27T11:28:12.1448293Z Downloading pyyaml-6.0.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (819 kB)
+2026-11-27T11:28:12.1624425Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 819.5/819.5 kB 36.0 MB/s  0:00:00
+2026-11-27T11:28:12.1690954Z Downloading pyyaml_env_tag-1.1-py3-none-any.whl (4.7 kB)
+2026-11-27T11:28:12.1982484Z Downloading readme_renderer-46.0-py3-none-any.whl (14 kB)
+2026-11-27T11:28:12.2070297Z Downloading docutils-0.23-py3-none-any.whl (634 kB)
+2026-11-27T11:28:12.3216596Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 634.7/634.7 kB 3.3 MB/s  0:00:00
+2026-11-27T11:28:12.3287288Z Downloading nh3-0.3.8-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (837 kB)
+2026-11-27T11:28:12.5299757Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 837.4/837.4 kB 2.9 MB/s  0:00:00
+2026-11-27T11:28:12.5368694Z Downloading requests_toolbelt-1.0.0-py2.py3-none-any.whl (54 kB)
+2026-11-27T11:28:12.7157695Z Downloading rfc3986-2.0.0-py2.py3-none-any.whl (31 kB)
+2026-11-27T11:28:12.7862569Z Downloading secretstorage-3.5.0-py3-none-any.whl (15 kB)
+2026-11-27T11:28:12.8949698Z Downloading sniffio-1.3.1-py3-none-any.whl (10 kB)
+2026-11-27T11:28:13.0447102Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-11-27T11:28:13.0528546Z Downloading watchdog-7.1.1-py3-none-manylinux_2_17_x86_64.whl (116 kB)
+2026-11-27T11:28:13.0825105Z Downloading zstandard-0.25.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (5.6 MB)
+2026-11-27T11:28:13.1095713Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.6/5.6 MB 210.5 MB/s  0:00:00
+2026-11-27T11:28:13.1162655Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-11-27T11:28:13.1262733Z Downloading async_generator-1.10-py3-none-any.whl (18 kB)
+2026-11-27T11:28:13.1392130Z Downloading brotli-1.2.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.4 MB)
+2026-11-27T11:28:13.1626317Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 54.5 MB/s  0:00:00
+2026-11-27T11:28:13.1692769Z Downloading id-1.6.1-py3-none-any.whl (14 kB)
+2026-11-27T11:28:13.1788769Z Downloading importlib_metadata-10.2.0-py3-none-any.whl (34 kB)
+2026-11-27T11:28:13.1871054Z Downloading lazy_importer-0.1.0-py3-none-any.whl (12 kB)
+2026-11-27T11:28:13.1953793Z Downloading zipp-4.1.2-py3-none-any.whl (10 kB)
+2026-11-27T11:28:13.2035859Z Downloading jaraco.classes-3.4.0-py3-none-any.whl (6.8 kB)
+2026-11-27T11:28:13.2116626Z Downloading jaraco_context-6.1.2-py3-none-any.whl (7.9 kB)
+2026-11-27T11:28:13.2197294Z Downloading jaraco_functools-4.6.0-py3-none-any.whl (11 kB)
+2026-11-27T11:28:13.2280268Z Downloading more_itertools-11.2.1-py3-none-any.whl (74 kB)
+2026-11-27T11:28:13.2515443Z Downloading outcome-1.3.0.post0-py2.py3-none-any.whl (10 kB)
+2026-11-27T11:28:13.2597007Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-11-27T11:28:13.2680474Z Downloading pyproject_hooks-1.3.3-py3-none-any.whl (10 kB)
+2026-11-27T11:28:13.2764007Z Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl (29 kB)
+2026-11-27T11:28:13.2850642Z Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+2026-11-27T11:28:13.5240222Z Building wheels for collected packages: httpx, mkautodoc
+2026-11-27T11:28:13.5246200Z   Building editable for httpx (pyproject.toml): started
+2026-11-27T11:28:13.5724625Z   Building editable for httpx (pyproject.toml): finished with status 'done'
+2026-11-27T11:28:13.5728838Z   Created wheel for httpx: filename=httpx-0.29.0-py3-none-any.whl size=4834 sha256=c1e82d6984d212dd27fb3eb4ec30248863da35ec6f752781fc632ecd0e985c9a
+2026-11-27T11:28:13.5730234Z   Stored in directory: /tmp/pip-ephem-wheel-cache-l8p1iqto/wheels/5e/60/0f/db454edb94dce56016e684a529f3fdaf2eb159fc24518f1205
+2026-11-27T11:28:13.5751023Z   Building wheel for mkautodoc (pyproject.toml): started
+2026-11-27T11:28:13.7701080Z   Building wheel for mkautodoc (pyproject.toml): finished with status 'done'
+2026-11-27T11:28:13.7705979Z   Created wheel for mkautodoc: filename=mkautodoc-0.2.0-py3-none-any.whl size=4348 sha256=4e68e6186ddc1f17739de2dc9f458348b31cac43f33c30bbc1586598b7430cab
+2026-11-27T11:28:13.7707121Z   Stored in directory: /home/runner/.cache/pip/wheels/78/66/12/dfb641c3eaac65277892732dd534d47b5d1ced07adc01c8a72
+2026-11-27T11:28:13.7719335Z Successfully built httpx mkautodoc
+2026-11-27T11:28:13.9269540Z Installing collected packages: sortedcontainers, paginate, brotli, zstandard, zipp, watchdog, urllib3, tzdata, typing_extensions, socksio, sniffio, ruff, rfc3986, pyyaml, pyproject_hooks, pygments, pycparser, pluggy, platformdirs, pathspec, packaging, nh3, mypy_extensions, more-itertools, mkdocs-material-extensions, mergedeep, mdurl, markupsafe, markdown, lazy-importer, jeepney, jaraco.context, iniconfig, idna, hyperframe, hpack, h11, docutils, coverage, colorama, click, charset_normalizer, chardet, certifi, backrefs, babel, attrs, async-generator, uvicorn, requests, readme-renderer, pyyaml-env-tag, python-dateutil, pytest, pymdown-extensions, outcome, mypy, mkdocs-get-deps, mkautodoc, markdown-it-py, jinja2, jaraco.functools, jaraco.classes, importlib-metadata, id, httpcore, h2, cffi, build, anyio, trio, rich, requests-toolbelt, httpx, ghp-import, cryptography, trustme, trio-typing, SecretStorage, mkdocs, mkdocs-material, keyring, twine
+2026-11-27T11:28:22.5001732Z 
+2026-11-27T11:28:22.5057023Z Successfully installed SecretStorage-3.5.0 anyio-4.16.0 async-generator-1.10 attrs-26.1.0 babel-2.19.0 backrefs-5.9 brotli-1.2.1 build-1.3.0 certifi-2026.11.20 cffi-2.1.1 chardet-5.2.0 charset_normalizer-3.5.3 click-8.2.1 colorama-0.4.6 coverage-7.10.6 cryptography-45.0.7 docutils-0.23 ghp-import-2.1.0 h11-0.16.0 h2-4.4.1 hpack-4.2.0 httpcore-1.0.9 httpx-0.29.0 hyperframe-6.1.0 id-1.6.1 idna-3.20 importlib-metadata-10.2.0 iniconfig-2.3.1 jaraco.classes-3.4.0 jaraco.context-6.1.2 jaraco.functools-4.6.0 jeepney-0.9.0 jinja2-3.1.6 keyring-25.7.0 lazy-importer-0.1.0 markdown-3.11.4 markdown-it-py-4.3.0 markupsafe-3.0.4 mdurl-0.1.2 mergedeep-1.3.4 mkautodoc-0.2.0 mkdocs-1.6.1 mkdocs-get-deps-0.2.2 mkdocs-material-9.6.18 mkdocs-material-extensions-1.3.1 more-itertools-11.2.1 mypy-1.17.1 mypy_extensions-1.2.0 nh3-0.3.8 outcome-1.3.0.post0 packaging-26.4 paginate-0.5.7 pathspec-1.1.1 platformdirs-4.14.8 pluggy-1.7.0 pycparser-3.12 pygments-2.21.0 pymdown-extensions-10.21.3 pyproject_hooks-1.3.3 pytest-8.4.1 python-dateutil-4.0.0 pyyaml-6.0.4 pyyaml-env-tag-1.1 readme-renderer-46.0 requests-2.34.2 requests-toolbelt-1.0.0 rfc3986-2.0.0 rich-14.3.4 ruff-0.12.11 sniffio-1.3.1 socksio-1.0.0 sortedcontainers-2.4.0 trio-0.31.0 trio-typing-0.10.0 trustme-1.2.1 twine-7.0.0 typing_extensions-4.16.0 tzdata-2026.6 urllib3-2.8.0 uvicorn-0.38.0 watchdog-7.1.1 zipp-4.1.2 zstandard-0.25.0
+2026-11-27T11:28:22.7800817Z ##[group]Run scripts/check
+2026-11-27T11:28:22.7801064Z scripts/check
+2026-11-27T11:28:22.7831171Z shell: /usr/bin/bash -e {0}
+2026-11-27T11:28:22.7831375Z env:
+2026-11-27T11:28:22.7831607Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-27T11:28:22.7831953Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-11-27T11:28:22.7832292Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-27T11:28:22.7832611Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-27T11:28:22.7832913Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-27T11:28:22.7833221Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-11-27T11:28:22.7833497Z ##[endgroup]
+2026-11-27T11:28:22.7887814Z + ./scripts/sync-version
+2026-11-27T11:28:22.7903971Z grep: warning: ? at start of expression
+2026-11-27T11:28:22.7904519Z grep: warning: ? at start of expression
+2026-11-27T11:28:22.7904952Z grep: warning: ? at start of expression
+2026-11-27T11:28:22.7922120Z grep: warning: ? at start of expression
+2026-11-27T11:28:22.7922485Z grep: warning: ? at start of expression
+2026-11-27T11:28:22.7922817Z grep: warning: ? at start of expression
+2026-11-27T11:28:22.7939961Z CHANGELOG_VERSION: 0.29.0
+2026-11-27T11:28:22.7940177Z VERSION: 0.29.0
+2026-11-27T11:28:22.7940976Z + ruff format httpx tests --diff
+2026-11-27T11:28:22.8122364Z 60 files already formatted
+2026-11-27T11:28:22.8131973Z + mypy httpx tests
+2026-11-27T11:28:32.2013975Z Success: no issues found in 60 source files
+2026-11-27T11:28:32.2191836Z + ruff check httpx tests
+2026-11-27T11:28:32.2305014Z warning: Invalid `# noqa` directive on httpx/_transports/asgi.py:171: expected a comma-separated list of codes (e.g., `# noqa: F401, F841`).
+2026-11-27T11:28:32.2344069Z All checks passed!
+2026-11-27T11:28:32.2407048Z ##[group]Run scripts/build
+2026-11-27T11:28:32.2407308Z scripts/build
+2026-11-27T11:28:32.2436188Z shell: /usr/bin/bash -e {0}
+2026-11-27T11:28:32.2436398Z env:
+2026-11-27T11:28:32.2436617Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-27T11:28:32.2436965Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-11-27T11:28:32.2437302Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-27T11:28:32.2437594Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-27T11:28:32.2437878Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-27T11:28:32.2438169Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-11-27T11:28:32.2438423Z ##[endgroup]
+2026-11-27T11:28:32.2491375Z + python -m build
+2026-11-27T11:28:32.3213885Z * Creating isolated environment: venv+pip...
+2026-11-27T11:28:32.3419639Z * Installing packages in isolated environment:
+2026-11-27T11:28:33.0039721Z   - hatch-fancy-pypi-readme
+2026-11-27T11:28:33.0040132Z   - hatchling
+2026-11-27T11:28:33.0040699Z * Getting build dependencies for sdist...
+2026-11-27T11:28:33.1535793Z * Building sdist...
+2026-11-27T11:28:33.4160658Z * Building wheel from sdist
+2026-11-27T11:28:33.4167416Z * Creating isolated environment: venv+pip...
+2026-11-27T11:28:33.4185492Z * Installing packages in isolated environment:
+2026-11-27T11:28:34.0124108Z   - hatch-fancy-pypi-readme
+2026-11-27T11:28:34.0124400Z   - hatchling
+2026-11-27T11:28:34.0124604Z * Getting build dependencies for wheel...
+2026-11-27T11:28:34.1733975Z * Building wheel...
+2026-11-27T11:28:34.3776741Z Successfully built httpx-0.29.0.tar.gz and httpx-0.29.0-py3-none-any.whl
+2026-11-27T11:28:34.3924454Z + twine check dist/httpx-0.29.0-py3-none-any.whl dist/httpx-0.29.0.tar.gz
+2026-11-27T11:28:34.6930157Z Checking dist/httpx-0.29.0-py3-none-any.whl: PASSED
+2026-11-27T11:28:34.6980711Z Checking dist/httpx-0.29.0.tar.gz: PASSED
+2026-11-27T11:28:34.7392388Z + mkdocs build
+2026-11-27T11:28:34.9618218Z INFO    -  Cleaning site directory
+2026-11-27T11:28:34.9618895Z INFO    -  Building documentation to directory: /home/runner/work/httpx/httpx/site
+2026-11-27T11:28:35.2820200Z INFO    -  Doc file 'async.md' contains an unrecognized relative link '../advanced/transports#asgitransport', it was left as is. Did you mean 'advanced/transports.md#asgitransport'?
+2026-11-27T11:28:35.8637013Z INFO    -  Doc file 'compatibility.md' contains a link 'advanced/clients.md#client-instances', but the doc 'advanced/clients.md' does not contain an anchor '#client-instances'.
+2026-11-27T11:28:35.8638566Z INFO    -  Doc file 'environment_variables.md' contains a link 'advanced/proxies.md#http-proxying', but the doc 'advanced/proxies.md' does not contain an anchor '#http-proxying'.
+2026-11-27T11:28:35.8640291Z INFO    -  Doc file 'third_party_packages.md' contains a link 'advanced/authentication.md#customizing-authentication', but the doc 'advanced/authentication.md' does not contain an anchor '#customizing-authentication'.
+2026-11-27T11:28:35.8641751Z INFO    -  Doc file 'advanced/clients.md' contains a link '#client-instances', but there is no such anchor on this page.
+2026-11-27T11:28:35.8642760Z INFO    -  Doc file 'advanced/clients.md' contains a link '#merging-of-parameters', but there is no such anchor on this page.
+2026-11-27T11:28:35.8643852Z INFO    -  Doc file 'advanced/proxies.md' contains a link '#routing', but there is no such anchor on this page.
+2026-11-27T11:28:35.8646242Z INFO    -  Documentation built in 0.93 seconds
+2026-11-27T11:28:35.9621440Z ##[group]Run scripts/test
+2026-11-27T11:28:35.9621678Z scripts/test
+2026-11-27T11:28:35.9650675Z shell: /usr/bin/bash -e {0}
+2026-11-27T11:28:35.9650886Z env:
+2026-11-27T11:28:35.9651107Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-27T11:28:35.9651459Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-11-27T11:28:35.9651801Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-27T11:28:35.9652119Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-27T11:28:35.9652438Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-11-27T11:28:35.9652732Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-11-27T11:28:35.9652990Z ##[endgroup]
+2026-11-27T11:28:35.9705154Z + [ -z true ]
+2026-11-27T11:28:35.9705456Z + coverage run -m pytest
+2026-11-27T11:28:38.3006927Z ============================= test session starts ==============================
+2026-11-27T11:28:38.3007532Z platform linux -- Python 3.14.10, pytest-8.4.1, pluggy-1.7.0
+2026-11-27T11:28:38.3007963Z rootdir: /home/runner/work/httpx/httpx
+2026-11-27T11:28:38.3008283Z configfile: pyproject.toml
+2026-11-27T11:28:38.3008579Z plugins: anyio-4.16.0, platformdirs-4.14.8
+2026-11-27T11:28:38.3008904Z collected 1420 items
+2026-11-27T11:28:38.3009055Z 
+2026-11-27T11:28:38.6898022Z tests/client/test_async_client.py ...................................... [  2%]
+2026-11-27T11:28:38.7655871Z ..............                                                           [  3%]
+2026-11-27T11:28:38.8588437Z tests/client/test_auth.py .............................................. [  6%]
+2026-11-27T11:28:38.9284268Z ..........................s.......                                       [  9%]
+2026-11-27T11:28:39.1398877Z tests/client/test_client.py ...................................          [ 11%]
+2026-11-27T11:28:39.1521469Z tests/client/test_cookies.py .......                                     [ 12%]
+2026-11-27T11:28:39.1712178Z tests/client/test_event_hooks.py .........                               [ 12%]
+2026-11-27T11:28:39.2162093Z tests/client/test_headers.py .................                           [ 14%]
+2026-11-27T11:28:39.2630179Z tests/client/test_properties.py ........                                 [ 14%]
+2026-11-27T11:28:39.7747570Z tests/client/test_proxies.py ........................................... [ 17%]
+2026-11-27T11:28:40.0027164Z ..........................                                               [ 19%]
+2026-11-27T11:28:40.0192632Z tests/client/test_queryparams.py ...                                     [ 19%]
+2026-11-27T11:28:40.0912110Z tests/client/test_redirects.py ...............................           [ 21%]
+2026-11-27T11:28:40.1013873Z tests/models/test_cookies.py .......                                     [ 22%]
+2026-11-27T11:28:40.1377463Z tests/models/test_headers.py ...........................                 [ 24%]
+2026-11-27T11:28:40.1575612Z tests/models/test_queryparams.py ..............                          [ 25%]
+2026-11-27T11:28:40.1933134Z tests/models/test_requests.py ........................                   [ 26%]
+2026-11-27T11:28:40.2702840Z tests/models/test_responses.py ......................................... [ 29%]
+2026-11-27T11:28:40.4664992Z .................................................................        [ 34%]
+2026-11-27T11:28:40.5283877Z tests/models/test_url.py ............................................... [ 37%]
+2026-11-27T11:28:40.6055248Z ...........................................                              [ 40%]
+2026-11-27T11:28:40.6595520Z tests/models/test_whatwg.py ............................................ [ 43%]
+2026-11-27T11:28:40.7497813Z ........................................................................ [ 48%]
+2026-11-27T11:28:40.8386608Z ........................................................................ [ 54%]
+2026-11-27T11:28:40.9277360Z ........................................................................ [ 59%]
+2026-11-27T11:28:41.0168102Z ........................................................................ [ 64%]
+2026-11-27T11:28:41.1065403Z ........................................................................ [ 69%]
+2026-11-27T11:28:41.1958897Z ........................................................................ [ 74%]
+2026-11-27T11:28:41.2854788Z ........................................................................ [ 79%]
+2026-11-27T11:28:41.3047794Z ...............                                                          [ 80%]
+2026-11-27T11:28:41.3836478Z tests/test_api.py ............                                           [ 81%]
+2026-11-27T11:28:41.4393454Z tests/test_asgi.py ........................                              [ 82%]
+2026-11-27T11:28:41.4530967Z tests/test_auth.py ........                                              [ 83%]
+2026-11-27T11:28:41.5482131Z tests/test_config.py ............................                        [ 85%]
+2026-11-27T11:28:41.6686498Z tests/test_content.py .............F..................F..........        [ 88%]
+2026-11-27T11:28:41.7724678Z tests/test_decoders.py ........................................          [ 91%]
+2026-11-27T11:28:41.7970370Z tests/test_exceptions.py ...                                             [ 91%]
+2026-11-27T11:28:41.7985238Z tests/test_exported_members.py .                                         [ 91%]
+2026-11-27T11:28:41.9254487Z tests/test_main.py ......FFF..                                           [ 92%]
+2026-11-27T11:28:41.9918469Z tests/test_multipart.py ........................................         [ 95%]
+2026-11-27T11:28:41.9998316Z tests/test_status_codes.py ......                                        [ 95%]
+2026-11-27T11:28:42.1923100Z tests/test_timeouts.py ..........                                        [ 96%]
+2026-11-27T11:28:42.2597298Z tests/test_utils.py ........................................             [ 99%]
+2026-11-27T11:28:43.4948545Z tests/test_wsgi.py ............                                          [100%]
+2026-11-27T11:28:43.4949040Z 
+2026-11-27T11:28:43.4949217Z =================================== FAILURES ===================================
+2026-11-27T11:28:43.4949723Z _________________________ test_empty_request[asyncio] __________________________
+2026-11-27T11:28:43.4949939Z 
+2026-11-27T11:28:43.4950028Z     @pytest.mark.anyio
+2026-11-27T11:28:43.4950234Z     async def test_empty_request():
+2026-11-27T11:28:43.4950502Z         request = httpx.Request(method, url, data={}, files={})
+2026-11-27T11:28:43.4950833Z         assert isinstance(request.stream, typing.Iterable)
+2026-11-27T11:28:43.4951150Z         assert isinstance(request.stream, typing.AsyncIterable)
+2026-11-27T11:28:43.4951410Z     
+2026-11-27T11:28:43.4951602Z         sync_content = b"".join(list(request.stream))
+2026-11-27T11:28:43.4951928Z         async_content = b"".join([part async for part in request.stream])
+2026-11-27T11:28:43.4952215Z     
+2026-11-27T11:28:43.4952475Z >       assert request.headers == {"Host": "www.example.com", "Content-Length": "0"}
+2026-11-27T11:28:43.4952915Z E       AssertionError: assert Headers({'hos...0564ee88a56'}) == {'Content-Len....example.com'}
+2026-11-27T11:28:43.4953250Z E         
+2026-11-27T11:28:43.4953410Z E         Full diff:
+2026-11-27T11:28:43.4954129Z E         + Headers({'host': 'www.example.com', 'content-length': '38', 'content-type': 'multipart/form-data; boundary=290064f778b6d26d0ccbd0564ee88a56'})
+2026-11-27T11:28:43.4954615Z E         - {
+2026-11-27T11:28:43.4954817Z E         -     'Content-Length': '0',
+2026-11-27T11:28:43.4955061Z E         -     'Host': 'www.example.com',
+2026-11-27T11:28:43.4955274Z E         - }
+2026-11-27T11:28:43.4955361Z 
+2026-11-27T11:28:43.4955460Z tests/test_content.py:354: AssertionError
+2026-11-27T11:28:43.4955753Z ___________________________ test_empty_request[trio] ___________________________
+2026-11-27T11:28:43.4955972Z 
+2026-11-27T11:28:43.4956049Z     @pytest.mark.anyio
+2026-11-27T11:28:43.4956251Z     async def test_empty_request():
+2026-11-27T11:28:43.4956857Z         request = httpx.Request(method, url, data={}, files={})
+2026-11-27T11:28:43.4957184Z         assert isinstance(request.stream, typing.Iterable)
+2026-11-27T11:28:43.4957487Z         assert isinstance(request.stream, typing.AsyncIterable)
+2026-11-27T11:28:43.4957745Z     
+2026-11-27T11:28:43.4957926Z         sync_content = b"".join(list(request.stream))
+2026-11-27T11:28:43.4958236Z         async_content = b"".join([part async for part in request.stream])
+2026-11-27T11:28:43.4958507Z     
+2026-11-27T11:28:43.4958758Z >       assert request.headers == {"Host": "www.example.com", "Content-Length": "0"}
+2026-11-27T11:28:43.4959218Z E       AssertionError: assert Headers({'hos...0568292b5ac'}) == {'Content-Len....example.com'}
+2026-11-27T11:28:43.4959561Z E         
+2026-11-27T11:28:43.4959721Z E         Full diff:
+2026-11-27T11:28:43.4960165Z E         + Headers({'host': 'www.example.com', 'content-length': '38', 'content-type': 'multipart/form-data; boundary=24e5c807aff6c46822aa50568292b5ac'})
+2026-11-27T11:28:43.4960622Z E         - {
+2026-11-27T11:28:43.4960799Z E         -     'Content-Length': '0',
+2026-11-27T11:28:43.4961032Z E         -     'Host': 'www.example.com',
+2026-11-27T11:28:43.4961248Z E         - }
+2026-11-27T11:28:43.4961335Z 
+2026-11-27T11:28:43.4961430Z tests/test_content.py:354: AssertionError
+2026-11-27T11:28:43.4961711Z __________________________________ test_post ___________________________________
+2026-11-27T11:28:43.4961922Z 
+2026-11-27T11:28:43.4962054Z server = <tests.conftest.TestServer object at 0x7c254b288830>
+2026-11-27T11:28:43.4962381Z 
+2026-11-27T11:28:43.4962458Z     def test_post(server):
+2026-11-27T11:28:43.4962690Z         url = str(server.url.copy_with(path="/echo_body"))
+2026-11-27T11:28:43.4962945Z         runner = CliRunner()
+2026-11-27T11:28:43.4963276Z         result = runner.invoke(httpx.main, [url, "-m", "POST", "-j", '{"hello": "world"}'])
+2026-11-27T11:28:43.4963770Z         assert result.exit_code == 0
+2026-11-27T11:28:43.4964071Z >       assert remove_date_header(splitlines(result.output)) == [
+2026-11-27T11:28:43.4964347Z             "HTTP/1.1 200 OK",
+2026-11-27T11:28:43.4964544Z             "server: uvicorn",
+2026-11-27T11:28:43.4964747Z             "content-type: text/plain",
+2026-11-27T11:28:43.4964976Z             "Transfer-Encoding: chunked",
+2026-11-27T11:28:43.4965185Z             "",
+2026-11-27T11:28:43.4965360Z             '{"hello":"world"}',
+2026-11-27T11:28:43.4965548Z         ]
+2026-11-27T11:28:43.4965772Z E       assert ['HTTP/1.1 20...0735b--', ...] == ['HTTP/1.1 20...lo":"world"}']
+2026-11-27T11:28:43.4966051Z E         
+2026-11-27T11:28:43.4966305Z E         At index 5 diff: '--30885c819938d7599f6f71f431f0735b--' != '{"hello":"world"}'
+2026-11-27T11:28:43.4966632Z E         Left contains one more item: ''
+2026-11-27T11:28:43.4966839Z E         
+2026-11-27T11:28:43.4967000Z E         Full diff:
+2026-11-27T11:28:43.4967176Z E           [
+2026-11-27T11:28:43.4967348Z E               'HTTP/1.1 200 OK',
+2026-11-27T11:28:43.4967582Z E               'server: uvicorn',
+2026-11-27T11:28:43.4967910Z E               'content-type: text/plain',
+2026-11-27T11:28:43.4968146Z E               'Transfer-Encoding: chunked',
+2026-11-27T11:28:43.4968360Z E               '',
+2026-11-27T11:28:43.4968537Z E         -     '{"hello":"world"}',
+2026-11-27T11:28:43.4968767Z E         +     '--30885c819938d7599f6f71f431f0735b--',
+2026-11-27T11:28:43.4968997Z E         +     '',
+2026-11-27T11:28:43.4969162Z E           ]
+2026-11-27T11:28:43.4969250Z 
+2026-11-27T11:28:43.4969348Z tests/test_main.py:111: AssertionError
+2026-11-27T11:28:43.4969638Z ----------------------------- Captured stdout call -----------------------------
+2026-11-27T11:28:43.4969980Z INFO:     127.0.0.1:54402 - "POST /echo_body HTTP/1.1" 200 OK
+2026-11-27T11:28:43.4970289Z _________________________________ test_verbose _________________________________
+2026-11-27T11:28:43.4970491Z 
+2026-11-27T11:28:43.4970618Z server = <tests.conftest.TestServer object at 0x7c254b288830>
+2026-11-27T11:28:43.4970936Z 
+2026-11-27T11:28:43.4971016Z     def test_verbose(server):
+2026-11-27T11:28:43.4971209Z         url = str(server.url)
+2026-11-27T11:28:43.4971423Z         runner = CliRunner()
+2026-11-27T11:28:43.4971647Z         result = runner.invoke(httpx.main, [url, "-v"])
+2026-11-27T11:28:43.4971896Z         assert result.exit_code == 0
+2026-11-27T11:28:43.4972161Z >       assert remove_date_header(splitlines(result.output)) == [
+2026-11-27T11:28:43.4972439Z             "* Connecting to '127.0.0.1'",
+2026-11-27T11:28:43.4972675Z             "* Connected to '127.0.0.1' on port 8000",
+2026-11-27T11:28:43.4972905Z             "GET / HTTP/1.1",
+2026-11-27T11:28:43.4973124Z             f"Host: {server.url.netloc.decode('ascii')}",
+2026-11-27T11:28:43.4973366Z             "Accept: */*",
+2026-11-27T11:28:43.4973705Z             "Accept-Encoding: gzip, deflate, br, zstd",
+2026-11-27T11:28:43.4973961Z             "Connection: keep-alive",
+2026-11-27T11:28:43.4974216Z             f"User-Agent: python-httpx/{httpx.__version__}",
+2026-11-27T11:28:43.4974457Z             "",
+2026-11-27T11:28:43.4974623Z             "HTTP/1.1 200 OK",
+2026-11-27T11:28:43.4974812Z             "server: uvicorn",
+2026-11-27T11:28:43.4975006Z             "content-type: text/plain",
+2026-11-27T11:28:43.4975228Z             "Transfer-Encoding: chunked",
+2026-11-27T11:28:43.4975431Z             "",
+2026-11-27T11:28:43.4975595Z             "Hello, world!",
+2026-11-27T11:28:43.4975771Z         ]
+2026-11-27T11:28:43.4976012Z E       assert ["* Connectin...r, zstd', ...] == ["* Connectin...r, zstd', ...]
+2026-11-27T11:28:43.4976411Z E         
+2026-11-27T11:28:43.4976594Z E         At index 8 diff: 'Content-Length: 38' != ''
+2026-11-27T11:28:43.4976861Z E         Left contains 2 more items, first extra item: ''
+2026-11-27T11:28:43.4977099Z E         
+2026-11-27T11:28:43.4977247Z E         Full diff:
+2026-11-27T11:28:43.4977409Z E           [
+2026-11-27T11:28:43.4977580Z E               "* Connecting to '127.0.0.1'",
+2026-11-27T11:28:43.4977827Z E               "* Connected to '127.0.0.1' on port 8000",
+2026-11-27T11:28:43.4978064Z E               'GET / HTTP/1.1',
+2026-11-27T11:28:43.4978275Z E               'Host: 127.0.0.1:8000',
+2026-11-27T11:28:43.4978484Z E               'Accept: */*',
+2026-11-27T11:28:43.4978712Z E               'Accept-Encoding: gzip, deflate, br, zstd',
+2026-11-27T11:28:43.4978967Z E               'Connection: keep-alive',
+2026-11-27T11:28:43.4979205Z E               'User-Agent: python-httpx/0.29.0',
+2026-11-27T11:28:43.4979443Z E         +     'Content-Length: 38',
+2026-11-27T11:28:43.4979680Z E         +     'Content-Type: multipart/form-data; '
+2026-11-27T11:28:43.4979947Z E         +     'boundary=1aceb0f9ec06a0ec6d1398131307cdd6',
+2026-11-27T11:28:43.4980184Z E               '',
+2026-11-27T11:28:43.4980352Z E               'HTTP/1.1 200 OK',
+2026-11-27T11:28:43.4980561Z E               'server: uvicorn',
+2026-11-27T11:28:43.4980769Z E               'content-type: text/plain',
+2026-11-27T11:28:43.4981010Z E               'Transfer-Encoding: chunked',
+2026-11-27T11:28:43.4981226Z E               '',
+2026-11-27T11:28:43.4981396Z E               'Hello, world!',
+2026-11-27T11:28:43.4981585Z E           ]
+2026-11-27T11:28:43.4981677Z 
+2026-11-27T11:28:43.4981764Z tests/test_main.py:126: AssertionError
+2026-11-27T11:28:43.4982055Z ----------------------------- Captured stdout call -----------------------------
+2026-11-27T11:28:43.4982359Z INFO:     127.0.0.1:54408 - "GET / HTTP/1.1" 200 OK
+2026-11-27T11:28:43.4982650Z __________________________________ test_auth ___________________________________
+2026-11-27T11:28:43.4982846Z 
+2026-11-27T11:28:43.4982980Z server = <tests.conftest.TestServer object at 0x7c254b288830>
+2026-11-27T11:28:43.4983169Z 
+2026-11-27T11:28:43.4983252Z     def test_auth(server):
+2026-11-27T11:28:43.4983446Z         url = str(server.url)
+2026-11-27T11:28:43.4983723Z         runner = CliRunner()
+2026-11-27T11:28:43.4984025Z         result = runner.invoke(httpx.main, [url, "-v", "--auth", "username", "password"])
+2026-11-27T11:28:43.4984457Z         print(result.output)
+2026-11-27T11:28:43.4984665Z         assert result.exit_code == 0
+2026-11-27T11:28:43.4984935Z >       assert remove_date_header(splitlines(result.output)) == [
+2026-11-27T11:28:43.4985213Z             "* Connecting to '127.0.0.1'",
+2026-11-27T11:28:43.4985449Z             "* Connected to '127.0.0.1' on port 8000",
+2026-11-27T11:28:43.4985678Z             "GET / HTTP/1.1",
+2026-11-27T11:28:43.4985899Z             f"Host: {server.url.netloc.decode('ascii')}",
+2026-11-27T11:28:43.4986136Z             "Accept: */*",
+2026-11-27T11:28:43.4986348Z             "Accept-Encoding: gzip, deflate, br, zstd",
+2026-11-27T11:28:43.4986587Z             "Connection: keep-alive",
+2026-11-27T11:28:43.4986832Z             f"User-Agent: python-httpx/{httpx.__version__}",
+2026-11-27T11:28:43.4987119Z             "Authorization: [REDACTED]
+2026-11-27T11:28:43.4987366Z             "",
+2026-11-27T11:28:43.4987537Z             "HTTP/1.1 200 OK",
+2026-11-27T11:28:43.4987744Z             "server: uvicorn",
+2026-11-27T11:28:43.4987947Z             "content-type: text/plain",
+2026-11-27T11:28:43.4988177Z             "Transfer-Encoding: chunked",
+2026-11-27T11:28:43.4988386Z             "",
+2026-11-27T11:28:43.4988559Z             "Hello, world!",
+2026-11-27T11:28:43.4988742Z         ]
+2026-11-27T11:28:43.4988983Z E       assert ["* Connectin...r, zstd', ...] == ["* Connectin...r, zstd', ...]
+2026-11-27T11:28:43.4989270Z E         
+2026-11-27T11:28:43.4989568Z E         At index 8 diff: 'Content-Length: 38' != 'Authorization: [REDACTED]
+2026-11-27T11:28:43.4990043Z E         Left contains 2 more items, first extra item: ''
+2026-11-27T11:28:43.4990281Z E         
+2026-11-27T11:28:43.4990436Z E         Full diff:
+2026-11-27T11:28:43.4990604Z E           [
+2026-11-27T11:28:43.4990780Z E               "* Connecting to '127.0.0.1'",
+2026-11-27T11:28:43.4991026Z E               "* Connected to '127.0.0.1' on port 8000",
+2026-11-27T11:28:43.4991266Z E               'GET / HTTP/1.1',
+2026-11-27T11:28:43.4991474Z E               'Host: 127.0.0.1:8000',
+2026-11-27T11:28:43.4991688Z E               'Accept: */*',
+2026-11-27T11:28:43.4991920Z E               'Accept-Encoding: gzip, deflate, br, zstd',
+2026-11-27T11:28:43.4992172Z E               'Connection: keep-alive',
+2026-11-27T11:28:43.4992406Z E               'User-Agent: python-httpx/0.29.0',
+2026-11-27T11:28:43.4992644Z E         +     'Content-Length: 38',
+2026-11-27T11:28:43.4992876Z E         +     'Content-Type: multipart/form-data; '
+2026-11-27T11:28:43.4993146Z E         +     'boundary=7f44b6e1c693c844976f2f1ab52dee5b',
+2026-11-27T11:28:43.4993428Z E               'Authorization: [REDACTED]
+2026-11-27T11:28:43.4993758Z E               '',
+2026-11-27T11:28:43.4993934Z E               'HTTP/1.1 200 OK',
+2026-11-27T11:28:43.4994145Z E               'server: uvicorn',
+2026-11-27T11:28:43.4994355Z E               'content-type: text/plain',
+2026-11-27T11:28:43.4994596Z E               'Transfer-Encoding: chunked',
+2026-11-27T11:28:43.4994810Z E               '',
+2026-11-27T11:28:43.4994978Z E               'Hello, world!',
+2026-11-27T11:28:43.4995164Z E           ]
+2026-11-27T11:28:43.4995256Z 
+2026-11-27T11:28:43.4995344Z tests/test_main.py:151: AssertionError
+2026-11-27T11:28:43.4995637Z ----------------------------- Captured stdout call -----------------------------
+2026-11-27T11:28:43.4995943Z INFO:     127.0.0.1:54422 - "GET / HTTP/1.1" 200 OK
+2026-11-27T11:28:43.4996179Z * Connecting to '127.0.0.1'
+2026-11-27T11:28:43.4996389Z * Connected to '127.0.0.1' on port 8000
+2026-11-27T11:28:43.4996597Z GET / HTTP/1.1
+2026-11-27T11:28:43.4996757Z Host: 127.0.0.1:8000
+2026-11-27T11:28:43.4996925Z Accept: */*
+2026-11-27T11:28:43.4997109Z Accept-Encoding: gzip, deflate, br, zstd
+2026-11-27T11:28:43.4997333Z Connection: keep-alive
+2026-11-27T11:28:43.4997521Z User-Agent: python-httpx/0.29.0
+2026-11-27T11:28:43.4997733Z Content-Length: 38
+2026-11-27T11:28:43.4998119Z Content-Type: multipart/form-data; boundary=7f44b6e1c693c844976f2f1ab52dee5b
+2026-11-27T11:28:43.4998456Z Authorization: [REDACTED]
+2026-11-27T11:28:43.4998622Z 
+2026-11-27T11:28:43.4998687Z HTTP/1.1 200 OK
+2026-11-27T11:28:43.4998869Z date: Fri, 27 Nov 2026 11:28:41 GMT
+2026-11-27T11:28:43.4999071Z server: uvicorn
+2026-11-27T11:28:43.4999248Z content-type: text/plain
+2026-11-27T11:28:43.4999447Z Transfer-Encoding: chunked
+2026-11-27T11:28:43.4999572Z 
+2026-11-27T11:28:43.4999642Z Hello, world!
+2026-11-27T11:28:43.4999731Z 
+2026-11-27T11:28:43.4999868Z =========================== short test summary info ============================
+2026-11-27T11:28:43.5000315Z SKIPPED [1] tests/client/test_auth.py:273: netrc files without a password are valid from Python >= 3.11
+2026-11-27T11:28:43.5000736Z ================== 5 failed, 1414 passed, 1 skipped in 5.72s ===================
+2026-11-27T11:28:43.7679084Z ##[error]Process completed with exit code 1.
+2026-11-27T11:28:43.7802630Z Post job cleanup.
+2026-11-27T11:28:43.8558199Z [command]/usr/bin/git version
+2026-11-27T11:28:43.8592775Z git version 2.56.1
+2026-11-27T11:28:43.8620197Z Temporarily overriding HOME='/home/runner/work/_temp/ee8f8d2c-7397-4ebd-b8e0-b5395ff0707c' before making global git config changes
+2026-11-27T11:28:43.8620943Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-27T11:28:43.8624440Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/httpx/httpx
+2026-11-27T11:28:43.8656846Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-27T11:28:43.8685722Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-27T11:28:43.9026222Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-27T11:28:43.9049003Z http.https://github.com/.extraheader
+2026-11-27T11:28:43.9057074Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-27T11:28:43.9086039Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-27T11:28:43.9323118Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-27T11:28:43.9352846Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-27T11:28:43.9751236Z Cleaning up orphan processes
+2026-11-27T11:28:44.0092063Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

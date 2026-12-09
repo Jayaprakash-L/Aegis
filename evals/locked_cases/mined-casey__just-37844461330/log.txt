@@ -1,0 +1,566 @@
+2026-10-08T21:07:00.8509974Z Current runner version: '2.337.0'
+2026-10-08T21:07:00.8526390Z ##[group]Runner Image Provisioner
+2026-10-08T21:07:00.8526904Z Hosted Compute Agent
+2026-10-08T21:07:00.8527349Z Version: 20261002.596
+2026-10-08T21:07:00.8527735Z Commit: c3d12f3313a95f25162a1503be624f3b0617f8c0
+2026-10-08T21:07:00.8528199Z Build Date: 2026-10-02T22:28:27Z
+2026-10-08T21:07:00.8528658Z Worker ID: {3448e575-31e7-4990-bd89-72a7498e2ad7}
+2026-10-08T21:07:00.8529083Z Region: westus3
+2026-10-08T21:07:00.8529457Z Cloud: Azure
+2026-10-08T21:07:00.8529790Z ##[endgroup]
+2026-10-08T21:07:00.8530614Z ##[group]Operating System
+2026-10-08T21:07:00.8531029Z Ubuntu
+2026-10-08T21:07:00.8531352Z 24.04.5
+2026-10-08T21:07:00.8531708Z LTS
+2026-10-08T21:07:00.8532304Z ##[endgroup]
+2026-10-08T21:07:00.8532632Z ##[group]Runner Image
+2026-10-08T21:07:00.8533078Z Image: ubuntu-24.04
+2026-10-08T21:07:00.8533429Z Version: 20261004.327.1
+2026-10-08T21:07:00.8534233Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261004.327/images/ubuntu/Ubuntu2404-Readme.md
+2026-10-08T21:07:00.8535115Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261004.327
+2026-10-08T21:07:00.8535758Z ##[endgroup]
+2026-10-08T21:07:00.8537529Z ##[group]GITHUB_TOKEN Permissions
+2026-10-08T21:07:00.8538958Z Actions: write
+2026-10-08T21:07:00.8539321Z ArtifactMetadata: write
+2026-10-08T21:07:00.8539832Z Attestations: write
+2026-10-08T21:07:00.8540189Z Checks: write
+2026-10-08T21:07:00.8540518Z CodeQuality: write
+2026-10-08T21:07:00.8540906Z Contents: write
+2026-10-08T21:07:00.8541251Z CopilotRequests: write
+2026-10-08T21:07:00.8541704Z Deployments: write
+2026-10-08T21:07:00.8542157Z Discussions: write
+2026-10-08T21:07:00.8542495Z Drives: write
+2026-10-08T21:07:00.8542870Z Issues: write
+2026-10-08T21:07:00.8543245Z Metadata: read
+2026-10-08T21:07:00.8543597Z Models: read
+2026-10-08T21:07:00.8543967Z Packages: write
+2026-10-08T21:07:00.8544303Z Pages: write
+2026-10-08T21:07:00.8544672Z PullRequests: write
+2026-10-08T21:07:00.8545067Z RepositoryProjects: write
+2026-10-08T21:07:00.8545496Z SecurityEvents: write
+2026-10-08T21:07:00.8545862Z Statuses: write
+2026-10-08T21:07:00.8546215Z VulnerabilityAlerts: read
+2026-10-08T21:07:00.8546615Z ##[endgroup]
+2026-10-08T21:07:00.8547944Z Secret source: Actions
+2026-10-08T21:07:00.8548586Z Cache mode: write
+2026-10-08T21:07:00.8549053Z Using locked action versions from the workflow's lockfile
+2026-10-08T21:07:00.8549508Z Prepare workflow directory
+2026-10-08T21:07:00.8803236Z Prepare all required actions
+2026-10-08T21:07:00.8834519Z Getting action download info
+2026-10-08T21:07:01.3024364Z Download action repository 'actions/checkout@v6.1.0' (SHA:d23441a48e516b6c34aea4fa41551a30e30af803)
+2026-10-08T21:07:01.3863835Z Download action repository 'Swatinem/rust-cache@v2.9.2' (SHA:6323deb102c322ba6fcbdcafc7e3dddab59af2b6)
+2026-10-08T21:07:02.2503004Z Complete job name: lint
+2026-10-08T21:07:02.3127094Z ##[group]Run actions/checkout@v6.1.0
+2026-10-08T21:07:02.3127935Z with:
+2026-10-08T21:07:02.3128462Z   repository: casey/just
+2026-10-08T21:07:02.3134051Z   token: ***
+2026-10-08T21:07:02.3134588Z   ssh-strict: true
+2026-10-08T21:07:02.3135139Z   ssh-user: git
+2026-10-08T21:07:02.3135700Z   persist-credentials: true
+2026-10-08T21:07:02.3136304Z   clean: true
+2026-10-08T21:07:02.3136869Z   sparse-checkout-cone-mode: true
+2026-10-08T21:07:02.3137520Z   fetch-depth: 1
+2026-10-08T21:07:02.3138069Z   fetch-tags: false
+2026-10-08T21:07:02.3138629Z   show-progress: true
+2026-10-08T21:07:02.3139192Z   lfs: false
+2026-10-08T21:07:02.3139706Z   submodules: false
+2026-10-08T21:07:02.3140268Z   set-safe-directory: true
+2026-10-08T21:07:02.3140911Z   allow-unsafe-pr-checkout: false
+2026-10-08T21:07:02.3141634Z env:
+2026-10-08T21:07:02.3142221Z   CARGO_PROFILE_DEV_DEBUG: 0
+2026-10-08T21:07:02.3142860Z   RUSTFLAGS: --deny warnings
+2026-10-08T21:07:02.3143461Z ##[endgroup]
+2026-10-08T21:07:02.3820834Z Syncing repository: casey/just
+2026-10-08T21:07:02.3822719Z ##[group]Getting Git version info
+2026-10-08T21:07:02.3823496Z Working directory is '/home/runner/work/just/just'
+2026-10-08T21:07:02.3824992Z [command]/usr/bin/git version
+2026-10-08T21:07:02.3881467Z git version 2.55.0
+2026-10-08T21:07:02.3895512Z ##[endgroup]
+2026-10-08T21:07:02.3904665Z Temporarily overriding HOME='/home/runner/work/_temp/7e0ddacd-6b86-4d2a-83f3-a75f826561f1' before making global git config changes
+2026-10-08T21:07:02.3906367Z Adding repository directory to the temporary git global config as a safe directory
+2026-10-08T21:07:02.3908347Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/just/just
+2026-10-08T21:07:02.3951171Z Deleting the contents of '/home/runner/work/just/just'
+2026-10-08T21:07:02.3954060Z ##[group]Determining repository object format
+2026-10-08T21:07:02.3955507Z ##[endgroup]
+2026-10-08T21:07:02.3956579Z ##[group]Initializing the repository
+2026-10-08T21:07:02.3957912Z [command]/usr/bin/git init /home/runner/work/just/just
+2026-10-08T21:07:02.4097200Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-10-08T21:07:02.4098571Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-10-08T21:07:02.4099812Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-10-08T21:07:02.4101215Z hint: call:
+2026-10-08T21:07:02.4102168Z hint:
+2026-10-08T21:07:02.4103154Z hint: 	git config --global init.defaultBranch <name>
+2026-10-08T21:07:02.4104030Z hint:
+2026-10-08T21:07:02.4104923Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-10-08T21:07:02.4106292Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-10-08T21:07:02.4107564Z hint:
+2026-10-08T21:07:02.4108361Z hint: 	git branch -m <name>
+2026-10-08T21:07:02.4109055Z hint:
+2026-10-08T21:07:02.4109959Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-10-08T21:07:02.4111316Z Initialized empty Git repository in /home/runner/work/just/just/.git/
+2026-10-08T21:07:02.4113728Z [command]/usr/bin/git remote add origin https://github.com/casey/just
+2026-10-08T21:07:02.4148864Z ##[endgroup]
+2026-10-08T21:07:02.4150175Z ##[group]Disabling automatic garbage collection
+2026-10-08T21:07:02.4151297Z [command]/usr/bin/git config --local gc.auto 0
+2026-10-08T21:07:02.4176957Z ##[endgroup]
+2026-10-08T21:07:02.4178317Z ##[group]Setting up auth
+2026-10-08T21:07:02.4179052Z Removing SSH command configuration
+2026-10-08T21:07:02.4180473Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-10-08T21:07:02.4204691Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-10-08T21:07:02.4498253Z Removing HTTP extra header
+2026-10-08T21:07:02.4502217Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-10-08T21:07:02.4525861Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-10-08T21:07:02.4688342Z Removing includeIf entries pointing to credentials config files
+2026-10-08T21:07:02.4691576Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-10-08T21:07:02.4714549Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-10-08T21:07:02.4883933Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-2969bed3-c21c-45d8-b1ae-79ca870390d4.config http.https://github.com/.extraheader Authorization: [REDACTED]
+2026-10-08T21:07:02.4910462Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/just/just/.git.path /home/runner/work/_temp/git-credentials-2969bed3-c21c-45d8-b1ae-79ca870390d4.config
+2026-10-08T21:07:02.4935577Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/just/just/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-2969bed3-c21c-45d8-b1ae-79ca870390d4.config
+2026-10-08T21:07:02.4962674Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-2969bed3-c21c-45d8-b1ae-79ca870390d4.config
+2026-10-08T21:07:02.4993004Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-2969bed3-c21c-45d8-b1ae-79ca870390d4.config
+2026-10-08T21:07:02.5014502Z ##[endgroup]
+2026-10-08T21:07:02.5015512Z ##[group]Fetching the repository
+2026-10-08T21:07:02.5019243Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +4ee796fcae8e2126f2768dbbd3c63872300e5883:refs/remotes/pull/3737/merge
+2026-10-08T21:07:03.3019768Z From https://github.com/casey/just
+2026-10-08T21:07:03.3020918Z  * [new ref]         4ee796fcae8e2126f2768dbbd3c63872300e5883 -> pull/3737/merge
+2026-10-08T21:07:03.3025391Z ##[endgroup]
+2026-10-08T21:07:03.3026627Z ##[group]Determining the checkout info
+2026-10-08T21:07:03.3027703Z ##[endgroup]
+2026-10-08T21:07:03.3029758Z [command]/usr/bin/git sparse-checkout disable
+2026-10-08T21:07:03.3116182Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-10-08T21:07:03.3140558Z ##[group]Checking out the ref
+2026-10-08T21:07:03.3142325Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/3737/merge
+2026-10-08T21:07:03.3329832Z Note: switching to 'refs/remotes/pull/3737/merge'.
+2026-10-08T21:07:03.3330490Z 
+2026-10-08T21:07:03.3331005Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-10-08T21:07:03.3332440Z changes and commit them, and you can discard any commits you make in this
+2026-10-08T21:07:03.3333618Z state without impacting any branches by switching back to a branch.
+2026-10-08T21:07:03.3334340Z 
+2026-10-08T21:07:03.3334952Z If you want to create a new branch to retain commits you create, you may
+2026-10-08T21:07:03.3336350Z do so (now or later) by using -c with the switch command. Example:
+2026-10-08T21:07:03.3337306Z 
+2026-10-08T21:07:03.3337754Z   git switch -c <new-branch-name>
+2026-10-08T21:07:03.3338413Z 
+2026-10-08T21:07:03.3338920Z Or undo this operation with:
+2026-10-08T21:07:03.3339507Z 
+2026-10-08T21:07:03.3339893Z   git switch -
+2026-10-08T21:07:03.3340371Z 
+2026-10-08T21:07:03.3341207Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-10-08T21:07:03.3342556Z 
+2026-10-08T21:07:03.3343689Z HEAD is now at 4ee796f Merge b0be748737d5503e8983f8c1e143722cc428827e into 602ee328c9b21361121b498674334012175d4d81
+2026-10-08T21:07:03.3347483Z ##[endgroup]
+2026-10-08T21:07:03.3371784Z [command]/usr/bin/git log -1 --format=%H
+2026-10-08T21:07:03.3390099Z 4ee796fcae8e2126f2768dbbd3c63872300e5883
+2026-10-08T21:07:03.3687975Z ##[group]Run Swatinem/rust-cache@v2.9.2
+2026-10-08T21:07:03.3688619Z with:
+2026-10-08T21:07:03.3689101Z   prefix-key: v0-rust
+2026-10-08T21:07:03.3689624Z   add-job-id-key: true
+2026-10-08T21:07:03.3690218Z   add-rust-environment-hash-key: true
+2026-10-08T21:07:03.3690853Z   cache-targets: true
+2026-10-08T21:07:03.3691394Z   cache-all-crates: false
+2026-10-08T21:07:03.3692065Z   cache-workspace-crates: false
+2026-10-08T21:07:03.3692655Z   save-if: true
+2026-10-08T21:07:03.3693167Z   cache-provider: github
+2026-10-08T21:07:03.3693713Z   cache-bin: true
+2026-10-08T21:07:03.3694241Z   lookup-only: false
+2026-10-08T21:07:03.3694753Z   cmd-format: {0}
+2026-10-08T21:07:03.3695243Z env:
+2026-10-08T21:07:03.3695775Z   CARGO_PROFILE_DEV_DEBUG: 0
+2026-10-08T21:07:03.3696387Z   RUSTFLAGS: --deny warnings
+2026-10-08T21:07:03.3696951Z ##[endgroup]
+2026-10-08T21:07:03.7333155Z ##[group]Cache Configuration
+2026-10-08T21:07:03.7333683Z Cache Provider:
+2026-10-08T21:07:03.7333993Z     github
+2026-10-08T21:07:03.7334358Z Workspaces:
+2026-10-08T21:07:03.7334638Z     /home/runner/work/just/just
+2026-10-08T21:07:03.7334949Z Cache Paths:
+2026-10-08T21:07:03.7335238Z     /home/runner/.cargo/bin
+2026-10-08T21:07:03.7335884Z     /home/runner/.cargo/.crates.toml
+2026-10-08T21:07:03.7336218Z     /home/runner/.cargo/.crates2.json
+2026-10-08T21:07:03.7336564Z     /home/runner/.cargo/registry
+2026-10-08T21:07:03.7336986Z     /home/runner/.cargo/git
+2026-10-08T21:07:03.7337299Z     /home/runner/work/just/just/target
+2026-10-08T21:07:03.7337623Z Restore Key:
+2026-10-08T21:07:03.7337926Z     v0-rust-lint-Linux-x64-451b6366
+2026-10-08T21:07:03.7338241Z Cache Key:
+2026-10-08T21:07:03.7338497Z     v0-rust-lint-Linux-x64-451b6366-8849835e
+2026-10-08T21:07:03.7338844Z .. Prefix:
+2026-10-08T21:07:03.7339109Z   - v0-rust-lint-Linux-x64
+2026-10-08T21:07:03.7339377Z .. Environment considered:
+2026-10-08T21:07:03.7339683Z   - Rust Versions:
+2026-10-08T21:07:03.7340039Z     - 1.99.0 x86_64-unknown-linux-gnu b940084d7eb6a299eb4bfeb8e34901bc051e7ac4
+2026-10-08T21:07:03.7340466Z   - CARGO_INCREMENTAL
+2026-10-08T21:07:03.7340761Z   - CARGO_PROFILE_DEV_DEBUG
+2026-10-08T21:07:03.7341056Z   - RUSTFLAGS
+2026-10-08T21:07:03.7341344Z .. Lockfiles considered:
+2026-10-08T21:07:03.7341658Z   - /home/runner/work/just/just/Cargo.lock
+2026-10-08T21:07:03.7342148Z   - /home/runner/work/just/just/Cargo.toml
+2026-10-08T21:07:03.7342558Z   - /home/runner/work/just/just/crates/action-versions/Cargo.toml
+2026-10-08T21:07:03.7343031Z   - /home/runner/work/just/just/crates/generate-book/Cargo.toml
+2026-10-08T21:07:03.7343574Z ##[endgroup]
+2026-10-08T21:07:03.7343716Z 
+2026-10-08T21:07:03.7343823Z ... Restoring cache ...
+2026-10-08T21:07:03.9576210Z No cache found.
+2026-10-08T21:07:03.9679349Z ##[group]Run cargo clippy --all --all-targets
+2026-10-08T21:07:03.9679637Z cargo clippy --all --all-targets
+2026-10-08T21:07:03.9918747Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-10-08T21:07:03.9918982Z env:
+2026-10-08T21:07:03.9919132Z   CARGO_PROFILE_DEV_DEBUG: 0
+2026-10-08T21:07:03.9919308Z   RUSTFLAGS: --deny warnings
+2026-10-08T21:07:03.9919475Z   CACHE_ON_FAILURE: false
+2026-10-08T21:07:03.9919635Z   CARGO_INCREMENTAL: 0
+2026-10-08T21:07:03.9919804Z ##[endgroup]
+2026-10-08T21:07:04.2279860Z     Updating crates.io index
+2026-10-08T21:07:04.5073686Z  Downloading crates ...
+2026-10-08T21:07:04.5641221Z   Downloaded anstyle-query v1.1.5
+2026-10-08T21:07:04.5656204Z   Downloaded anstyle v1.0.14
+2026-10-08T21:07:04.5667245Z   Downloaded anstream v1.0.0
+2026-10-08T21:07:04.5692609Z   Downloaded anstyle-parse v1.0.0
+2026-10-08T21:07:04.5708718Z   Downloaded clap_lex v1.1.0
+2026-10-08T21:07:04.5729448Z   Downloaded cfg-if v1.0.4
+2026-10-08T21:07:04.5745187Z   Downloaded testing_table v0.3.0
+2026-10-08T21:07:04.5794952Z   Downloaded errno v0.3.14
+2026-10-08T21:07:04.5826261Z   Downloaded tempfile v3.27.0
+2026-10-08T21:07:04.5847534Z   Downloaded terminal_size v0.4.4
+2026-10-08T21:07:04.5857914Z   Downloaded chacha20 v0.10.1
+2026-10-08T21:07:04.5882498Z   Downloaded clap_complete v4.6.8
+2026-10-08T21:07:04.5902985Z   Downloaded clap_derive v4.6.4
+2026-10-08T21:07:04.5922248Z   Downloaded tabled_derive v0.12.0
+2026-10-08T21:07:04.5934873Z   Downloaded typed-arena v2.0.2
+2026-10-08T21:07:04.5962784Z   Downloaded num_cpus v1.17.0
+2026-10-08T21:07:04.5973679Z   Downloaded digest v0.11.3
+2026-10-08T21:07:04.6022647Z   Downloaded unicode-ident v1.0.24
+2026-10-08T21:07:04.6022993Z   Downloaded dirs v6.0.0
+2026-10-08T21:07:04.6052728Z   Downloaded fnv v1.0.7
+2026-10-08T21:07:04.6072866Z   Downloaded heck v0.5.0
+2026-10-08T21:07:04.6073419Z   Downloaded equivalent v1.0.2
+2026-10-08T21:07:04.6073899Z   Downloaded arrayref v0.3.9
+2026-10-08T21:07:04.6074345Z   Downloaded utf8parse v0.2.2
+2026-10-08T21:07:04.6074888Z   Downloaded cc v1.4.0
+2026-10-08T21:07:04.6094679Z   Downloaded crypto-common v0.2.2
+2026-10-08T21:07:04.6103932Z   Downloaded dotenvy v0.15.7
+2026-10-08T21:07:04.6124925Z   Downloaded zmij v1.0.23
+2026-10-08T21:07:04.6152927Z   Downloaded hex v0.4.3
+2026-10-08T21:07:04.6153393Z   Downloaded colorchoice v1.0.5
+2026-10-08T21:07:04.6159373Z   Downloaded digest-io v0.1.0
+2026-10-08T21:07:04.6169943Z   Downloaded is_executable v1.0.6
+2026-10-08T21:07:04.6181531Z   Downloaded dirs-sys v0.5.0
+2026-10-08T21:07:04.6192946Z   Downloaded itoa v1.0.18
+2026-10-08T21:07:04.6201118Z   Downloaded option-ext v0.2.0
+2026-10-08T21:07:04.6207242Z   Downloaded roff v1.1.1
+2026-10-08T21:07:04.6215840Z   Downloaded percent-encoding v2.3.2
+2026-10-08T21:07:04.6222607Z   Downloaded block-buffer v0.12.1
+2026-10-08T21:07:04.6232522Z   Downloaded clap_mangen v0.3.0
+2026-10-08T21:07:04.6242698Z   Downloaded cfg_aliases v0.2.2
+2026-10-08T21:07:04.6249058Z   Downloaded is_terminal_polyfill v1.70.2
+2026-10-08T21:07:04.6260077Z   Downloaded which v8.0.5
+2026-10-08T21:07:04.6276027Z   Downloaded strsim v0.11.1
+2026-10-08T21:07:04.6285620Z   Downloaded unicase v2.9.0
+2026-10-08T21:07:04.6318433Z   Downloaded yansi v1.0.1
+2026-10-08T21:07:04.6338002Z   Downloaded cpufeatures v0.3.0
+2026-10-08T21:07:04.6338486Z   Downloaded fastrand v2.5.0
+2026-10-08T21:07:04.6339077Z   Downloaded find-msvc-tools v0.1.9
+2026-10-08T21:07:04.6357223Z   Downloaded pulldown-cmark-to-cmark v10.0.4
+2026-10-08T21:07:04.6359877Z   Downloaded quote v1.0.47
+2026-10-08T21:07:04.6380454Z   Downloaded crossbeam-utils v0.8.22
+2026-10-08T21:07:04.6422713Z   Downloaded strum_macros v0.28.0
+2026-10-08T21:07:04.6442660Z   Downloaded bytecount v0.6.9
+2026-10-08T21:07:04.6461411Z   Downloaded nu-ansi-term v0.50.3
+2026-10-08T21:07:04.6461790Z   Downloaded strum v0.28.0
+2026-10-08T21:07:04.6468726Z   Downloaded snafu-derive v0.9.2
+2026-10-08T21:07:04.6495389Z   Downloaded crossbeam-deque v0.8.7
+2026-10-08T21:07:04.6498231Z   Downloaded shlex v2.0.1
+2026-10-08T21:07:04.6509732Z   Downloaded unsafe-libyaml v0.2.11
+2026-10-08T21:07:04.6537147Z   Downloaded autocfg v1.5.1
+2026-10-08T21:07:04.6551300Z   Downloaded uuid v1.24.0
+2026-10-08T21:07:04.6592780Z   Downloaded iana-time-zone v0.1.65
+2026-10-08T21:07:04.6614563Z   Downloaded once_cell v1.21.4
+2026-10-08T21:07:04.6630680Z   Downloaded constant_time_eq v0.4.2
+2026-10-08T21:07:04.6648350Z   Downloaded getopts v0.2.24
+2026-10-08T21:07:04.6659306Z   Downloaded hybrid-array v0.4.14
+2026-10-08T21:07:04.6675401Z   Downloaded semver v1.0.28
+2026-10-08T21:07:04.6692654Z   Downloaded sha2 v0.11.0
+2026-10-08T21:07:04.6720437Z   Downloaded shellexpand v3.1.2
+2026-10-08T21:07:04.6733167Z   Downloaded arrayvec v0.7.8
+2026-10-08T21:07:04.6752595Z   Downloaded camino v1.2.5
+2026-10-08T21:07:04.6760680Z   Downloaded crossbeam-epoch v0.9.20
+2026-10-08T21:07:04.6778925Z   Downloaded rand_core v0.10.1
+2026-10-08T21:07:04.6790511Z   Downloaded diff v0.1.13
+2026-10-08T21:07:04.6809851Z   Downloaded getrandom v0.4.3
+2026-10-08T21:07:04.6837823Z   Downloaded papergrid v0.18.0
+2026-10-08T21:07:04.6879147Z   Downloaded ryu v1.0.23
+2026-10-08T21:07:04.6903053Z   Downloaded bitflags v2.13.1
+2026-10-08T21:07:04.6936300Z   Downloaded clap v4.6.5
+2026-10-08T21:07:04.7010044Z   Downloaded const-oid v0.10.2
+2026-10-08T21:07:04.7027930Z   Downloaded memmap2 v0.9.11
+2026-10-08T21:07:04.7040297Z   Downloaded num-traits v0.2.19
+2026-10-08T21:07:04.7059353Z   Downloaded proc-macro2 v1.0.107
+2026-10-08T21:07:04.7081003Z   Downloaded pretty_assertions v1.4.1
+2026-10-08T21:07:04.7093744Z   Downloaded typenum v1.20.1
+2026-10-08T21:07:04.7119502Z   Downloaded unicode-segmentation v1.13.3
+2026-10-08T21:07:04.7141182Z   Downloaded serde_core v1.0.229
+2026-10-08T21:07:04.7161823Z   Downloaded similar v3.1.1
+2026-10-08T21:07:04.7185794Z   Downloaded serde_derive v1.0.229
+2026-10-08T21:07:04.7208831Z   Downloaded rayon-core v1.13.0
+2026-10-08T21:07:04.7236657Z   Downloaded serde v1.0.229
+2026-10-08T21:07:04.7262590Z   Downloaded snafu v0.9.2
+2026-10-08T21:07:04.7313642Z   Downloaded indexmap v2.14.0
+2026-10-08T21:07:04.7346574Z   Downloaded serde_yaml v0.9.34+deprecated
+2026-10-08T21:07:04.7374513Z   Downloaded memchr v2.8.3
+2026-10-08T21:07:04.7416671Z   Downloaded aho-corasick v1.1.5
+2026-10-08T21:07:04.7455480Z   Downloaded pulldown-cmark v0.9.6
+2026-10-08T21:07:04.7487468Z   Downloaded rand v0.10.2
+2026-10-08T21:07:04.7515189Z   Downloaded unicode-width v0.2.2
+2026-10-08T21:07:04.7572315Z   Downloaded hashbrown v0.17.1
+2026-10-08T21:07:04.7598331Z   Downloaded pulldown-cmark v0.13.4
+2026-10-08T21:07:04.7635418Z   Downloaded regex v1.13.1
+2026-10-08T21:07:04.7674628Z   Downloaded serde_json v1.0.151
+2026-10-08T21:07:04.7728523Z   Downloaded clap_builder v4.6.5
+2026-10-08T21:07:04.7775621Z   Downloaded blake3 v1.8.5
+2026-10-08T21:07:04.7833421Z   Downloaded tabled v0.22.0
+2026-10-08T21:07:04.7983863Z   Downloaded chrono v0.4.45
+2026-10-08T21:07:04.8032904Z   Downloaded syn v3.0.3
+2026-10-08T21:07:04.8111672Z   Downloaded syn v2.0.119
+2026-10-08T21:07:04.8189317Z   Downloaded nix v0.31.3
+2026-10-08T21:07:04.8275748Z   Downloaded bstr v1.13.0
+2026-10-08T21:07:04.8333798Z   Downloaded regex-syntax v0.8.11
+2026-10-08T21:07:04.8383361Z   Downloaded rustix v1.1.4
+2026-10-08T21:07:04.8586906Z   Downloaded regex-automata v0.4.16
+2026-10-08T21:07:04.8690063Z   Downloaded libc v0.2.189
+2026-10-08T21:07:04.9030369Z   Downloaded linux-raw-sys v0.12.1
+2026-10-08T21:07:05.0225147Z    Compiling proc-macro2 v1.0.107
+2026-10-08T21:07:05.0225952Z    Compiling quote v1.0.47
+2026-10-08T21:07:05.0226329Z    Compiling unicode-ident v1.0.24
+2026-10-08T21:07:05.0226661Z    Compiling libc v0.2.189
+2026-10-08T21:07:05.2853662Z     Checking bitflags v2.13.1
+2026-10-08T21:07:05.3452391Z    Compiling heck v0.5.0
+2026-10-08T21:07:05.4090469Z     Checking unicode-width v0.2.2
+2026-10-08T21:07:05.4803561Z     Checking memchr v2.8.3
+2026-10-08T21:07:05.4971125Z    Compiling serde_core v1.0.229
+2026-10-08T21:07:05.6249517Z    Compiling rustix v1.1.4
+2026-10-08T21:07:05.7213474Z     Checking cfg-if v1.0.4
+2026-10-08T21:07:05.9042944Z     Checking linux-raw-sys v0.12.1
+2026-10-08T21:07:05.9636438Z    Compiling syn v3.0.3
+2026-10-08T21:07:06.0913287Z    Compiling syn v2.0.119
+2026-10-08T21:07:06.8393002Z     Checking utf8parse v0.2.2
+2026-10-08T21:07:06.8673148Z     Checking typenum v1.20.1
+2026-10-08T21:07:07.3953118Z    Compiling serde v1.0.229
+2026-10-08T21:07:07.5063395Z    Compiling crossbeam-utils v0.8.22
+2026-10-08T21:07:07.5413064Z     Checking hybrid-array v0.4.14
+2026-10-08T21:07:07.6173114Z     Checking anstyle-parse v1.0.0
+2026-10-08T21:07:07.6793329Z     Checking anstyle v1.0.14
+2026-10-08T21:07:07.7538385Z     Checking rand_core v0.10.1
+2026-10-08T21:07:07.8128279Z     Checking unicase v2.9.0
+2026-10-08T21:07:07.8414748Z     Checking is_terminal_polyfill v1.70.2
+2026-10-08T21:07:07.8704552Z     Checking colorchoice v1.0.5
+2026-10-08T21:07:07.8812848Z     Checking anstyle-query v1.1.5
+2026-10-08T21:07:07.8983426Z    Compiling crossbeam-epoch v0.9.20
+2026-10-08T21:07:07.9028181Z    Compiling getrandom v0.4.3
+2026-10-08T21:07:07.9843996Z     Checking anstream v1.0.0
+2026-10-08T21:07:08.0711155Z     Checking terminal_size v0.4.4
+2026-10-08T21:07:08.1022742Z    Compiling autocfg v1.5.1
+2026-10-08T21:07:08.1658469Z    Compiling rayon-core v1.13.0
+2026-10-08T21:07:08.2313103Z     Checking itoa v1.0.18
+2026-10-08T21:07:08.2453964Z    Compiling serde_derive v1.0.229
+2026-10-08T21:07:08.2883183Z    Compiling crossbeam-deque v0.8.7
+2026-10-08T21:07:08.2939998Z    Compiling shlex v2.0.1
+2026-10-08T21:07:08.3710364Z    Compiling find-msvc-tools v0.1.9
+2026-10-08T21:07:08.3742644Z     Checking strsim v0.11.1
+2026-10-08T21:07:08.4323591Z     Checking cpufeatures v0.3.0
+2026-10-08T21:07:08.4545999Z     Checking clap_lex v1.1.0
+2026-10-08T21:07:08.4773600Z    Compiling cc v1.4.0
+2026-10-08T21:07:08.5153420Z     Checking clap_builder v4.6.5
+2026-10-08T21:07:08.8533842Z    Compiling snafu-derive v0.9.2
+2026-10-08T21:07:09.3479557Z    Compiling num-traits v0.2.19
+2026-10-08T21:07:09.4173005Z    Compiling clap_derive v4.6.4
+2026-10-08T21:07:09.6142777Z     Checking crypto-common v0.2.2
+2026-10-08T21:07:09.9328496Z     Checking block-buffer v0.12.1
+2026-10-08T21:07:09.9862361Z    Compiling zmij v1.0.23
+2026-10-08T21:07:10.0593287Z     Checking option-ext v0.2.0
+2026-10-08T21:07:10.0770924Z     Checking const-oid v0.10.2
+2026-10-08T21:07:10.0853199Z    Compiling cfg_aliases v0.2.2
+2026-10-08T21:07:10.1073473Z    Compiling nix v0.31.3
+2026-10-08T21:07:10.1500198Z     Checking digest v0.11.3
+2026-10-08T21:07:10.2077516Z     Checking dirs-sys v0.5.0
+2026-10-08T21:07:10.2652147Z     Checking snafu v0.9.2
+2026-10-08T21:07:10.3413065Z    Compiling blake3 v1.8.5
+2026-10-08T21:07:10.3434393Z     Checking aho-corasick v1.1.5
+2026-10-08T21:07:10.3513382Z     Checking regex-syntax v0.8.11
+2026-10-08T21:07:10.3815114Z     Checking clap v4.6.5
+2026-10-08T21:07:10.4022982Z     Checking semver v1.0.28
+2026-10-08T21:07:10.4763122Z    Compiling camino v1.2.5
+2026-10-08T21:07:10.5023172Z    Compiling serde_json v1.0.151
+2026-10-08T21:07:10.5653218Z    Compiling pulldown-cmark v0.13.4
+2026-10-08T21:07:11.0108760Z     Checking dirs v6.0.0
+2026-10-08T21:07:11.0332593Z    Compiling strum_macros v0.28.0
+2026-10-08T21:07:11.0829199Z     Checking regex-automata v0.4.16
+2026-10-08T21:07:11.0965414Z     Checking chacha20 v0.10.1
+2026-10-08T21:07:11.1976933Z     Checking memmap2 v0.9.11
+2026-10-08T21:07:11.2705991Z     Checking unicode-segmentation v1.13.3
+2026-10-08T21:07:11.4483266Z     Checking once_cell v1.21.4
+2026-10-08T21:07:11.5334412Z     Checking iana-time-zone v0.1.65
+2026-10-08T21:07:11.5803553Z     Checking roff v1.1.1
+2026-10-08T21:07:11.6282783Z     Checking is_executable v1.0.6
+2026-10-08T21:07:11.6554078Z    Compiling just v1.58.0 (/home/runner/work/just/just)
+2026-10-08T21:07:11.6993167Z     Checking arrayvec v0.7.8
+2026-10-08T21:07:11.7719329Z     Checking arrayref v0.3.9
+2026-10-08T21:07:11.7942803Z     Checking fastrand v2.5.0
+2026-10-08T21:07:11.8695734Z     Checking constant_time_eq v0.4.2
+2026-10-08T21:07:12.0186492Z     Checking regex v1.13.1
+2026-10-08T21:07:12.0363230Z     Checking strum v0.28.0
+2026-10-08T21:07:12.0733075Z     Checking tempfile v3.27.0
+2026-10-08T21:07:12.0792853Z     Checking clap_complete v4.6.8
+2026-10-08T21:07:12.0859131Z     Checking clap_mangen v0.3.0
+2026-10-08T21:07:12.1633007Z     Checking chrono v0.4.45
+2026-10-08T21:07:12.1663674Z     Checking similar v3.1.1
+2026-10-08T21:07:12.1746627Z     Checking rand v0.10.2
+2026-10-08T21:07:12.4453264Z     Checking shellexpand v3.1.2
+2026-10-08T21:07:12.7152655Z     Checking digest-io v0.1.0
+2026-10-08T21:07:12.7565554Z     Checking sha2 v0.11.0
+2026-10-08T21:07:12.8353646Z     Checking uuid v1.24.0
+2026-10-08T21:07:12.9272783Z     Checking num_cpus v1.17.0
+2026-10-08T21:07:12.9653132Z    Compiling pulldown-cmark v0.9.6
+2026-10-08T21:07:12.9884899Z     Checking percent-encoding v2.3.2
+2026-10-08T21:07:13.0303069Z     Checking nu-ansi-term v0.50.3
+2026-10-08T21:07:13.0412077Z     Checking hex v0.4.3
+2026-10-08T21:07:13.0983147Z     Checking typed-arena v2.0.2
+2026-10-08T21:07:13.1344638Z     Checking dotenvy v0.15.7
+2026-10-08T21:07:13.1443293Z     Checking getopts v0.2.24
+2026-10-08T21:07:13.1623187Z     Checking bytecount v0.6.9
+2026-10-08T21:07:13.1923031Z     Checking fnv v1.0.7
+2026-10-08T21:07:13.1942767Z     Checking hashbrown v0.17.1
+2026-10-08T21:07:13.2172982Z     Checking yansi v1.0.1
+2026-10-08T21:07:13.2173429Z     Checking diff v0.1.13
+2026-10-08T21:07:13.2173731Z     Checking equivalent v1.0.2
+2026-10-08T21:07:13.2413116Z     Checking papergrid v0.18.0
+2026-10-08T21:07:13.3328077Z     Checking pretty_assertions v1.4.1
+2026-10-08T21:07:13.4763168Z     Checking indexmap v2.14.0
+2026-10-08T21:07:13.7436583Z    Compiling tabled_derive v0.12.0
+2026-10-08T21:07:13.7572976Z     Checking which v8.0.5
+2026-10-08T21:07:13.7933003Z     Checking testing_table v0.3.0
+2026-10-08T21:07:13.8192393Z     Checking unsafe-libyaml v0.2.11
+2026-10-08T21:07:13.8317910Z     Checking ryu v1.0.23
+2026-10-08T21:07:13.8893102Z     Checking pulldown-cmark-to-cmark v10.0.4
+2026-10-08T21:07:13.9613130Z     Checking generate-book v0.0.0 (/home/runner/work/just/just/crates/generate-book)
+2026-10-08T21:07:14.1140763Z     Checking serde_yaml v0.9.34+deprecated
+2026-10-08T21:07:14.3013071Z     Checking tabled v0.22.0
+2026-10-08T21:07:15.0592719Z     Checking action-versions v0.0.0 (/home/runner/work/just/just/crates/action-versions)
+2026-10-08T21:07:16.3787422Z error: used `assert!` to check that a value is empty
+2026-10-08T21:07:16.3787812Z    --> src/invocation_parser.rs:345:5
+2026-10-08T21:07:16.3788528Z     |
+2026-10-08T21:07:16.3788752Z 345 |     assert!(invocations[0].arguments.is_empty());
+2026-10-08T21:07:16.3789056Z     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-08T21:07:16.3789299Z     |
+2026-10-08T21:07:16.3789758Z     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#assert_is_empty
+2026-10-08T21:07:16.3795201Z     = note: `-D clippy::assert-is-empty` implied by `-D clippy::pedantic`
+2026-10-08T21:07:16.3795728Z     = help: to override `-D clippy::pedantic` add `#[allow(clippy::assert_is_empty)]`
+2026-10-08T21:07:16.3796136Z help: use `assert_eq!` to show the value on failure
+2026-10-08T21:07:16.3796407Z     |
+2026-10-08T21:07:16.3796623Z 345 -     assert!(invocations[0].arguments.is_empty());
+2026-10-08T21:07:16.3797003Z 345 +     assert_eq!(invocations[0].arguments, [] as [value::Value; 0]);
+2026-10-08T21:07:16.3797314Z     |
+2026-10-08T21:07:16.3797404Z 
+2026-10-08T21:07:16.3797787Z error: used `assert!` to check that a value is empty
+2026-10-08T21:07:16.3798094Z    --> src/invocation_parser.rs:416:5
+2026-10-08T21:07:16.3798376Z     |
+2026-10-08T21:07:16.3798590Z 416 |     assert!(invocations[0].arguments.is_empty());
+2026-10-08T21:07:16.3798921Z     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-08T21:07:16.3799186Z     |
+2026-10-08T21:07:16.3799648Z     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#assert_is_empty
+2026-10-08T21:07:16.3800405Z help: use `assert_eq!` to show the value on failure
+2026-10-08T21:07:16.3800668Z     |
+2026-10-08T21:07:16.3800880Z 416 -     assert!(invocations[0].arguments.is_empty());
+2026-10-08T21:07:16.3801239Z 416 +     assert_eq!(invocations[0].arguments, [] as [value::Value; 0]);
+2026-10-08T21:07:16.3801549Z     |
+2026-10-08T21:07:16.3801642Z 
+2026-10-08T21:07:16.3801827Z error: used `assert!` to check that a value is empty
+2026-10-08T21:07:16.3802298Z    --> src/invocation_parser.rs:438:5
+2026-10-08T21:07:16.3802577Z     |
+2026-10-08T21:07:16.3802799Z 438 |     assert!(invocations[0].arguments.is_empty());
+2026-10-08T21:07:16.3803129Z     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-08T21:07:16.3803396Z     |
+2026-10-08T21:07:16.3803810Z     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#assert_is_empty
+2026-10-08T21:07:16.3804364Z help: use `assert_eq!` to show the value on failure
+2026-10-08T21:07:16.3804655Z     |
+2026-10-08T21:07:16.3804878Z 438 -     assert!(invocations[0].arguments.is_empty());
+2026-10-08T21:07:16.3805271Z 438 +     assert_eq!(invocations[0].arguments, [] as [value::Value; 0]);
+2026-10-08T21:07:16.3805620Z     |
+2026-10-08T21:07:16.3805708Z 
+2026-10-08T21:07:16.3821480Z error: used `assert!` to check that a value is empty
+2026-10-08T21:07:16.3822317Z    --> src/invocation_parser.rs:717:5
+2026-10-08T21:07:16.3822556Z     |
+2026-10-08T21:07:16.3822765Z 717 |     assert!(invocations[0].arguments.is_empty());
+2026-10-08T21:07:16.3823060Z     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-08T21:07:16.3823299Z     |
+2026-10-08T21:07:16.3823821Z     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#assert_is_empty
+2026-10-08T21:07:16.3824298Z help: use `assert_eq!` to show the value on failure
+2026-10-08T21:07:16.3824562Z     |
+2026-10-08T21:07:16.3824779Z 717 -     assert!(invocations[0].arguments.is_empty());
+2026-10-08T21:07:16.3825155Z 717 +     assert_eq!(invocations[0].arguments, [] as [value::Value; 0]);
+2026-10-08T21:07:16.3825466Z     |
+2026-10-08T21:07:16.3825561Z 
+2026-10-08T21:07:16.5063975Z error: used `assert!` to check that a value is empty
+2026-10-08T21:07:16.5064334Z    --> tests/choose.rs:259:3
+2026-10-08T21:07:16.5064543Z     |
+2026-10-08T21:07:16.5064741Z 259 |   assert!(output.stderr.is_empty());
+2026-10-08T21:07:16.5064990Z     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-08T21:07:16.5065212Z     |
+2026-10-08T21:07:16.5065883Z     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#assert_is_empty
+2026-10-08T21:07:16.5066478Z     = note: `-D clippy::assert-is-empty` implied by `-D clippy::pedantic`
+2026-10-08T21:07:16.5066901Z     = help: to override `-D clippy::pedantic` add `#[allow(clippy::assert_is_empty)]`
+2026-10-08T21:07:16.5067276Z help: use `assert_eq!` to show the value on failure
+2026-10-08T21:07:16.5067528Z     |
+2026-10-08T21:07:16.5067725Z 259 -   assert!(output.stderr.is_empty());
+2026-10-08T21:07:16.5067986Z 259 +   assert_eq!(output.stderr, [] as [u8; 0]);
+2026-10-08T21:07:16.5068227Z     |
+2026-10-08T21:07:16.5068318Z 
+2026-10-08T21:07:16.5857385Z error: used `assert!` to check that a value is empty
+2026-10-08T21:07:16.5857638Z   --> tests/print.rs:23:3
+2026-10-08T21:07:16.5857779Z    |
+2026-10-08T21:07:16.5857912Z 23 |   assert!(output.stderr.is_empty());
+2026-10-08T21:07:16.5858090Z    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-08T21:07:16.5858232Z    |
+2026-10-08T21:07:16.5858540Z    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#assert_is_empty
+2026-10-08T21:07:16.5858860Z help: use `assert_eq!` to show the value on failure
+2026-10-08T21:07:16.5859027Z    |
+2026-10-08T21:07:16.5859155Z 23 -   assert!(output.stderr.is_empty());
+2026-10-08T21:07:16.5859514Z 23 +   assert_eq!(output.stderr, [] as [u8; 0]);
+2026-10-08T21:07:16.5859819Z    |
+2026-10-08T21:07:16.5859913Z 
+2026-10-08T21:07:16.5960910Z error: could not compile `just` (lib test) due to 4 previous errors
+2026-10-08T21:07:16.5961406Z warning: build failed, waiting for other jobs to finish...
+2026-10-08T21:07:16.6665574Z error: could not compile `just` (test "integration") due to 2 previous errors
+2026-10-08T21:07:16.6974259Z ##[error]Process completed with exit code 101.
+2026-10-08T21:07:16.7102387Z Post job cleanup.
+2026-10-08T21:07:16.7648783Z [command]/usr/bin/git version
+2026-10-08T21:07:16.7676075Z git version 2.55.0
+2026-10-08T21:07:16.7698214Z Temporarily overriding HOME='/home/runner/work/_temp/f15d74c2-d1a3-49a2-9b7b-13a47f241f20' before making global git config changes
+2026-10-08T21:07:16.7698887Z Adding repository directory to the temporary git global config as a safe directory
+2026-10-08T21:07:16.7701377Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/just/just
+2026-10-08T21:07:16.7725950Z Removing SSH command configuration
+2026-10-08T21:07:16.7730218Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-10-08T21:07:16.7756129Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-10-08T21:07:16.7924823Z Removing HTTP extra header
+2026-10-08T21:07:16.7927982Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-10-08T21:07:16.7953054Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-10-08T21:07:16.8118418Z Removing includeIf entries pointing to credentials config files
+2026-10-08T21:07:16.8122349Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-10-08T21:07:16.8142409Z includeif.gitdir:/home/runner/work/just/just/.git.path
+2026-10-08T21:07:16.8142727Z includeif.gitdir:/home/runner/work/just/just/.git/worktrees/*.path
+2026-10-08T21:07:16.8143018Z includeif.gitdir:/github/workspace/.git.path
+2026-10-08T21:07:16.8143377Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-10-08T21:07:16.8149635Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/just/just/.git.path
+2026-10-08T21:07:16.8166396Z /home/runner/work/_temp/git-credentials-2969bed3-c21c-45d8-b1ae-79ca870390d4.config
+2026-10-08T21:07:16.8173383Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/just/just/.git.path /home/runner/work/_temp/git-credentials-2969bed3-c21c-45d8-b1ae-79ca870390d4.config
+2026-10-08T21:07:16.8199814Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/just/just/.git/worktrees/*.path
+2026-10-08T21:07:16.8216710Z /home/runner/work/_temp/git-credentials-2969bed3-c21c-45d8-b1ae-79ca870390d4.config
+2026-10-08T21:07:16.8223306Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/just/just/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-2969bed3-c21c-45d8-b1ae-79ca870390d4.config
+2026-10-08T21:07:16.8248616Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-10-08T21:07:16.8264790Z /github/runner_temp/git-credentials-2969bed3-c21c-45d8-b1ae-79ca870390d4.config
+2026-10-08T21:07:16.8269612Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-2969bed3-c21c-45d8-b1ae-79ca870390d4.config
+2026-10-08T21:07:16.8293633Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-10-08T21:07:16.8309583Z /github/runner_temp/git-credentials-2969bed3-c21c-45d8-b1ae-79ca870390d4.config
+2026-10-08T21:07:16.8314729Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-2969bed3-c21c-45d8-b1ae-79ca870390d4.config
+2026-10-08T21:07:16.8344921Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-10-08T21:07:16.8507636Z Removing credentials config '/home/runner/work/_temp/git-credentials-2969bed3-c21c-45d8-b1ae-79ca870390d4.config'
+2026-10-08T21:07:16.8624785Z Cleaning up orphan processes

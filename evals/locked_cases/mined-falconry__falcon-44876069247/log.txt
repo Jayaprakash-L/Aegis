@@ -1,0 +1,1356 @@
+2026-11-21T06:34:13.7959645Z Current runner version: '2.338.2'
+2026-11-21T06:34:13.7977983Z ##[group]Runner Image Provisioner
+2026-11-21T06:34:13.7978657Z Hosted Compute Agent
+2026-11-21T06:34:13.7979193Z Version: 20261111.635
+2026-11-21T06:34:13.7979653Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-21T06:34:13.7980186Z Build Date: 2026-11-11T01:49:01Z
+2026-11-21T06:34:13.7980677Z Worker ID: {0f5bc871-e76c-4f41-9b94-59c0f6caf7ff}
+2026-11-21T06:34:13.7981173Z Region: us-west-2
+2026-11-21T06:34:13.7981574Z Cloud: AWS
+2026-11-21T06:34:13.7981966Z ##[endgroup]
+2026-11-21T06:34:13.7983292Z ##[group]Operating System
+2026-11-21T06:34:13.7983803Z Ubuntu
+2026-11-21T06:34:13.7984167Z 26.04.1
+2026-11-21T06:34:13.7984560Z LTS
+2026-11-21T06:34:13.7984981Z ##[endgroup]
+2026-11-21T06:34:13.7985346Z ##[group]Runner Image
+2026-11-21T06:34:13.7985795Z Image: ubuntu-26.04
+2026-11-21T06:34:13.7986189Z Version: 20261116.88.1
+2026-11-21T06:34:13.7987329Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261116.88/images/ubuntu/Ubuntu2604-Readme.md
+2026-11-21T06:34:13.7988390Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261116.88
+2026-11-21T06:34:13.7989084Z ##[endgroup]
+2026-11-21T06:34:13.7989870Z ##[group]GITHUB_TOKEN Permissions
+2026-11-21T06:34:13.7991602Z Contents: read
+2026-11-21T06:34:13.7992006Z Metadata: read
+2026-11-21T06:34:13.7992398Z ##[endgroup]
+2026-11-21T06:34:13.7994321Z Secret source: Actions
+2026-11-21T06:34:13.7995004Z Cache mode: write
+2026-11-21T06:34:13.7995637Z Prepare workflow directory
+2026-11-21T06:34:13.8225717Z Prepare all required actions
+2026-11-21T06:34:13.8262430Z Getting action download info
+2026-11-21T06:34:14.1657453Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-21T06:34:15.3262203Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-11-21T06:34:15.5878688Z Complete job name: tox (python3.15)
+2026-11-21T06:34:15.6619297Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-21T06:34:15.6620751Z with:
+2026-11-21T06:34:15.6621523Z   fetch-depth: 2
+2026-11-21T06:34:15.6622334Z   persist-credentials: false
+2026-11-21T06:34:15.6623488Z   repository: falconry/falcon
+2026-11-21T06:34:15.6630612Z   token: ***
+2026-11-21T06:34:15.6631367Z   ssh-strict: true
+2026-11-21T06:34:15.6632160Z   ssh-user: git
+2026-11-21T06:34:15.6633042Z   clean: true
+2026-11-21T06:34:15.6633848Z   sparse-checkout-cone-mode: true
+2026-11-21T06:34:15.6634766Z   fetch-tags: false
+2026-11-21T06:34:15.6635550Z   show-progress: true
+2026-11-21T06:34:15.6636324Z   lfs: false
+2026-11-21T06:34:15.6637087Z   submodules: false
+2026-11-21T06:34:15.6637859Z   set-safe-directory: true
+2026-11-21T06:34:15.6638735Z   allow-unsafe-pr-checkout: false
+2026-11-21T06:34:15.6639975Z ##[endgroup]
+2026-11-21T06:34:18.9553315Z Syncing repository: falconry/falcon
+2026-11-21T06:34:18.9554712Z ##[group]Getting Git version info
+2026-11-21T06:34:18.9555302Z Working directory is '/home/runner/work/falcon/falcon'
+2026-11-21T06:34:18.9555868Z [command]/usr/bin/git version
+2026-11-21T06:34:18.9556219Z git version 2.56.1
+2026-11-21T06:34:18.9558505Z ##[endgroup]
+2026-11-21T06:34:18.9564805Z Temporarily overriding HOME='/home/runner/work/_temp/d89c9be4-8231-4e1c-a8ef-f157c4e4dc26' before making global git config changes
+2026-11-21T06:34:18.9565692Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-21T06:34:18.9567529Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/falcon/falcon
+2026-11-21T06:34:18.9660103Z Deleting the contents of '/home/runner/work/falcon/falcon'
+2026-11-21T06:34:18.9662064Z ##[group]Determining repository object format
+2026-11-21T06:34:18.9663486Z ##[endgroup]
+2026-11-21T06:34:18.9664182Z ##[group]Initializing the repository
+2026-11-21T06:34:18.9667041Z [command]/usr/bin/git init /home/runner/work/falcon/falcon
+2026-11-21T06:34:19.0498875Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-21T06:34:19.0499537Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-21T06:34:19.0500241Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-21T06:34:19.0500617Z hint: call:
+2026-11-21T06:34:19.0500874Z hint:
+2026-11-21T06:34:19.0501244Z hint: 	git config --global init.defaultBranch <name>
+2026-11-21T06:34:19.0501558Z hint:
+2026-11-21T06:34:19.0501939Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-21T06:34:19.0502388Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-21T06:34:19.0502967Z hint:
+2026-11-21T06:34:19.0503282Z hint: 	git branch -m <name>
+2026-11-21T06:34:19.0503558Z hint:
+2026-11-21T06:34:19.0503943Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-21T06:34:19.0522986Z Initialized empty Git repository in /home/runner/work/falcon/falcon/.git/
+2026-11-21T06:34:19.0539596Z [command]/usr/bin/git remote add origin https://github.com/falconry/falcon
+2026-11-21T06:34:19.0597550Z ##[endgroup]
+2026-11-21T06:34:19.0598284Z ##[group]Disabling automatic garbage collection
+2026-11-21T06:34:19.0600280Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-21T06:34:19.0623964Z ##[endgroup]
+2026-11-21T06:34:19.0625191Z ##[group]Setting up auth
+2026-11-21T06:34:19.0625786Z Removing SSH command configuration
+2026-11-21T06:34:19.0628316Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-21T06:34:19.0651445Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-21T06:34:19.3115639Z Removing HTTP extra header
+2026-11-21T06:34:19.3121209Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-21T06:34:19.3145507Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-21T06:34:19.3314950Z Removing includeIf entries pointing to credentials config files
+2026-11-21T06:34:19.3319524Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-21T06:34:19.3346872Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-21T06:34:19.3519670Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-8bc62e36-dfae-4f27-a5fd-defa95cbabe5.config http.https://github.com/.extraheader Authorization: [REDACTED]
+2026-11-21T06:34:19.3547332Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/falcon/falcon/.git.path /home/runner/work/_temp/git-credentials-8bc62e36-dfae-4f27-a5fd-defa95cbabe5.config
+2026-11-21T06:34:19.3568564Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/falcon/falcon/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-8bc62e36-dfae-4f27-a5fd-defa95cbabe5.config
+2026-11-21T06:34:19.3595376Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-8bc62e36-dfae-4f27-a5fd-defa95cbabe5.config
+2026-11-21T06:34:19.3617797Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-8bc62e36-dfae-4f27-a5fd-defa95cbabe5.config
+2026-11-21T06:34:19.3636198Z ##[endgroup]
+2026-11-21T06:34:19.3636841Z ##[group]Fetching the repository
+2026-11-21T06:34:19.3641440Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin +59244bb04e2cbb005b0b764db6cd163ce0da07b1:refs/remotes/origin/master
+2026-11-21T06:34:20.0028647Z From https://github.com/falconry/falcon
+2026-11-21T06:34:20.0029967Z  * [new ref]         59244bb04e2cbb005b0b764db6cd163ce0da07b1 -> origin/master
+2026-11-21T06:34:20.0037725Z [command]/usr/bin/git branch --list --remote origin/master
+2026-11-21T06:34:20.0057708Z   origin/master
+2026-11-21T06:34:20.0062482Z [command]/usr/bin/git rev-parse refs/remotes/origin/master
+2026-11-21T06:34:20.0079689Z 59244bb04e2cbb005b0b764db6cd163ce0da07b1
+2026-11-21T06:34:20.0081634Z ##[endgroup]
+2026-11-21T06:34:20.0082074Z ##[group]Determining the checkout info
+2026-11-21T06:34:20.0082524Z ##[endgroup]
+2026-11-21T06:34:20.0086886Z [command]/usr/bin/git sparse-checkout disable
+2026-11-21T06:34:20.0138076Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-21T06:34:20.0156797Z ##[group]Checking out the ref
+2026-11-21T06:34:20.0160320Z [command]/usr/bin/git checkout --progress --force -B master refs/remotes/origin/master
+2026-11-21T06:34:20.0434708Z Reset branch 'master'
+2026-11-21T06:34:20.0444651Z branch 'master' set up to track 'origin/master'.
+2026-11-21T06:34:20.0449112Z ##[endgroup]
+2026-11-21T06:34:20.0497563Z [command]/usr/bin/git log -1 --format=%H
+2026-11-21T06:34:20.0515667Z 59244bb04e2cbb005b0b764db6cd163ce0da07b1
+2026-11-21T06:34:20.0521722Z ##[group]Removing auth
+2026-11-21T06:34:20.0522161Z Removing SSH command configuration
+2026-11-21T06:34:20.0524342Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-21T06:34:20.0544543Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-21T06:34:20.0732920Z Removing HTTP extra header
+2026-11-21T06:34:20.0736094Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-21T06:34:20.0757615Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-21T06:34:20.0931989Z Removing includeIf entries pointing to credentials config files
+2026-11-21T06:34:20.0937216Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-21T06:34:20.0951193Z includeif.gitdir:/home/runner/work/falcon/falcon/.git.path
+2026-11-21T06:34:20.0951794Z includeif.gitdir:/home/runner/work/falcon/falcon/.git/worktrees/*.path
+2026-11-21T06:34:20.0952232Z includeif.gitdir:/github/workspace/.git.path
+2026-11-21T06:34:20.0952683Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-21T06:34:20.0957000Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/falcon/falcon/.git.path
+2026-11-21T06:34:20.0972544Z /home/runner/work/_temp/git-credentials-8bc62e36-dfae-4f27-a5fd-defa95cbabe5.config
+2026-11-21T06:34:20.0979938Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/falcon/falcon/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-8bc62e36\-dfae\-4f27\-a5fd\-defa95cbabe5\.config
+2026-11-21T06:34:20.1001428Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/falcon/falcon/.git/worktrees/*.path
+2026-11-21T06:34:20.1017557Z /home/runner/work/_temp/git-credentials-8bc62e36-dfae-4f27-a5fd-defa95cbabe5.config
+2026-11-21T06:34:20.1023072Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/falcon/falcon/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-8bc62e36\-dfae\-4f27\-a5fd\-defa95cbabe5\.config
+2026-11-21T06:34:20.1045178Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-21T06:34:20.1061127Z /github/runner_temp/git-credentials-8bc62e36-dfae-4f27-a5fd-defa95cbabe5.config
+2026-11-21T06:34:20.1065830Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-8bc62e36\-dfae\-4f27\-a5fd\-defa95cbabe5\.config
+2026-11-21T06:34:20.1086719Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-21T06:34:20.1101306Z /github/runner_temp/git-credentials-8bc62e36-dfae-4f27-a5fd-defa95cbabe5.config
+2026-11-21T06:34:20.1106401Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8bc62e36\-dfae\-4f27\-a5fd\-defa95cbabe5\.config
+2026-11-21T06:34:20.1127716Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-21T06:34:20.1295965Z Removing credentials config '/home/runner/work/_temp/git-credentials-8bc62e36-dfae-4f27-a5fd-defa95cbabe5.config'
+2026-11-21T06:34:20.1301371Z ##[endgroup]
+2026-11-21T06:34:20.1539273Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-11-21T06:34:20.1539622Z with:
+2026-11-21T06:34:20.1539859Z   python-version: 3.15.0-rc.2 - 3.15.0
+2026-11-21T06:34:20.1540152Z   check-latest: false
+2026-11-21T06:34:20.1542105Z   token: ***
+2026-11-21T06:34:20.1542423Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-11-21T06:34:20.1543019Z   update-environment: true
+2026-11-21T06:34:20.1543287Z   allow-prereleases: false
+2026-11-21T06:34:20.1543552Z   freethreaded: false
+2026-11-21T06:34:20.1543783Z ##[endgroup]
+2026-11-21T06:34:20.2419000Z ##[group]Installed versions
+2026-11-21T06:34:20.6925189Z Version 3.15.0-rc.2 - 3.15.0 was not found in the local cache
+2026-11-21T06:34:21.3911951Z Version 3.15.0-rc.2 - 3.15.0 is available for downloading
+2026-11-21T06:34:21.3912563Z Download from "https://github.com/actions/python-versions/releases/download/3.15.0-38076878863/python-3.15.0-linux-26.04-x64.tar.gz"
+2026-11-21T06:34:22.3874529Z Extract downloaded archive
+2026-11-21T06:34:22.3973372Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/696f36f2-9751-4471-a381-d1f6b15c3f5c -f /home/runner/work/_temp/916b0b0e-161d-45e6-9ab1-d46fd000798d
+2026-11-21T06:34:23.6334756Z Execute installation script
+2026-11-21T06:34:23.6433117Z Check if Python hostedtoolcache folder exist...
+2026-11-21T06:34:23.6433617Z Create Python 3.15.0 folder
+2026-11-21T06:34:23.6450979Z Copy Python binaries to hostedtoolcache folder
+2026-11-21T06:34:23.8940578Z Create additional symlinks (Required for the UsePythonVersion Azure Pipelines task and the setup-python GitHub Action)
+2026-11-21T06:34:23.9021649Z Upgrading pip...
+2026-11-21T06:34:25.9286264Z Collecting pip
+2026-11-21T06:34:25.9737528Z Downloading pip-26.3-py3-none-any.whl.metadata (4.6 kB)
+2026-11-21T06:34:26.0175574Z Downloading pip-26.3-py3-none-any.whl (2.0 MB)
+2026-11-21T06:34:26.0806856Z ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 54.9 MB/s  0:00:00
+2026-11-21T06:34:26.0807212Z 
+2026-11-21T06:34:26.1849625Z Installing collected packages: pip
+2026-11-21T06:34:26.1850052Z Attempting uninstall: pip
+2026-11-21T06:34:26.1863308Z Found existing installation: pip 26.2.1
+2026-11-21T06:34:26.2012354Z Uninstalling pip-26.2.1:
+2026-11-21T06:34:26.2041323Z Successfully uninstalled pip-26.2.1
+2026-11-21T06:34:27.0189335Z Successfully installed pip-26.3
+2026-11-21T06:34:27.0841239Z Create complete file
+2026-11-21T06:34:27.0888940Z Successfully set up CPython (3.15.0)
+2026-11-21T06:34:27.0890126Z ##[endgroup]
+2026-11-21T06:34:27.1008880Z ##[group]Run python -m pip install --upgrade pip
+2026-11-21T06:34:27.1009378Z python -m pip install --upgrade pip
+2026-11-21T06:34:27.1009694Z pip install -U setuptools tox wheel
+2026-11-21T06:34:27.1009956Z python --version
+2026-11-21T06:34:27.1010223Z pip --version
+2026-11-21T06:34:27.1010458Z tox --version
+2026-11-21T06:34:27.1033063Z shell: /usr/bin/bash -e {0}
+2026-11-21T06:34:27.1033331Z env:
+2026-11-21T06:34:27.1033664Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.0/x64
+2026-11-21T06:34:27.1034064Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.0/x64/lib/pkgconfig
+2026-11-21T06:34:27.1034441Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.0/x64
+2026-11-21T06:34:27.1034932Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.0/x64
+2026-11-21T06:34:27.1035259Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.0/x64
+2026-11-21T06:34:27.1035767Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.0/x64/lib
+2026-11-21T06:34:27.1036053Z ##[endgroup]
+2026-11-21T06:34:27.8236066Z Requirement already satisfied: pip in /opt/hostedtoolcache/Python/3.15.0/x64/lib/python3.15/site-packages (26.3)
+2026-11-21T06:34:28.8235916Z Collecting setuptools
+2026-11-21T06:34:28.9493251Z   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-11-21T06:34:28.9887400Z Collecting tox
+2026-11-21T06:34:29.0278874Z   Downloading tox-4.67.15-py3-none-any.whl.metadata (4.0 kB)
+2026-11-21T06:34:29.0460342Z Collecting wheel
+2026-11-21T06:34:29.0847573Z   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+2026-11-21T06:34:29.1024553Z Collecting cachetools>=7.0.3 (from tox)
+2026-11-21T06:34:29.1421013Z   Downloading cachetools-8.0.2-py3-none-any.whl.metadata (5.6 kB)
+2026-11-21T06:34:29.1582146Z Collecting colorama>=0.4.6 (from tox)
+2026-11-21T06:34:29.1973727Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-11-21T06:34:29.2246312Z Collecting filelock>=3.25 (from tox)
+2026-11-21T06:34:29.2637025Z   Downloading filelock-4.2.12-py3-none-any.whl.metadata (2.3 kB)
+2026-11-21T06:34:29.2794736Z Collecting packaging>=26 (from tox)
+2026-11-21T06:34:29.3187656Z   Downloading packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+2026-11-21T06:34:29.3394800Z Collecting platformdirs>=4.9.4 (from tox)
+2026-11-21T06:34:29.3792587Z   Downloading platformdirs-4.14.8-py3-none-any.whl.metadata (5.7 kB)
+2026-11-21T06:34:29.3959840Z Collecting pluggy>=1.6 (from tox)
+2026-11-21T06:34:29.4350683Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-11-21T06:34:29.4517313Z Collecting pyproject-api>=1.10 (from tox)
+2026-11-21T06:34:29.4910280Z   Downloading pyproject_api-1.12.6-py3-none-any.whl.metadata (2.3 kB)
+2026-11-21T06:34:29.5059233Z Collecting python-discovery>=1.9 (from tox)
+2026-11-21T06:34:29.5453131Z   Downloading python_discovery-1.9.6-py3-none-any.whl.metadata (4.2 kB)
+2026-11-21T06:34:29.5591771Z Collecting tomli-w>=1.2 (from tox)
+2026-11-21T06:34:29.5984902Z   Downloading tomli_w-1.2.0-py3-none-any.whl.metadata (5.7 kB)
+2026-11-21T06:34:29.6273443Z Collecting virtualenv>=21.1 (from tox)
+2026-11-21T06:34:29.6670558Z   Downloading virtualenv-21.15.11-py3-none-any.whl.metadata (4.1 kB)
+2026-11-21T06:34:29.6864452Z Collecting distlib<1,>=0.4.3 (from virtualenv>=21.1->tox)
+2026-11-21T06:34:29.7260895Z   Downloading distlib-0.4.4-py2.py3-none-any.whl.metadata (5.3 kB)
+2026-11-21T06:34:29.7727121Z Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-11-21T06:34:29.9382457Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 9.1 MB/s  0:00:00
+2026-11-21T06:34:29.9793665Z Downloading tox-4.67.15-py3-none-any.whl (372 kB)
+2026-11-21T06:34:30.0272379Z Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-11-21T06:34:30.0706087Z Downloading cachetools-8.0.2-py3-none-any.whl (19 kB)
+2026-11-21T06:34:30.1118045Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-11-21T06:34:30.1523357Z Downloading filelock-4.2.12-py3-none-any.whl (222 kB)
+2026-11-21T06:34:30.1961127Z Downloading packaging-26.3-py3-none-any.whl (129 kB)
+2026-11-21T06:34:30.2385822Z Downloading platformdirs-4.14.8-py3-none-any.whl (94 kB)
+2026-11-21T06:34:30.2795217Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-11-21T06:34:30.3203978Z Downloading pyproject_api-1.12.6-py3-none-any.whl (67 kB)
+2026-11-21T06:34:30.3610947Z Downloading python_discovery-1.9.6-py3-none-any.whl (98 kB)
+2026-11-21T06:34:30.4027767Z Downloading tomli_w-1.2.0-py3-none-any.whl (6.7 kB)
+2026-11-21T06:34:30.4433424Z Downloading virtualenv-21.15.11-py3-none-any.whl (5.7 MB)
+2026-11-21T06:34:30.5689414Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.7/5.7 MB 45.6 MB/s  0:00:00
+2026-11-21T06:34:30.6084947Z Downloading distlib-0.4.4-py2.py3-none-any.whl (472 kB)
+2026-11-21T06:34:30.7453754Z Installing collected packages: distlib, tomli-w, setuptools, pluggy, platformdirs, packaging, filelock, colorama, cachetools, wheel, python-discovery, pyproject-api, virtualenv, tox
+2026-11-21T06:34:31.8419986Z 
+2026-11-21T06:34:31.8429077Z Successfully installed cachetools-8.0.2 colorama-0.4.6 distlib-0.4.4 filelock-4.2.12 packaging-26.3 platformdirs-4.14.8 pluggy-1.7.0 pyproject-api-1.12.6 python-discovery-1.9.6 setuptools-84.2.1 tomli-w-1.2.0 tox-4.67.15 virtualenv-21.15.11 wheel-0.48.0
+2026-11-21T06:34:31.9351123Z Python 3.15.0
+2026-11-21T06:34:32.0120505Z pip 26.3 from /opt/hostedtoolcache/Python/3.15.0/x64/lib/python3.15/site-packages/pip (python 3.15)
+2026-11-21T06:34:32.2059930Z 4.67.15 from /opt/hostedtoolcache/Python/3.15.0/x64/lib/python3.15/site-packages/tox/__init__.py
+2026-11-21T06:34:32.2415491Z ##[group]Run tools/sed_coverage_rc.py
+2026-11-21T06:34:32.2415839Z tools/sed_coverage_rc.py
+2026-11-21T06:34:32.2434354Z shell: /usr/bin/bash -e {0}
+2026-11-21T06:34:32.2434625Z env:
+2026-11-21T06:34:32.2434957Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.0/x64
+2026-11-21T06:34:32.2435355Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.0/x64/lib/pkgconfig
+2026-11-21T06:34:32.2435708Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.0/x64
+2026-11-21T06:34:32.2436081Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.0/x64
+2026-11-21T06:34:32.2436419Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.0/x64
+2026-11-21T06:34:32.2436766Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.0/x64/lib
+2026-11-21T06:34:32.2437067Z ##[endgroup]
+2026-11-21T06:34:32.2603044Z .coveragerc content after adjustment for py315:
+2026-11-21T06:34:32.2603449Z 
+2026-11-21T06:34:32.2603585Z [run]
+2026-11-21T06:34:32.2603811Z branch = True
+2026-11-21T06:34:32.2604186Z source = falcon
+2026-11-21T06:34:32.2604543Z omit = falcon/tests*,falcon/_typing.py,falcon/cmd/bench.py,falcon/bench/*,falcon/vendor/*
+2026-11-21T06:34:32.2604819Z 
+2026-11-21T06:34:32.2605027Z parallel = True
+2026-11-21T06:34:32.2605135Z 
+2026-11-21T06:34:32.2605249Z [report]
+2026-11-21T06:34:32.2605467Z show_missing = True
+2026-11-21T06:34:32.2605845Z # https://coverage.readthedocs.io/en/latest/excluding.html#advanced-exclusion
+2026-11-21T06:34:32.2606201Z exclude_also =
+2026-11-21T06:34:32.2606430Z     if TYPE_CHECKING:
+2026-11-21T06:34:32.2606673Z     pragma: nocover
+2026-11-21T06:34:32.2606914Z     pragma: no py314 cover
+2026-11-21T06:34:32.2607147Z     @overload
+2026-11-21T06:34:32.2607361Z     class .*\bProtocol\):
+2026-11-21T06:34:32.2607474Z 
+2026-11-21T06:34:32.2651051Z ##[group]Run tools/tox_sdist.py
+2026-11-21T06:34:32.2651405Z tools/tox_sdist.py
+2026-11-21T06:34:32.2667725Z shell: /usr/bin/bash -e {0}
+2026-11-21T06:34:32.2668063Z env:
+2026-11-21T06:34:32.2668335Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.0/x64
+2026-11-21T06:34:32.2668740Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.0/x64/lib/pkgconfig
+2026-11-21T06:34:32.2669098Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.0/x64
+2026-11-21T06:34:32.2669427Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.0/x64
+2026-11-21T06:34:32.2669779Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.0/x64
+2026-11-21T06:34:32.2670104Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.0/x64/lib
+2026-11-21T06:34:32.2670393Z ##[endgroup]
+2026-11-21T06:34:32.3032185Z [tox_sdist.py] 2026-11-21 06:34:32,302 [INFO] Using target path: /tmp/falcon-fu7vwv1a.
+2026-11-21T06:34:32.4265492Z running sdist
+2026-11-21T06:34:32.4265910Z running egg_info
+2026-11-21T06:34:32.4285546Z creating falcon.egg-info
+2026-11-21T06:34:32.4286209Z writing falcon.egg-info/PKG-INFO
+2026-11-21T06:34:32.4288870Z writing dependency_links to falcon.egg-info/dependency_links.txt
+2026-11-21T06:34:32.4290631Z writing entry points to falcon.egg-info/entry_points.txt
+2026-11-21T06:34:32.4292466Z writing requirements to falcon.egg-info/requires.txt
+2026-11-21T06:34:32.4293266Z writing top-level names to falcon.egg-info/top_level.txt
+2026-11-21T06:34:32.4293794Z writing manifest file 'falcon.egg-info/SOURCES.txt'
+2026-11-21T06:34:32.4347048Z reading manifest file 'falcon.egg-info/SOURCES.txt'
+2026-11-21T06:34:32.4347603Z reading manifest template 'MANIFEST.in'
+2026-11-21T06:34:32.4421546Z no previously-included directories found matching 'docs/_build'
+2026-11-21T06:34:32.4422299Z adding license file 'LICENSE'
+2026-11-21T06:34:32.4438939Z writing manifest file 'falcon.egg-info/SOURCES.txt'
+2026-11-21T06:34:32.4440803Z running check
+2026-11-21T06:34:32.4455700Z creating falcon-4.5.0.dev1
+2026-11-21T06:34:32.4458872Z creating falcon-4.5.0.dev1/docs
+2026-11-21T06:34:32.4459386Z creating falcon-4.5.0.dev1/docs/_content
+2026-11-21T06:34:32.4459811Z creating falcon-4.5.0.dev1/docs/_newsfragments
+2026-11-21T06:34:32.4460194Z creating falcon-4.5.0.dev1/docs/_static
+2026-11-21T06:34:32.4460587Z creating falcon-4.5.0.dev1/docs/_static/img
+2026-11-21T06:34:32.4461464Z creating falcon-4.5.0.dev1/docs/_templates
+2026-11-21T06:34:32.4462133Z creating falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4462551Z creating falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4463149Z creating falcon-4.5.0.dev1/docs/community
+2026-11-21T06:34:32.4463575Z creating falcon-4.5.0.dev1/docs/deploy
+2026-11-21T06:34:32.4464053Z creating falcon-4.5.0.dev1/docs/ext
+2026-11-21T06:34:32.4464470Z creating falcon-4.5.0.dev1/docs/user
+2026-11-21T06:34:32.4464926Z creating falcon-4.5.0.dev1/docs/user/recipes
+2026-11-21T06:34:32.4465393Z creating falcon-4.5.0.dev1/e2e-tests
+2026-11-21T06:34:32.4466150Z creating falcon-4.5.0.dev1/e2e-tests/server
+2026-11-21T06:34:32.4466591Z creating falcon-4.5.0.dev1/e2e-tests/static
+2026-11-21T06:34:32.4467021Z creating falcon-4.5.0.dev1/examples
+2026-11-21T06:34:32.4467487Z creating falcon-4.5.0.dev1/examples/asgilook
+2026-11-21T06:34:32.4467958Z creating falcon-4.5.0.dev1/examples/asgilook/asgilook
+2026-11-21T06:34:32.4468504Z creating falcon-4.5.0.dev1/examples/asgilook/requirements
+2026-11-21T06:34:32.4469050Z creating falcon-4.5.0.dev1/examples/asgilook/tests
+2026-11-21T06:34:32.4469575Z creating falcon-4.5.0.dev1/examples/look/look
+2026-11-21T06:34:32.4470067Z creating falcon-4.5.0.dev1/examples/look/requirements
+2026-11-21T06:34:32.4470535Z creating falcon-4.5.0.dev1/examples/look/tests
+2026-11-21T06:34:32.4471041Z creating falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4471470Z creating falcon-4.5.0.dev1/examples/ws_tutorial/tests
+2026-11-21T06:34:32.4471952Z creating falcon-4.5.0.dev1/examples/ws_tutorial/ws_tutorial
+2026-11-21T06:34:32.4472447Z creating falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4473323Z creating falcon-4.5.0.dev1/falcon.egg-info
+2026-11-21T06:34:32.4473843Z creating falcon-4.5.0.dev1/falcon/asgi
+2026-11-21T06:34:32.4474253Z creating falcon-4.5.0.dev1/falcon/bench
+2026-11-21T06:34:32.4474703Z creating falcon-4.5.0.dev1/falcon/bench/dj
+2026-11-21T06:34:32.4475161Z creating falcon-4.5.0.dev1/falcon/bench/dj/dj
+2026-11-21T06:34:32.4475624Z creating falcon-4.5.0.dev1/falcon/bench/dj/hello
+2026-11-21T06:34:32.4476155Z creating falcon-4.5.0.dev1/falcon/bench/dj/hello/migrations
+2026-11-21T06:34:32.4476649Z creating falcon-4.5.0.dev1/falcon/bench/nuts
+2026-11-21T06:34:32.4477079Z creating falcon-4.5.0.dev1/falcon/bench/nuts/nuts
+2026-11-21T06:34:32.4477577Z creating falcon-4.5.0.dev1/falcon/bench/nuts/nuts/controllers
+2026-11-21T06:34:32.4478085Z creating falcon-4.5.0.dev1/falcon/bench/nuts/nuts/model
+2026-11-21T06:34:32.4478623Z creating falcon-4.5.0.dev1/falcon/bench/nuts/nuts/tests
+2026-11-21T06:34:32.4479072Z creating falcon-4.5.0.dev1/falcon/bench/queues
+2026-11-21T06:34:32.4479530Z creating falcon-4.5.0.dev1/falcon/cmd
+2026-11-21T06:34:32.4479935Z creating falcon-4.5.0.dev1/falcon/cyutil
+2026-11-21T06:34:32.4480433Z creating falcon-4.5.0.dev1/falcon/media
+2026-11-21T06:34:32.4480836Z creating falcon-4.5.0.dev1/falcon/media/validators
+2026-11-21T06:34:32.4481238Z creating falcon-4.5.0.dev1/falcon/routing
+2026-11-21T06:34:32.4481747Z creating falcon-4.5.0.dev1/falcon/testing
+2026-11-21T06:34:32.4482177Z creating falcon-4.5.0.dev1/falcon/util
+2026-11-21T06:34:32.4482580Z creating falcon-4.5.0.dev1/requirements
+2026-11-21T06:34:32.4483784Z creating falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4484251Z creating falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4484684Z creating falcon-4.5.0.dev1/tools
+2026-11-21T06:34:32.4485040Z creating falcon-4.5.0.dev1/tools/testing
+2026-11-21T06:34:32.4485714Z copying files to falcon-4.5.0.dev1...
+2026-11-21T06:34:32.4486131Z copying .coveragerc -> falcon-4.5.0.dev1
+2026-11-21T06:34:32.4486575Z copying AUTHORS -> falcon-4.5.0.dev1
+2026-11-21T06:34:32.4487237Z copying CODEOFCONDUCT.md -> falcon-4.5.0.dev1
+2026-11-21T06:34:32.4487662Z copying CONTRIBUTING.md -> falcon-4.5.0.dev1
+2026-11-21T06:34:32.4488049Z copying LICENSE -> falcon-4.5.0.dev1
+2026-11-21T06:34:32.4488437Z copying MANIFEST.in -> falcon-4.5.0.dev1
+2026-11-21T06:34:32.4488974Z copying README.rst -> falcon-4.5.0.dev1
+2026-11-21T06:34:32.4489430Z copying pyproject.toml -> falcon-4.5.0.dev1
+2026-11-21T06:34:32.4489867Z copying setup.py -> falcon-4.5.0.dev1
+2026-11-21T06:34:32.4490274Z copying tox.toml -> falcon-4.5.0.dev1
+2026-11-21T06:34:32.4490747Z copying docs/Makefile -> falcon-4.5.0.dev1/docs
+2026-11-21T06:34:32.4491218Z copying docs/conf.py -> falcon-4.5.0.dev1/docs
+2026-11-21T06:34:32.4491718Z copying docs/index.rst -> falcon-4.5.0.dev1/docs
+2026-11-21T06:34:32.4492239Z copying docs/_content/govcert.png -> falcon-4.5.0.dev1/docs/_content
+2026-11-21T06:34:32.4493049Z copying docs/_content/sentry-dark.svg -> falcon-4.5.0.dev1/docs/_content
+2026-11-21T06:34:32.4493723Z copying docs/_content/sentry.svg -> falcon-4.5.0.dev1/docs/_content
+2026-11-21T06:34:32.4494375Z copying docs/_content/sidebar-sponsors.html -> falcon-4.5.0.dev1/docs/_content
+2026-11-21T06:34:32.4495128Z copying docs/_newsfragments/2750.misc.rst -> falcon-4.5.0.dev1/docs/_newsfragments
+2026-11-21T06:34:32.4495817Z copying docs/_static/custom-icons.js -> falcon-4.5.0.dev1/docs/_static
+2026-11-21T06:34:32.4496429Z copying docs/_static/custom.css -> falcon-4.5.0.dev1/docs/_static
+2026-11-21T06:34:32.4497068Z copying docs/_static/img/favicon.ico -> falcon-4.5.0.dev1/docs/_static/img
+2026-11-21T06:34:32.4497733Z copying docs/_static/img/logo.svg -> falcon-4.5.0.dev1/docs/_static/img
+2026-11-21T06:34:32.4498404Z copying docs/_templates/sidebar-sponsors.html -> falcon-4.5.0.dev1/docs/_templates
+2026-11-21T06:34:32.4499145Z copying docs/_templates/sidebar-top.html -> falcon-4.5.0.dev1/docs/_templates
+2026-11-21T06:34:32.4499748Z copying docs/api/api.rst -> falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4500505Z copying docs/api/app.rst -> falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4501030Z copying docs/api/cookies.rst -> falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4501560Z copying docs/api/cors.rst -> falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4502165Z copying docs/api/errors.rst -> falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4502691Z copying docs/api/hooks.rst -> falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4503623Z copying docs/api/index.rst -> falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4504143Z copying docs/api/inspect.rst -> falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4504658Z copying docs/api/media.rst -> falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4505197Z copying docs/api/middleware.rst -> falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4505765Z copying docs/api/multipart.rst -> falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4506367Z copying docs/api/redirects.rst -> falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4506962Z copying docs/api/request_and_response.rst -> falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4507618Z copying docs/api/request_and_response_asgi.rst -> falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4508261Z copying docs/api/request_and_response_wsgi.rst -> falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4508850Z copying docs/api/routing.rst -> falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4509445Z copying docs/api/status.rst -> falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4509984Z copying docs/api/testing.rst -> falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4510500Z copying docs/api/typing.rst -> falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4511196Z copying docs/api/util.rst -> falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4511731Z copying docs/api/websocket.rst -> falcon-4.5.0.dev1/docs/api
+2026-11-21T06:34:32.4512339Z copying docs/changes/0.2.0.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4513461Z copying docs/changes/0.3.0.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4513991Z copying docs/changes/1.0.0.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4514448Z copying docs/changes/1.1.0.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4514944Z copying docs/changes/1.2.0.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4515470Z copying docs/changes/1.3.0.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4515939Z copying docs/changes/1.4.0.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4516483Z copying docs/changes/1.4.1.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4516961Z copying docs/changes/2.0.0.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4517471Z copying docs/changes/3.0.0.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4518004Z copying docs/changes/3.0.1.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4518510Z copying docs/changes/3.1.0.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4519018Z copying docs/changes/3.1.1.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4519539Z copying docs/changes/3.1.2.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4520215Z copying docs/changes/3.1.3.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4520793Z copying docs/changes/4.0.0.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4521315Z copying docs/changes/4.0.1.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4521847Z copying docs/changes/4.0.2.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4522376Z copying docs/changes/4.1.0.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4523157Z copying docs/changes/4.2.0.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4523734Z copying docs/changes/4.3.0.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4524252Z copying docs/changes/4.3.1.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4524780Z copying docs/changes/4.4.0.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4525299Z copying docs/changes/4.5.0.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4525844Z copying docs/changes/index.rst -> falcon-4.5.0.dev1/docs/changes
+2026-11-21T06:34:32.4526585Z copying docs/community/coc.md -> falcon-4.5.0.dev1/docs/community
+2026-11-21T06:34:32.4527183Z copying docs/community/contributing.md -> falcon-4.5.0.dev1/docs/community
+2026-11-21T06:34:32.4527766Z copying docs/community/help.rst -> falcon-4.5.0.dev1/docs/community
+2026-11-21T06:34:32.4528364Z copying docs/community/index.rst -> falcon-4.5.0.dev1/docs/community
+2026-11-21T06:34:32.4528971Z copying docs/community/packaging.rst -> falcon-4.5.0.dev1/docs/community
+2026-11-21T06:34:32.4529612Z copying docs/community/releases.rst -> falcon-4.5.0.dev1/docs/community
+2026-11-21T06:34:32.4530151Z copying docs/deploy/index.rst -> falcon-4.5.0.dev1/docs/deploy
+2026-11-21T06:34:32.4530661Z copying docs/deploy/intro.rst -> falcon-4.5.0.dev1/docs/deploy
+2026-11-21T06:34:32.4531611Z copying docs/deploy/nginx-uwsgi.rst -> falcon-4.5.0.dev1/docs/deploy
+2026-11-21T06:34:32.4532366Z copying docs/ext/__init__.py -> falcon-4.5.0.dev1/docs/ext
+2026-11-21T06:34:32.4533237Z copying docs/ext/autodoc_customizations.py -> falcon-4.5.0.dev1/docs/ext
+2026-11-21T06:34:32.4533923Z copying docs/ext/cibuildwheel.py -> falcon-4.5.0.dev1/docs/ext
+2026-11-21T06:34:32.4534488Z copying docs/ext/doorway.py -> falcon-4.5.0.dev1/docs/ext
+2026-11-21T06:34:32.4535135Z copying docs/ext/falcon_releases.py -> falcon-4.5.0.dev1/docs/ext
+2026-11-21T06:34:32.4535686Z copying docs/ext/newsfragments.py -> falcon-4.5.0.dev1/docs/ext
+2026-11-21T06:34:32.4536249Z copying docs/ext/private_args.py -> falcon-4.5.0.dev1/docs/ext
+2026-11-21T06:34:32.4536917Z copying docs/ext/rfc.py -> falcon-4.5.0.dev1/docs/ext
+2026-11-21T06:34:32.4537385Z copying docs/ext/workarounds.py -> falcon-4.5.0.dev1/docs/ext
+2026-11-21T06:34:32.4537931Z copying docs/user/faq.rst -> falcon-4.5.0.dev1/docs/user
+2026-11-21T06:34:32.4538431Z copying docs/user/index.rst -> falcon-4.5.0.dev1/docs/user
+2026-11-21T06:34:32.4538948Z copying docs/user/install.rst -> falcon-4.5.0.dev1/docs/user
+2026-11-21T06:34:32.4539450Z copying docs/user/intro.rst -> falcon-4.5.0.dev1/docs/user
+2026-11-21T06:34:32.4539996Z copying docs/user/quickstart.rst -> falcon-4.5.0.dev1/docs/user
+2026-11-21T06:34:32.4540612Z copying docs/user/tutorial-asgi.rst -> falcon-4.5.0.dev1/docs/user
+2026-11-21T06:34:32.4541188Z copying docs/user/tutorial-websockets.rst -> falcon-4.5.0.dev1/docs/user
+2026-11-21T06:34:32.4541744Z copying docs/user/tutorial.rst -> falcon-4.5.0.dev1/docs/user
+2026-11-21T06:34:32.4542344Z copying docs/user/recipes/header-name-case.rst -> falcon-4.5.0.dev1/docs/user/recipes
+2026-11-21T06:34:32.4543507Z copying docs/user/recipes/index.rst -> falcon-4.5.0.dev1/docs/user/recipes
+2026-11-21T06:34:32.4544175Z copying docs/user/recipes/msgspec-integration.rst -> falcon-4.5.0.dev1/docs/user/recipes
+2026-11-21T06:34:32.4544904Z copying docs/user/recipes/multipart-mixed.rst -> falcon-4.5.0.dev1/docs/user/recipes
+2026-11-21T06:34:32.4545583Z copying docs/user/recipes/output-csv.rst -> falcon-4.5.0.dev1/docs/user/recipes
+2026-11-21T06:34:32.4546291Z copying docs/user/recipes/plain-text-handler.rst -> falcon-4.5.0.dev1/docs/user/recipes
+2026-11-21T06:34:32.4546995Z copying docs/user/recipes/pretty-json.rst -> falcon-4.5.0.dev1/docs/user/recipes
+2026-11-21T06:34:32.4547653Z copying docs/user/recipes/raw-url-path.rst -> falcon-4.5.0.dev1/docs/user/recipes
+2026-11-21T06:34:32.4548302Z copying docs/user/recipes/request-id.rst -> falcon-4.5.0.dev1/docs/user/recipes
+2026-11-21T06:34:32.4548863Z copying e2e-tests/conftest.py -> falcon-4.5.0.dev1/e2e-tests
+2026-11-21T06:34:32.4549330Z copying e2e-tests/test_e2e.py -> falcon-4.5.0.dev1/e2e-tests
+2026-11-21T06:34:32.4549891Z copying e2e-tests/server/__init__.py -> falcon-4.5.0.dev1/e2e-tests/server
+2026-11-21T06:34:32.4550487Z copying e2e-tests/server/app.py -> falcon-4.5.0.dev1/e2e-tests/server
+2026-11-21T06:34:32.4551024Z copying e2e-tests/server/chat.py -> falcon-4.5.0.dev1/e2e-tests/server
+2026-11-21T06:34:32.4551619Z copying e2e-tests/server/hub.py -> falcon-4.5.0.dev1/e2e-tests/server
+2026-11-21T06:34:32.4552392Z copying e2e-tests/server/ping.py -> falcon-4.5.0.dev1/e2e-tests/server
+2026-11-21T06:34:32.4553279Z copying e2e-tests/static/index.html -> falcon-4.5.0.dev1/e2e-tests/static
+2026-11-21T06:34:32.4553874Z copying e2e-tests/static/main.js -> falcon-4.5.0.dev1/e2e-tests/static
+2026-11-21T06:34:32.4554476Z copying e2e-tests/static/style.css -> falcon-4.5.0.dev1/e2e-tests/static
+2026-11-21T06:34:32.4555029Z copying examples/__init__.py -> falcon-4.5.0.dev1/examples
+2026-11-21T06:34:32.4555522Z copying examples/quote.py -> falcon-4.5.0.dev1/examples
+2026-11-21T06:34:32.4556264Z copying examples/things.py -> falcon-4.5.0.dev1/examples
+2026-11-21T06:34:32.4556783Z copying examples/things_advanced.py -> falcon-4.5.0.dev1/examples
+2026-11-21T06:34:32.4557390Z copying examples/things_advanced_asgi.py -> falcon-4.5.0.dev1/examples
+2026-11-21T06:34:32.4557937Z copying examples/things_asgi.py -> falcon-4.5.0.dev1/examples
+2026-11-21T06:34:32.4558499Z copying examples/asgilook/logging.yaml -> falcon-4.5.0.dev1/examples/asgilook
+2026-11-21T06:34:32.4559233Z copying examples/asgilook/asgilook/__init__.py -> falcon-4.5.0.dev1/examples/asgilook/asgilook
+2026-11-21T06:34:32.4560097Z copying examples/asgilook/asgilook/app.py -> falcon-4.5.0.dev1/examples/asgilook/asgilook
+2026-11-21T06:34:32.4560792Z copying examples/asgilook/asgilook/asgi.py -> falcon-4.5.0.dev1/examples/asgilook/asgilook
+2026-11-21T06:34:32.4561482Z copying examples/asgilook/asgilook/cache.py -> falcon-4.5.0.dev1/examples/asgilook/asgilook
+2026-11-21T06:34:32.4562190Z copying examples/asgilook/asgilook/config.py -> falcon-4.5.0.dev1/examples/asgilook/asgilook
+2026-11-21T06:34:32.4563326Z copying examples/asgilook/asgilook/images.py -> falcon-4.5.0.dev1/examples/asgilook/asgilook
+2026-11-21T06:34:32.4563992Z copying examples/asgilook/asgilook/store.py -> falcon-4.5.0.dev1/examples/asgilook/asgilook
+2026-11-21T06:34:32.4564750Z copying examples/asgilook/requirements/asgilook -> falcon-4.5.0.dev1/examples/asgilook/requirements
+2026-11-21T06:34:32.4565452Z copying examples/asgilook/requirements/test -> falcon-4.5.0.dev1/examples/asgilook/requirements
+2026-11-21T06:34:32.4566171Z copying examples/asgilook/tests/__init__.py -> falcon-4.5.0.dev1/examples/asgilook/tests
+2026-11-21T06:34:32.4566927Z copying examples/asgilook/tests/conftest.py -> falcon-4.5.0.dev1/examples/asgilook/tests
+2026-11-21T06:34:32.4567594Z copying examples/asgilook/tests/test_images.py -> falcon-4.5.0.dev1/examples/asgilook/tests
+2026-11-21T06:34:32.4568294Z copying examples/asgilook/tests/test_thumbnails.py -> falcon-4.5.0.dev1/examples/asgilook/tests
+2026-11-21T06:34:32.4569051Z copying examples/look/look/__init__.py -> falcon-4.5.0.dev1/examples/look/look
+2026-11-21T06:34:32.4569667Z copying examples/look/look/app.py -> falcon-4.5.0.dev1/examples/look/look
+2026-11-21T06:34:32.4570315Z copying examples/look/look/images.py -> falcon-4.5.0.dev1/examples/look/look
+2026-11-21T06:34:32.4570978Z copying examples/look/requirements/look -> falcon-4.5.0.dev1/examples/look/requirements
+2026-11-21T06:34:32.4571692Z copying examples/look/requirements/test -> falcon-4.5.0.dev1/examples/look/requirements
+2026-11-21T06:34:32.4572406Z copying examples/look/tests/__init__.py -> falcon-4.5.0.dev1/examples/look/tests
+2026-11-21T06:34:32.4573414Z copying examples/look/tests/conftest.py -> falcon-4.5.0.dev1/examples/look/tests
+2026-11-21T06:34:32.4574126Z copying examples/look/tests/test_app.py -> falcon-4.5.0.dev1/examples/look/tests
+2026-11-21T06:34:32.4574808Z copying examples/look/tests/test_integration.py -> falcon-4.5.0.dev1/examples/look/tests
+2026-11-21T06:34:32.4575487Z copying examples/recipes/header_name_case_app.py -> falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4576121Z copying examples/recipes/header_name_case_mw.py -> falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4576736Z copying examples/recipes/msgspec_json_handler.py -> falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4577423Z copying examples/recipes/msgspec_main.py -> falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4578272Z copying examples/recipes/msgspec_media_validation.py -> falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4579026Z copying examples/recipes/msgspec_msgpack_handler.py -> falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4579708Z copying examples/recipes/multipart_mixed_intro.py -> falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4580363Z copying examples/recipes/multipart_mixed_main.py -> falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4581046Z copying examples/recipes/output_csv_stream_asgi.py -> falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4581721Z copying examples/recipes/output_csv_stream_wsgi.py -> falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4582377Z copying examples/recipes/output_csv_text_asgi.py -> falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4583323Z copying examples/recipes/output_csv_text_wsgi.py -> falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4584050Z copying examples/recipes/plain_text_main.py -> falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4584756Z copying examples/recipes/pretty_json_intro.py -> falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4585422Z copying examples/recipes/pretty_json_main.py -> falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4586089Z copying examples/recipes/raw_url_path_asgi.py -> falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4586740Z copying examples/recipes/raw_url_path_wsgi.py -> falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4587605Z copying examples/recipes/request_id_context.py -> falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4588755Z copying examples/recipes/request_id_log.py -> falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4589377Z copying examples/recipes/request_id_middleware.py -> falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4590036Z copying examples/recipes/request_id_structlog.py -> falcon-4.5.0.dev1/examples/recipes
+2026-11-21T06:34:32.4590709Z copying examples/ws_tutorial/tests/__init__.py -> falcon-4.5.0.dev1/examples/ws_tutorial/tests
+2026-11-21T06:34:32.4591425Z copying examples/ws_tutorial/tests/conftest.py -> falcon-4.5.0.dev1/examples/ws_tutorial/tests
+2026-11-21T06:34:32.4592223Z copying examples/ws_tutorial/tests/test_asgi_http.py -> falcon-4.5.0.dev1/examples/ws_tutorial/tests
+2026-11-21T06:34:32.4593231Z copying examples/ws_tutorial/tests/test_asgi_ws.py -> falcon-4.5.0.dev1/examples/ws_tutorial/tests
+2026-11-21T06:34:32.4594018Z copying examples/ws_tutorial/ws_tutorial/__init__.py -> falcon-4.5.0.dev1/examples/ws_tutorial/ws_tutorial
+2026-11-21T06:34:32.4594827Z copying examples/ws_tutorial/ws_tutorial/app.py -> falcon-4.5.0.dev1/examples/ws_tutorial/ws_tutorial
+2026-11-21T06:34:32.4595567Z copying examples/ws_tutorial/ws_tutorial/client.py -> falcon-4.5.0.dev1/examples/ws_tutorial/ws_tutorial
+2026-11-21T06:34:32.4596332Z copying examples/ws_tutorial/ws_tutorial/reports_client.py -> falcon-4.5.0.dev1/examples/ws_tutorial/ws_tutorial
+2026-11-21T06:34:32.4596993Z copying falcon/__init__.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4597465Z copying falcon/_typing.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4597968Z copying falcon/app.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4598413Z copying falcon/app_helpers.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4598881Z copying falcon/asgi_spec.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4599304Z copying falcon/constants.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4599767Z copying falcon/errors.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4600420Z copying falcon/forwarded.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4600916Z copying falcon/hooks.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4601437Z copying falcon/http_error.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4601918Z copying falcon/http_status.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4602414Z copying falcon/inspect.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4603294Z copying falcon/middleware.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4603774Z copying falcon/py.typed -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4604444Z copying falcon/redirects.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4604904Z copying falcon/request.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4605468Z copying falcon/request_helpers.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4605962Z copying falcon/responders.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4606408Z copying falcon/response.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4606905Z copying falcon/response_helpers.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4607350Z copying falcon/status_codes.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4607798Z copying falcon/stream.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4608819Z copying falcon/typing.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4609252Z copying falcon/uri.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4609742Z copying falcon/version.py -> falcon-4.5.0.dev1/falcon
+2026-11-21T06:34:32.4610276Z copying falcon.egg-info/PKG-INFO -> falcon-4.5.0.dev1/falcon.egg-info
+2026-11-21T06:34:32.4610872Z copying falcon.egg-info/SOURCES.txt -> falcon-4.5.0.dev1/falcon.egg-info
+2026-11-21T06:34:32.4611530Z copying falcon.egg-info/dependency_links.txt -> falcon-4.5.0.dev1/falcon.egg-info
+2026-11-21T06:34:32.4612170Z copying falcon.egg-info/entry_points.txt -> falcon-4.5.0.dev1/falcon.egg-info
+2026-11-21T06:34:32.4613086Z copying falcon.egg-info/not-zip-safe -> falcon-4.5.0.dev1/falcon.egg-info
+2026-11-21T06:34:32.4613674Z copying falcon.egg-info/requires.txt -> falcon-4.5.0.dev1/falcon.egg-info
+2026-11-21T06:34:32.4614407Z copying falcon.egg-info/top_level.txt -> falcon-4.5.0.dev1/falcon.egg-info
+2026-11-21T06:34:32.4615009Z copying falcon/asgi/__init__.py -> falcon-4.5.0.dev1/falcon/asgi
+2026-11-21T06:34:32.4615542Z copying falcon/asgi/_asgi_helpers.py -> falcon-4.5.0.dev1/falcon/asgi
+2026-11-21T06:34:32.4616068Z copying falcon/asgi/_request_helpers.py -> falcon-4.5.0.dev1/falcon/asgi
+2026-11-21T06:34:32.4616588Z copying falcon/asgi/app.py -> falcon-4.5.0.dev1/falcon/asgi
+2026-11-21T06:34:32.4617109Z copying falcon/asgi/multipart.py -> falcon-4.5.0.dev1/falcon/asgi
+2026-11-21T06:34:32.4617658Z copying falcon/asgi/reader.py -> falcon-4.5.0.dev1/falcon/asgi
+2026-11-21T06:34:32.4618178Z copying falcon/asgi/request.py -> falcon-4.5.0.dev1/falcon/asgi
+2026-11-21T06:34:32.4618764Z copying falcon/asgi/response.py -> falcon-4.5.0.dev1/falcon/asgi
+2026-11-21T06:34:32.4619285Z copying falcon/asgi/stream.py -> falcon-4.5.0.dev1/falcon/asgi
+2026-11-21T06:34:32.4619826Z copying falcon/asgi/structures.py -> falcon-4.5.0.dev1/falcon/asgi
+2026-11-21T06:34:32.4620374Z copying falcon/asgi/ws.py -> falcon-4.5.0.dev1/falcon/asgi
+2026-11-21T06:34:32.4620897Z copying falcon/bench/__init__.py -> falcon-4.5.0.dev1/falcon/bench
+2026-11-21T06:34:32.4621432Z copying falcon/bench/bench.py -> falcon-4.5.0.dev1/falcon/bench
+2026-11-21T06:34:32.4621978Z copying falcon/bench/create.py -> falcon-4.5.0.dev1/falcon/bench
+2026-11-21T06:34:32.4622550Z copying falcon/bench/dj/__init__.py -> falcon-4.5.0.dev1/falcon/bench/dj
+2026-11-21T06:34:32.4623439Z copying falcon/bench/dj/manage.py -> falcon-4.5.0.dev1/falcon/bench/dj
+2026-11-21T06:34:32.4623958Z copying falcon/bench/dj/dj/__init__.py -> falcon-4.5.0.dev1/falcon/bench/dj/dj
+2026-11-21T06:34:32.4624525Z copying falcon/bench/dj/dj/settings.py -> falcon-4.5.0.dev1/falcon/bench/dj/dj
+2026-11-21T06:34:32.4625103Z copying falcon/bench/dj/dj/urls.py -> falcon-4.5.0.dev1/falcon/bench/dj/dj
+2026-11-21T06:34:32.4625671Z copying falcon/bench/dj/dj/wsgi.py -> falcon-4.5.0.dev1/falcon/bench/dj/dj
+2026-11-21T06:34:32.4626291Z copying falcon/bench/dj/hello/__init__.py -> falcon-4.5.0.dev1/falcon/bench/dj/hello
+2026-11-21T06:34:32.4626907Z copying falcon/bench/dj/hello/admin.py -> falcon-4.5.0.dev1/falcon/bench/dj/hello
+2026-11-21T06:34:32.4627535Z copying falcon/bench/dj/hello/apps.py -> falcon-4.5.0.dev1/falcon/bench/dj/hello
+2026-11-21T06:34:32.4628185Z copying falcon/bench/dj/hello/models.py -> falcon-4.5.0.dev1/falcon/bench/dj/hello
+2026-11-21T06:34:32.4629007Z copying falcon/bench/dj/hello/tests.py -> falcon-4.5.0.dev1/falcon/bench/dj/hello
+2026-11-21T06:34:32.4629651Z copying falcon/bench/dj/hello/views.py -> falcon-4.5.0.dev1/falcon/bench/dj/hello
+2026-11-21T06:34:32.4630346Z copying falcon/bench/dj/hello/migrations/__init__.py -> falcon-4.5.0.dev1/falcon/bench/dj/hello/migrations
+2026-11-21T06:34:32.4631034Z copying falcon/bench/nuts/__init__.py -> falcon-4.5.0.dev1/falcon/bench/nuts
+2026-11-21T06:34:32.4631727Z copying falcon/bench/nuts/config.py -> falcon-4.5.0.dev1/falcon/bench/nuts
+2026-11-21T06:34:32.4632324Z copying falcon/bench/nuts/setup.py -> falcon-4.5.0.dev1/falcon/bench/nuts
+2026-11-21T06:34:32.4633293Z copying falcon/bench/nuts/nuts/__init__.py -> falcon-4.5.0.dev1/falcon/bench/nuts/nuts
+2026-11-21T06:34:32.4633974Z copying falcon/bench/nuts/nuts/app.py -> falcon-4.5.0.dev1/falcon/bench/nuts/nuts
+2026-11-21T06:34:32.4634711Z copying falcon/bench/nuts/nuts/controllers/__init__.py -> falcon-4.5.0.dev1/falcon/bench/nuts/nuts/controllers
+2026-11-21T06:34:32.4635625Z copying falcon/bench/nuts/nuts/controllers/root.py -> falcon-4.5.0.dev1/falcon/bench/nuts/nuts/controllers
+2026-11-21T06:34:32.4636428Z copying falcon/bench/nuts/nuts/model/__init__.py -> falcon-4.5.0.dev1/falcon/bench/nuts/nuts/model
+2026-11-21T06:34:32.4637360Z copying falcon/bench/nuts/nuts/tests/__init__.py -> falcon-4.5.0.dev1/falcon/bench/nuts/nuts/tests
+2026-11-21T06:34:32.4638135Z copying falcon/bench/nuts/nuts/tests/config.py -> falcon-4.5.0.dev1/falcon/bench/nuts/nuts/tests
+2026-11-21T06:34:32.4639148Z copying falcon/bench/nuts/nuts/tests/test_functional.py -> falcon-4.5.0.dev1/falcon/bench/nuts/nuts/tests
+2026-11-21T06:34:32.4640120Z copying falcon/bench/nuts/nuts/tests/test_units.py -> falcon-4.5.0.dev1/falcon/bench/nuts/nuts/tests
+2026-11-21T06:34:32.4640875Z copying falcon/bench/queues/__init__.py -> falcon-4.5.0.dev1/falcon/bench/queues
+2026-11-21T06:34:32.4641642Z copying falcon/bench/queues/api.py -> falcon-4.5.0.dev1/falcon/bench/queues
+2026-11-21T06:34:32.4642299Z copying falcon/bench/queues/claims.py -> falcon-4.5.0.dev1/falcon/bench/queues
+2026-11-21T06:34:32.4643197Z copying falcon/bench/queues/messages.py -> falcon-4.5.0.dev1/falcon/bench/queues
+2026-11-21T06:34:32.4643868Z copying falcon/bench/queues/queues.py -> falcon-4.5.0.dev1/falcon/bench/queues
+2026-11-21T06:34:32.4644503Z copying falcon/bench/queues/stats.py -> falcon-4.5.0.dev1/falcon/bench/queues
+2026-11-21T06:34:32.4645094Z copying falcon/cmd/__init__.py -> falcon-4.5.0.dev1/falcon/cmd
+2026-11-21T06:34:32.4645592Z copying falcon/cmd/bench.py -> falcon-4.5.0.dev1/falcon/cmd
+2026-11-21T06:34:32.4646181Z copying falcon/cmd/inspect_app.py -> falcon-4.5.0.dev1/falcon/cmd
+2026-11-21T06:34:32.4646735Z copying falcon/cyutil/__init__.py -> falcon-4.5.0.dev1/falcon/cyutil
+2026-11-21T06:34:32.4647261Z copying falcon/cyutil/misc.pyx -> falcon-4.5.0.dev1/falcon/cyutil
+2026-11-21T06:34:32.4647800Z copying falcon/cyutil/reader.pyx -> falcon-4.5.0.dev1/falcon/cyutil
+2026-11-21T06:34:32.4648324Z copying falcon/cyutil/uri.pyx -> falcon-4.5.0.dev1/falcon/cyutil
+2026-11-21T06:34:32.4648768Z copying falcon/media/__init__.py -> falcon-4.5.0.dev1/falcon/media
+2026-11-21T06:34:32.4649316Z copying falcon/media/base.py -> falcon-4.5.0.dev1/falcon/media
+2026-11-21T06:34:32.4649812Z copying falcon/media/handlers.py -> falcon-4.5.0.dev1/falcon/media
+2026-11-21T06:34:32.4650335Z copying falcon/media/json.py -> falcon-4.5.0.dev1/falcon/media
+2026-11-21T06:34:32.4650829Z copying falcon/media/msgpack.py -> falcon-4.5.0.dev1/falcon/media
+2026-11-21T06:34:32.4651367Z copying falcon/media/multipart.py -> falcon-4.5.0.dev1/falcon/media
+2026-11-21T06:34:32.4651941Z copying falcon/media/urlencoded.py -> falcon-4.5.0.dev1/falcon/media
+2026-11-21T06:34:32.4652514Z copying falcon/media/validators/__init__.py -> falcon-4.5.0.dev1/falcon/media/validators
+2026-11-21T06:34:32.4653466Z copying falcon/media/validators/jsonschema.py -> falcon-4.5.0.dev1/falcon/media/validators
+2026-11-21T06:34:32.4654136Z copying falcon/routing/__init__.py -> falcon-4.5.0.dev1/falcon/routing
+2026-11-21T06:34:32.4654846Z copying falcon/routing/compiled.py -> falcon-4.5.0.dev1/falcon/routing
+2026-11-21T06:34:32.4655455Z copying falcon/routing/converters.py -> falcon-4.5.0.dev1/falcon/routing
+2026-11-21T06:34:32.4656018Z copying falcon/routing/static.py -> falcon-4.5.0.dev1/falcon/routing
+2026-11-21T06:34:32.4656568Z copying falcon/routing/util.py -> falcon-4.5.0.dev1/falcon/routing
+2026-11-21T06:34:32.4657095Z copying falcon/testing/__init__.py -> falcon-4.5.0.dev1/falcon/testing
+2026-11-21T06:34:32.4657634Z copying falcon/testing/client.py -> falcon-4.5.0.dev1/falcon/testing
+2026-11-21T06:34:32.4658214Z copying falcon/testing/helpers.py -> falcon-4.5.0.dev1/falcon/testing
+2026-11-21T06:34:32.4658801Z copying falcon/testing/resource.py -> falcon-4.5.0.dev1/falcon/testing
+2026-11-21T06:34:32.4659333Z copying falcon/testing/srmock.py -> falcon-4.5.0.dev1/falcon/testing
+2026-11-21T06:34:32.4659854Z copying falcon/testing/test_case.py -> falcon-4.5.0.dev1/falcon/testing
+2026-11-21T06:34:32.4660405Z copying falcon/util/__init__.py -> falcon-4.5.0.dev1/falcon/util
+2026-11-21T06:34:32.4661009Z copying falcon/util/deprecation.py -> falcon-4.5.0.dev1/falcon/util
+2026-11-21T06:34:32.4661539Z copying falcon/util/mediatypes.py -> falcon-4.5.0.dev1/falcon/util
+2026-11-21T06:34:32.4662032Z copying falcon/util/misc.py -> falcon-4.5.0.dev1/falcon/util
+2026-11-21T06:34:32.4662562Z copying falcon/util/reader.py -> falcon-4.5.0.dev1/falcon/util
+2026-11-21T06:34:32.4663312Z copying falcon/util/structures.py -> falcon-4.5.0.dev1/falcon/util
+2026-11-21T06:34:32.4664042Z copying falcon/util/sync.py -> falcon-4.5.0.dev1/falcon/util
+2026-11-21T06:34:32.4664493Z copying falcon/util/time.py -> falcon-4.5.0.dev1/falcon/util
+2026-11-21T06:34:32.4664972Z copying falcon/util/uri.py -> falcon-4.5.0.dev1/falcon/util
+2026-11-21T06:34:32.4665536Z copying requirements/asgiservers -> falcon-4.5.0.dev1/requirements
+2026-11-21T06:34:32.4666057Z copying requirements/bench -> falcon-4.5.0.dev1/requirements
+2026-11-21T06:34:32.4666602Z copying requirements/cibwtest -> falcon-4.5.0.dev1/requirements
+2026-11-21T06:34:32.4667130Z copying requirements/docs -> falcon-4.5.0.dev1/requirements
+2026-11-21T06:34:32.4667622Z copying requirements/e2e -> falcon-4.5.0.dev1/requirements
+2026-11-21T06:34:32.4668140Z copying requirements/mintest -> falcon-4.5.0.dev1/requirements
+2026-11-21T06:34:32.4668643Z copying requirements/tests -> falcon-4.5.0.dev1/requirements
+2026-11-21T06:34:32.4669215Z copying tests/_inspect_fixture.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4669691Z copying tests/_wsgi_test_app.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4670117Z copying tests/conftest.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4670615Z copying tests/dump_asgi.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4671092Z copying tests/dump_wsgi.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4671587Z copying tests/test_after_hooks.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4672048Z copying tests/test_alias.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4672517Z copying tests/test_app_initializers.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4673280Z copying tests/test_before_hooks.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4673765Z copying tests/test_boundedstream.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4674251Z copying tests/test_buffered_reader.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4674808Z copying tests/test_cmd_inspect_app.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4675309Z copying tests/test_compiled_router.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4675864Z copying tests/test_cookies.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4676350Z copying tests/test_cors_middleware.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4676867Z copying tests/test_custom_router.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4677362Z copying tests/test_cython.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4677840Z copying tests/test_default_router.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4678530Z copying tests/test_error.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4679043Z copying tests/test_error_handlers.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4679531Z copying tests/test_error_reporter.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4680089Z copying tests/test_examples.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4680552Z copying tests/test_headers.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4681049Z copying tests/test_hello.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4681586Z copying tests/test_http_custom_method_routing.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4682157Z copying tests/test_http_method_routing.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4682728Z copying tests/test_httperror.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4683450Z copying tests/test_httpstatus.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4683967Z copying tests/test_inspect.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4684450Z copying tests/test_media_handlers.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4684947Z copying tests/test_media_multipart.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4685779Z copying tests/test_media_urlencoded.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4686285Z copying tests/test_mediatypes.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4686782Z copying tests/test_middleware.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4687268Z copying tests/test_options.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4687920Z copying tests/test_python_version_requirements.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4688510Z copying tests/test_query_params.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4689004Z copying tests/test_recipes.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4689470Z copying tests/test_redirects.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4689971Z copying tests/test_request_access_route.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4690484Z copying tests/test_request_attrs.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4690998Z copying tests/test_request_body.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4691599Z copying tests/test_request_context.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4692135Z copying tests/test_request_forwarded.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4692669Z copying tests/test_request_media.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4693456Z copying tests/test_request_query_string_media.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4694035Z copying tests/test_response.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4694569Z copying tests/test_response_body.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4695086Z copying tests/test_response_context.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4695635Z copying tests/test_response_media.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4696204Z copying tests/test_sink_and_static.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4696711Z copying tests/test_sinks.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4697190Z copying tests/test_slots.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4697629Z copying tests/test_static.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4698132Z copying tests/test_status_codes.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4698620Z copying tests/test_testing.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4699082Z copying tests/test_typing.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4699610Z copying tests/test_uri_converters.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4700115Z copying tests/test_uri_templates.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4700583Z copying tests/test_utils.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4700996Z copying tests/test_validators.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4702237Z copying tests/test_wsgi.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4702726Z copying tests/test_wsgi_errors.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4703659Z copying tests/test_wsgi_interface.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4704233Z copying tests/test_wsgi_servers.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4704807Z copying tests/test_wsgiref_inputwrapper_with_size.py -> falcon-4.5.0.dev1/tests
+2026-11-21T06:34:32.4705401Z copying tests/asgi/__init__.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4705966Z copying tests/asgi/_asgi_test_app.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4706513Z copying tests/asgi/_cythonized.pyx -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4707100Z copying tests/asgi/test_asgi_conductor.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4707679Z copying tests/asgi/test_asgi_helpers.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4708264Z copying tests/asgi/test_asgi_servers.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4708874Z copying tests/asgi/test_boundedstream_asgi.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4709406Z copying tests/asgi/test_buffered_reader.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4709976Z copying tests/asgi/test_cythonized_asgi.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4710518Z copying tests/asgi/test_hello_asgi.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4711057Z copying tests/asgi/test_lifespan_handlers.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4711696Z copying tests/asgi/test_middleware_asgi.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4712229Z copying tests/asgi/test_misc.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4713289Z copying tests/asgi/test_request_asgi.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4713877Z copying tests/asgi/test_request_body_asgi.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4714494Z copying tests/asgi/test_request_context_asgi.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4715142Z copying tests/asgi/test_response_media_asgi.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4715778Z copying tests/asgi/test_scheduled_callbacks.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4716334Z copying tests/asgi/test_scope.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4716850Z copying tests/asgi/test_sse.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4717599Z copying tests/asgi/test_sync.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4718163Z copying tests/asgi/test_testing_asgi.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4718722Z copying tests/asgi/test_ws.py -> falcon-4.5.0.dev1/tests/asgi
+2026-11-21T06:34:32.4719249Z copying tools/add_contributors.py -> falcon-4.5.0.dev1/tools
+2026-11-21T06:34:32.4719748Z copying tools/check_dist.py -> falcon-4.5.0.dev1/tools
+2026-11-21T06:34:32.4720330Z copying tools/clean.py -> falcon-4.5.0.dev1/tools
+2026-11-21T06:34:32.4720851Z copying tools/generate_dash.sh -> falcon-4.5.0.dev1/tools
+2026-11-21T06:34:32.4721415Z copying tools/sed_coverage_rc.py -> falcon-4.5.0.dev1/tools
+2026-11-21T06:34:32.4721940Z copying tools/test_dist.py -> falcon-4.5.0.dev1/tools
+2026-11-21T06:34:32.4722404Z copying tools/towncrier_draft.py -> falcon-4.5.0.dev1/tools
+2026-11-21T06:34:32.4723139Z copying tools/tox_sdist.py -> falcon-4.5.0.dev1/tools
+2026-11-21T06:34:32.4723737Z copying tools/testing/fetch_mailman.sh -> falcon-4.5.0.dev1/tools/testing
+2026-11-21T06:34:32.4724253Z Writing falcon-4.5.0.dev1/setup.cfg
+2026-11-21T06:34:32.4724611Z creating dist
+2026-11-21T06:34:32.4724919Z Creating tar archive
+2026-11-21T06:34:32.5606851Z removing 'falcon-4.5.0.dev1' (and everything under it)
+2026-11-21T06:34:32.5932006Z [tox_sdist.py] 2026-11-21 06:34:32,593 [INFO] Built sdist: /home/runner/work/falcon/falcon/dist/falcon-4.5.0.dev1.tar.gz.
+2026-11-21T06:34:32.6441136Z [tox_sdist.py] 2026-11-21 06:34:32,643 [INFO] Extracted /home/runner/work/falcon/falcon/dist/falcon-4.5.0.dev1.tar.gz to /tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1.
+2026-11-21T06:34:32.6441904Z [tox_sdist.py] 2026-11-21 06:34:32,643 [INFO] Running tox in /tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1...
+2026-11-21T06:34:32.8063581Z 4.67.15 from /opt/hostedtoolcache/Python/3.15.0/x64/lib/python3.15/site-packages/tox/__init__.py
+2026-11-21T06:34:33.1644906Z cleanup: install_deps> python -I -m pip install -r requirements/tests
+2026-11-21T06:34:39.7901426Z .pkg: install_requires> python -I -m pip install 'cython>=3.0.8; platform_python_implementation == "CPython"' 'setuptools>=77.0.3'
+2026-11-21T06:34:43.1327184Z .pkg: _optional_hooks> python /opt/hostedtoolcache/Python/3.15.0/x64/lib/python3.15/site-packages/pyproject_api/_backend.py True setuptools.build_meta
+2026-11-21T06:34:43.3385062Z .pkg: get_requires_for_build_sdist> python /opt/hostedtoolcache/Python/3.15.0/x64/lib/python3.15/site-packages/pyproject_api/_backend.py True setuptools.build_meta
+2026-11-21T06:34:43.6144124Z .pkg: freeze> python -m pip freeze --all
+2026-11-21T06:34:43.7846763Z .pkg: Cython==3.3.1,pip==26.3,setuptools==84.2.1
+2026-11-21T06:34:43.7849273Z .pkg: build_sdist> python /opt/hostedtoolcache/Python/3.15.0/x64/lib/python3.15/site-packages/pyproject_api/_backend.py True setuptools.build_meta
+2026-11-21T06:34:44.1777760Z cleanup: install_package> python -I -m pip install --force-reinstall --no-deps /tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1/.tox/.tmp/package/1/falcon-4.5.0.dev1.tar.gz
+2026-11-21T06:34:47.3755574Z cleanup: freeze> python -m pip freeze --all
+2026-11-21T06:34:47.5515399Z cleanup: aiofiles==25.1.0,anyio==4.16.0,cbor2==6.3.0,certifi==2026.11.20,charset-normalizer==3.5.2,click==8.5.1,coverage==7.17.4,falcon @ file:///tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1/.tox/.tmp/package/1/falcon-4.5.0.dev1.tar.gz#sha256=a530a4d44d65f69a02938304924dee304488ea44471942fc6aef3becf5329ca5,h11==0.16.0,httpcore==1.0.9,httpx==0.28.1,idna==3.20,iniconfig==2.3.1,msgpack==1.2.4,mujson==1.4,packaging==26.3,pip==26.3,pluggy==1.7.0,Pygments==2.21.0,pytest==9.2.0,python-rapidjson==1.26,PyYAML==6.0.4,requests==2.34.2,ujson==6.1.0,urllib3==2.8.0,uvicorn==0.54.0,websockets==17.4
+2026-11-21T06:34:47.5517870Z cleanup: commands[0]> python tools/clean.py falcon
+2026-11-21T06:34:47.5773492Z cleanup: commands[1]> coverage erase
+2026-11-21T06:34:47.7952482Z cleanup: OK ✔ in 14.73 seconds
+2026-11-21T06:34:47.7953076Z ruff: install_deps> python -I -m pip install 'ruff>=0.16.7'
+2026-11-21T06:34:49.2168106Z ruff: freeze> python -m pip freeze --all
+2026-11-21T06:34:49.3881509Z ruff: pip==26.3,ruff==0.17.6
+2026-11-21T06:34:49.3884668Z ruff: commands[0]> ruff format --check .
+2026-11-21T06:34:49.4182464Z 260 files already formatted
+2026-11-21T06:34:49.4499594Z ruff: OK ✔ in 1.66 seconds
+2026-11-21T06:34:49.4500252Z pep8: install_deps> python -I -m pip install 'ruff>=0.16.7'
+2026-11-21T06:34:50.6655739Z pep8: freeze> python -m pip freeze --all
+2026-11-21T06:34:50.8354078Z pep8: pip==26.3,ruff==0.17.6
+2026-11-21T06:34:50.8356533Z pep8: commands[0]> ruff check
+2026-11-21T06:34:50.8649951Z All checks passed!
+2026-11-21T06:34:50.8963981Z pep8: OK ✔ in 1.45 seconds
+2026-11-21T06:34:52.1035122Z pep8-docstrings: install_deps> python -I -m pip install 'ruff>=0.16.7'
+2026-11-21T06:34:52.1035628Z pep8-docstrings: freeze> python -m pip freeze --all
+2026-11-21T06:34:52.2703980Z pep8-docstrings: pip==26.3,ruff==0.17.6
+2026-11-21T06:34:52.2706555Z pep8-docstrings: commands[0]> ruff check --exclude=.ecosystem,.eggs,.git,.tox,.venv,build,dist,docs,examples,tests,falcon/bench/nuts --select=D205,D212,D400,D401,D403,D404
+2026-11-21T06:34:52.2840366Z All checks passed!
+2026-11-21T06:34:52.3154728Z pep8-docstrings: OK ✔ in 1.42 seconds
+2026-11-21T06:34:52.3155186Z mypy: install_deps> python -I -m pip install mypy types-jsonschema
+2026-11-21T06:34:55.7409428Z mypy: freeze> python -m pip freeze --all
+2026-11-21T06:34:55.9219381Z mypy: ast_serialize==0.13.1,attrs==26.1.0,librt==0.17.0,mypy==2.4.1,mypy_extensions==1.2.0,pathspec==1.1.1,pip==26.3,referencing==0.37.0,rpds-py==2026.9.1,types-jsonschema==4.26.0.20261006,typing_extensions==4.16.0
+2026-11-21T06:34:55.9220698Z mypy: commands[0]> python tools/clean.py falcon
+2026-11-21T06:34:55.9467753Z mypy: commands[1]> mypy --strict falcon
+2026-11-21T06:34:57.4537335Z pyproject.toml: note: unused section(s): module = ['cbor2', 'cython', 'daphne', 'falcon.cyutil.uri', 'granian', 'gunicorn', 'hypercorn', 'meinheld', 'mujson', 'my_app.*', 'pyximport', 'structlog', 'uvicorn']
+2026-11-21T06:34:57.4605631Z Success: no issues found in 65 source files
+2026-11-21T06:34:57.4994304Z mypy: OK ✔ in 5.18 seconds
+2026-11-21T06:34:57.4995256Z mypy_tests: install_deps> python -I -m pip install cheroot mypy types-aiofiles types-jsonschema types-PyYAML types-requests types-ujson types-waitress -r requirements/tests
+2026-11-21T06:35:03.4362329Z mypy_tests: install_package> python -I -m pip install --force-reinstall --no-deps /tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1/.tox/.tmp/package/2/falcon-4.5.0.dev1.tar.gz
+2026-11-21T06:35:05.7231682Z mypy_tests: freeze> python -m pip freeze --all
+2026-11-21T06:35:05.9188115Z mypy_tests: aiofiles==25.1.0,anyio==4.16.0,ast_serialize==0.13.1,attrs==26.1.0,cbor2==6.3.0,certifi==2026.11.20,charset-normalizer==3.5.2,cheroot==11.1.2,click==8.5.1,coverage==7.17.4,falcon @ file:///tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1/.tox/.tmp/package/2/falcon-4.5.0.dev1.tar.gz#sha256=a530a4d44d65f69a02938304924dee304488ea44471942fc6aef3becf5329ca5,h11==0.16.0,httpcore==1.0.9,httpx==0.28.1,idna==3.20,iniconfig==2.3.1,jaraco.functools==4.6.0,librt==0.17.0,more-itertools==11.2.1,msgpack==1.2.4,mujson==1.4,mypy==2.4.1,mypy_extensions==1.2.0,packaging==26.3,pathspec==1.1.1,pip==26.3,pluggy==1.7.0,Pygments==2.21.0,pytest==9.2.0,python-rapidjson==1.26,PyYAML==6.0.4,referencing==0.37.0,requests==2.34.2,rpds-py==2026.9.1,types-aiofiles==25.1.0.20261107,types-jsonschema==4.26.0.20261006,types-PyYAML==6.0.12.20261113,types-requests==2.33.0.20261030,types-ujson==5.10.0.20250822,types-waitress==3.0.1.20260724,typing_extensions==4.16.0,ujson==6.1.0,urllib3==2.8.0,uvicorn==0.54.0,websockets==17.4
+2026-11-21T06:35:05.9191044Z mypy_tests: commands[0]> python tools/clean.py falcon
+2026-11-21T06:35:05.9452164Z mypy_tests: commands[1]> mypy --strict e2e-tests/server
+2026-11-21T06:35:06.0996638Z pyproject.toml: note: unused section(s): module = ['cbor2', 'cython', 'daphne', 'falcon.cyutil.uri', 'granian', 'gunicorn', 'hypercorn', 'meinheld', 'mujson', 'my_app.*', 'pyximport', 'structlog', 'testtools', 'uvicorn']
+2026-11-21T06:35:06.1013632Z Success: no issues found in 5 source files
+2026-11-21T06:35:06.1048551Z mypy_tests: commands[2]> mypy --strict tests/test_typing.py
+2026-11-21T06:35:06.2523614Z pyproject.toml: note: unused section(s): module = ['cbor2', 'cython', 'daphne', 'falcon.cyutil.uri', 'granian', 'gunicorn', 'hypercorn', 'meinheld', 'mujson', 'my_app.*', 'pyximport', 'structlog', 'uvicorn']
+2026-11-21T06:35:06.2533834Z Success: no issues found in 1 source file
+2026-11-21T06:35:06.2565477Z mypy_tests: commands[3]> mypy tests --allow-untyped-calls --allow-untyped-defs --no-check-untyped-defs
+2026-11-21T06:35:08.8083475Z pyproject.toml: note: unused section(s): module = ['daphne', 'falcon.cyutil.uri', 'granian', 'gunicorn', 'hypercorn', 'meinheld', 'my_app.*', 'structlog', 'uvicorn']
+2026-11-21T06:35:08.8184294Z Success: no issues found in 88 source files
+2026-11-21T06:35:08.8276990Z mypy_tests: commands[4]> mypy examples/recipes --exclude '(header_name_case_app|header_name_case_mw|plain_text_main)\.py'
+2026-11-21T06:35:10.0618964Z examples/recipes/msgspec_msgpack_handler.py:1: error: Cannot find implementation or library stub for module named "msgspec"  [import-not-found]
+2026-11-21T06:35:10.0619997Z examples/recipes/msgspec_msgpack_handler.py:1: note: Did you mean "fsspec"?
+2026-11-21T06:35:10.0620611Z examples/recipes/msgspec_msgpack_handler.py:17: error: Returning Any from function declared to return "bytes"  [no-any-return]
+2026-11-21T06:35:10.0625663Z examples/recipes/msgspec_media_validation.py:3: error: Cannot find implementation or library stub for module named "msgspec"  [import-not-found]
+2026-11-21T06:35:10.0626566Z examples/recipes/msgspec_media_validation.py:3: note: Did you mean "fsspec"?
+2026-11-21T06:35:10.0664774Z examples/recipes/msgspec_main.py:8: error: Cannot find implementation or library stub for module named "msgspec"  [import-not-found]
+2026-11-21T06:35:10.0665574Z examples/recipes/msgspec_main.py:8: note: Did you mean "fsspec"?
+2026-11-21T06:35:10.0666098Z examples/recipes/msgspec_main.py:20: error: Class cannot subclass "Struct" (has type "Any")  [misc]
+2026-11-21T06:35:10.0668455Z examples/recipes/msgspec_json_handler.py:1: error: Cannot find implementation or library stub for module named "msgspec"  [import-not-found]
+2026-11-21T06:35:10.0669122Z examples/recipes/msgspec_json_handler.py:1: note: Did you mean "fsspec"?
+2026-11-21T06:35:10.0669721Z examples/recipes/msgspec_json_handler.py:1: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports
+2026-11-21T06:35:10.0679413Z pyproject.toml: note: unused section(s): module = ['cbor2', 'cython', 'daphne', 'falcon.cyutil.uri', 'granian', 'gunicorn', 'hypercorn', 'meinheld', 'mujson', 'pyximport', 'testtools', 'uvicorn']
+2026-11-21T06:35:10.0742237Z Found 6 errors in 4 files (checked 18 source files)
+2026-11-21T06:35:10.0809381Z mypy_tests: exit 1 (1.25 seconds) /tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1> mypy examples/recipes --exclude '(header_name_case_app|header_name_case_mw|plain_text_main)\.py' pid=3069
+2026-11-21T06:35:10.1121700Z mypy_tests: FAIL ✖ in 12.61 seconds
+2026-11-21T06:35:10.1122248Z mintest: install_deps> python -I -m pip install -r requirements/mintest
+2026-11-21T06:35:12.3481821Z mintest: install_package> python -I -m pip install --force-reinstall --no-deps /tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1/.tox/.tmp/package/3/falcon-4.5.0.dev1.tar.gz
+2026-11-21T06:35:14.5976595Z mintest: freeze> python -m pip freeze --all
+2026-11-21T06:35:14.7668238Z mintest: coverage==7.17.4,falcon @ file:///tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1/.tox/.tmp/package/3/falcon-4.5.0.dev1.tar.gz#sha256=a530a4d44d65f69a02938304924dee304488ea44471942fc6aef3becf5329ca5,iniconfig==2.3.1,packaging==26.3,pip==26.3,pluggy==1.7.0,Pygments==2.21.0,pytest==9.2.0
+2026-11-21T06:35:14.7669936Z mintest: commands[0]> coverage run -m pytest tests -k 'not slow'
+2026-11-21T06:35:18.0208347Z ============================= test session starts ==============================
+2026-11-21T06:35:18.0209138Z platform linux -- Python 3.15.0, pytest-9.2.0, pluggy-1.7.0
+2026-11-21T06:35:18.0209681Z cachedir: .tox/mintest/.pytest_cache
+2026-11-21T06:35:18.0210103Z rootdir: /tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1
+2026-11-21T06:35:18.0211106Z configfile: pyproject.toml
+2026-11-21T06:35:18.0211931Z collected 4610 items / 43 deselected / 4567 selected
+2026-11-21T06:35:18.0212240Z 
+2026-11-21T06:35:18.0713780Z tests/asgi/test_asgi_conductor.py ..................                     [  0%]
+2026-11-21T06:35:18.0722053Z tests/asgi/test_asgi_helpers.py .                                        [  0%]
+2026-11-21T06:35:18.0870834Z tests/asgi/test_asgi_servers.py ssssssssssssssssssssssssssssssssssssssss [  1%]
+2026-11-21T06:35:18.1104042Z ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [  2%]
+2026-11-21T06:35:18.1306346Z ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss     [  4%]
+2026-11-21T06:35:18.2185720Z tests/asgi/test_boundedstream_asgi.py .................................. [  5%]
+2026-11-21T06:35:18.2414719Z .............                                                            [  5%]
+2026-11-21T06:35:18.2761945Z tests/asgi/test_buffered_reader.py ..................................... [  6%]
+2026-11-21T06:35:19.1707048Z ...............................................                          [  7%]
+2026-11-21T06:35:19.1743681Z tests/asgi/test_cythonized_asgi.py sssssssssss                           [  7%]
+2026-11-21T06:35:19.2433153Z tests/asgi/test_hello_asgi.py ..............s........                    [  7%]
+2026-11-21T06:35:19.2576365Z tests/asgi/test_lifespan_handlers.py ........                            [  8%]
+2026-11-21T06:35:19.2606017Z tests/asgi/test_middleware_asgi.py ....                                  [  8%]
+2026-11-21T06:35:19.2643171Z tests/asgi/test_misc.py ...                                              [  8%]
+2026-11-21T06:35:19.2671786Z tests/asgi/test_request_asgi.py ....                                     [  8%]
+2026-11-21T06:35:19.2815083Z tests/asgi/test_request_body_asgi.py ............                        [  8%]
+2026-11-21T06:35:19.2834821Z tests/asgi/test_request_context_asgi.py ....                             [  8%]
+2026-11-21T06:35:19.3221187Z tests/asgi/test_response_media_asgi.py ........sss..........             [  9%]
+2026-11-21T06:35:19.3338385Z tests/asgi/test_scheduled_callbacks.py ....                              [  9%]
+2026-11-21T06:35:19.4055308Z tests/asgi/test_scope.py ............................................... [ 10%]
+2026-11-21T06:35:19.4096941Z .........                                                                [ 10%]
+2026-11-21T06:35:19.5007883Z tests/asgi/test_sse.py ........                                          [ 10%]
+2026-11-21T06:35:19.5043154Z tests/asgi/test_sync.py .                                                [ 10%]
+2026-11-21T06:35:19.5135075Z tests/asgi/test_testing_asgi.py ...........                              [ 10%]
+2026-11-21T06:35:19.6650003Z tests/asgi/test_ws.py .............ssss................................. [ 12%]
+2026-11-21T06:35:19.9682504Z ........................................................................ [ 13%]
+2026-11-21T06:35:20.2127410Z ........................................................................ [ 15%]
+2026-11-21T06:35:20.2812685Z .....................                                                    [ 15%]
+2026-11-21T06:35:20.3479202Z tests/test_after_hooks.py ..........................                     [ 16%]
+2026-11-21T06:35:20.3508349Z tests/test_alias.py ..                                                   [ 16%]
+2026-11-21T06:35:20.3535683Z tests/test_app_initializers.py ..                                        [ 16%]
+2026-11-21T06:35:20.4734777Z tests/test_before_hooks.py ......................................        [ 17%]
+2026-11-21T06:35:20.4745799Z tests/test_boundedstream.py ..                                           [ 17%]
+2026-11-21T06:35:20.4947844Z tests/test_buffered_reader.py .......................................... [ 18%]
+2026-11-21T06:35:20.6043696Z ...................................                                      [ 18%]
+2026-11-21T06:35:20.6275175Z tests/test_cmd_inspect_app.py ........................                   [ 19%]
+2026-11-21T06:35:20.6870011Z tests/test_compiled_router.py ...........                                [ 19%]
+2026-11-21T06:35:20.7801017Z tests/test_cookies.py .................................................. [ 20%]
+2026-11-21T06:35:20.7810926Z .                                                                        [ 20%]
+2026-11-21T06:35:20.8850280Z tests/test_cors_middleware.py .......................................... [ 21%]
+2026-11-21T06:35:20.8975161Z .......                                                                  [ 21%]
+2026-11-21T06:35:20.9130130Z tests/test_custom_router.py ..........                                   [ 22%]
+2026-11-21T06:35:20.9142135Z tests/test_cython.py s.                                                  [ 22%]
+2026-11-21T06:35:20.9641743Z tests/test_default_router.py ........................................... [ 23%]
+2026-11-21T06:35:21.2234557Z ........................................................................ [ 24%]
+2026-11-21T06:35:21.3767818Z .............................................................            [ 25%]
+2026-11-21T06:35:21.4001224Z tests/test_error.py .................................................... [ 27%]
+2026-11-21T06:35:21.4336734Z ........................................................................ [ 28%]
+2026-11-21T06:35:21.4422600Z ...............                                                          [ 28%]
+2026-11-21T06:35:21.5220243Z tests/test_error_handlers.py .........s................................. [ 29%]
+2026-11-21T06:35:21.5474662Z ...............                                                          [ 30%]
+2026-11-21T06:35:21.6215676Z tests/test_error_reporter.py ...................................         [ 31%]
+2026-11-21T06:35:21.6280490Z tests/test_examples.py ...ss                                             [ 31%]
+2026-11-21T06:35:21.7367903Z tests/test_headers.py .................................................. [ 32%]
+2026-11-21T06:35:21.8600259Z ........................s............................................... [ 33%]
+2026-11-21T06:35:21.9109542Z ................................                                         [ 34%]
+2026-11-21T06:35:21.9264140Z tests/test_hello.py ..............                                       [ 34%]
+2026-11-21T06:35:21.9473895Z tests/test_http_custom_method_routing.py ............                    [ 35%]
+2026-11-21T06:35:22.0520297Z tests/test_http_method_routing.py ............................           [ 35%]
+2026-11-21T06:35:22.1428266Z tests/test_httperror.py .....................ss......................... [ 36%]
+2026-11-21T06:35:22.2955681Z ........................................................................ [ 38%]
+2026-11-21T06:35:22.4283976Z ........................................................................ [ 39%]
+2026-11-21T06:35:22.4299587Z .                                                                        [ 39%]
+2026-11-21T06:35:22.5158587Z tests/test_httpstatus.py ............................................... [ 40%]
+2026-11-21T06:35:22.5200626Z ....                                                                     [ 41%]
+2026-11-21T06:35:22.5770318Z tests/test_inspect.py .................................................. [ 42%]
+2026-11-21T06:35:22.6620404Z .........................................................                [ 43%]
+2026-11-21T06:35:22.7244950Z tests/test_media_handlers.py sssss.....................................  [ 44%]
+2026-11-21T06:35:22.7506339Z tests/test_media_multipart.py .......................................... [ 45%]
+2026-11-21T06:35:22.7768628Z ......ssssssssssssssssssssssssssssssssssssssssssssssssss.sssssssssssssss [ 46%]
+2026-11-21T06:35:22.7841754Z sssssssssssssssssssss.                                                   [ 47%]
+2026-11-21T06:35:22.8081047Z tests/test_media_urlencoded.py ................                          [ 47%]
+2026-11-21T06:35:22.8296087Z tests/test_mediatypes.py ............................................... [ 48%]
+2026-11-21T06:35:22.8417170Z ............................                                             [ 49%]
+2026-11-21T06:35:22.9916272Z tests/test_middleware.py ............................................... [ 50%]
+2026-11-21T06:35:23.0441344Z ................................                                         [ 50%]
+2026-11-21T06:35:23.0469941Z tests/test_options.py ......                                             [ 51%]
+2026-11-21T06:35:23.0475578Z tests/test_python_version_requirements.py .                              [ 51%]
+2026-11-21T06:35:23.1353087Z tests/test_query_params.py ............................................. [ 52%]
+2026-11-21T06:35:23.2719711Z ........................................................................ [ 53%]
+2026-11-21T06:35:23.3831991Z .....................................ssss....s.s.s.s.s.s.s.s.sssssssss.. [ 55%]
+2026-11-21T06:35:23.4681103Z .......s.s.s.s.ssssss......s.s.s.s.s.s.s.s.s.s.s.s.s.s.s.s.s.s.s.sssssss [ 56%]
+2026-11-21T06:35:23.5578951Z ss.........s.s.s.s.s.s.s.s.sss...s.s.s.s.s.s.s.s.s.s.s.sssss.s.......... [ 58%]
+2026-11-21T06:35:23.6090285Z .......................................sssss.....ss..s.s.s.s....         [ 59%]
+2026-11-21T06:35:23.6463507Z tests/test_recipes.py .............ssss                                  [ 60%]
+2026-11-21T06:35:23.6845250Z tests/test_redirects.py ....................                             [ 60%]
+2026-11-21T06:35:23.6989125Z tests/test_request_access_route.py .....................                 [ 61%]
+2026-11-21T06:35:23.7318287Z tests/test_request_attrs.py ............................................ [ 62%]
+2026-11-21T06:35:23.7840067Z ........................................................................ [ 63%]
+2026-11-21T06:35:23.8425211Z ........................................................................ [ 65%]
+2026-11-21T06:35:23.8965869Z ........................................................................ [ 66%]
+2026-11-21T06:35:23.9134819Z .......................                                                  [ 67%]
+2026-11-21T06:35:23.9203640Z tests/test_request_body.py .......                                       [ 67%]
+2026-11-21T06:35:23.9221686Z tests/test_request_context.py ....                                       [ 67%]
+2026-11-21T06:35:23.9422512Z tests/test_request_forwarded.py ..............................           [ 68%]
+2026-11-21T06:35:24.0015063Z tests/test_request_media.py ........ssssss..ssss..ss.................... [ 69%]
+2026-11-21T06:35:24.0255622Z ..............                                                           [ 69%]
+2026-11-21T06:35:24.0803357Z tests/test_request_query_string_media.py ..............................  [ 70%]
+2026-11-21T06:35:24.0908795Z tests/test_response.py .................                                 [ 70%]
+2026-11-21T06:35:24.1121052Z tests/test_response_body.py ..............                               [ 70%]
+2026-11-21T06:35:24.1173725Z tests/test_response_context.py ........                                  [ 70%]
+2026-11-21T06:35:24.1358860Z tests/test_response_media.py ........sss........                         [ 71%]
+2026-11-21T06:35:24.1487349Z tests/test_sink_and_static.py ....                                       [ 71%]
+2026-11-21T06:35:24.1926556Z tests/test_sinks.py ........................                             [ 72%]
+2026-11-21T06:35:24.1948338Z tests/test_slots.py ....                                                 [ 72%]
+2026-11-21T06:35:24.2430303Z tests/test_static.py ................................................... [ 73%]
+2026-11-21T06:35:24.3210603Z ........................................................................ [ 74%]
+2026-11-21T06:35:24.4590235Z ........................................................................ [ 76%]
+2026-11-21T06:35:24.5873700Z ........................................................................ [ 77%]
+2026-11-21T06:35:24.6104480Z ............                                                             [ 78%]
+2026-11-21T06:35:24.6287970Z tests/test_status_codes.py ............................................. [ 79%]
+2026-11-21T06:35:24.6621601Z .................sssssssssssssssssssssssssssssssssssssssssssssss........ [ 80%]
+2026-11-21T06:35:24.6830590Z ......................................................                   [ 81%]
+2026-11-21T06:35:24.7080468Z tests/test_testing.py ...................ssssssssssssssssssssssssssssss. [ 83%]
+2026-11-21T06:35:24.7438647Z ............................                                             [ 83%]
+2026-11-21T06:35:24.7560329Z tests/test_typing.py ....                                                [ 83%]
+2026-11-21T06:35:24.7761327Z tests/test_uri_converters.py ........................................... [ 84%]
+2026-11-21T06:35:24.8090116Z ........................................................................ [ 86%]
+2026-11-21T06:35:24.8209867Z .........................                                                [ 86%]
+2026-11-21T06:35:24.9077459Z tests/test_uri_templates.py ............................................ [ 87%]
+2026-11-21T06:35:25.0466421Z ........................................................................ [ 89%]
+2026-11-21T06:35:25.0785486Z ........                                                                 [ 89%]
+2026-11-21T06:35:25.1078847Z tests/test_utils.py .................................................... [ 90%]
+2026-11-21T06:35:25.1462945Z ........................................................................ [ 92%]
+2026-11-21T06:35:25.2078274Z ........................................................................ [ 93%]
+2026-11-21T06:35:25.3862324Z ........................................................................ [ 95%]
+2026-11-21T06:35:25.4530223Z ........................................................................ [ 96%]
+2026-11-21T06:35:25.5140366Z .............................ssssssssss.................                 [ 98%]
+2026-11-21T06:35:25.5193383Z tests/test_validators.py ssssssssssssss                                  [ 98%]
+2026-11-21T06:35:25.7997624Z tests/test_wsgi.py ........                                              [ 98%]
+2026-11-21T06:35:25.8012310Z tests/test_wsgi_errors.py .                                              [ 98%]
+2026-11-21T06:35:25.8029118Z tests/test_wsgi_interface.py ..                                          [ 98%]
+2026-11-21T06:35:25.8207280Z tests/test_wsgi_servers.py sssssssssssssssssssssssssssssssssssssssssssss [ 99%]
+2026-11-21T06:35:25.8245864Z sssssssssss                                                              [ 99%]
+2026-11-21T06:35:25.9692199Z tests/test_wsgiref_inputwrapper_with_size.py .                           [100%]
+2026-11-21T06:35:25.9693092Z 
+2026-11-21T06:35:25.9693636Z ============== 3996 passed, 571 skipped, 43 deselected in 10.55s ===============
+2026-11-21T06:35:26.4127315Z mintest: OK ✔ in 16.3 seconds
+2026-11-21T06:35:26.4128024Z pytest: install_deps> python -I -m pip install jsonschema pytest-randomly testtools -r requirements/tests
+2026-11-21T06:35:30.4976885Z pytest: install_package> python -I -m pip install --force-reinstall --no-deps /tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1/.tox/.tmp/package/4/falcon-4.5.0.dev1.tar.gz
+2026-11-21T06:35:32.7414768Z pytest: freeze> python -m pip freeze --all
+2026-11-21T06:35:32.9260803Z pytest: aiofiles==25.1.0,anyio==4.16.0,attrs==26.1.0,cbor2==6.3.0,certifi==2026.11.20,charset-normalizer==3.5.2,click==8.5.1,coverage==7.17.4,falcon @ file:///tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1/.tox/.tmp/package/4/falcon-4.5.0.dev1.tar.gz#sha256=a530a4d44d65f69a02938304924dee304488ea44471942fc6aef3becf5329ca5,h11==0.16.0,httpcore==1.0.9,httpx==0.28.1,idna==3.20,iniconfig==2.3.1,jsonschema==4.26.0,jsonschema-specifications==2025.9.1,msgpack==1.2.4,mujson==1.4,packaging==26.3,pip==26.3,pluggy==1.7.0,Pygments==2.21.0,pytest==9.2.0,pytest-randomly==5.1.0,python-rapidjson==1.26,PyYAML==6.0.4,referencing==0.37.0,requests==2.34.2,rpds-py==2026.9.1,testtools==2.9.2,ujson==6.1.0,urllib3==2.8.0,uvicorn==0.54.0,websockets==17.4
+2026-11-21T06:35:32.9263565Z pytest: commands[0]> coverage run -m pytest tests
+2026-11-21T06:35:34.9556130Z ============================= test session starts ==============================
+2026-11-21T06:35:34.9556580Z platform linux -- Python 3.15.0, pytest-9.2.0, pluggy-1.7.0
+2026-11-21T06:35:34.9556894Z cachedir: .tox/pytest/.pytest_cache
+2026-11-21T06:35:34.9557234Z Using --randomly-seed=3466954210
+2026-11-21T06:35:34.9557577Z rootdir: /tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1
+2026-11-21T06:35:34.9557880Z configfile: pyproject.toml
+2026-11-21T06:35:34.9558140Z plugins: randomly-5.1.0, anyio-4.16.0
+2026-11-21T06:35:34.9558389Z collected 4634 items
+2026-11-21T06:35:34.9558531Z 
+2026-11-21T06:35:35.0364488Z tests/test_examples.py .....                                             [  0%]
+2026-11-21T06:35:35.1051229Z tests/test_testing.py .................................................. [  1%]
+2026-11-21T06:35:35.1423140Z ............................                                             [  1%]
+2026-11-21T06:35:35.1677775Z tests/test_mediatypes.py ............................................... [  2%]
+2026-11-21T06:35:35.1838191Z ............................                                             [  3%]
+2026-11-21T06:35:35.2740956Z tests/test_static.py ................................................... [  4%]
+2026-11-21T06:35:35.3813399Z ........................................................................ [  6%]
+2026-11-21T06:35:35.4887090Z ........................................................................ [  7%]
+2026-11-21T06:35:35.6040914Z ........................................................................ [  9%]
+2026-11-21T06:35:35.6208812Z ............                                                             [  9%]
+2026-11-21T06:35:35.6222279Z tests/test_boundedstream.py ..                                           [  9%]
+2026-11-21T06:35:35.6358390Z tests/test_request_access_route.py .....................                 [  9%]
+2026-11-21T06:35:35.6689958Z tests/test_utils.py .................................................... [ 11%]
+2026-11-21T06:35:35.7168260Z ........................................................................ [ 12%]
+2026-11-21T06:35:35.7810613Z ........................................................................ [ 14%]
+2026-11-21T06:35:35.8723591Z ........................................................................ [ 15%]
+2026-11-21T06:35:35.9751087Z ........................................................................ [ 17%]
+2026-11-21T06:35:36.0478779Z ........................................................                 [ 18%]
+2026-11-21T06:35:36.1077330Z tests/test_query_params.py ssss.s..s.s...s.s.s.s........s..s.s....sss..s [ 19%]
+2026-11-21T06:35:36.2102896Z .s..s..ss..sss..s.ss..ss..s.s.ss..sssss.sss....sss..ss.ss...ss.s..sssss. [ 20%]
+2026-11-21T06:35:36.3026855Z ..ss.s.ss.ss.....s....s.s.....s..ss...ss.s.ss..ss..sssssssss.ssss.ss.... [ 22%]
+2026-11-21T06:35:36.4454266Z ........................................................................ [ 24%]
+2026-11-21T06:35:36.5862248Z ........................................................................ [ 25%]
+2026-11-21T06:35:36.6509365Z ................................................................         [ 27%]
+2026-11-21T06:35:36.7490989Z tests/test_headers.py .................................................. [ 28%]
+2026-11-21T06:35:36.9378611Z .......................s................................................ [ 29%]
+2026-11-21T06:35:36.9981485Z ................................                                         [ 30%]
+2026-11-21T06:35:37.0768216Z tests/test_error_reporter.py ...................................         [ 31%]
+2026-11-21T06:35:37.1090717Z tests/test_error.py .................................................... [ 32%]
+2026-11-21T06:35:37.1458261Z ........................................................................ [ 33%]
+2026-11-21T06:35:37.1540230Z ...............                                                          [ 34%]
+2026-11-21T06:35:37.1676861Z tests/test_sink_and_static.py ....                                       [ 34%]
+2026-11-21T06:35:37.1902592Z tests/test_response_media.py ...................                         [ 34%]
+2026-11-21T06:35:37.2961494Z tests/test_http_method_routing.py ............................           [ 35%]
+2026-11-21T06:35:37.3218639Z tests/test_media_urlencoded.py ................                          [ 35%]
+2026-11-21T06:35:37.4398630Z tests/test_before_hooks.py ......................................        [ 36%]
+2026-11-21T06:35:37.4993877Z tests/test_compiled_router.py ...........                                [ 36%]
+2026-11-21T06:35:37.4998886Z tests/test_python_version_requirements.py .                              [ 36%]
+2026-11-21T06:35:39.9000954Z tests/test_wsgi_servers.py sssssss.ssssssss.sss.ssssss.sssss.sssssssss.. [ 37%]
+2026-11-21T06:35:40.3489926Z sssssss.sss                                                              [ 37%]
+2026-11-21T06:35:40.4216208Z tests/test_media_multipart.py .......................................... [ 38%]
+2026-11-21T06:35:40.6892004Z ........................................................................ [ 40%]
+2026-11-21T06:35:40.7341053Z ......................                                                   [ 40%]
+2026-11-21T06:35:40.7588641Z tests/test_uri_converters.py ........................................... [ 41%]
+2026-11-21T06:35:40.7970622Z ........................................................................ [ 43%]
+2026-11-21T06:35:40.8112668Z .........................                                                [ 43%]
+2026-11-21T06:35:40.8155540Z tests/asgi/test_misc.py ...                                              [ 43%]
+2026-11-21T06:35:40.8190265Z tests/test_options.py ......                                             [ 44%]
+2026-11-21T06:35:41.8319515Z tests/asgi/test_testing_asgi.py ............                             [ 44%]
+2026-11-21T06:35:41.8398035Z tests/test_request_body.py .......                                       [ 44%]
+2026-11-21T06:35:41.8515227Z tests/test_response.py .................                                 [ 44%]
+2026-11-21T06:35:41.8656347Z tests/asgi/test_lifespan_handlers.py ........                            [ 44%]
+2026-11-21T06:35:41.9026337Z tests/asgi/test_asgi_conductor.py ..................                     [ 45%]
+2026-11-21T06:35:42.0051930Z tests/test_uri_templates.py ............................................ [ 46%]
+2026-11-21T06:35:42.1462857Z ........................................................................ [ 47%]
+2026-11-21T06:35:42.1619188Z ........                                                                 [ 48%]
+2026-11-21T06:35:42.1905103Z tests/test_validators.py ..............                                  [ 48%]
+2026-11-21T06:35:42.2764117Z tests/test_httpstatus.py ............................................... [ 49%]
+2026-11-21T06:35:42.2823188Z ....                                                                     [ 49%]
+2026-11-21T06:35:42.3043922Z tests/test_http_custom_method_routing.py ............                    [ 49%]
+2026-11-21T06:35:42.3378255Z tests/test_recipes.py ........ssss.....                                  [ 50%]
+2026-11-21T06:35:42.3387910Z tests/asgi/test_asgi_helpers.py .                                        [ 50%]
+2026-11-21T06:35:42.4268909Z tests/test_cookies.py .................................................. [ 51%]
+2026-11-21T06:35:42.4277692Z .                                                                        [ 51%]
+2026-11-21T06:35:42.4300185Z tests/test_request_context.py ....                                       [ 51%]
+2026-11-21T06:35:42.4454834Z tests/asgi/test_request_body_asgi.py ............                        [ 51%]
+2026-11-21T06:35:42.4576479Z tests/test_typing.py ....                                                [ 51%]
+2026-11-21T06:35:42.7024457Z tests/test_wsgi.py ........                                              [ 51%]
+2026-11-21T06:35:45.1070748Z tests/asgi/test_boundedstream_asgi.py ..........s...........s.s......... [ 52%]
+2026-11-21T06:35:46.2591648Z s...........s..............s...........s.                                [ 53%]
+2026-11-21T06:35:46.3445035Z tests/test_middleware.py ............................................... [ 54%]
+2026-11-21T06:35:46.4009321Z ................................                                         [ 55%]
+2026-11-21T06:35:46.5991492Z tests/asgi/test_ws.py .................................................. [ 56%]
+2026-11-21T06:35:57.7746659Z ........................................................................ [ 57%]
+2026-11-21T06:35:57.9887507Z ........................................................................ [ 59%]
+2026-11-21T06:36:03.0588862Z ..........s.............                                                 [ 59%]
+2026-11-21T06:36:03.1555150Z tests/test_httperror.py ................................................ [ 60%]
+2026-11-21T06:36:03.3013402Z ........................................................................ [ 62%]
+2026-11-21T06:36:03.4462105Z ........................................................................ [ 63%]
+2026-11-21T06:36:03.4478835Z .                                                                        [ 63%]
+2026-11-21T06:36:03.4502559Z tests/asgi/test_request_asgi.py ....                                     [ 64%]
+2026-11-21T06:36:06.6913846Z tests/asgi/test_sync.py ..                                               [ 64%]
+2026-11-21T06:36:06.7469094Z tests/test_request_query_string_media.py ..............................  [ 64%]
+2026-11-21T06:36:06.7858979Z tests/test_redirects.py ....................                             [ 65%]
+2026-11-21T06:36:06.8286530Z tests/test_sinks.py ........................                             [ 65%]
+2026-11-21T06:36:06.8443299Z tests/test_hello.py ..............                                       [ 65%]
+2026-11-21T06:36:06.8919067Z tests/asgi/test_hello_asgi.py .......................                    [ 66%]
+2026-11-21T06:36:06.8943465Z tests/test_slots.py ....                                                 [ 66%]
+2026-11-21T06:36:06.8998049Z tests/test_response_context.py ........                                  [ 66%]
+2026-11-21T06:36:06.9420018Z tests/asgi/test_response_media_asgi.py .....................             [ 67%]
+2026-11-21T06:36:06.9807224Z tests/test_request_attrs.py ............................................ [ 68%]
+2026-11-21T06:36:07.0399915Z ........................................................................ [ 69%]
+2026-11-21T06:36:07.0995966Z ........................................................................ [ 71%]
+2026-11-21T06:36:07.1608358Z ........................................................................ [ 72%]
+2026-11-21T06:36:07.1795985Z .......................                                                  [ 73%]
+2026-11-21T06:36:07.2522212Z tests/test_error_handlers.py .......s................................... [ 74%]
+2026-11-21T06:36:07.2822086Z ...............                                                          [ 74%]
+2026-11-21T06:36:07.4225642Z tests/test_after_hooks.py ..........................                     [ 75%]
+2026-11-21T06:36:08.1345142Z tests/test_buffered_reader.py .......................................... [ 76%]
+2026-11-21T06:36:08.3890917Z .......................................                                  [ 76%]
+2026-11-21T06:36:08.3925407Z tests/asgi/test_middleware_asgi.py ....                                  [ 76%]
+2026-11-21T06:36:08.3955320Z tests/test_alias.py ..                                                   [ 76%]
+2026-11-21T06:36:08.3968426Z tests/test_wsgiref_inputwrapper_with_size.py .                           [ 77%]
+2026-11-21T06:36:08.4542636Z tests/test_media_handlers.py ........................................... [ 77%]
+2026-11-21T06:36:08.4907872Z ....s.....s............                                                  [ 78%]
+2026-11-21T06:36:08.4919036Z tests/test_cython.py .s                                                  [ 78%]
+2026-11-21T06:36:09.0119826Z tests/asgi/test_scheduled_callbacks.py .....                             [ 78%]
+2026-11-21T06:36:09.0332972Z tests/test_response_body.py ..............                               [ 78%]
+2026-11-21T06:36:11.6438762Z tests/asgi/test_buffered_reader.py ..................................... [ 79%]
+2026-11-21T06:36:12.6203176Z ....................................................                     [ 80%]
+2026-11-21T06:36:12.6414134Z tests/test_custom_router.py ..........                                   [ 81%]
+2026-11-21T06:36:12.6607833Z tests/test_request_forwarded.py ..............................           [ 81%]
+2026-11-21T06:36:12.6622235Z tests/test_wsgi_errors.py .                                              [ 81%]
+2026-11-21T06:36:17.6917681Z tests/asgi/test_asgi_servers.py s..sssssssssss.ss.ssssss.sssssssssss.ss. [ 82%]
+2026-11-21T06:36:38.0063240Z s..sss.s...ssss.ssss.s..ss..ss.ssssssssss.s.sss.ss.sss.sssss.s.ssss.ss.s [ 84%]
+2026-11-21T06:36:49.9010883Z .s..ssssssssssssssss..sss.sss.sss.ssssssss.s.sss.ssss...ssss.s.sssss     [ 85%]
+2026-11-21T06:36:49.9054148Z tests/asgi/test_cythonized_asgi.py sssssssssss                           [ 85%]
+2026-11-21T06:36:49.9077015Z tests/asgi/test_request_context_asgi.py ....                             [ 85%]
+2026-11-21T06:36:49.9320520Z tests/test_cmd_inspect_app.py ........................                   [ 86%]
+2026-11-21T06:36:50.0053173Z tests/test_inspect.py .................................................. [ 87%]
+2026-11-21T06:36:50.0768008Z .........................................................                [ 88%]
+2026-11-21T06:36:50.0795894Z tests/test_app_initializers.py ..                                        [ 88%]
+2026-11-21T06:36:50.1652892Z tests/test_cors_middleware.py .......................................... [ 89%]
+2026-11-21T06:36:50.1944100Z .......                                                                  [ 89%]
+2026-11-21T06:36:50.1958778Z tests/test_wsgi_interface.py ..                                          [ 89%]
+2026-11-21T06:36:50.2579325Z tests/asgi/test_scope.py ............................................... [ 90%]
+2026-11-21T06:36:50.2688704Z .........                                                                [ 91%]
+2026-11-21T06:36:50.2904299Z tests/test_status_codes.py ...s.s.s..ss.s.s............................. [ 92%]
+2026-11-21T06:36:50.3259262Z .......................s..s..s.s.s...s..s..s.s..s...s...s..s..ss.ss.ss.s [ 93%]
+2026-11-21T06:36:50.3535677Z ........ss......ss.ssss......ss..ss.ss.s.s..sss.s.....                   [ 94%]
+2026-11-21T06:36:50.4434955Z tests/asgi/test_sse.py ........                                          [ 94%]
+2026-11-21T06:36:50.5556283Z tests/test_default_router.py ........................................... [ 95%]
+2026-11-21T06:36:50.7441806Z ........................................................................ [ 97%]
+2026-11-21T06:36:50.9962997Z .............................................................            [ 98%]
+2026-11-21T06:36:51.0790036Z tests/test_request_media.py ............................................ [ 99%]
+2026-11-21T06:36:51.2433210Z ..............                                                           [100%]
+2026-11-21T06:36:51.2433879Z 
+2026-11-21T06:36:51.2434178Z ================= 4284 passed, 350 skipped in 77.73s (0:01:17) =================
+2026-11-21T06:36:51.6676653Z pytest: OK ✔ in 1 minute 25.26 seconds
+2026-11-21T06:36:51.6677355Z coverage: install_deps> python -I -m pip install -r requirements/tests
+2026-11-21T06:36:55.0711359Z coverage: install_package> python -I -m pip install --force-reinstall --no-deps /tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1/.tox/.tmp/package/5/falcon-4.5.0.dev1.tar.gz
+2026-11-21T06:36:57.2628721Z coverage: freeze> python -m pip freeze --all
+2026-11-21T06:36:57.4339554Z coverage: aiofiles==25.1.0,anyio==4.16.0,cbor2==6.3.0,certifi==2026.11.20,charset-normalizer==3.5.2,click==8.5.1,coverage==7.17.4,falcon @ file:///tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1/.tox/.tmp/package/5/falcon-4.5.0.dev1.tar.gz#sha256=a530a4d44d65f69a02938304924dee304488ea44471942fc6aef3becf5329ca5,h11==0.16.0,httpcore==1.0.9,httpx==0.28.1,idna==3.20,iniconfig==2.3.1,msgpack==1.2.4,mujson==1.4,packaging==26.3,pip==26.3,pluggy==1.7.0,Pygments==2.21.0,pytest==9.2.0,python-rapidjson==1.26,PyYAML==6.0.4,requests==2.34.2,ujson==6.1.0,urllib3==2.8.0,uvicorn==0.54.0,websockets==17.4
+2026-11-21T06:36:57.4341535Z coverage: commands[0]> coverage combine
+2026-11-21T06:36:57.5341658Z Combined 2 files
+2026-11-21T06:36:57.5503924Z coverage: commands[1]> coverage html -d .coverage_html
+2026-11-21T06:36:58.7148332Z Wrote HTML report to .coverage_html/index.html
+2026-11-21T06:36:58.9122292Z coverage: commands[2]> coverage report --fail-under 100
+2026-11-21T06:36:59.4630055Z Name                                    Stmts   Miss Branch BrPart  Cover   Missing
+2026-11-21T06:36:59.4630740Z -----------------------------------------------------------------------------------
+2026-11-21T06:36:59.4631303Z falcon/__init__.py                        304      0      0      0   100%
+2026-11-21T06:36:59.4631809Z falcon/app.py                             334      0    112      0   100%
+2026-11-21T06:36:59.4632243Z falcon/app_helpers.py                     119      0     54      0   100%
+2026-11-21T06:36:59.4632709Z falcon/asgi/__init__.py                     8      0      0      0   100%
+2026-11-21T06:36:59.4634131Z falcon/asgi/_asgi_helpers.py               35      0     18      0   100%
+2026-11-21T06:36:59.4634543Z falcon/asgi/_request_helpers.py            10      0      0      0   100%
+2026-11-21T06:36:59.4634902Z falcon/asgi/app.py                        426      0    178      0   100%
+2026-11-21T06:36:59.4635264Z falcon/asgi/multipart.py                   90      0     24      0   100%
+2026-11-21T06:36:59.4635638Z falcon/asgi/reader.py                     212      0     82      0   100%
+2026-11-21T06:36:59.4636296Z falcon/asgi/request.py                    298      0     78      0   100%
+2026-11-21T06:36:59.4636655Z falcon/asgi/response.py                    72      0     22      0   100%
+2026-11-21T06:36:59.4636999Z falcon/asgi/stream.py                     171      0     66      0   100%
+2026-11-21T06:36:59.4637421Z falcon/asgi/structures.py                  64      0     30      0   100%
+2026-11-21T06:36:59.4637763Z falcon/asgi/ws.py                         302      0     94      0   100%
+2026-11-21T06:36:59.4638111Z falcon/asgi_spec.py                        49      0      0      0   100%
+2026-11-21T06:36:59.4638454Z falcon/cmd/__init__.py                      0      0      0      0   100%
+2026-11-21T06:36:59.4638790Z falcon/cmd/inspect_app.py                  45      0     10      0   100%
+2026-11-21T06:36:59.4639178Z falcon/constants.py                        44      0      0      0   100%
+2026-11-21T06:36:59.4639520Z falcon/cyutil/__init__.py                   0      0      0      0   100%
+2026-11-21T06:36:59.4639980Z falcon/errors.py                          190      0     12      0   100%
+2026-11-21T06:36:59.4640346Z falcon/forwarded.py                        69      0     28      0   100%
+2026-11-21T06:36:59.4640679Z falcon/hooks.py                           107      0     36      0   100%
+2026-11-21T06:36:59.4641068Z falcon/http_error.py                       68      0     18      0   100%
+2026-11-21T06:36:59.4641414Z falcon/http_status.py                      18      0      0      0   100%
+2026-11-21T06:36:59.4641851Z falcon/inspect.py                         352      0     94      0   100%
+2026-11-21T06:36:59.4642208Z falcon/media/__init__.py                   12      0      0      0   100%
+2026-11-21T06:36:59.4642560Z falcon/media/base.py                       39      0      4      0   100%
+2026-11-21T06:36:59.4643216Z falcon/media/handlers.py                   70      0      8      0   100%
+2026-11-21T06:36:59.4643596Z falcon/media/json.py                       59      0      8      0   100%
+2026-11-21T06:36:59.4643947Z falcon/media/msgpack.py                    46      0      4      0   100%
+2026-11-21T06:36:59.4644313Z falcon/media/multipart.py                 189      0     40      0   100%
+2026-11-21T06:36:59.4644670Z falcon/media/urlencoded.py                 27      0      2      0   100%
+2026-11-21T06:36:59.4645062Z falcon/media/validators/__init__.py         2      0      0      0   100%
+2026-11-21T06:36:59.4645466Z falcon/media/validators/jsonschema.py      48      0     10      0   100%
+2026-11-21T06:36:59.4645827Z falcon/middleware.py                       60      0     32      0   100%
+2026-11-21T06:36:59.4646182Z falcon/redirects.py                        34      0     10      0   100%
+2026-11-21T06:36:59.4646524Z falcon/request.py                         744      0    262      0   100%
+2026-11-21T06:36:59.4646896Z falcon/request_helpers.py                  44      0     18      0   100%
+2026-11-21T06:36:59.4647249Z falcon/responders.py                       40      0      8      0   100%
+2026-11-21T06:36:59.4647582Z falcon/response.py                        300      0     96      0   100%
+2026-11-21T06:36:59.4647983Z falcon/response_helpers.py                 54      0     12      0   100%
+2026-11-21T06:36:59.4648335Z falcon/routing/__init__.py                 15      0      0      0   100%
+2026-11-21T06:36:59.4648716Z falcon/routing/compiled.py                433      0    118      0   100%
+2026-11-21T06:36:59.4649077Z falcon/routing/converters.py               96      0     22      0   100%
+2026-11-21T06:36:59.4649433Z falcon/routing/static.py                  146      0     50      0   100%
+2026-11-21T06:36:59.4649804Z falcon/routing/util.py                     37      0     18      0   100%
+2026-11-21T06:36:59.4650148Z falcon/status_codes.py                    175      0      0      0   100%
+2026-11-21T06:36:59.4650711Z falcon/stream.py                           48      0      4      0   100%
+2026-11-21T06:36:59.4651056Z falcon/testing/__init__.py                 41      0      0      0   100%
+2026-11-21T06:36:59.4651461Z falcon/testing/client.py                  432      0     76      0   100%
+2026-11-21T06:36:59.4651847Z falcon/testing/helpers.py                 560      0    218      0   100%
+2026-11-21T06:36:59.4652226Z falcon/testing/resource.py                 83      0     18      0   100%
+2026-11-21T06:36:59.4652582Z falcon/testing/srmock.py                   26      0      0      0   100%
+2026-11-21T06:36:59.4653164Z falcon/testing/test_case.py                14      0      0      0   100%
+2026-11-21T06:36:59.4653531Z falcon/typing.py                            8      0      0      0   100%
+2026-11-21T06:36:59.4653884Z falcon/uri.py                               9      0      0      0   100%
+2026-11-21T06:36:59.4654227Z falcon/util/__init__.py                    38      0      0      0   100%
+2026-11-21T06:36:59.4654574Z falcon/util/deprecation.py                 33      0      4      0   100%
+2026-11-21T06:36:59.4654941Z falcon/util/mediatypes.py                 125      0     42      0   100%
+2026-11-21T06:36:59.4655286Z falcon/util/misc.py                       149      0     60      0   100%
+2026-11-21T06:36:59.4655634Z falcon/util/reader.py                     213      0     92      0   100%
+2026-11-21T06:36:59.4656025Z falcon/util/structures.py                  79      0     10      0   100%
+2026-11-21T06:36:59.4656369Z falcon/util/sync.py                        56      0      8      0   100%
+2026-11-21T06:36:59.4656712Z falcon/util/time.py                        15      0      0      0   100%
+2026-11-21T06:36:59.4657100Z falcon/util/uri.py                        149      0     66      0   100%
+2026-11-21T06:36:59.4657444Z falcon/version.py                           2      0      0      0   100%
+2026-11-21T06:36:59.4657811Z -----------------------------------------------------------------------------------
+2026-11-21T06:36:59.4658150Z TOTAL                                    8137      0   2276      0   100%
+2026-11-21T06:36:59.5120951Z coverage: OK ✔ in 7.85 seconds
+2026-11-21T06:36:59.5121505Z docs: install_deps> python -I -m pip install -r requirements/docs
+2026-11-21T06:37:05.6822881Z docs: install_package> python -I -m pip install --force-reinstall --no-deps /tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1/.tox/.tmp/package/6/falcon-4.5.0.dev1.tar.gz
+2026-11-21T06:37:07.9127477Z docs: freeze> python -m pip freeze --all
+2026-11-21T06:37:08.0953127Z docs: accessible-pygments==0.0.5,alabaster==1.0.0,attrs==26.1.0,babel==2.18.0,beautifulsoup4==4.15.0,certifi==2026.11.20,charset-normalizer==3.5.2,click==8.5.1,doc2dash==3.1.0,docutils==0.23,falcon @ file:///tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1/.tox/.tmp/package/6/falcon-4.5.0.dev1.tar.gz#sha256=a530a4d44d65f69a02938304924dee304488ea44471942fc6aef3becf5329ca5,falconry-pygments-theme==0.3.0,idna==3.20,imagesize==2.0.1,Jinja2==3.1.6,markdown-it-py==4.3.0,MarkupSafe==3.0.4,mdit-py-plugins==0.7.0,mdurl==0.1.2,myst-parser==5.2.0,packaging==26.3,pip==26.3,pydata-sphinx-theme==0.17.1,Pygments==2.21.0,PyYAML==6.0.4,requests==2.34.2,rich==15.0.0,roman-numerals==4.1.0,snowballstemmer==3.1.1,soupsieve==4.1.3,Sphinx==9.2.0,sphinx-copybutton==0.5.2,sphinx_design==0.8.0,sphinxcontrib-applehelp==2.0.0,sphinxcontrib-devhelp==2.0.0,sphinxcontrib-htmlhelp==2.1.0,sphinxcontrib-jsmath==2.0.0,sphinxcontrib-qthelp==2.0.0,sphinxcontrib-serializinghtml==2.0.0,towncrier==26.9.0,typing_extensions==4.16.0,urllib3==2.8.0
+2026-11-21T06:37:08.0956867Z docs: commands[0]> sphinx-build -j auto -W -E -b html docs docs/_build/html
+2026-11-21T06:37:08.2152113Z Running Sphinx v9.2.0
+2026-11-21T06:37:08.2565826Z loading translations [en]... done
+2026-11-21T06:37:08.4652118Z making output directory... done
+2026-11-21T06:37:08.5203256Z loading intersphinx inventory 'python' from https://docs.python.org/3/objects.inv ...
+2026-11-21T06:37:08.6387336Z myst v5.2.0: MdParserConfig(commonmark_only=False, gfm_only=False, enable_extensions={'tasklist'}, disable_syntax=[], all_links_external=False, links_external_new_tab=False, url_schemes=('http', 'https', 'mailto', 'ftp'), ref_domains=None, fence_as_directive=set(), number_code_blocks=[], title_to_header=False, heading_anchors=0, heading_slug_func=None, heading_anchors_html_ids=True, html_meta={}, footnote_sort=True, footnote_transition=True, words_per_minute=200, substitutions={}, linkify_fuzzy_links=True, dmath_allow_labels=True, dmath_allow_space=True, dmath_allow_digits=True, dmath_double_inline=False, update_mathjax=True, mathjax_classes='tex2jax_process|mathjax_process|math|output_area', enable_checkboxes=True, strikethrough_single_tilde=False, colon_fence_exact_match=False, suppress_warnings=[], highlight_code_blocks=True)
+2026-11-21T06:37:08.6389899Z building [mo]: targets for 0 po files that are out of date
+2026-11-21T06:37:08.6390394Z writing output... 
+2026-11-21T06:37:08.6400643Z building [html]: targets for 73 source files that are out of date
+2026-11-21T06:37:08.6427841Z updating environment: [new config] 73 added, 0 changed, 0 removed
+2026-11-21T06:37:08.8774369Z Loading template...
+2026-11-21T06:37:08.8793629Z Finding news fragments...
+2026-11-21T06:37:08.8823728Z Rendering news fragments...
+2026-11-21T06:37:08.8893547Z Draft only -- nothing has been written.
+2026-11-21T06:37:08.8913627Z What is seen below is what would be written.
+2026-11-21T06:37:08.8943114Z 
+2026-11-21T06:37:09.1244614Z reading sources... [ 17%] api/api .. api/request_and_response
+2026-11-21T06:37:09.3154268Z reading sources... [ 33%] api/request_and_response_asgi .. changes/1.2.0
+2026-11-21T06:37:09.5884157Z reading sources... [ 50%] changes/1.3.0 .. changes/4.0.2
+2026-11-21T06:37:09.6846221Z reading sources... [ 67%] changes/4.1.0 .. community/releases
+2026-11-21T06:37:10.8788947Z reading sources... [ 83%] deploy/index .. user/recipes/multipart-mixed
+2026-11-21T06:37:11.8167317Z reading sources... [100%] user/recipes/output-csv .. user/tutorial-websockets
+2026-11-21T06:37:11.8178982Z 
+2026-11-21T06:37:11.8182966Z looking for now-outdated files... none found
+2026-11-21T06:37:11.8632638Z pickling environment... done
+2026-11-21T06:37:11.8634881Z checking consistency... /tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1/docs/user/faq.rst: document is referenced in multiple toctrees: ['community/index', 'user/index'], selecting: user/index <- user/faq
+2026-11-21T06:37:11.8635894Z done
+2026-11-21T06:37:11.8651359Z preparing documents... done
+2026-11-21T06:37:11.8651912Z copying assets... 
+2026-11-21T06:37:11.8652229Z copying static files... 
+2026-11-21T06:37:11.8697842Z Writing evaluated template result to /tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1/docs/_build/html/_static/basic.css
+2026-11-21T06:37:11.8713177Z Writing evaluated template result to /tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1/docs/_build/html/_static/language_data.js
+2026-11-21T06:37:11.8736056Z Writing evaluated template result to /tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1/docs/_build/html/_static/documentation_options.js
+2026-11-21T06:37:11.8803820Z Writing evaluated template result to /tmp/falcon-fu7vwv1a/falcon-4.5.0.dev1/docs/_build/html/_static/copybutton.js
+2026-11-21T06:37:11.8809671Z copying static files: done
+2026-11-21T06:37:11.8810085Z copying extra files... 
+2026-11-21T06:37:11.8810591Z copying extra files: done
+2026-11-21T06:37:11.8811019Z copying assets: done
+2026-11-21T06:37:14.7421216Z writing output... [ 20%] api/app .. api/routing
+2026-11-21T06:37:14.7533686Z writing output... [ 40%] api/status .. changes/3.0.0
+2026-11-21T06:37:14.7623810Z writing output... [ 60%] changes/3.0.1 .. changes/index
+2026-11-21T06:37:15.0490634Z writing output... [ 80%] community/coc .. user/quickstart
+2026-11-21T06:37:15.0745326Z writing output... [100%] user/recipes/header-name-case .. user/tutorial-websockets
+2026-11-21T06:37:15.0774820Z 
+2026-11-21T06:37:15.1049696Z generating indices... genindex py-modindex done
+2026-11-21T06:37:15.1053612Z highlighting module code... [  2%] builtins
+2026-11-21T06:37:15.1054224Z highlighting module code... [  4%] collections.abc
+2026-11-21T06:37:15.1428804Z highlighting module code... [  7%] falcon.app
+2026-11-21T06:37:15.1792393Z highlighting module code... [  9%] falcon.app_helpers
+2026-11-21T06:37:15.1934820Z highlighting module code... [ 11%] falcon.asgi.app
+2026-11-21T06:37:15.2387055Z highlighting module code... [ 13%] falcon.asgi.multipart
+2026-11-21T06:37:15.2478406Z highlighting module code... [ 15%] falcon.asgi.request
+2026-11-21T06:37:15.2728920Z highlighting module code... [ 17%] falcon.asgi.response
+2026-11-21T06:37:15.2814430Z highlighting module code... [ 20%] falcon.asgi.stream
+2026-11-21T06:37:15.2945206Z highlighting module code... [ 22%] falcon.asgi.structures
+2026-11-21T06:37:15.3015755Z highlighting module code... [ 24%] falcon.asgi.ws
+2026-11-21T06:37:15.3252353Z highlighting module code... [ 26%] falcon.errors
+2026-11-21T06:37:15.3577799Z highlighting module code... [ 28%] falcon.forwarded
+2026-11-21T06:37:15.3648568Z highlighting module code... [ 30%] falcon.hooks
+2026-11-21T06:37:15.3790301Z highlighting module code... [ 33%] falcon.http_error
+2026-11-21T06:37:15.3871349Z highlighting module code... [ 35%] falcon.http_status
+2026-11-21T06:37:15.3907960Z highlighting module code... [ 37%] falcon.inspect
+2026-11-21T06:37:15.4214553Z highlighting module code... [ 39%] falcon.media.base
+2026-11-21T06:37:15.4271097Z highlighting module code... [ 41%] falcon.media.handlers
+2026-11-21T06:37:15.4363899Z highlighting module code... [ 43%] falcon.media.json
+2026-11-21T06:37:15.4443144Z highlighting module code... [ 46%] falcon.media.msgpack
+2026-11-21T06:37:15.4505243Z highlighting module code... [ 48%] falcon.media.multipart
+2026-11-21T06:37:15.4673508Z highlighting module code... [ 50%] falcon.media.urlencoded
+2026-11-21T06:37:15.4722020Z highlighting module code... [ 52%] falcon.media.validators.jsonschema
+2026-11-21T06:37:15.4794769Z highlighting module code... [ 54%] falcon.middleware
+2026-11-21T06:37:15.4870246Z highlighting module code... [ 57%] falcon.redirects
+2026-11-21T06:37:15.4922519Z highlighting module code... [ 59%] falcon.request
+2026-11-21T06:37:15.5646259Z highlighting module code... [ 61%] falcon.response
+2026-11-21T06:37:15.5904473Z highlighting module code... [ 63%] falcon.routing.compiled
+2026-11-21T06:37:15.6289636Z highlighting module code... [ 65%] falcon.routing.converters
+2026-11-21T06:37:15.6389365Z highlighting module code... [ 67%] falcon.routing.static
+2026-11-21T06:37:15.6538541Z highlighting module code... [ 70%] falcon.routing.util
+2026-11-21T06:37:15.6595749Z highlighting module code... [ 72%] falcon.stream
+2026-11-21T06:37:15.6657498Z highlighting module code... [ 74%] falcon.testing.client
+2026-11-21T06:37:15.7194996Z highlighting module code... [ 76%] falcon.testing.helpers
+2026-11-21T06:37:15.7649821Z highlighting module code... [ 78%] falcon.testing.resource
+2026-11-21T06:37:15.7741898Z highlighting module code... [ 80%] falcon.testing.srmock
+2026-11-21T06:37:15.7781979Z highlighting module code... [ 83%] falcon.testing.test_case
+2026-11-21T06:37:15.7815696Z highlighting module code... [ 85%] falcon.typing
+2026-11-21T06:37:15.7857256Z highlighting module code... [ 87%] falcon.util.deprecation
+2026-11-21T06:37:15.7918490Z highlighting module code... [ 89%] falcon.util.mediatypes
+2026-11-21T06:37:15.8040632Z highlighting module code... [ 91%] falcon.util.misc
+2026-11-21T06:37:15.8195640Z highlighting module code... [ 93%] falcon.util.structures
+2026-11-21T06:37:15.8315084Z highlighting module code... [ 96%] falcon.util.sync
+2026-11-21T06:37:15.8397065Z highlighting module code... [ 98%] falcon.util.time
+2026-11-21T06:37:15.8433506Z highlighting module code... [100%] falcon.util.uri
+2026-11-21T06:37:15.8584892Z 
+2026-11-21T06:37:15.8676783Z writing additional pages... search done
+2026-11-21T06:37:15.8841434Z dumping search index in English (code: en)... done
+2026-11-21T06:37:15.8896386Z dumping object inventory... done
+2026-11-21T06:37:15.8972038Z build succeeded.
+2026-11-21T06:37:15.8972464Z 
+2026-11-21T06:37:15.8972680Z The HTML pages are in docs/_build/html.
+2026-11-21T06:37:16.4133595Z   cleanup: OK (14.73=setup[14.52]+cmd[0.03,0.19] seconds)
+2026-11-21T06:37:16.4134129Z   ruff: OK (1.66=setup[1.63]+cmd[0.03] seconds)
+2026-11-21T06:37:16.4134948Z   pep8: OK (1.45=setup[1.42]+cmd[0.03] seconds)
+2026-11-21T06:37:16.4135408Z   pep8-docstrings: OK (1.42=setup[1.41]+cmd[0.01] seconds)
+2026-11-21T06:37:16.4135851Z   mypy: OK (5.18=setup[3.64]+cmd[0.02,1.52] seconds)
+2026-11-21T06:37:16.4136433Z   mypy_tests: FAIL code 1 (12.61=setup[8.45]+cmd[0.03,0.16,0.15,2.57,1.25] seconds)
+2026-11-21T06:37:16.4136894Z   mintest: OK (16.30=setup[4.69]+cmd[11.61] seconds)
+2026-11-21T06:37:16.4137272Z   pytest: OK (85.26=setup[6.55]+cmd[78.71] seconds)
+2026-11-21T06:37:16.4137719Z   coverage: OK (7.85=setup[5.80]+cmd[0.12,1.36,0.57] seconds)
+2026-11-21T06:37:16.4138148Z   docs: OK (16.93=setup[8.61]+cmd[8.32] seconds)
+2026-11-21T06:37:16.4138554Z   evaluation failed :( (163.44 seconds)
+2026-11-21T06:37:16.4719977Z Traceback (most recent call last):
+2026-11-21T06:37:16.4731126Z   File "/home/runner/work/falcon/falcon/tools/tox_sdist.py", line 72, in <module>
+2026-11-21T06:37:16.4731799Z     main()
+2026-11-21T06:37:16.4732116Z     ~~~~^^
+2026-11-21T06:37:16.4732606Z   File "/home/runner/work/falcon/falcon/tools/tox_sdist.py", line 68, in main
+2026-11-21T06:37:16.4733298Z     exec_tox(extracted)
+2026-11-21T06:37:16.4733658Z     ~~~~~~~~^^^^^^^^^^^
+2026-11-21T06:37:16.4734148Z   File "/home/runner/work/falcon/falcon/tools/tox_sdist.py", line 42, in exec_tox
+2026-11-21T06:37:16.4734682Z     subprocess.check_call(('tox',), cwd=project_dir)
+2026-11-21T06:37:16.4735093Z     ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-21T06:37:16.4735669Z   File "/opt/hostedtoolcache/Python/3.15.0/x64/lib/python3.15/subprocess.py", line 534, in check_call
+2026-11-21T06:37:16.4736462Z     raise CalledProcessError(retcode, cmd)
+2026-11-21T06:37:16.4737007Z subprocess.CalledProcessError: Command '('tox',)' returned non-zero exit status 1.
+2026-11-21T06:37:16.7822389Z [tox_sdist.py] 2026-11-21 06:37:16,781 [INFO] Removed temporary directory /tmp/falcon-fu7vwv1a.
+2026-11-21T06:37:16.7930176Z ##[error]Process completed with exit code 1.
+2026-11-21T06:37:16.8042936Z Post job cleanup.
+2026-11-21T06:37:16.8664393Z [command]/usr/bin/git version
+2026-11-21T06:37:16.8692582Z git version 2.56.1
+2026-11-21T06:37:16.8716012Z Temporarily overriding HOME='/home/runner/work/_temp/2a500456-f2e1-448f-ae99-ce8adf7d75d5' before making global git config changes
+2026-11-21T06:37:16.8717189Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-21T06:37:16.8719424Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/falcon/falcon
+2026-11-21T06:37:16.8742061Z Removing SSH command configuration
+2026-11-21T06:37:16.8746691Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-21T06:37:16.8769393Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-21T06:37:16.8952032Z Removing HTTP extra header
+2026-11-21T06:37:16.8956175Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-21T06:37:16.8980105Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-21T06:37:16.9149975Z Removing includeIf entries pointing to credentials config files
+2026-11-21T06:37:16.9153790Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-21T06:37:16.9206791Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-21T06:37:16.9480887Z Cleaning up orphan processes

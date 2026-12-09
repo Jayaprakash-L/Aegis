@@ -1,0 +1,32 @@
+{
+  "id": "mined-sharkdp__bat-48256372146",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "sharkdp/bat",
+  "failing_sha": "9963f12d34745332d8434822bd4d11aec3f8126f",
+  "run_id": "48256372146",
+  "step": "Search for added line in changelog",
+  "category": "other",
+  "ground_truth": {
+    "files": [
+      "CHANGELOG.md"
+    ],
+    "changed_line_ranges": {
+      "CHANGELOG.md": [
+        [
+          5,
+          11
+        ]
+      ]
+    },
+    "summary": "Link the GRUB changelog entry to its pull request"
+  },
+  "workflow_name": "Changelog",
+  "workflow_id": "74825251",
+  "job_names": [
+    "Check for changelog entry"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=61904, tier=high(>=10k)"
+}

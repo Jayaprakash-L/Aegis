@@ -1,0 +1,5 @@
+[
+  "Cargo.toml",
+  "serde/src/integer128.rs",
+  "test_suite/tests/test_deprecated.rs"
+]

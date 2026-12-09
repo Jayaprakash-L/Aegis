@@ -1,0 +1,45 @@
+{
+  "id": "mined-tornadoweb__tornado-47372691138",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "tornadoweb/tornado",
+  "failing_sha": "b565890e0980ba5c3dd69b87cd2e1a5852c44f46",
+  "run_id": "47372691138",
+  "step": "Run test suite",
+  "category": "build_error",
+  "ground_truth": {
+    "files": [
+      "tornado/test/web_test.py"
+    ],
+    "changed_line_ranges": {
+      "tornado/test/web_test.py": [
+        [
+          5377,
+          5383
+        ],
+        [
+          5522,
+          5525
+        ]
+      ]
+    },
+    "summary": "Fix EncodingWarning and trailing blank line in web_test.py"
+  },
+  "workflow_name": "Test",
+  "workflow_id": "17240169",
+  "job_names": [
+    "Run quick tests",
+    "Run windows tests",
+    "Compare benchmarks with base branch",
+    "Analyze action configs with zizmor",
+    "Run fuzzers briefly",
+    "Run full tests",
+    "Test with cibuildwheel",
+    "Measure test coverage",
+    "Run mac tests",
+    "Test cog generation"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=22183, tier=high(>=10k)"
+}

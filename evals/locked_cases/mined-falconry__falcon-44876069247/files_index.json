@@ -1,0 +1,21 @@
+[
+  "docs/api/errors.rst",
+  "docs/user/faq.rst",
+  "examples/recipes/msgspec_json_handler.py",
+  "examples/recipes/msgspec_main.py",
+  "examples/recipes/msgspec_media_validation.py",
+  "examples/recipes/msgspec_msgpack_handler.py",
+  "examples/requirements.txt",
+  "falcon/errors.py",
+  "falcon/http_error.py",
+  "pyproject.toml",
+  "requirements/docs",
+  "requirements/mintest",
+  "requirements/tests",
+  "tests/test_error.py",
+  "tests/test_error_handlers.py",
+  "tests/test_error_reporter.py",
+  "tests/test_httperror.py",
+  "tests/test_wsgi_errors.py",
+  "tools/tox_sdist.py"
+]

@@ -1,0 +1,36 @@
+{
+  "id": "mined-encode__httpx-47595689120",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "encode/httpx",
+  "failing_sha": "fd17dad9ec4b83e40746220f757326bdccbfcf01",
+  "run_id": "47595689120",
+  "step": "Run linting checks",
+  "category": "build_error",
+  "ground_truth": {
+    "files": [
+      "httpx/_client.py"
+    ],
+    "changed_line_ranges": {
+      "httpx/_client.py": [
+        [
+          419,
+          429
+        ]
+      ]
+    },
+    "summary": "Fix indentation in _merge_cookies (IndentationError reported by ege-arhan)"
+  },
+  "workflow_name": "Test Suite",
+  "workflow_id": "1110601",
+  "job_names": [
+    "Python 3.14",
+    "Python 3.12",
+    "Python 3.13",
+    "Python 3.11",
+    "Python 3.10"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=16076, tier=high(>=10k)"
+}

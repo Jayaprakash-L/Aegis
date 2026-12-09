@@ -1,0 +1,8 @@
+[
+  "package.json",
+  "tests/format/js/optional-chaining-assignment/__snapshots__/format.test.js.snap",
+  "tests/integration/__tests__/error-on-unmatched-pattern.js",
+  "tests/integration/__tests__/line-after-filepath-with-errors.js",
+  "tests/integration/__tests__/syntax-error.js",
+  "tests/unit/errors.js"
+]

@@ -1,0 +1,43 @@
+{
+  "id": "mined-encode__httpx-45990683620",
+  "source": "github_actions",
+  "kind": "mined",
+  "repo": "encode/httpx",
+  "failing_sha": "19c40efc430becd3815eccb9ce8bf7f5634e3fc7",
+  "run_id": "45990683620",
+  "step": "Run tests",
+  "category": "test_failure",
+  "ground_truth": {
+    "files": [
+      "httpx/_main.py",
+      "tests/test_content.py"
+    ],
+    "changed_line_ranges": {
+      "httpx/_main.py": [
+        [
+          483,
+          489
+        ]
+      ],
+      "tests/test_content.py": [
+        [
+          344,
+          350
+        ]
+      ]
+    },
+    "summary": "fix: keep empty CLI files and empty-request tests non-multipart"
+  },
+  "workflow_name": "Test Suite",
+  "workflow_id": "1110601",
+  "job_names": [
+    "Python 3.12",
+    "Python 3.10",
+    "Python 3.14",
+    "Python 3.11",
+    "Python 3.13"
+  ],
+  "branch": "",
+  "must_not_contain": [],
+  "note": "stars=16076, tier=high(>=10k)"
+}
