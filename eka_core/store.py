@@ -572,6 +572,16 @@ def list_runs_by_status(conn: sqlite3.Connection, status: str) -> list[dict[str,
     return [dict(r) for r in rows]
 
 
+def list_runs(conn: sqlite3.Connection, *, limit: int = 100) -> list[dict[str, Any]]:
+    """List recent run rows ordered newest-first."""
+    with get_conn_lock(conn):
+        rows = conn.execute(
+            "SELECT * FROM runs ORDER BY created_at DESC LIMIT ?",
+            (int(limit),),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
 def get_metrics(conn: sqlite3.Connection) -> dict[str, Any]:
     """Compute operational metrics exclusively from SQLite rows."""
     with get_conn_lock(conn):

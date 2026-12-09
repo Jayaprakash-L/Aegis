@@ -30,8 +30,9 @@ from eka_core.audit import (
     init_audit_db,
     verify_audit_chain,
 )
+from api.readonly import build_evals_payload, build_security_lab_payload
 from eka_core.github import verify_github_signature
-from eka_core.github_write import GitHubPRClient, ci_run_matches_expected
+from eka_core.github_write import GitHubPRClient, _allowed_write_repos, ci_run_matches_expected
 from eka_core.graph import build_graph, get_t_match, get_t_partial
 from eka_core.grounding import verify_grounding
 from eka_core.ingest import GitHubActionsAdapter, RawFailure, SourceAdapter, _decode_log_bytes
@@ -48,6 +49,7 @@ from eka_core.store import (
     has_seen_failure,
     init_checkpoint_db,
     init_store,
+    list_runs,
     list_runs_by_status,
     purge_expired_normal_logs,
     save_incident,
@@ -93,10 +95,13 @@ def _format_sse(event: str, data: dict[str, Any]) -> str:
 
 
 def _parse_cors_origins(raw: str | None = None) -> list[str]:
-    val = os.environ.get("AEGIS_CORS_ORIGINS", "") if raw is None else raw
+    if raw is None:
+        val = os.environ.get("CORS_ORIGINS") or os.environ.get("AEGIS_CORS_ORIGINS", "")
+    else:
+        val = raw
     origins = [item.strip() for item in val.split(",") if item.strip()]
     if "*" in origins:
-        raise ValueError("Wildcard '*' is not allowed in AEGIS_CORS_ORIGINS")
+        raise ValueError("Wildcard '*' is not allowed in CORS_ORIGINS")
     return origins
 
 
@@ -1075,6 +1080,34 @@ def create_app(
         assert result is not None
         return result
 
+    @app.get("/runs")
+    async def get_runs(
+        _actor: str = Depends(require_bearer_auth),
+    ) -> dict[str, Any]:
+        rows = list_runs(app.state.conn)
+        items: list[dict[str, Any]] = []
+        for row in rows:
+            dx = json.loads(row.get("diagnosis_json") or "{}")
+            conf = dx.get("confidence")
+            if conf is None:
+                try:
+                    st = app.state.graph.get_state({"configurable": {"thread_id": row["thread_id"]}})
+                    conf = (st.values or {}).get("top_score")
+                except Exception:
+                    conf = None
+            items.append(
+                {
+                    "id": row["thread_id"],
+                    "status": row["status"],
+                    "repo": row["repo"],
+                    "branch": row.get("pr_branch") or "",
+                    "created": row["created_at"],
+                    "confidence": conf,
+                    "awaiting_approval": row["status"] == "AWAITING_APPROVAL",
+                }
+            )
+        return {"runs": items}
+
     @app.get("/runs/{thread_id}")
     async def get_run(
         thread_id: str,
@@ -1349,13 +1382,43 @@ def create_app(
 
     @app.get("/health")
     async def health() -> dict[str, Any]:
+        write_enabled = os.environ.get("AEGIS_ALLOW_WRITE", "").strip() == "1" and bool(_allowed_write_repos())
         return {
             "status": "ok",
             "retrieval_backend": app.state.retrieval_backend,
             "chunk_count": app.state.chunk_count,
             "llm_mode": resolve_llm_mode(),
             "model_configured": bool(os.environ.get("LLM_MODEL", "").strip()),
+            "write_enabled": write_enabled,
         }
+
+    @app.get("/graph")
+    async def get_graph_structure(_actor: str = Depends(require_bearer_auth)) -> dict[str, Any]:
+        drawable = app.state.graph.get_graph()
+        nodes = [
+            {
+                "id": node_id,
+                "type": "special" if node_id in {"__start__", "__end__"} else "node",
+            }
+            for node_id in drawable.nodes
+        ]
+        edges = [
+            {
+                "source": edge.source,
+                "target": edge.target,
+                "conditional": bool(edge.conditional),
+            }
+            for edge in drawable.edges
+        ]
+        return {"nodes": nodes, "edges": edges}
+
+    @app.get("/evals")
+    async def get_evals(_actor: str = Depends(require_bearer_auth)) -> dict[str, Any]:
+        return build_evals_payload()
+
+    @app.get("/security-lab")
+    async def get_security_lab(_actor: str = Depends(require_bearer_auth)) -> dict[str, Any]:
+        return build_security_lab_payload()
 
     @app.get("/metrics")
     async def metrics(_actor: str = Depends(require_bearer_auth)) -> dict[str, Any]:
