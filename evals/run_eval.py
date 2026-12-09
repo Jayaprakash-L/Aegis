@@ -1810,7 +1810,7 @@ def render_report(result: dict[str, Any]) -> str:
             [
                 "## Retrieval-Only Evaluation (Zero LLM Calls)",
                 "",
-                f"- Active backend: `{retrieval_eval.get('backend', 'unknown')}`",
+                f"- Active backend: `{retrieval_eval.get('backend', 'unknown')}` (embedder=`{retrieval_eval.get('embedder', 'unknown')}`)",
                 f"- Labelled relevant-chunk cases: `{retrieval_eval.get('n_labelled', 0)}`",
                 f"- Recall@1: `{_fmt_rate_ci(retrieval_eval.get('recall_at_1') or {})}`",
                 f"- Recall@3: `{_fmt_rate_ci(retrieval_eval.get('recall_at_3') or {})}`",
@@ -2096,6 +2096,7 @@ def evaluate_retrieval(
     """Zero-LLM evaluation of HybridRetriever recall@1, recall@3, MRR, and score distribution."""
     active_ret = retriever if retriever is not None else HybridRetriever(runbooks_dir=runbooks_dir)
     backend = str(getattr(active_ret, "backend", "in-memory"))
+    embedder = str(getattr(active_ret, "embedder", "unknown"))
     resolved_labels = _resolve_labels_path(cases_dir, labels_path)
     structured_labels, _ = load_case_labels(resolved_labels)
     _, case_ids, loaded_cases, _ = _load_eval_cases(cases_dir, manifest_path, only_ids=only_ids)
@@ -2157,6 +2158,7 @@ def evaluate_retrieval(
     }
     return {
         "backend": backend,
+        "embedder": embedder,
         "n_cases": len(top_scores),
         "n_labelled": n_labelled,
         "recall_at_1": wilson_ci(hit_at_1, n_labelled),
@@ -2164,9 +2166,10 @@ def evaluate_retrieval(
         "mrr": round(rr_sum / n_labelled, 4) if n_labelled else 0.0,
         "score_distribution": score_dist,
         "score_0_3000_explanation": (
-            "HybridRetriever normalizes BM25 scores by dividing by max(raw_bm25) across all chunks "
-            "(so even a single weak incidental token match yields bm25=1.0), while negative/zero "
-            "vector cosine similarities clamp to vec=0.0; with 0.7*vec + 0.3*bm25, 0.7*0.0 + 0.3*1.0 = 0.3000."
+            "Previously, HybridRetriever divided raw BM25 by max(raw_bm25) per query while clamping cosine <= 0 to 0.0 "
+            "(yielding 0.7*0.0 + 0.3*1.0 = 0.3000 on weak matches). Replacing hashing vectors with model2vec "
+            "(minishlab/potion-retrieval-32M) and replacing max() division with saturating BM25 (raw/(raw+5.0)) "
+            "eliminates the 0.3000 clamp and makes scores comparable across queries."
         ),
         "per_case": per_case,
     }

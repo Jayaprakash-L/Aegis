@@ -5,8 +5,10 @@ import hashlib
 import importlib
 import logging
 import math
+import os
 import re
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable
 
@@ -16,6 +18,8 @@ _HEADING_RE = re.compile(r"(?m)^(?=#{1,6}\s+)")
 _TOKEN_RE = re.compile(r"[a-z0-9_.\-]+")
 _SPLIT_SUBTOKEN_RE = re.compile(r"[._\-]+")
 _EMBED_DIM = 256
+DEFAULT_EMBED_MODEL = "minishlab/potion-retrieval-32M"
+_BM25_SATURATION_K = 5.0
 
 
 def _tokenize(text: str) -> list[str]:
@@ -35,8 +39,28 @@ def _char_trigrams(text: str) -> list[str]:
     return [norm[i : i + 3] for i in range(len(norm) - 2)]
 
 
-def _embed_text(text: str, dim: int = _EMBED_DIM) -> list[float]:
-    """Deterministic L2-normalized feature-hashing embedding (zero external deps)."""
+@lru_cache(maxsize=4)
+def _load_local_embedder(model_id: str) -> Any | None:
+    """Load local Model2Vec static embedding model once per process (offline-first)."""
+    if not model_id or model_id.lower() in {"hashing", "none", "disabled"}:
+        return None
+    try:
+        m2v = importlib.import_module("model2vec")
+        static_cls = getattr(m2v, "StaticModel")
+    except Exception:
+        return None
+    try:
+        return static_cls.from_pretrained(model_id, local_files_only=True)
+    except Exception:
+        try:
+            return static_cls.from_pretrained(model_id)
+        except Exception as exc:
+            logger.warning("Falling back to hashing vectors (failed loading %s: %s)", model_id, exc)
+            return None
+
+
+def _hash_embed_text(text: str, dim: int = _EMBED_DIM) -> list[float]:
+    """Deterministic L2-normalized feature-hashing fallback when no dense model is available."""
     vec = [0.0] * dim
     for tok in _tokenize(text):
         digest = hashlib.blake2b(f"w:{tok}".encode("utf-8"), digest_size=8).digest()
@@ -52,6 +76,16 @@ def _embed_text(text: str, dim: int = _EMBED_DIM) -> list[float]:
     if norm == 0.0:
         return vec
     return [v / norm for v in vec]
+
+
+def _embed_text(text: str, *, embedder: Any | None = None, dim: int = _EMBED_DIM) -> list[float]:
+    """Compute an L2-normalized semantic embedding via local Model2Vec (with hashing fallback)."""
+    if embedder is not None:
+        raw = embedder.encode(text or "")
+        vec = [float(x) for x in raw]
+        norm = math.sqrt(sum(v * v for v in vec))
+        return [v / norm for v in vec] if norm > 0.0 else vec
+    return _hash_embed_text(text, dim=dim)
 
 
 def _cosine(a: list[float], b: list[float]) -> float:
@@ -108,6 +142,7 @@ class HybridRetriever:
         use_chroma: bool = True,
         vec_weight: float = 0.7,
         bm25_weight: float = 0.3,
+        embed_model: str | None = None,
     ) -> None:
         self.vec_weight = vec_weight
         self.bm25_weight = bm25_weight
@@ -119,7 +154,19 @@ class HybridRetriever:
         self._avgdl: float = 0.0
         self._chroma = _try_init_chroma_collection("eka_runbooks") if use_chroma else None
         self.backend: str = "chroma" if self._chroma is not None else "in-memory"
-        logger.info("HybridRetriever active backend: %s", self.backend)
+        model_id = (
+            embed_model
+            if embed_model is not None
+            else os.environ.get("AEGIS_EMBED_MODEL", DEFAULT_EMBED_MODEL)
+        )
+        self._embedder = None if self._chroma is not None else _load_local_embedder(model_id)
+        if self._chroma is not None:
+            self.embedder: str = "chroma-default"
+        elif self._embedder is not None:
+            self.embedder = f"model2vec:{model_id}"
+        else:
+            self.embedder = "hashing-fallback"
+        logger.info("HybridRetriever active backend=%s embedder=%s", self.backend, self.embedder)
 
         initial: list[dict[str, Any]] = []
         if runbooks_dir is not None:
@@ -147,7 +194,7 @@ class HybridRetriever:
             for term in tf.keys():
                 self._df[term] += 1
             if self._chroma is None:
-                self._vectors.append(_embed_text(record["text"]))
+                self._vectors.append(_embed_text(record["text"], embedder=self._embedder))
 
         total_len = sum(self._doc_lens)
         self._avgdl = total_len / len(self._doc_lens) if self._doc_lens else 0.0
@@ -180,13 +227,19 @@ class HybridRetriever:
                 cid: max(0.0, min(1.0, 1.0 - float(dist)))
                 for cid, dist in zip(ids, dists)
             }
-        q_vec = _embed_text(query)
+        q_vec = _embed_text(query, embedder=self._embedder)
         return {
             chunk["id"]: _cosine(q_vec, doc_vec)
             for chunk, doc_vec in zip(self.chunks, self._vectors)
         }
 
-    def _bm25_scores(self, query: str, k1: float = 1.5, b: float = 0.75) -> dict[str, float]:
+    def _bm25_scores(
+        self,
+        query: str,
+        k1: float = 1.5,
+        b: float = 0.75,
+        sat_k: float = _BM25_SATURATION_K,
+    ) -> dict[str, float]:
         n_docs = len(self.chunks)
         if n_docs == 0 or self._avgdl == 0.0:
             return {}
@@ -207,10 +260,11 @@ class HybridRetriever:
                 score += idf * (freq * (k1 + 1.0)) / denom
             raw_scores[chunk["id"]] = score
 
-        max_score = max(raw_scores.values(), default=0.0)
-        if max_score <= 0.0:
-            return {cid: 0.0 for cid in raw_scores}
-        return {cid: val / max_score for cid, val in raw_scores.items()}
+        # Query-independent saturating normalization keeps weak 1-token matches below 1.0
+        return {
+            cid: (val / (val + sat_k)) if val > 0.0 else 0.0
+            for cid, val in raw_scores.items()
+        }
 
     def retrieve(self, query: str, top_k: int = 5) -> list[dict[str, Any]]:
         """Return top_k chunks sorted by 0.7*vector + 0.3*bm25."""

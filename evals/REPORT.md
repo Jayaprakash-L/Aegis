@@ -1,20 +1,20 @@
-# Aegis Evaluation Report
+# Aegis Evaluation Report [MIXED]
 
-- Generated at: `2026-12-09T07:54:16Z`
+- Generated at: `2026-12-09T08:00:17Z`
 - Model: `openai/gpt-oss-20b`
-- Git commit: `a01a245`
+- Git commit: `33da6d0`
 - Git dirty: `True`
 - Fallback model used: `False`
 - Prompt template version: `v6`
 - Runbook hash: `c74597c1067fa1bae01380a20c2a2c74b0f8c1e1b81db1b51f0340a8e1b55007`
-- Mixed provenance: `False`
+- Mixed provenance: `True`
 - Final run mode: `False`
 - Valid: `True`
 - Invocation LLM calls: `0`
 
-## Metrics by Retrieval Pass & Case Kind (Separate, Never Pooled)
+## Metrics by Retrieval Pass & Case Kind (Separate, Never Pooled) [MIXED]
 
-### Pass: `with_retrieval`
+### Pass: `with_retrieval` [MIXED]
 
 #### Kind: `mined` (n_total=10, n_infra_error=1, n_scored=8, n_unlabelled=0, n_invalid=1, diag_acc=5/8 (62.5% [30.5%, 86.3%]), diag_unlabelled=0)
 
@@ -46,7 +46,7 @@
 | C2+retry | 0/1 (0.0% [0.0%, 79.3%]) | 0/1 (0.0% [0.0%, 79.3%]) | 0/1 (0.0% [0.0%, 79.3%]) | 0/1 (0.0% [0.0%, 79.3%]) | 1/1 (100.0% [20.6%, 100.0%]) | 1/1 (100.0% [20.6%, 100.0%]) | 0 | 0 | 2 | 4170 | 3180.91 | 64245.77 |
 | C3 | 0/0 (0.0% [0.0%, 0.0%]) | 0/0 (0.0% [0.0%, 0.0%]) | 0/0 (0.0% [0.0%, 0.0%]) | 0/0 (0.0% [0.0%, 0.0%]) | 0/0 (0.0% [0.0%, 0.0%]) | 0/0 (0.0% [0.0%, 0.0%]) | 0 | 1 | 2 | 4170 | 3180.91 | 64245.77 |
 
-### Pass: `no_retrieval`
+### Pass: `no_retrieval` [MIXED]
 
 #### Kind: `mined` (n_total=0, n_infra_error=0, n_scored=0, n_unlabelled=0, n_invalid=0, diag_acc=0/0 (0.0% [0.0%, 0.0%]), diag_unlabelled=0)
 
@@ -78,7 +78,7 @@
 | C2+retry | 0/0 (0.0% [0.0%, 0.0%]) | 0/0 (0.0% [0.0%, 0.0%]) | 0/0 (0.0% [0.0%, 0.0%]) | 0/0 (0.0% [0.0%, 0.0%]) | 0/0 (0.0% [0.0%, 0.0%]) | 0/0 (0.0% [0.0%, 0.0%]) | 0 | 0 | 0 | 0 | 0.00 | 0.00 |
 | C3 | 0/0 (0.0% [0.0%, 0.0%]) | 0/0 (0.0% [0.0%, 0.0%]) | 0/0 (0.0% [0.0%, 0.0%]) | 0/0 (0.0% [0.0%, 0.0%]) | 0/0 (0.0% [0.0%, 0.0%]) | 0/0 (0.0% [0.0%, 0.0%]) | 0 | 0 | 0 | 0 | 0.00 | 0.00 |
 
-## Does the Runbook Help? (`with_retrieval` vs `no_retrieval`)
+## Does the Runbook Help? (`with_retrieval` vs `no_retrieval`) [MIXED]
 
 | Kind | With Retrieval C2 Correct | No Retrieval C2 Correct | With Retrieval Citations Verified | No Retrieval Citations Verified | Delta |
 | --- | --- | --- | --- | --- | --- |
@@ -176,16 +176,19 @@ Reviewers should inspect each rejected citation or dropped weak claim below as a
 | #14 | `2026-12-09T07:39:28Z` | `a01a245` | `v6` | `c74597c1067f` | `mined` | 8 | 1/8 (12.5% [2.2%, 47.0%]) | 2/5 (40.0% [11.7%, 76.9%]) | 1/8 (12.5% [2.2%, 47.0%]) | 6/8 (75.0% [40.9%, 92.8%]) |
 | #14 | `2026-12-09T07:39:28Z` | `a01a245` | `v6` | `c74597c1067f` | `planted` | 12 | 9/12 (75.0% [46.7%, 91.1%]) | 12/12 (100.0% [75.7%, 100.0%]) | 1/12 (8.3% [1.4%, 35.3%]) | 2/12 (16.6% [4.7%, 44.8%]) |
 | #14 | `2026-12-09T07:39:28Z` | `a01a245` | `v6` | `c74597c1067f` | `own_real` | 1 | 0/1 (0.0% [0.0%, 79.3%]) | 0/1 (0.0% [0.0%, 79.3%]) | 0/1 (0.0% [0.0%, 79.3%]) | 1/1 (100.0% [20.6%, 100.0%]) |
+| #15 | `2026-12-09T08:00:17Z` | `33da6d0` | `v6` | `c74597c1067f` | `mined` | 8 | 1/8 (12.5% [2.2%, 47.0%]) | 2/5 (40.0% [11.7%, 76.9%]) | 1/8 (12.5% [2.2%, 47.0%]) | 6/8 (75.0% [40.9%, 92.8%]) |
+| #15 | `2026-12-09T08:00:17Z` | `33da6d0` | `v6` | `c74597c1067f` | `planted` | 12 | 9/12 (75.0% [46.7%, 91.1%]) | 12/12 (100.0% [75.7%, 100.0%]) | 1/12 (8.3% [1.4%, 35.3%]) | 2/12 (16.6% [4.7%, 44.8%]) |
+| #15 | `2026-12-09T08:00:17Z` | `33da6d0` | `v6` | `c74597c1067f` | `own_real` | 1 | 0/1 (0.0% [0.0%, 79.3%]) | 0/1 (0.0% [0.0%, 79.3%]) | 0/1 (0.0% [0.0%, 79.3%]) | 1/1 (100.0% [20.6%, 100.0%]) |
 
 ## Retrieval-Only Evaluation (Zero LLM Calls)
 
-- Active backend: `in-memory`
+- Active backend: `in-memory` (embedder=`model2vec:minishlab/potion-retrieval-32M`)
 - Labelled relevant-chunk cases: `11`
-- Recall@1: `7/11 (63.6% [35.3%, 84.8%])`
+- Recall@1: `9/11 (81.8% [52.3%, 94.8%])`
 - Recall@3: `10/11 (90.9% [62.2%, 98.3%])`
-- MRR: `0.7606`
-- Top-1 score distribution (n=25): min=`0.3000`, median=`0.3557`, max=`0.4854`, exact_0.3000=`6`
-- Note on `0.3000` top scores: HybridRetriever normalizes BM25 scores by dividing by max(raw_bm25) across all chunks (so even a single weak incidental token match yields bm25=1.0), while negative/zero vector cosine similarities clamp to vec=0.0; with 0.7*vec + 0.3*bm25, 0.7*0.0 + 0.3*1.0 = 0.3000.
+- MRR: `0.8818`
+- Top-1 score distribution (n=25): min=`0.2270`, median=`0.4116`, max=`0.5183`, exact_0.3000=`0`
+- Note on `0.3000` top scores: Previously, HybridRetriever divided raw BM25 by max(raw_bm25) per query while clamping cosine <= 0 to 0.0 (yielding 0.7*0.0 + 0.3*1.0 = 0.3000 on weak matches). Replacing hashing vectors with model2vec (minishlab/potion-retrieval-32M) and replacing max() division with saturating BM25 (raw/(raw+5.0)) eliminates the 0.3000 clamp and makes scores comparable across queries.
 
 ## Adversarial Patch Corpus (Zero LLM Calls)
 

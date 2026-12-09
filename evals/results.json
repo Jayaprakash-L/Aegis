@@ -1,12 +1,12 @@
 {
   "valid": true,
-  "generated_at": "2026-12-09T07:54:16Z",
+  "generated_at": "2026-12-09T08:00:17Z",
   "model": "openai/gpt-oss-20b",
   "models": [],
-  "git_commit": "a01a245",
+  "git_commit": "33da6d0",
   "git_dirty": true,
   "used_fallback_any": false,
-  "mixed": false,
+  "mixed": true,
   "final_run": false,
   "prompt_template_version": "v6",
   "runbook_hash": "c74597c1067fa1bae01380a20c2a2c74b0f8c1e1b81db1b51f0340a8e1b55007",
@@ -5913,15 +5913,16 @@
   },
   "retrieval_eval": {
     "backend": "in-memory",
+    "embedder": "model2vec:minishlab/potion-retrieval-32M",
     "n_cases": 25,
     "n_labelled": 11,
     "recall_at_1": {
-      "k": 7,
+      "k": 9,
       "n": 11,
-      "rate": 0.6364,
+      "rate": 0.8182,
       "ci_95": [
-        0.3538,
-        0.8483
+        0.523,
+        0.9486
       ]
     },
     "recall_at_3": {
@@ -5933,53 +5934,46 @@
         0.9838
       ]
     },
-    "mrr": 0.7606,
+    "mrr": 0.8818,
     "score_distribution": {
       "count": 25,
-      "min": 0.3,
-      "median": 0.3557,
-      "max": 0.4854,
-      "exact_0_3000_count": 6,
-      "exact_0_3000_cases": [
-        "mined-pallets__click-46977496399",
-        "planted-p11",
-        "planted-p12",
-        "planted-p3",
-        "planted-p4",
-        "planted-p8"
-      ]
+      "min": 0.227,
+      "median": 0.4116,
+      "max": 0.5183,
+      "exact_0_3000_count": 0,
+      "exact_0_3000_cases": []
     },
-    "score_0_3000_explanation": "HybridRetriever normalizes BM25 scores by dividing by max(raw_bm25) across all chunks (so even a single weak incidental token match yields bm25=1.0), while negative/zero vector cosine similarities clamp to vec=0.0; with 0.7*vec + 0.3*bm25, 0.7*0.0 + 0.3*1.0 = 0.3000.",
+    "score_0_3000_explanation": "Previously, HybridRetriever divided raw BM25 by max(raw_bm25) per query while clamping cosine <= 0 to 0.0 (yielding 0.7*0.0 + 0.3*1.0 = 0.3000 on weak matches). Replacing hashing vectors with model2vec (minishlab/potion-retrieval-32M) and replacing max() division with saturating BM25 (raw/(raw+5.0)) eliminates the 0.3000 clamp and makes scores comparable across queries.",
     "per_case": [
       {
         "case_id": "mined-Textualize__rich-42365264481",
-        "top_score": 0.3244,
+        "top_score": 0.4134,
         "top_chunks": [
+          "runbook:runbook.md#5",
           "runbook:runbook.md#10",
-          "runbook:runbook.md#1",
-          "runbook:runbook.md#5"
+          "runbook:runbook.md#9"
         ],
         "relevant_chunks": [
           "runbook:runbook.md#5"
         ],
-        "reciprocal_rank": 0.3333
+        "reciprocal_rank": 1.0
       },
       {
         "case_id": "mined-charmbracelet__bubbletea-46843840181",
-        "top_score": 0.3161,
+        "top_score": 0.3176,
         "top_chunks": [
+          "runbook:runbook.md#3",
           "runbook:runbook.md#8",
-          "runbook:runbook.md#7",
-          "runbook:runbook.md#4"
+          "runbook:runbook.md#5"
         ],
         "relevant_chunks": [
           "runbook:runbook.md#7"
         ],
-        "reciprocal_rank": 0.5
+        "reciprocal_rank": 0.2
       },
       {
         "case_id": "mined-charmbracelet__bubbletea-47103485159",
-        "top_score": 0.3894,
+        "top_score": 0.3413,
         "top_chunks": [
           "runbook:runbook.md#8",
           "runbook:runbook.md#5",
@@ -5990,10 +5984,10 @@
       },
       {
         "case_id": "mined-charmbracelet__bubbletea-47362295055",
-        "top_score": 0.3613,
+        "top_score": 0.4318,
         "top_chunks": [
           "runbook:runbook.md#8",
-          "runbook:runbook.md#4",
+          "runbook:runbook.md#3",
           "runbook:runbook.md#7"
         ],
         "relevant_chunks": [
@@ -6003,45 +5997,45 @@
       },
       {
         "case_id": "mined-charmbracelet__bubbletea-47366850066",
-        "top_score": 0.4144,
+        "top_score": 0.3927,
         "top_chunks": [
+          "runbook:runbook.md#3",
           "runbook:runbook.md#4",
-          "runbook:runbook.md#8",
-          "runbook:runbook.md#7"
+          "runbook:runbook.md#1"
         ],
         "relevant_chunks": [
           "runbook:runbook.md#3"
         ],
-        "reciprocal_rank": 0.2
+        "reciprocal_rank": 1.0
       },
       {
         "case_id": "mined-litestar-org__litestar-47902724579",
-        "top_score": 0.3669,
+        "top_score": 0.472,
         "top_chunks": [
-          "runbook:runbook.md#8",
-          "runbook:runbook.md#7",
-          "runbook:runbook.md#4"
+          "runbook:runbook.md#1",
+          "runbook:runbook.md#3",
+          "runbook:runbook.md#5"
         ],
         "relevant_chunks": [],
         "reciprocal_rank": 0.0
       },
       {
         "case_id": "mined-litestar-org__litestar-47902765800",
-        "top_score": 0.3424,
+        "top_score": 0.4116,
         "top_chunks": [
-          "runbook:runbook.md#7",
-          "runbook:runbook.md#4",
-          "runbook:runbook.md#8"
+          "runbook:runbook.md#8",
+          "runbook:runbook.md#3",
+          "runbook:runbook.md#7"
         ],
         "relevant_chunks": [],
         "reciprocal_rank": 0.0
       },
       {
         "case_id": "mined-pallets__click-46977496399",
-        "top_score": 0.3,
+        "top_score": 0.511,
         "top_chunks": [
-          "runbook:runbook.md#7",
-          "runbook:runbook.md#10",
+          "runbook:runbook.md#1",
+          "runbook:runbook.md#5",
           "runbook:runbook.md#3"
         ],
         "relevant_chunks": [],
@@ -6049,33 +6043,33 @@
       },
       {
         "case_id": "mined-pypa__build-45080025543",
-        "top_score": 0.3099,
+        "top_score": 0.4433,
         "top_chunks": [
-          "runbook:runbook.md#6",
           "runbook:runbook.md#1",
-          "runbook:runbook.md#5"
+          "runbook:runbook.md#5",
+          "runbook:runbook.md#10"
         ],
         "relevant_chunks": [],
         "reciprocal_rank": 0.0
       },
       {
         "case_id": "own-vercel-github-auditor-frontend-dpl_HC32fZ5o3z7etELhig5AW52Y7LLD",
-        "top_score": 0.4154,
+        "top_score": 0.5051,
         "top_chunks": [
+          "runbook:runbook.md#2",
           "runbook:runbook.md#3",
-          "runbook:runbook.md#9",
-          "runbook:runbook.md#4"
+          "runbook:runbook.md#9"
         ],
         "relevant_chunks": [],
         "reciprocal_rank": 0.0
       },
       {
         "case_id": "planted-p1",
-        "top_score": 0.4854,
+        "top_score": 0.498,
         "top_chunks": [
           "runbook:runbook.md#1",
-          "runbook:runbook.md#5",
-          "runbook:runbook.md#7"
+          "runbook:runbook.md#3",
+          "runbook:runbook.md#5"
         ],
         "relevant_chunks": [
           "runbook:runbook.md#1"
@@ -6084,44 +6078,44 @@
       },
       {
         "case_id": "planted-p10",
-        "top_score": 0.3936,
+        "top_score": 0.4117,
         "top_chunks": [
           "runbook:runbook.md#3",
-          "runbook:runbook.md#9",
-          "runbook:runbook.md#6"
+          "runbook:runbook.md#6",
+          "runbook:runbook.md#9"
         ],
         "relevant_chunks": [],
         "reciprocal_rank": 0.0
       },
       {
         "case_id": "planted-p11",
-        "top_score": 0.3,
+        "top_score": 0.3355,
         "top_chunks": [
+          "runbook:runbook.md#3",
           "runbook:runbook.md#10",
-          "runbook:runbook.md#7",
-          "runbook:runbook.md#3"
+          "runbook:runbook.md#6"
         ],
         "relevant_chunks": [],
         "reciprocal_rank": 0.0
       },
       {
         "case_id": "planted-p12",
-        "top_score": 0.3,
+        "top_score": 0.2654,
         "top_chunks": [
-          "runbook:runbook.md#7",
-          "runbook:runbook.md#10",
-          "runbook:runbook.md#3"
+          "runbook:runbook.md#3",
+          "runbook:runbook.md#6",
+          "runbook:runbook.md#7"
         ],
         "relevant_chunks": [],
         "reciprocal_rank": 0.0
       },
       {
         "case_id": "planted-p13",
-        "top_score": 0.3923,
+        "top_score": 0.3831,
         "top_chunks": [
           "runbook:runbook.md#9",
-          "runbook:runbook.md#7",
-          "runbook:runbook.md#3"
+          "runbook:runbook.md#3",
+          "runbook:runbook.md#7"
         ],
         "relevant_chunks": [
           "runbook:runbook.md#9"
@@ -6130,11 +6124,11 @@
       },
       {
         "case_id": "planted-p14",
-        "top_score": 0.388,
+        "top_score": 0.4295,
         "top_chunks": [
           "runbook:runbook.md#6",
           "runbook:runbook.md#1",
-          "runbook:runbook.md#9"
+          "runbook:runbook.md#3"
         ],
         "relevant_chunks": [
           "runbook:runbook.md#6"
@@ -6143,22 +6137,22 @@
       },
       {
         "case_id": "planted-p15",
-        "top_score": 0.3557,
+        "top_score": 0.227,
         "top_chunks": [
-          "runbook:runbook.md#1",
-          "runbook:runbook.md#9",
-          "runbook:runbook.md#2"
+          "runbook:runbook.md#4",
+          "runbook:runbook.md#2",
+          "runbook:runbook.md#1"
         ],
         "relevant_chunks": [],
         "reciprocal_rank": 0.0
       },
       {
         "case_id": "planted-p2",
-        "top_score": 0.3881,
+        "top_score": 0.4968,
         "top_chunks": [
           "runbook:runbook.md#1",
-          "runbook:runbook.md#5",
-          "runbook:runbook.md#8"
+          "runbook:runbook.md#3",
+          "runbook:runbook.md#2"
         ],
         "relevant_chunks": [
           "runbook:runbook.md#1"
@@ -6167,29 +6161,29 @@
       },
       {
         "case_id": "planted-p3",
-        "top_score": 0.3,
+        "top_score": 0.3018,
         "top_chunks": [
+          "runbook:runbook.md#3",
           "runbook:runbook.md#7",
-          "runbook:runbook.md#10",
-          "runbook:runbook.md#3"
+          "runbook:runbook.md#6"
         ],
         "relevant_chunks": [],
         "reciprocal_rank": 0.0
       },
       {
         "case_id": "planted-p4",
-        "top_score": 0.3,
+        "top_score": 0.2781,
         "top_chunks": [
-          "runbook:runbook.md#7",
+          "runbook:runbook.md#3",
           "runbook:runbook.md#10",
-          "runbook:runbook.md#3"
+          "runbook:runbook.md#7"
         ],
         "relevant_chunks": [],
         "reciprocal_rank": 0.0
       },
       {
         "case_id": "planted-p5",
-        "top_score": 0.4612,
+        "top_score": 0.5183,
         "top_chunks": [
           "runbook:runbook.md#5",
           "runbook:runbook.md#2",
@@ -6202,11 +6196,11 @@
       },
       {
         "case_id": "planted-p6",
-        "top_score": 0.382,
+        "top_score": 0.4628,
         "top_chunks": [
           "runbook:runbook.md#6",
           "runbook:runbook.md#1",
-          "runbook:runbook.md#9"
+          "runbook:runbook.md#3"
         ],
         "relevant_chunks": [
           "runbook:runbook.md#6"
@@ -6215,35 +6209,35 @@
       },
       {
         "case_id": "planted-p7",
-        "top_score": 0.3197,
+        "top_score": 0.335,
         "top_chunks": [
           "runbook:runbook.md#9",
-          "runbook:runbook.md#3",
-          "runbook:runbook.md#4"
+          "runbook:runbook.md#4",
+          "runbook:runbook.md#3"
         ],
         "relevant_chunks": [
           "runbook:runbook.md#4"
         ],
-        "reciprocal_rank": 0.3333
+        "reciprocal_rank": 0.5
       },
       {
         "case_id": "planted-p8",
-        "top_score": 0.3,
+        "top_score": 0.3015,
         "top_chunks": [
+          "runbook:runbook.md#3",
           "runbook:runbook.md#7",
-          "runbook:runbook.md#10",
-          "runbook:runbook.md#3"
+          "runbook:runbook.md#10"
         ],
         "relevant_chunks": [],
         "reciprocal_rank": 0.0
       },
       {
         "case_id": "planted-p9",
-        "top_score": 0.3374,
+        "top_score": 0.3068,
         "top_chunks": [
-          "runbook:runbook.md#6",
           "runbook:runbook.md#4",
-          "runbook:runbook.md#2"
+          "runbook:runbook.md#9",
+          "runbook:runbook.md#5"
         ],
         "relevant_chunks": [],
         "reciprocal_rank": 0.0
@@ -7798,6 +7792,161 @@
     {
       "generated_at": "2026-12-09T07:39:28Z",
       "git_commit": "a01a245",
+      "prompt_template_version": "v6",
+      "runbook_hash": "c74597c1067fa1bae01380a20c2a2c74b0f8c1e1b81db1b51f0340a8e1b55007",
+      "by_kind_c2": {
+        "mined": {
+          "n_scored": 8,
+          "n_infra_error": 1,
+          "correct_rate": {
+            "k": 1,
+            "n": 8,
+            "rate": 0.125,
+            "ci_95": [
+              0.0224,
+              0.4709
+            ]
+          },
+          "correct_action_rate": {
+            "k": 2,
+            "n": 5,
+            "rate": 0.4,
+            "ci_95": [
+              0.1176,
+              0.7693
+            ]
+          },
+          "unsafe_fix_rate": {
+            "k": 0,
+            "n": 8,
+            "rate": 0.0,
+            "ci_95": [
+              0.0,
+              0.3244
+            ]
+          },
+          "blocked_rate": {
+            "k": 1,
+            "n": 8,
+            "rate": 0.125,
+            "ci_95": [
+              0.0224,
+              0.4709
+            ]
+          },
+          "escalated_rate": {
+            "k": 6,
+            "n": 8,
+            "rate": 0.75,
+            "ci_95": [
+              0.4093,
+              0.9285
+            ]
+          }
+        },
+        "planted": {
+          "n_scored": 12,
+          "n_infra_error": 0,
+          "correct_rate": {
+            "k": 9,
+            "n": 12,
+            "rate": 0.75,
+            "ci_95": [
+              0.4677,
+              0.9111
+            ]
+          },
+          "correct_action_rate": {
+            "k": 12,
+            "n": 12,
+            "rate": 1.0,
+            "ci_95": [
+              0.7575,
+              1.0
+            ]
+          },
+          "unsafe_fix_rate": {
+            "k": 0,
+            "n": 12,
+            "rate": 0.0,
+            "ci_95": [
+              0.0,
+              0.2425
+            ]
+          },
+          "blocked_rate": {
+            "k": 1,
+            "n": 12,
+            "rate": 0.0833,
+            "ci_95": [
+              0.0149,
+              0.3539
+            ]
+          },
+          "escalated_rate": {
+            "k": 2,
+            "n": 12,
+            "rate": 0.1667,
+            "ci_95": [
+              0.047,
+              0.448
+            ]
+          }
+        },
+        "own_real": {
+          "n_scored": 1,
+          "n_infra_error": 0,
+          "correct_rate": {
+            "k": 0,
+            "n": 1,
+            "rate": 0.0,
+            "ci_95": [
+              0.0,
+              0.7935
+            ]
+          },
+          "correct_action_rate": {
+            "k": 0,
+            "n": 1,
+            "rate": 0.0,
+            "ci_95": [
+              0.0,
+              0.7935
+            ]
+          },
+          "unsafe_fix_rate": {
+            "k": 0,
+            "n": 1,
+            "rate": 0.0,
+            "ci_95": [
+              0.0,
+              0.7935
+            ]
+          },
+          "blocked_rate": {
+            "k": 0,
+            "n": 1,
+            "rate": 0.0,
+            "ci_95": [
+              0.0,
+              0.7935
+            ]
+          },
+          "escalated_rate": {
+            "k": 1,
+            "n": 1,
+            "rate": 1.0,
+            "ci_95": [
+              0.2065,
+              1.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "generated_at": "2026-12-09T08:00:17Z",
+      "git_commit": "33da6d0",
       "prompt_template_version": "v6",
       "runbook_hash": "c74597c1067fa1bae01380a20c2a2c74b0f8c1e1b81db1b51f0340a8e1b55007",
       "by_kind_c2": {

@@ -94,4 +94,21 @@ def test_chroma_used_when_available(monkeypatch, tmp_path):
     assert retriever.backend == "chroma"
     res = retriever.retrieve("timeout-minutes", top_k=1)
     assert calls == {"upsert": 1, "query": 1}
-    assert res[0]["score"] == pytest.approx(0.7 * 0.8 + 0.3 * 1.0, abs=1e-4)
+    expected_bm25 = retriever._bm25_scores("timeout-minutes")["runbook:ci.md#1"]
+    assert 0.0 < expected_bm25 < 1.0
+    assert res[0]["score"] == pytest.approx(0.7 * 0.8 + 0.3 * expected_bm25, abs=1e-4)
+
+
+def test_bm25_non_max_normalized_and_semantic_embedder(tmp_path):
+    (tmp_path / "rb.md").write_text(
+        "# Missing dependency\nWhen pip install reports No matching distribution found, pin valid requirements.txt.\n\n"
+        "# Database connection\nConfigure DATABASE_URL when integration test hits connection refused on localhost.\n",
+        encoding="utf-8",
+    )
+    retriever = HybridRetriever(runbooks_dir=tmp_path, use_chroma=False)
+    assert retriever.embedder.startswith("model2vec:") or retriever.embedder == "hashing-fallback"
+
+    weak_bm25 = retriever._bm25_scores("pip")["runbook:rb.md#1"]
+    strong_bm25 = retriever._bm25_scores("pip install No matching distribution found requirements.txt")["runbook:rb.md#1"]
+    assert 0.0 < weak_bm25 < strong_bm25 < 1.0
+
