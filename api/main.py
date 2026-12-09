@@ -55,6 +55,12 @@ from eka_core.store import (
 )
 from eka_core.tools import GitHubReadTools, sanitize_tool_output
 from eka_core.triage import compact_log, fingerprint, is_candidate, normalize_log, redact_secrets, triage_for_diagnosis
+from eka_core.vercel import (
+    VercelAPIError,
+    VercelAdapter,
+    parse_vercel_projects_env,
+    vercel_status_matches_expected,
+)
 
 logger = logging.getLogger(__name__)
 _DEFAULT_PURGE_INTERVAL_SECONDS = 3600.0
@@ -64,8 +70,9 @@ _DEFAULT_RUNBOOK_DIR = "./runbooks"
 
 class RunCreateRequest(BaseModel):
     source: str
-    repo: str
     failure_id: str
+    repo: str | None = None
+    project: str | None = None
 
 
 class ResumeRequest(BaseModel):
@@ -106,14 +113,20 @@ def _extract_interrupt_payload(intr: Any) -> tuple[str, dict[str, Any]]:
     return "unknown", {"value": val}
 
 
-def _default_fetch_failure(source: str, repo: str, failure_id: str) -> RawFailure:
-    if source != "github_actions":
-        raise HTTPException(status_code=400, detail=f"Unsupported source: {source!r}")
-    adapter = GitHubActionsAdapter(repo)
-    for item in adapter.fetch_failures():
-        if item.failure_id == failure_id or item.failure_id.startswith(f"{failure_id}:"):
-            return item
-    raise HTTPException(status_code=404, detail=f"Failure {failure_id!r} not found for {repo!r}")
+def _default_fetch_failure(source: str, target: str, failure_id: str) -> RawFailure:
+    if source == "github_actions":
+        adapter = GitHubActionsAdapter(target)
+        for item in adapter.fetch_failures():
+            if item.failure_id == failure_id or item.failure_id.startswith(f"{failure_id}:"):
+                return item
+        raise HTTPException(status_code=404, detail=f"Failure {failure_id!r} not found for {target!r}")
+    if source == "vercel":
+        adapter_v = VercelAdapter(projects=[target])
+        item = adapter_v.fetch_failure_by_id(target, failure_id)
+        if item is None:
+            raise HTTPException(status_code=404, detail=f"Vercel deployment {failure_id!r} not found for {target!r}")
+        return item
+    raise HTTPException(status_code=400, detail=f"Unsupported source: {source!r}")
 
 
 def _default_fetch_real_files(repo: str, ref: str, paths: list[str]) -> dict[str, str]:
@@ -155,6 +168,19 @@ def _default_ci_log_fetcher(
     return _decode_log_bytes(resp.content)
 
 
+def _default_vercel_ci_fetcher(
+    repo: str,
+    head_sha: str,
+    tools: GitHubReadTools | None = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    reader = tools or GitHubReadTools()
+    statuses_resp = reader._get(f"/repos/{repo}/commits/{head_sha}/status")
+    check_runs_resp = reader._get(f"/repos/{repo}/commits/{head_sha}/check-runs")
+    statuses = list(statuses_resp.json().get("statuses") or [])
+    check_runs = list(check_runs_resp.json().get("check_runs") or [])
+    return statuses, check_runs
+
+
 def _default_deps_factory(
     raw: RawFailure,
     conn: sqlite3.Connection,
@@ -165,19 +191,23 @@ def _default_deps_factory(
 ) -> Any:
     active_retriever = retriever or HybridRetriever(runbooks_dir=runbooks_dir)
     gh_tools = GitHubReadTools()
+    observe_only = (raw.repo is None) or (not str(raw.commit_sha or "").strip())
+
+    def _forbid_pr(*_a, **_k):
+        raise RuntimeError("observe-only run cannot create PR")
 
     deps = SimpleNamespace(
         sanitize=lambda s: sanitize_tool_output(s, max_len=max(len(str(s)), 4000)),
         detect_injection=lambda _s: [],
         retrieve=active_retriever.as_retriever(top_k=5),
-        tools=gh_tools.as_dict(default_repo=raw.repo, default_ref=raw.commit_sha or None),
+        tools={} if observe_only else gh_tools.as_dict(default_repo=raw.repo, default_ref=raw.commit_sha),
         max_steps=1,
         llm_calls=llm_calls,
         max_llm_calls=6,
-        t_match=get_t_match(),
-        t_partial=get_t_partial(),
+        t_match=2.0 if observe_only else get_t_match(),
+        t_partial=2.0 if observe_only else get_t_partial(),
         allowed_prefixes=None,
-        github=GitHubPRClient(),
+        github=SimpleNamespace(create_pr=_forbid_pr) if observe_only else GitHubPRClient(),
         audit=lambda *_a: None,
     )
     deps.llm = GroqLLM(budget_deps=deps)
@@ -216,11 +246,14 @@ def create_app(
     fetch_real_files: Callable[[str, str, list[str]], dict[str, str]] | None = None,
     deps_factory: Callable[[RawFailure, sqlite3.Connection], Any] | None = None,
     adapter_factory: Callable[[str], SourceAdapter] | None = None,
+    vercel_adapter_factory: Callable[[list[str]], SourceAdapter] | None = None,
     ci_runs_fetcher: Callable[[str, str], list[dict[str, Any]]] | None = None,
     ci_jobs_fetcher: Callable[[str, int | str], list[dict[str, Any]]] | None = None,
     ci_log_fetcher: Callable[[str, int | str], str] | None = None,
+    vercel_ci_fetcher: Callable[[str, str], tuple[list[dict[str, Any]], list[dict[str, Any]]]] | None = None,
     github_read_tools: GitHubReadTools | None = None,
     poll_repos: list[str] | None = None,
+    poll_vercel_projects: list[str] | None = None,
     poll_interval_seconds: float | None = None,
     purge_interval_seconds: float = _DEFAULT_PURGE_INTERVAL_SECONDS,
     require_token_on_create: bool = True,
@@ -238,6 +271,11 @@ def create_app(
         else Path(os.environ.get("AEGIS_RUNBOOK_DIR", _DEFAULT_RUNBOOK_DIR))
     )
     resolved_poll_repos = poll_repos if poll_repos is not None else _parse_poll_repos()
+    resolved_poll_vercel = (
+        poll_vercel_projects
+        if poll_vercel_projects is not None
+        else parse_vercel_projects_env(os.environ.get("AEGIS_POLL_VERCEL_PROJECTS", ""))
+    )
     resolved_poll_interval = (
         poll_interval_seconds
         if poll_interval_seconds is not None
@@ -306,7 +344,11 @@ def create_app(
                     logger.exception("Error in background CI poll loop")
 
         purge_task = asyncio.create_task(_purge_loop())
-        poll_task = asyncio.create_task(_poll_loop()) if resolved_poll_repos else None
+        poll_task = (
+            asyncio.create_task(_poll_loop())
+            if (resolved_poll_repos or resolved_poll_vercel)
+            else None
+        )
         ci_poll_task = asyncio.create_task(_ci_poll_loop())
         try:
             yield
@@ -340,6 +382,7 @@ def create_app(
         lambda raw, conn: _default_deps_factory(raw, conn, retriever=app.state.retriever)
     )
     make_adapter = adapter_factory or (lambda repo: GitHubActionsAdapter(repo))
+    make_vercel_adapter = vercel_adapter_factory or (lambda projs: VercelAdapter(projects=projs))
     fetch_ci_runs = ci_runs_fetcher or (
         lambda repo, head_sha: _default_ci_runs_fetcher(repo, head_sha, tools=github_read_tools)
     )
@@ -348,6 +391,9 @@ def create_app(
     )
     fetch_ci_log = ci_log_fetcher or (
         lambda repo, job_id: _default_ci_log_fetcher(repo, job_id, tools=github_read_tools)
+    )
+    fetch_vercel_ci = vercel_ci_fetcher or (
+        lambda repo, head_sha: _default_vercel_ci_fetcher(repo, head_sha, tools=github_read_tools)
     )
 
     def _record_audit(
@@ -391,11 +437,22 @@ def create_app(
         graph = app.state.graph
         coord = _get_coord(thread_id)
         pending_terminal: tuple[str, dict[str, Any]] | None = None
+        audit_tenant = raw.repo or raw.project
+        observe_only = (raw.repo is None) or (not str(raw.commit_sha or "").strip())
         try:
             deps = make_deps(raw, audit_conn)
             deps.llm_calls = initial_llm_calls
             if not hasattr(deps, "max_llm_calls"):
                 deps.max_llm_calls = 6
+            if observe_only:
+                deps.t_match = 2.0
+                deps.t_partial = 2.0
+                deps.tools = {}
+
+                def _forbid_obs_pr(*_a, **_k):
+                    raise RuntimeError("observe-only run cannot create PR")
+
+                deps.github = SimpleNamespace(create_pr=_forbid_obs_pr)
             cfg = {"configurable": {"thread_id": thread_id, "deps": deps}}
             if hasattr(deps.github, "context_provider") and getattr(deps.github, "context_provider") is None:
                 def _pr_ctx() -> dict[str, Any]:
@@ -425,11 +482,28 @@ def create_app(
             with coord.lock:
                 if not coord.events_log:
                     coord.events_log = list((pre_state.values or {}).get("trace", []))
+            if observe_only and isinstance(graph_input, dict):
+                obs_trace = {
+                    "node": "observe_only",
+                    "kind": "info",
+                    "detail": "observe-only run (diagnose only, no PR): missing git repo or commit_sha",
+                }
+                with coord.lock:
+                    obs_idx = len(coord.events_log)
+                    coord.events_log.append(obs_trace)
+                _broadcast(coord, obs_idx, "node", obs_trace)
+                _record_audit(
+                    audit_tenant,
+                    "agent",
+                    "OBSERVE_ONLY",
+                    f"thread={thread_id} missing git repo or commit_sha",
+                    thread_id=thread_id,
+                )
 
             def _audit_node_delta(node_name: str, node_delta: dict[str, Any]) -> None:
                 if node_name == "intake_guard" and node_delta.get("status") == "BLOCKED":
                     _record_audit(
-                        raw.repo,
+                        audit_tenant,
                         "agent",
                         "INTAKE_BLOCKED",
                         f"thread={thread_id} {node_delta.get('reason', '')}".strip(),
@@ -438,7 +512,7 @@ def create_app(
                 elif node_name == "diagnose":
                     if node_delta.get("status") == "LLM_UNAVAILABLE":
                         _record_audit(
-                            raw.repo,
+                            audit_tenant,
                             "agent",
                             "LLM_UNAVAILABLE",
                             f"thread={thread_id} {node_delta.get('reason', '')}".strip(),
@@ -446,7 +520,7 @@ def create_app(
                         )
                     else:
                         _record_audit(
-                            raw.repo,
+                            audit_tenant,
                             "agent",
                             "DIAGNOSE",
                             f"thread={thread_id} attempt={node_delta.get('diag_attempts', 1)}",
@@ -455,7 +529,7 @@ def create_app(
                 elif node_name == "verify":
                     if node_delta.get("status") == "ESCALATED":
                         _record_audit(
-                            raw.repo,
+                            audit_tenant,
                             "agent",
                             "VERIFY_ESCALATED",
                             f"thread={thread_id} {node_delta.get('reason', '')}".strip(),
@@ -466,7 +540,7 @@ def create_app(
                         p_ok = bool(node_delta.get("patch_ok", False))
                         act = "VERIFY_PASS" if (g_ok and p_ok) else "VERIFY_FAIL"
                         _record_audit(
-                            raw.repo,
+                            audit_tenant,
                             "agent",
                             act,
                             f"thread={thread_id} g_ok={g_ok} p_ok={p_ok}",
@@ -474,7 +548,7 @@ def create_app(
                         )
                         if node_delta.get("status") == "BLOCKED":
                             _record_audit(
-                                raw.repo,
+                                audit_tenant,
                                 "agent",
                                 "BLOCKED",
                                 f"thread={thread_id} {node_delta.get('reason', '')}".strip(),
@@ -483,7 +557,7 @@ def create_app(
                 elif node_name == "policy":
                     dec = node_delta.get("decision", "")
                     _record_audit(
-                        raw.repo,
+                        audit_tenant,
                         "agent",
                         f"POLICY_{dec}",
                         f"thread={thread_id} {node_delta.get('reason', '')}".strip(),
@@ -494,7 +568,7 @@ def create_app(
                     by = str(appr.get("by", "?"))
                     act = "APPROVAL_APPROVED" if appr.get("approved") else "APPROVAL_REJECTED"
                     _record_audit(
-                        raw.repo,
+                        audit_tenant,
                         by,
                         act,
                         f"thread={thread_id}",
@@ -510,7 +584,7 @@ def create_app(
                         pr_url=str(pr_data.get("url", "")),
                     )
                     _record_audit(
-                        raw.repo,
+                        audit_tenant,
                         "agent",
                         "OPEN_PR",
                         f"thread={thread_id} branch={pr_data.get('branch', '')} dry_run={bool(pr_data.get('dry_run'))}",
@@ -520,7 +594,7 @@ def create_app(
                     st_val = str(node_delta.get("status", ""))
                     if st_val:
                         _record_audit(
-                            raw.repo,
+                            audit_tenant,
                             "agent",
                             st_val,
                             f"thread={thread_id}",
@@ -574,7 +648,7 @@ def create_app(
                     pr_head_sha=str(pr_info.get("head_sha", "")),
                     pr_url=str(pr_info.get("url", "")),
                 )
-                if final_status == "VERIFIED" and fp and dx:
+                if final_status == "VERIFIED" and fp and dx and not observe_only and raw.repo:
                     save_incident(
                         conn,
                         fingerprint=fp,
@@ -603,7 +677,7 @@ def create_app(
             try:
                 update_run_record(conn, thread_id, status="FAILED")
                 _record_audit(
-                    raw.repo,
+                    audit_tenant,
                     "agent",
                     "RUN_FAILED",
                     f"thread={thread_id} {exc_name}",
@@ -660,7 +734,9 @@ def create_app(
         loop: asyncio.AbstractEventLoop | None = None,
     ) -> dict[str, Any] | None:
         conn: sqlite3.Connection = app.state.conn
-        if dedupe and has_seen_failure(conn, raw.source, raw.repo, raw.failure_id):
+        repo_key = raw.repo or ""
+        audit_tenant = raw.repo or raw.project
+        if dedupe and has_seen_failure(conn, raw.source, repo_key, raw.failure_id):
             return None
 
         normalized_log = normalize_log(raw.log)
@@ -669,7 +745,7 @@ def create_app(
         fp = fingerprint(redacted_log, raw_norm.step) if is_candidate(raw_norm) else ""
         real_files: dict[str, str] | None = None
         cached_chunks: list[dict[str, Any]] | None = None
-        if fp:
+        if fp and raw_norm.repo:
             existing = get_incident_by_fingerprint(conn, fp)
             if existing is not None:
                 cached_chunks = existing.get("chunks")
@@ -685,7 +761,7 @@ def create_app(
 
         if decision == "IGNORE_NORMAL":
             _record_audit(
-                raw.repo,
+                audit_tenant,
                 actor,
                 "TRIAGE_IGNORE_NORMAL",
                 f"run={raw.failure_id} {reason}",
@@ -699,7 +775,7 @@ def create_app(
                 conn,
                 thread_id=thread_id,
                 source=raw.source,
-                repo=raw.repo,
+                repo=repo_key,
                 failure_id=raw.failure_id,
                 fingerprint=fp,
                 status="CACHE_HIT",
@@ -708,7 +784,7 @@ def create_app(
                 diagnosis=incident["diagnosis"],
             )
             entry = _record_audit(
-                raw.repo,
+                audit_tenant,
                 actor,
                 "TRIAGE_CACHE_HIT",
                 f"thread={thread_id} run={raw.failure_id} fp={fp[:12]}",
@@ -728,7 +804,7 @@ def create_app(
             conn,
             thread_id=thread_id,
             source=raw.source,
-            repo=raw.repo,
+            repo=repo_key,
             failure_id=raw.failure_id,
             fingerprint=fp,
             status="RUNNING",
@@ -736,7 +812,7 @@ def create_app(
             orig_jobs=list(raw.job_names),
         )
         entry = _record_audit(
-            raw.repo,
+            audit_tenant,
             actor,
             "TRIAGE_NOVEL",
             f"thread={thread_id} run={raw.failure_id} fp={fp[:12]}",
@@ -759,7 +835,7 @@ def create_app(
             coord.running = True
         graph_input = {
             "run_id": raw.failure_id,
-            "tenant": raw.repo,
+            "tenant": audit_tenant,
             "step": raw.step,
             "raw_log": compacted_log,
         }
@@ -851,13 +927,91 @@ def create_app(
             _spawn_graph_task(tid, cmd, raw, fp, initial_llm_calls=int(row["llm_calls"]))
         return True, cand_conclusion
 
+    def _try_resume_vercel_ci(
+        row: dict[str, Any],
+        head_sha: str,
+        *,
+        statuses: list[dict[str, Any]] = (),  # type: ignore[assignment]
+        check_runs: list[dict[str, Any]] = (),  # type: ignore[assignment]
+        inline_log: str = "",
+        actor: str = "ci",
+        loop: asyncio.AbstractEventLoop | None = None,
+    ) -> tuple[bool, str]:
+        tid = row["thread_id"]
+        if str(row.get("source") or "") != "vercel":
+            return False, "source is not vercel"
+        expected_sha = str(row.get("pr_head_sha") or "")
+        if not expected_sha or head_sha != expected_sha:
+            return False, f"head_sha mismatch: expected {expected_sha!r}, got {head_sha!r}"
+        matched, conclusion = vercel_status_matches_expected(
+            statuses=statuses,
+            check_runs=check_runs,
+        )
+        if not matched:
+            return False, conclusion
+
+        coord = _get_coord(tid)
+        cfg = {"configurable": {"thread_id": tid}}
+        with coord.lock:
+            if coord.running:
+                return False, "run is currently executing"
+            st = app.state.graph.get_state(cfg)
+            if not st.interrupts:
+                return False, "run is not interrupted"
+            intr = st.interrupts[0]
+            kind, intr_payload = _extract_interrupt_payload(intr)
+            if kind != "await_ci" or intr_payload.get("branch") != row["pr_branch"]:
+                return False, "branch or interrupt kind mismatch"
+            intr_id = str(getattr(intr, "id", "") or f"await_ci:{len((st.values or {}).get('trace', []))}")
+            if intr_id in coord.resumed_interrupt_ids:
+                return False, "interrupt already resumed"
+            coord.resumed_interrupt_ids.add(intr_id)
+            coord.running = True
+
+        ci_log_tail = "" if conclusion == "success" else redact_secrets(normalize_log(inline_log))[-1500:]
+        conn: sqlite3.Connection = app.state.conn
+        audit_action = "WEBHOOK_RESUMED" if actor == "github_webhook" else "CI_RESUMED"
+        _record_audit(
+            row["repo"],
+            actor,
+            audit_action,
+            f"thread={tid} source=vercel conclusion={conclusion} sha={head_sha[:12]}",
+            thread_id=tid,
+        )
+        raw, fp = _get_raw_for_thread(tid, row)
+        update_run_record(conn, tid, status="RUNNING")
+        cmd = Command(resume={"conclusion": conclusion, "log": ci_log_tail})
+        if loop is not None:
+            loop.call_soon_threadsafe(_spawn_graph_task, tid, cmd, raw, fp, int(row["llm_calls"]))
+        else:
+            _spawn_graph_task(tid, cmd, raw, fp, initial_llm_calls=int(row["llm_calls"]))
+        return True, conclusion
+
     def _poll_ci_once_sync(loop: asyncio.AbstractEventLoop | None = None) -> int:
         conn: sqlite3.Connection = app.state.conn
         resumed = 0
         for row in list_runs_by_status(conn, "AWAITING_CI"):
             head_sha = str(row.get("pr_head_sha") or "")
-            if not head_sha:
+            if not head_sha or not row.get("repo"):
                 continue
+            if str(row.get("source") or "") == "vercel":
+                try:
+                    statuses, check_runs = fetch_vercel_ci(row["repo"], head_sha)
+                except Exception as exc:
+                    logger.info("Failed fetching Vercel CI status for thread=%s: %s", row["thread_id"], exc)
+                    continue
+                ok, _reason = _try_resume_vercel_ci(
+                    row,
+                    head_sha,
+                    statuses=statuses,
+                    check_runs=check_runs,
+                    actor="ci_poller",
+                    loop=loop,
+                )
+                if ok:
+                    resumed += 1
+                continue
+
             for run in fetch_ci_runs(row["repo"], head_sha):
                 if str(run.get("status") or "completed").lower() != "completed":
                     continue
@@ -875,13 +1029,32 @@ def create_app(
                     break
         return resumed
 
+    _poll_lock = threading.Lock()
+
     def _poll_once_sync(loop: asyncio.AbstractEventLoop | None = None) -> None:
-        for repo in resolved_poll_repos:
-            adapter = make_adapter(repo)
-            for raw in adapter.fetch_failures():
-                _ingest_and_route(raw, "poller", dedupe=True, loop=loop)
-        if resolved_poll_repos:
-            _poll_ci_once_sync(loop=loop)
+        with _poll_lock:
+            app.state.last_poll_error = None
+            for repo in resolved_poll_repos:
+                try:
+                    adapter = make_adapter(repo)
+                    for raw in adapter.fetch_failures():
+                        _ingest_and_route(raw, "poller", dedupe=True, loop=loop)
+                except Exception as exc:
+                    app.state.last_poll_error = str(exc)
+                    logger.warning("GitHub poll failed for %s: %s", repo, exc)
+            if resolved_poll_vercel:
+                try:
+                    v_adapter = make_vercel_adapter(resolved_poll_vercel)
+                    for raw in v_adapter.fetch_failures():
+                        _ingest_and_route(raw, "poller", dedupe=True, loop=loop)
+                except VercelAPIError as exc:
+                    app.state.last_poll_error = str(exc)
+                    logger.warning("Vercel poll failed cleanly (no LLM call): %s", exc)
+                except Exception as exc:
+                    app.state.last_poll_error = str(exc)
+                    logger.warning("Vercel poll error: %s", exc)
+            if resolved_poll_repos or resolved_poll_vercel:
+                _poll_ci_once_sync(loop=loop)
 
     app.state.poll_once = _poll_once_sync
     app.state.poll_ci_once = _poll_ci_once_sync
@@ -891,7 +1064,13 @@ def create_app(
         req: RunCreateRequest,
         actor: str = Depends(require_bearer_auth),
     ) -> dict[str, Any]:
-        raw = failure_fetcher(req.source, req.repo, req.failure_id)
+        target = (req.project if req.source == "vercel" else req.repo) or req.repo or req.project
+        if not target:
+            raise HTTPException(status_code=422, detail="repo or project is required")
+        try:
+            raw = failure_fetcher(req.source, target, req.failure_id)
+        except VercelAPIError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
         result = _ingest_and_route(raw, actor, dedupe=False)
         assert result is not None
         return result
@@ -1076,10 +1255,48 @@ def create_app(
         if not verify_github_signature(raw_body, x_hub_signature_256):
             raise HTTPException(status_code=401, detail="Invalid webhook signature")
 
-        if x_github_event and x_github_event != "workflow_run":
+        if x_github_event and x_github_event not in {"workflow_run", "status", "check_run"}:
             return {"status": "ignored", "event": x_github_event}
 
         payload = json.loads(raw_body.decode("utf-8"))
+        conn: sqlite3.Connection = app.state.conn
+        candidates = list_runs_by_status(conn, "AWAITING_CI")
+        repo = str((payload.get("repository") or {}).get("full_name") or "")
+
+        if x_github_event in {"status", "check_run"}:
+            if x_github_event == "status":
+                sha = str(payload.get("sha") or "")
+                statuses_ev = [{"context": payload.get("context") or "", "state": payload.get("state") or ""}]
+                check_runs_ev: list[dict[str, Any]] = []
+                log_txt = str(payload.get("description") or "")
+            else:
+                cr = payload.get("check_run") or {}
+                if str(payload.get("action") or "") != "completed":
+                    return {"status": "ignored", "action": payload.get("action")}
+                sha = str(cr.get("head_sha") or "")
+                statuses_ev = []
+                check_runs_ev = [cr]
+                log_txt = str((cr.get("output") or {}).get("summary") or "")
+
+            matched_thread: str | None = None
+            last_reason = "no matching Vercel thread awaiting CI"
+            for row in candidates:
+                if repo and row["repo"] != repo:
+                    continue
+                ok, reason = _try_resume_vercel_ci(
+                    row,
+                    sha,
+                    statuses=statuses_ev,
+                    check_runs=check_runs_ev,
+                    inline_log=log_txt,
+                    actor="github_webhook",
+                )
+                if ok:
+                    matched_thread = row["thread_id"]
+                    return {"status": "resumed", "thread_id": matched_thread, "conclusion": reason}
+                last_reason = reason
+            return {"status": "ignored", "reason": last_reason}
+
         wf = payload.get("workflow_run") or {}
         action = payload.get("action") or wf.get("status")
         if action != "completed":
@@ -1087,13 +1304,10 @@ def create_app(
 
         branch = str(wf.get("head_branch") or "")
         conclusion = str(wf.get("conclusion") or "failure")
-        repo = str((payload.get("repository") or {}).get("full_name") or "")
         ci_log = str(payload.get("log") or "")
         wf_run_id = wf.get("id")
 
-        conn: sqlite3.Connection = app.state.conn
-        candidates = list_runs_by_status(conn, "AWAITING_CI")
-        matched_thread: str | None = None
+        matched_thread = None
         last_reason = "no matching thread awaiting CI"
         for row in candidates:
             if row["pr_branch"] != branch:

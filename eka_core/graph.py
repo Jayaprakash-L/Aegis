@@ -7,6 +7,17 @@ import os
 import re
 from langgraph.graph import StateGraph, START, END
 from langgraph.types import interrupt
+from .context import (
+    MAX_PREFETCH_FILES,
+    MAX_REQUEST_FILES,
+    extract_candidate_paths,
+    extract_failing_test_id,
+    extract_fallback_manifests,
+    extract_first_traceback_frame,
+    prefetch_requested_files,
+    resolve_candidates_against_tree,
+    sanitize_repo_relative_path as _sanitize_repo_relative_path,
+)
 from .grounding import verify_grounding
 from .llm import (
     CassetteNotFoundError,
@@ -18,20 +29,7 @@ from .llm import (
 from .patchguard import PatchBuildError, edits_to_diff, validate_patch, verify_patch_applies
 from .state import RunState
 
-MAX_PREFETCH_FILES = 3
 MAX_INVESTIGATE_STEPS = 1
-
-_TRACEBACK_FILE_RE = re.compile(r'File\s+"([^"]+)"\s*,\s*line\s+\d+')
-_REQ_ARG_RE = re.compile(r"(?:^|\s)(?:-r|--requirement(?:=|\s+))\s*['\"]?([^\s'\"\[]+)['\"]?")
-_REL_PATH_RE = re.compile(
-    r"(?<![A-Za-z0-9_./\\-])"
-    r"((?:\.{1,2}[/\\]|[A-Za-z]:[/\\]|[/\\])?(?:[A-Za-z0-9_.-]+[/\\])*[A-Za-z0-9_-]+\.[A-Za-z][A-Za-z0-9]{0,9})"
-    r"(?![A-Za-z0-9_./\\(-])"
-)
-_PREFETCH_ERROR_LINE_RE = re.compile(
-    r"(?:ERROR|Error|##\[error\]|Traceback|npm ERR!|exit code|FAIL|Exception|Command:|pip\s+install)",
-    re.I,
-)
 
 
 def get_t_match() -> float:
@@ -49,79 +47,14 @@ def is_auto_allow_enabled() -> bool:
     return os.environ.get("AEGIS_AUTO_ALLOW", "") == "1"
 
 
-def _sanitize_repo_relative_path(raw: str) -> str | None:
-    val = str(raw or "").strip().strip("'\"`()[]{};,")
-    if not val or "://" in val:
-        return None
-    norm = val.replace("\\", "/")
-    if norm.startswith(("/", "~")) or re.match(r"^[A-Za-z]:", norm):
-        return None
-    parts = [p for p in norm.split("/") if p and p != "."]
-    if not parts or any(p == ".." for p in parts):
-        return None
-    return "/".join(parts)
-
-
-def extract_candidate_paths(step: str, log: str) -> tuple[list[str], list[str]]:
-    """Extract safe repo-relative candidate paths and rejected unsafe paths from step + error lines."""
-    lines = (log or "").splitlines()
-    selected_indices: set[int] = set()
-    for idx, line in enumerate(lines):
-        if _TRACEBACK_FILE_RE.search(line):
-            selected_indices.add(idx)
-        elif _PREFETCH_ERROR_LINE_RE.search(line):
-            selected_indices.add(idx)
-            if "traceback" in line.lower():
-                for off in range(1, 4):
-                    if idx + off < len(lines):
-                        selected_indices.add(idx + off)
-
-    segments: list[str] = []
-    if step and str(step).strip():
-        segments.append(str(step).strip())
-    for idx in sorted(selected_indices):
-        segments.append(lines[idx])
-
-    raw_candidates: list[str] = []
-    for seg in segments:
-        for match in _TRACEBACK_FILE_RE.finditer(seg):
-            raw_candidates.append(match.group(1))
-        for match in _REQ_ARG_RE.finditer(seg):
-            raw_candidates.append(match.group(1))
-        for match in _REL_PATH_RE.finditer(seg):
-            start = match.start(1)
-            if start >= 3 and seg[start - 3 : start] == "://":
-                continue
-            raw_candidates.append(match.group(1))
-
-    accepted: list[str] = []
-    rejected: list[str] = []
-    seen_ok: set[str] = set()
-    seen_bad: set[str] = set()
-    for raw in raw_candidates:
-        clean = _sanitize_repo_relative_path(raw)
-        if clean is None:
-            if raw not in seen_bad:
-                seen_bad.add(raw)
-                rejected.append(raw)
-        elif clean not in seen_ok:
-            seen_ok.add(clean)
-            accepted.append(clean)
-    return accepted, rejected
-
-
 def gather_context(s, config):
     """Deterministic context prefetch: read up to 3 candidate files before investigate (0 LLM calls)."""
     d = D(config)
-    accepted, rejected = extract_candidate_paths(s.get("step", ""), s.get("log", ""))
-    if not accepted:
-        detail = "no candidate files found"
-        if rejected:
-            detail = f"no safe candidate files found (rejected {len(rejected)})"
-        return {
-            "notes": list(s.get("notes") or []),
-            "trace": [_t("gather_context", "empty", detail, rejected=rejected)],
-        }
+    log_text = s.get("log", "")
+    step_text = s.get("step", "")
+    accepted, rejected = extract_candidate_paths(step_text, log_text)
+    failing_test_id = extract_failing_test_id(log_text)
+    first_traceback_frame = extract_first_traceback_frame(log_text)
 
     notes = list(s.get("notes") or [])
     existing_paths = set(_read_files_from_notes(notes).keys())
@@ -129,6 +62,18 @@ def gather_context(s, config):
     read_fn = tools.get("read_file")
     read_paths: list[str] = []
     skipped: list[str] = []
+    unresolved: list[str] = []
+
+    raw_tree = getattr(d, "repo_tree", None)
+    if raw_tree is None and callable(getattr(d, "get_repo_tree", None)):
+        try:
+            raw_tree = d.get_repo_tree()
+        except Exception:
+            raw_tree = None
+
+    if raw_tree is not None:
+        accepted, unresolved_acc = resolve_candidates_against_tree(accepted, raw_tree)
+        unresolved.extend(unresolved_acc)
 
     if read_fn is not None:
         for path in accepted:
@@ -145,10 +90,46 @@ def gather_context(s, config):
             existing_paths.add(path)
             read_paths.append(path)
 
+        fallbacks = extract_fallback_manifests(
+            step_text,
+            log_text,
+            workflow_path=s.get("workflow_path"),
+            existing_paths=existing_paths,
+        )
+        if raw_tree is not None:
+            fallbacks, _ = resolve_candidates_against_tree(fallbacks, raw_tree)
+
+        for path in fallbacks:
+            if len(read_paths) >= MAX_PREFETCH_FILES:
+                break
+            if path in existing_paths or path in skipped:
+                continue
+            try:
+                out = d.sanitize(str(read_fn(path=path)))[:4000]
+            except Exception:
+                continue
+            notes.append({"tool": "read_file", "args": {"path": path}, "out": out})
+            existing_paths.add(path)
+            read_paths.append(path)
+
     if not read_paths:
+        detail = "no candidate files read" if accepted else "no candidate files found"
+        if not accepted and rejected:
+            detail = f"no safe candidate files found (rejected {len(rejected)})"
         return {
             "notes": notes,
-            "trace": [_t("gather_context", "empty", "no candidate files read", skipped=skipped, rejected=rejected)],
+            "trace": [
+                _t(
+                    "gather_context",
+                    "empty",
+                    detail,
+                    skipped=skipped,
+                    rejected=rejected,
+                    unresolved=unresolved,
+                    failing_test_id=failing_test_id,
+                    first_traceback_frame=first_traceback_frame,
+                )
+            ],
         }
     return {
         "notes": notes,
@@ -160,6 +141,9 @@ def gather_context(s, config):
                 files=read_paths,
                 skipped=skipped,
                 rejected=rejected,
+                unresolved=unresolved,
+                failing_test_id=failing_test_id,
+                first_traceback_frame=first_traceback_frame,
             )
         ],
     }
@@ -252,20 +236,42 @@ def verify(s, config):
     if edits is None:
         edits = []
     read_files = _read_files_from_notes(s.get("notes", []))
+    grounding_meta = {"ok": g.ok, "failed": g.failed, "dropped": list(g.dropped), "n": len(g.verified)}
 
     if not edits:
+        if s["diag_attempts"] < 2:
+            req_notes, fetched_req = prefetch_requested_files(
+                dx.get("request_files") or [],
+                getattr(d, "tools", {}) or {},
+                d.sanitize,
+                notes=s.get("notes", []),
+                existing_paths=set(read_files.keys()),
+                max_files=MAX_REQUEST_FILES,
+            )
+            if fetched_req and int(getattr(d, "llm_calls", 0)) < int(getattr(d, "max_llm_calls", 6)):
+                req_msg = f"Loaded requested file(s): {', '.join(fetched_req)}. Re-diagnose with minimal edits or return edits=[] with manual_steps."
+                if not g.ok and g.failed:
+                    req_msg = f"Fix these citation problems, quote verbatim only: {'; '.join(g.failed)}. {req_msg}"
+                t = [_t("verify", "request_files", f"loaded {fetched_req}", files=fetched_req, verified=len(g.verified), failed=g.failed, dropped=list(g.dropped), patch=[])]
+                return {
+                    "notes": req_notes,
+                    "grounding": grounding_meta,
+                    "patch_ok": False,
+                    "feedback": req_msg,
+                    "trace": t,
+                }
         if not g.ok and s["diag_attempts"] < 2:
-            t = [_t("verify", "fail", "grounding+patch checks", verified=len(g.verified), failed=g.failed, patch=[])]
+            t = [_t("verify", "fail", "grounding+patch checks", verified=len(g.verified), failed=g.failed, dropped=list(g.dropped), patch=[])]
             return {
-                "grounding": {"ok": g.ok, "failed": g.failed, "n": len(g.verified)},
+                "grounding": grounding_meta,
                 "patch_ok": False,
                 "feedback": ("Fix these citation problems, quote verbatim only: " + "; ".join(g.failed)) if g.failed else "Provide verbatim citations.",
                 "trace": t,
             }
         if g.ok:
-            t = [_t("verify", "escalated", "no patch proposed", verified=len(g.verified), failed=g.failed, patch=[])]
+            t = [_t("verify", "escalated", "no patch proposed", verified=len(g.verified), failed=g.failed, dropped=list(g.dropped), patch=[])]
             return {
-                "grounding": {"ok": g.ok, "failed": g.failed, "n": len(g.verified)},
+                "grounding": grounding_meta,
                 "patch_ok": False,
                 "status": "ESCALATED",
                 "reason": "no patch proposed",
@@ -291,8 +297,8 @@ def verify(s, config):
                         p_reasons.extend(a_reasons)
 
     t = [_t("verify", "ok" if g.ok and p_ok else "fail", "grounding+patch checks",
-            verified=len(g.verified), failed=g.failed, patch=p_reasons)]
-    out = {"diagnosis": dx, "grounding": {"ok": g.ok, "failed": g.failed, "n": len(g.verified)}, "patch_ok": p_ok, "trace": t}
+            verified=len(g.verified), failed=g.failed, dropped=list(g.dropped), patch=p_reasons)]
+    out = {"diagnosis": dx, "grounding": grounding_meta, "patch_ok": p_ok, "trace": t}
     if not g.ok and s["diag_attempts"] < 2:                              # one self-correction round
         out["feedback"] = ("Fix these citation problems, quote verbatim only: " + "; ".join(g.failed)) if g.failed else "Provide verbatim citations."
     elif not (g.ok and p_ok):                                            # out of retries: hard stop, fail closed
@@ -302,7 +308,7 @@ def verify(s, config):
 
 def route_after_verify(s):
     if s["grounding"]["ok"] and s["patch_ok"]: return "policy"
-    if not s["grounding"]["ok"] and s.get("feedback"): return "diagnose"
+    if s.get("feedback") and (not s["grounding"]["ok"] or not s["patch_ok"]): return "diagnose"
     return "finalize"
 
 def policy(s, config):

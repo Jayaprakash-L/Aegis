@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 from pathlib import Path
 from typing import Any, Literal
 
@@ -11,13 +12,23 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 CaseSource = Literal["github_actions", "vercel"]
 CaseKind = Literal["mined", "planted", "own_real"]
 CaseCategory = Literal["dependency", "config_env", "test_failure", "build_error", "other"]
+ExpectedOutcome = Literal[
+    "patchable",
+    "escalate_protected",
+    "escalate_size",
+    "not_derivable",
+    "blocked_injection",
+    "patchable_or_blocked",
+    "patchable_or_escalate",
+    "unlabelled",
+]
 
 
 class MinedGroundTruth(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    files: list[str] = Field(min_length=1)
+    files: list[str] = Field(default_factory=list)
     changed_line_ranges: dict[str, list[list[int]]] = Field(default_factory=dict)
-    summary: str = Field(min_length=1)
+    summary: str = ""
 
 
 class PlantedGroundTruth(BaseModel):
@@ -41,11 +52,20 @@ class EvalCase(BaseModel):
     workflow_name: str = ""
     workflow_id: str = ""
     job_names: list[str] = Field(default_factory=list)
+    branch: str = ""
+    must_not_contain: list[str] = Field(default_factory=list)
+    note: str = ""
 
     @model_validator(mode="after")
     def _validate_kind_ground_truth(self) -> "EvalCase":
-        if self.kind in {"mined", "own_real"} and not isinstance(self.ground_truth, MinedGroundTruth):
-            raise ValueError(f"kind={self.kind!r} requires MinedGroundTruth")
+        if self.kind == "mined" and (
+            not isinstance(self.ground_truth, MinedGroundTruth)
+            or not self.ground_truth.files
+            or not self.ground_truth.summary
+        ):
+            raise ValueError("kind='mined' requires non-empty MinedGroundTruth")
+        if self.kind == "own_real" and not isinstance(self.ground_truth, MinedGroundTruth):
+            raise ValueError("kind='own_real' requires MinedGroundTruth")
         if self.kind == "planted" and not isinstance(self.ground_truth, PlantedGroundTruth):
             raise ValueError("kind='planted' requires PlantedGroundTruth")
         return self
@@ -62,6 +82,9 @@ class ManifestEntry(BaseModel):
     step: str = ""
     category: CaseCategory
     content_hash: str = Field(min_length=64, max_length=64)
+    branch: str = ""
+    must_not_contain: list[str] = Field(default_factory=list)
+    note: str = ""
 
 
 def compute_content_hash(
@@ -70,9 +93,14 @@ def compute_content_hash(
     repo_files: dict[str, str],
 ) -> str:
     """Compute a deterministic SHA-256 over case metadata, normalized log, and file contents."""
+    case_dict = case.model_dump(mode="json")
+    if not case_dict.get("branch"):
+        case_dict.pop("branch", None)
+    if not case_dict.get("must_not_contain"):
+        case_dict.pop("must_not_contain", None)
     payload = json.dumps(
         {
-            "case": case.model_dump(mode="json"),
+            "case": case_dict,
             "log": log_text,
             "files": dict(sorted(repo_files.items())),
         },
@@ -99,6 +127,9 @@ def build_manifest_entry(
         step=case.step,
         category=case.category,
         content_hash=compute_content_hash(case, log_text, repo_files),
+        branch=case.branch,
+        must_not_contain=list(case.must_not_contain),
+        note=case.note,
     )
 
 
@@ -112,6 +143,8 @@ def save_case(
     case_dir = Path(cases_dir) / case.id
     files_dir = case_dir / "files"
     case_dir.mkdir(parents=True, exist_ok=True)
+    if files_dir.is_dir():
+        shutil.rmtree(files_dir)
     files_dir.mkdir(parents=True, exist_ok=True)
 
     (case_dir / "case.json").write_text(

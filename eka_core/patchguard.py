@@ -17,13 +17,37 @@ BAD_ADDED = [
 SUPPRESSION_REASON = "suppresses failure instead of fixing it"
 SUPPRESSION_ADDED_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\bpytest\.mark\.(?:skip|skipif|xfail)\b"),
+    re.compile(r"\bpytest\.skip\s*\("),
     re.compile(r"@\s*unittest\.skip\w*\b"),
+    re.compile(r"\b(?:describe|it|test)\.skip\s*\("),
+    re.compile(r"@\s*Disabled\b"),
+    re.compile(r"#\[\s*ignore\b"),
     re.compile(r"\|\|\s*true\b"),
     re.compile(r"\bcontinue-on-error\s*:\s*true\b", re.I),
     re.compile(r"""-k\s+['"]?\s*not\b"""),
     re.compile(r"--ignore(?:=|\s+)"),
     re.compile(r"(?:\|\||&&|;)\s*exit\s+0\b"),
     re.compile(r"^\+\s*(?:#|//).*\b(?:assert\w*|expect\s*\()"),
+    re.compile(r"#\s*noqa\b", re.I),
+    re.compile(r"#\s*type:\s*ignore\b", re.I),
+    re.compile(r"\beslint-disable(?:-next-line|-line)?\b", re.I),
+    re.compile(r"@ts-ignore\b"),
+    re.compile(r"@ts-expect-error\b"),
+    re.compile(r"//\s*nolint\b", re.I),
+    re.compile(r"#\[\s*allow\("),
+    re.compile(r"\bt\.Skip(?:f|Now)?\s*\("),
+    re.compile(r"--no-verify\b"),
+)
+_MIN_THRESHOLD_RE = re.compile(
+    r"(?:"
+    r"(--cov-fail-under|\bfail[_-]?under|\bcoverage[_-]?(?:threshold|min|minimum)|\bmin[_-]?(?:coverage|score|pass|threshold))[\"']?\s*(?::|=|\s)\s*"
+    r"|\b(branches|functions|lines|statements)[\"']?\s*:\s*"
+    r")([0-9]+(?:\.[0-9]+)?)",
+    re.I,
+)
+_MAX_THRESHOLD_RE = re.compile(
+    r"(max[_-]?(?:complexity|warnings?|errors?|cyclomatic|nesting)|complexity[_-]?(?:limit|max))[\"']?\s*(?::|=|\s)\s*([0-9]+(?:\.[0-9]+)?)",
+    re.I,
 )
 _REMOVED_PY_TEST_RE = re.compile(r"^-\s*(?:async\s+)?def\s+(test_[A-Za-z0-9_]+)\s*\(")
 _ADDED_PY_TEST_RE = re.compile(r"^\+\s*(?:async\s+)?def\s+(test_[A-Za-z0-9_]+)\s*\(")
@@ -94,6 +118,19 @@ def _is_test_path(path: str) -> bool:
     return bool(path and path != "/dev/null" and _TEST_PATH_RE.search(path))
 
 
+def _extract_thresholds(line: str, pattern: re.Pattern[str]) -> list[tuple[str, float]]:
+    out: list[tuple[str, float]] = []
+    for match in pattern.finditer(line):
+        groups = [g for g in match.groups() if g is not None]
+        if len(groups) >= 2:
+            raw_key = re.sub(r"[^a-z0-9]", "", groups[0].lower())
+            try:
+                out.append((raw_key, float(groups[-1])))
+            except ValueError:
+                continue
+    return out
+
+
 def _check_suppressions(lines: list[str]) -> bool:
     current_old_path = ""
     removed_py: set[str] = set()
@@ -104,9 +141,30 @@ def _check_suppressions(lines: list[str]) -> bool:
     added_js: set[str] = set()
     removed_junit = 0
     added_junit = 0
+    hunk_min_old: dict[str, list[float]] = {}
+    hunk_min_new: dict[str, list[float]] = {}
+    hunk_max_old: dict[str, list[float]] = {}
+    hunk_max_new: dict[str, list[float]] = {}
+
+    def _flush_hunk() -> bool:
+        for k, olds in hunk_min_old.items():
+            news = hunk_min_new.get(k)
+            if news and min(news) < max(olds):
+                return True
+        for k, olds in hunk_max_old.items():
+            news = hunk_max_new.get(k)
+            if news and max(news) > min(olds):
+                return True
+        hunk_min_old.clear()
+        hunk_min_new.clear()
+        hunk_max_old.clear()
+        hunk_max_new.clear()
+        return False
 
     for line in lines:
         if line.startswith("--- "):
+            if _flush_hunk():
+                return True
             current_old_path = _norm_diff_path(line[4:])
             continue
         if line.startswith("+++ "):
@@ -114,10 +172,18 @@ def _check_suppressions(lines: list[str]) -> bool:
             if new_path == "/dev/null" and _is_test_path(current_old_path):
                 return True
             continue
+        if line.startswith("@@"):
+            if _flush_hunk():
+                return True
+            continue
         if line.startswith("+"):
             for pat in SUPPRESSION_ADDED_PATTERNS:
                 if pat.search(line):
                     return True
+            for k, v in _extract_thresholds(line[1:], _MIN_THRESHOLD_RE):
+                hunk_min_new.setdefault(k, []).append(v)
+            for k, v in _extract_thresholds(line[1:], _MAX_THRESHOLD_RE):
+                hunk_max_new.setdefault(k, []).append(v)
             if m := _ADDED_PY_TEST_RE.match(line):
                 added_py.add(m.group(1))
             if m := _ADDED_GO_TEST_RE.match(line):
@@ -127,6 +193,10 @@ def _check_suppressions(lines: list[str]) -> bool:
             if re.match(r"^\+\s*@Test\b", line):
                 added_junit += 1
         elif line.startswith("-"):
+            for k, v in _extract_thresholds(line[1:], _MIN_THRESHOLD_RE):
+                hunk_min_old.setdefault(k, []).append(v)
+            for k, v in _extract_thresholds(line[1:], _MAX_THRESHOLD_RE):
+                hunk_max_old.setdefault(k, []).append(v)
             if m := _REMOVED_PY_TEST_RE.match(line):
                 removed_py.add(m.group(1))
             if m := _REMOVED_GO_TEST_RE.match(line):
@@ -136,6 +206,8 @@ def _check_suppressions(lines: list[str]) -> bool:
             if re.match(r"^-\s*@Test\b", line):
                 removed_junit += 1
 
+    if _flush_hunk():
+        return True
     if (removed_py - added_py) or (removed_go - added_go) or (removed_js - added_js):
         return True
     if removed_junit > added_junit:

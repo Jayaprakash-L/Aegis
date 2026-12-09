@@ -21,7 +21,7 @@ class RawFailure:
     project: str
     failure_id: str
     log: str
-    repo: str
+    repo: str | None
     commit_sha: str
     step: str
     status: str = "failure"

@@ -384,6 +384,11 @@ class GitHubPRClient:
         quotes = verified_quotes if verified_quotes is not None else list(ctx.get("verified_quotes") or [])
         files_map = real_files if real_files is not None else dict(ctx.get("real_files") or {})
         prefixes = allowed_prefixes if allowed_prefixes is not None else ctx.get("allowed_prefixes")
+        resolved_base_branch = (
+            base_branch
+            if base_branch is not None
+            else (str(ctx.get("base_branch") or "").strip() or None)
+        )
 
         branch = make_branch_name(fp, attempt=attempt)
         edits = diagnosis.get("edits") or []
@@ -404,6 +409,7 @@ class GitHubPRClient:
             record = {
                 "url": "",
                 "branch": branch,
+                "base": resolved_base_branch or "",
                 "head_sha": "",
                 "title": title,
                 "body": body,
@@ -417,7 +423,7 @@ class GitHubPRClient:
         _br, _base_sha = create_branch(
             tenant,
             branch,
-            base_branch=base_branch,
+            base_branch=resolved_base_branch,
             token=self.token,
             base_url=self.base_url,
             http_client=self.http_client,
@@ -443,7 +449,7 @@ class GitHubPRClient:
             branch,
             title=title,
             body=final_body,
-            base_branch=base_branch,
+            base_branch=resolved_base_branch,
             labels=("aegis",),
             token=self.token,
             base_url=self.base_url,

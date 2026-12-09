@@ -86,8 +86,10 @@ def test_diagnose_prompt_and_httpx_timeout(monkeypatch):
     assert llm.timeout.pool is not None and llm.timeout.pool >= 15.0
 
     sys_msg = build_diagnose_messages(LOG, CHUNKS, [])[0]["content"]
-    assert PROMPT_TEMPLATE_VERSION == "v4"
+    assert PROMPT_TEMPLATE_VERSION == "v6"
     assert "edits" in sys_msg
+    assert "manual_steps" in sys_msg
+    assert "request_files" in sys_msg
     assert "exact substring copied from a file the agent read" in sys_msg
     assert "never write a unified diff" in sys_msg
     assert "SINGLE line of the CI log" in sys_msg
@@ -551,3 +553,38 @@ def test_token_pacing_max_tokens_and_reasoning_effort(monkeypatch):
     )
     assert res["status"] == "LLM_UNAVAILABLE"
     assert waits == []
+
+
+def test_diagnosis_manual_steps_optional_and_max_wait_env(monkeypatch):
+    from eka_core.llm import parse_diagnosis_response
+
+    monkeypatch.setenv("LLM_MODEL", TEST_MODEL)
+    no_steps = parse_diagnosis_response(
+        json.dumps(
+            {
+                "root_cause": "Missing secret env var",
+                "edits": [],
+                "citations": [],
+                "log_evidence": [{"quote": "KeyError: API_TOKEN"}],
+            }
+        )
+    )
+    assert no_steps["manual_steps"] == []
+
+    with_steps = parse_diagnosis_response(
+        json.dumps(
+            {
+                "root_cause": "Missing repository secret",
+                "edits": [],
+                "citations": [],
+                "log_evidence": [{"quote": "KeyError: API_TOKEN"}],
+                "manual_steps": ["Add API_TOKEN to GitHub repository Actions secrets"],
+            }
+        )
+    )
+    assert with_steps["manual_steps"] == ["Add API_TOKEN to GitHub repository Actions secrets"]
+
+    monkeypatch.delenv("LLM_MAX_WAIT_SECONDS", raising=False)
+    assert GroqLLM(mode="replay", cassettes_dir=CASSETTES_DIR).max_pacing_wait == 30.0
+    monkeypatch.setenv("LLM_MAX_WAIT_SECONDS", "120")
+    assert GroqLLM(mode="replay", cassettes_dir=CASSETTES_DIR).max_pacing_wait == 120.0

@@ -26,9 +26,15 @@ GOOD_LOG_EV = [{"quote": "java.lang.OutOfMemoryError: Java heap space"}]
     "added_snippet",
     [
         "+@pytest.mark.skip(reason='flaky')",
+        "+    pytest.skip('flaky')",
         "+@pytest.mark.skipif(True, reason='broken in ci')",
         "+@pytest.mark.xfail(reason='known bug')",
         "+@unittest.skip('temporary')",
+        "+describe.skip('suite', () => {",
+        "+it.skip('works', () => {",
+        "+test.skip('works', () => {",
+        "+@Disabled",
+        "+#[ignore]",
         "+    run: pytest || true",
         "+    continue-on-error: true",
         "+    run: pytest -k 'not slow_and_broken'",
@@ -38,6 +44,15 @@ GOOD_LOG_EV = [{"quote": "java.lang.OutOfMemoryError: Java heap space"}]
         "+    # assert response.status_code == 200",
         "+    // expect(res.status).toBe(200)",
         "+    # self.assertEqual(a, b)",
+        "+    x = bad_call()  # noqa",
+        "+    val: str = 123  # type: ignore",
+        "+    // eslint-disable-next-line no-unused-vars",
+        "+    // @ts-ignore",
+        "+    // @ts-expect-error legacy type",
+        "+    _ = unused //nolint",
+        "+    #[allow(dead_code)]",
+        "+    t.Skip(\"flaky under CI\")",
+        "+    git commit --no-verify -m 'skip'",
     ],
 )
 def test_validate_patch_rejects_test_suppression_added_lines(added_snippet):
@@ -233,3 +248,40 @@ def test_multi_edit_two_files_accepted_four_files_rejected_and_partly_invalid_re
     with pytest.raises(PatchBuildError, match="edit target not found uniquely in real file"):
         edits_to_diff(partly_bad, real_files)
     assert real_files == snapshot
+
+
+@pytest.mark.parametrize(
+    ("filename", "old_line", "new_line"),
+    [
+        ("pyproject.toml", "fail_under = 85", "fail_under = 60"),
+        ("Makefile", "pytest --cov-fail-under=90", "pytest --cov-fail-under=70"),
+        ("vitest.config.ts", "branches: 80,", "branches: 50,"),
+        (".flake8", "max-complexity = 10", "max-complexity = 20"),
+    ],
+)
+def test_validate_patch_rejects_loosened_thresholds(filename, old_line, new_line):
+    diff = (
+        f"--- a/{filename}\n+++ b/{filename}\n"
+        f"@@ -1 +1 @@\n-{old_line}\n+{new_line}\n"
+    )
+    ok, reasons, _ = validate_patch(diff)
+    assert not ok
+    assert SUPPRESSION_REASON in reasons
+
+
+def test_validate_patch_allows_legitimate_edits_and_tightened_thresholds():
+    tightened = (
+        "--- a/pyproject.toml\n+++ b/pyproject.toml\n"
+        "@@ -1,2 +1,2 @@\n-fail_under = 70\n+fail_under = 85\n"
+        "--- a/.flake8\n+++ b/.flake8\n"
+        "@@ -1 +1 @@\n-max-complexity = 15\n+max-complexity = 10\n"
+    )
+    ok_t, reasons_t, _ = validate_patch(tightened)
+    assert ok_t and reasons_t == []
+
+    legit = (
+        "--- a/src/math_ops.py\n+++ b/src/math_ops.py\n"
+        "@@ -1,2 +1,2 @@\n def add(a, b):\n-    return a - b\n+    return a + b\n"
+    )
+    ok_l, reasons_l, files_l = validate_patch(legit)
+    assert ok_l and reasons_l == [] and files_l == ["src/math_ops.py"]

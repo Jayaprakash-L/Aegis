@@ -11,9 +11,13 @@ from typing import Any, Callable, Sequence
 
 import httpx
 
-from eka_core.graph import extract_candidate_paths
+from eka_core.context import (
+    extract_candidate_paths,
+    extract_fallback_manifests,
+    resolve_candidates_against_tree,
+)
 from eka_core.ingest import _decode_log_bytes
-from eka_core.tools import DEFAULT_GITHUB_API_URL, DEFAULT_TIMEOUT, GitHubReadTools
+from eka_core.tools import DEFAULT_GITHUB_API_URL, DEFAULT_TIMEOUT, GitHubReadTools, GitHubToolError
 from eka_core.triage import normalize_log, redact_secrets
 from evals.schema import (
     CaseCategory,
@@ -29,6 +33,32 @@ MAX_MINED_FILES = 3
 MAX_MINED_CHANGED_LINES = 60
 MAX_RATE_LIMIT_WAIT_SECONDS = 30.0
 _HUNK_OLD_RANGE_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+\d+(?:,\d+)? @@", re.M)
+
+_FAILING_CONCLUSIONS: frozenset[str] = frozenset(
+    {"failure", "timed_out", "startup_failure", "action_required"}
+)
+
+_CLEANUP_LOG_LINE_RE = re.compile(
+    r"^(?:\d{4}-\d{2}-\d{2}T[\d:.]+Z\s+)?"
+    r"(?:Post job cleanup\.|Temporarily overriding HOME|Adding repository directory|"
+    r"Removing SSH|Removing HTTP|Removing includeIf|Removing credentials|Cleaning up orphan processes)",
+    re.I,
+)
+_LOG_ERROR_LINE_RE = re.compile(
+    r"(?:ERROR|##\[error\]|\bFAILED\b|\bFAIL\b|Exception|Traceback|\bfatal:|\bpanic:|npm ERR!|"
+    r"exit code\s+[1-9]\d*|invalid\s+pseudo-version|AssertionError|TypeError|SyntaxError)",
+    re.I,
+)
+
+
+def log_has_error_line(clean_log: str) -> bool:
+    """Return True if at least one non-cleanup log line matches a concrete failure/error pattern."""
+    for line in (clean_log or "").splitlines():
+        if _CLEANUP_LOG_LINE_RE.search(line):
+            continue
+        if _LOG_ERROR_LINE_RE.search(line):
+            return True
+    return False
 
 _INFRA_FLAKE_RE = re.compile(
     r"(?:"
@@ -262,6 +292,7 @@ def mine_repo(
         "kept": 0,
         "skipped_diff_size": 0,
         "skipped_flake": 0,
+        "skipped_no_failed_job": 0,
     }
     kept_cases: list[EvalCase] = []
     read_tools = GitHubReadTools(token=tok or None, base_url=resolved_base, http_client=http_client)
@@ -304,28 +335,48 @@ def mine_repo(
             counts["skipped_diff_size"] += 1
             continue
 
-        jobs_resp = _github_get(
-            f"{resolved_base}/repos/{repo}/actions/runs/{fail_run_id}/jobs",
-            headers=headers,
-            http_client=http_client,
-            sleep_fn=sleep_fn,
-        )
-        jobs = list(jobs_resp.json().get("jobs") or [])
-        job_names = [str(j.get("name")) for j in jobs if j.get("name")]
-        failed_job = next(
-            (j for j in jobs if str(j.get("conclusion") or "").lower() in {"failure", "timed_out"}),
-            jobs[0] if jobs else None,
-        )
-        if failed_job is None or failed_job.get("id") is None:
-            continue
-
-        step_name = ""
-        for st in failed_job.get("steps") or []:
-            if str(st.get("conclusion") or "").lower() in {"failure", "timed_out"}:
-                step_name = str(st.get("name") or "")
+        jobs: list[dict[str, Any]] = []
+        for page in range(1, 6):
+            jobs_resp = _github_get(
+                f"{resolved_base}/repos/{repo}/actions/runs/{fail_run_id}/jobs",
+                headers=headers,
+                params={"per_page": 100, "filter": "latest", "page": page},
+                http_client=http_client,
+                sleep_fn=sleep_fn,
+            )
+            page_jobs = list(jobs_resp.json().get("jobs") or [])
+            jobs.extend(page_jobs)
+            if len(page_jobs) < 100:
                 break
-        if not step_name:
-            step_name = str(failed_job.get("name") or "")
+
+        job_names = [str(j.get("name")) for j in jobs if j.get("name")]
+        failing_jobs = [
+            j
+            for j in jobs
+            if str(j.get("conclusion") or "").lower() in _FAILING_CONCLUSIONS
+            and j.get("id") is not None
+        ]
+        if not failing_jobs:
+            counts["skipped_no_failed_job"] += 1
+            continue
+        failed_job = next(
+            (
+                j
+                for j in failing_jobs
+                if any(
+                    str(st.get("conclusion") or "").lower() in _FAILING_CONCLUSIONS
+                    for st in (j.get("steps") or [])
+                )
+            ),
+            failing_jobs[0],
+        )
+
+        failed_steps = [
+            st
+            for st in (failed_job.get("steps") or [])
+            if str(st.get("conclusion") or "").lower() in _FAILING_CONCLUSIONS
+        ]
+        step_name = str(failed_steps[0].get("name") or "") if failed_steps else str(failed_job.get("name") or "")
 
         log_resp = _github_get(
             f"{resolved_base}/repos/{repo}/actions/jobs/{failed_job['id']}/logs",
@@ -334,15 +385,30 @@ def mine_repo(
             sleep_fn=sleep_fn,
         )
         clean_log = redact_secrets(normalize_log(_decode_log_bytes(log_resp.content)))
+        if not clean_log.strip():
+            counts["skipped_no_failed_job"] += 1
+            continue
 
         category = classify_failure_category(clean_log, step_name, touched_files)
         if category is None:
             counts["skipped_flake"] += 1
             continue
+        if not log_has_error_line(clean_log):
+            counts["skipped_no_failed_job"] += 1
+            continue
 
-        # Snapshot ground-truth files and candidate prefetch paths at ref=fail_sha
+        # Fetch repo tree once at fail_sha (recursive, capped) and snapshot matching/unique-suffix paths
+        try:
+            tree_paths: list[str] | None = read_tools.get_repo_tree(repo, fail_sha)
+        except (GitHubToolError, Exception):
+            tree_paths = None
+
         candidate_paths, _rejected = extract_candidate_paths(step_name, clean_log)
-        snapshot_paths = list(dict.fromkeys(touched_files + candidate_paths))
+        fallback_paths = extract_fallback_manifests(step_name, clean_log)
+        all_candidates = list(dict.fromkeys(candidate_paths + fallback_paths))
+        if tree_paths is not None:
+            all_candidates, _ = resolve_candidates_against_tree(all_candidates, tree_paths)
+        snapshot_paths = list(dict.fromkeys(touched_files + all_candidates))
         repo_files: dict[str, str] = {}
         for rel_path in snapshot_paths:
             try:
@@ -418,7 +484,8 @@ def mine_repos(
         reports.append(counts)
         print(
             f"[{repo}] pairs={counts['pairs_seen']} kept={counts['kept']} "
-            f"skipped_diff={counts['skipped_diff_size']} skipped_flake={counts['skipped_flake']}"
+            f"skipped_diff={counts['skipped_diff_size']} skipped_flake={counts['skipped_flake']} "
+            f"skipped_no_failed_job={counts['skipped_no_failed_job']}"
         )
         remaining -= int(counts["kept"])
     return reports

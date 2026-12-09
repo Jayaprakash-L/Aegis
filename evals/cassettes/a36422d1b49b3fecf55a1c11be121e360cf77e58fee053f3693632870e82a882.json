@@ -1,7 +1,7 @@
 {
-  "prompt_hash": "3afa41f40ee432fe2278f561ea02a01552ccd23519b6d23afd72d2a0a3b95ff1",
+  "prompt_hash": "a36422d1b49b3fecf55a1c11be121e360cf77e58fee053f3693632870e82a882",
   "model": "llama-3.3-70b-versatile",
-  "prompt_template_version": "v4",
+  "prompt_template_version": "v6",
   "messages": [
     {
       "role": "system",

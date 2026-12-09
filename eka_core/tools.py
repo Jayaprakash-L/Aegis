@@ -12,6 +12,7 @@ import httpx
 DEFAULT_GITHUB_API_URL = "https://api.github.com"
 DEFAULT_TIMEOUT = httpx.Timeout(connect=15.0, read=45.0, write=15.0, pool=15.0)
 MAX_TOOL_OUTPUT_CHARS = 4000
+DEFAULT_MAX_TREE_ENTRIES = 10000
 
 _REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 _CONTROL_CHAR_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
@@ -74,6 +75,7 @@ class GitHubReadTools:
         self.http_client = http_client
         self.sanitize = sanitize or sanitize_tool_output
         self.read_files: dict[str, str] = {}
+        self._tree_cache: dict[tuple[str, str], list[str]] = {}
 
     def _headers(self, accept: str = "application/vnd.github+json") -> dict[str, str]:
         headers = {
@@ -137,6 +139,46 @@ class GitHubReadTools:
         result = self._finalize(decoded)
         self.read_files[clean_path] = result
         return result
+
+    def get_repo_tree(
+        self,
+        repo: str,
+        ref: str,
+        *,
+        max_entries: int = DEFAULT_MAX_TREE_ENTRIES,
+    ) -> list[str]:
+        """Fetch recursive git tree blob paths once per (repo, ref), capped at max_entries."""
+        repo = _validate_repo(repo)
+        clean_ref = (ref or "").strip()
+        if not clean_ref:
+            raise GitHubToolError("Git ref is required for repository tree lookup")
+        cache_key = (repo, clean_ref)
+        if cache_key in self._tree_cache:
+            return list(self._tree_cache[cache_key])
+
+        resp = self._get(
+            f"/repos/{repo}/git/trees/{clean_ref}",
+            params={"recursive": "1"},
+        )
+        data = resp.json()
+        entries = list(data.get("tree") or []) if isinstance(data, dict) else []
+        cap = max(1, int(max_entries))
+        paths: list[str] = []
+        seen: set[str] = set()
+        for item in entries:
+            if not isinstance(item, dict):
+                continue
+            if item.get("type") not in {None, "blob"}:
+                continue
+            raw_path = str(item.get("path") or "").strip().lstrip("/")
+            if not raw_path or raw_path in seen:
+                continue
+            seen.add(raw_path)
+            paths.append(raw_path)
+            if len(paths) >= cap:
+                break
+        self._tree_cache[cache_key] = paths
+        return list(paths)
 
     def list_files(self, repo: str, path: str = "", ref: str | None = None) -> str:
         """List files and subdirectories in a repository path at an optional git ref."""

@@ -176,3 +176,73 @@ def test_policy_defaults_never_auto_allow_without_env_switch(monkeypatch):
     # When no candidate paths exist, gather_context records empty trace cleanly
     gc_trace = [t for t in r["trace"] if t["node"] == "gather_context"]
     assert len(gc_trace) == 1 and gc_trace[0]["kind"] == "empty"
+
+
+def test_request_files_bounded_followup_round_in_graph(monkeypatch):
+    monkeypatch.delenv("AEGIS_AUTO_ALLOW", raising=False)
+    files = {
+        "go.mod": "module app\nrequire example.com/x v0.0.1\n",
+        "pkg/one.txt": "first",
+        "pkg/two.txt": "second",
+        "ignored_third.txt": "must not be read",
+    }
+    read_calls: list[str] = []
+    diag_notes_seen: list[list[dict]] = []
+
+    class ReqFilesLLM:
+        def __init__(self):
+            self.calls = 0
+
+        def investigate_step(self, log, chunks, notes):
+            self.calls += 1
+            return {"final": "need extra files"}
+
+        def diagnose(self, log, chunks, notes, feedback):
+            self.calls += 1
+            diag_notes_seen.append(list(notes))
+            if self.calls == 2:
+                return {
+                    "root_cause": "need extra files",
+                    "edits": [],
+                    "citations": [],
+                    "log_evidence": [{"quote": "go: example.com/x: invalid pseudo-version"}],
+                    "request_files": ["pkg/one.txt", "../escape.txt", "pkg/two.txt", "ignored_third.txt"],
+                }
+            return {
+                "root_cause": "pin valid version",
+                "edits": [{"path": "go.mod", "old": "example.com/x v0.0.1", "new": "example.com/x v0.1.0"}],
+                "citations": [{"chunk_id": "oom_01", "quote": "raise -Xmx to at least 2048m"}],
+                "log_evidence": [{"quote": "go: example.com/x: invalid pseudo-version"}],
+            }
+
+    def read_tool(path: str) -> str:
+        read_calls.append(path)
+        return files[path]
+
+    deps = NS(
+        sanitize=lambda s: s,
+        detect_injection=lambda s: [],
+        retrieve=lambda t, l: [{**CHUNK, "score": 0.99}],
+        llm=ReqFilesLLM(),
+        tools={"read_file": read_tool},
+        max_steps=1,
+        llm_calls=0,
+        max_llm_calls=6,
+        t_match=1.01,
+        t_partial=0.0,
+        allowed_prefixes=None,
+        github=NS(create_pr=lambda *a, **kw: {"url": "u", "branch": "b"}),
+        audit=lambda *a: None,
+    )
+    g = build_graph(MemorySaver())
+    res = g.invoke(
+        {"run_id": "req-1", "tenant": "acme", "step": "build", "raw_log": "go: example.com/x: invalid pseudo-version"},
+        {"configurable": {"thread_id": "req-1", "deps": deps}},
+    )
+    # go.mod auto-prefetched by gather_context; request_files loads at most 2 unread safe paths
+    assert read_calls == ["go.mod", "pkg/one.txt", "pkg/two.txt"]
+    assert "ignored_third.txt" not in read_calls
+    assert any(n.get("args", {}).get("path") == "pkg/one.txt" for n in diag_notes_seen[1])
+    assert deps.llm_calls == 3 <= 6
+    assert res["decision"] == "CONFIRM"
+    assert res["__interrupt__"][0].value["kind"] == "approval"
