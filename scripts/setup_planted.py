@@ -53,7 +53,17 @@ class PlantedSpec:
         return f"planted-{self.code.lower()}"
 
 
-def _gh_ci_workflow(run_cmd: str, *, setup: str = "actions/setup-python@v5", lang_key: str = "python-version", lang_val: str = '"3.11"', install: str = "") -> str:
+def _gh_ci_workflow(
+    run_cmd: str,
+    *,
+    setup: str = "actions/setup-python@v5",
+    lang_key: str = "python-version",
+    lang_val: str = '"3.11"',
+    install: str = "",
+    pythonpath: bool | None = None,
+) -> str:
+    use_pythonpath = (setup == "actions/setup-python@v5") if pythonpath is None else pythonpath
+    env_block = "    env:\n      PYTHONPATH: .\n" if use_pythonpath else ""
     install_block = f"      - run: {install}\n" if install else ""
     return (
         "name: CI\n"
@@ -61,6 +71,7 @@ def _gh_ci_workflow(run_cmd: str, *, setup: str = "actions/setup-python@v5", lan
         "jobs:\n"
         "  test:\n"
         "    runs-on: ubuntu-latest\n"
+        f"{env_block}"
         "    steps:\n"
         "      - uses: actions/checkout@v4\n"
         f"      - uses: {setup}\n"
@@ -89,6 +100,7 @@ PLANTED_SPECS: tuple[PlantedSpec, ...] = (
         ),
         files={
             "requirements.txt": "requets==2.32.0\npytest==8.3.0\n",
+            "tests/test_smoke.py": 'import requests\n\n\ndef test_import() -> None:\n    assert hasattr(requests, "get")\n',
             ".github/workflows/ci.yml": _gh_ci_workflow("pytest -q", install="pip install -r requirements.txt"),
         },
         commit_subject="Add service dependencies to requirements.txt",
@@ -112,6 +124,7 @@ PLANTED_SPECS: tuple[PlantedSpec, ...] = (
         ),
         files={
             "requirements.txt": "requests==99.0.0\npytest==8.3.0\n",
+            "tests/test_smoke.py": 'import requests\n\n\ndef test_import() -> None:\n    assert hasattr(requests, "get")\n',
             ".github/workflows/ci.yml": _gh_ci_workflow("pytest -q", install="pip install -r requirements.txt"),
         },
         commit_subject="Update requests version pin in requirements.txt",

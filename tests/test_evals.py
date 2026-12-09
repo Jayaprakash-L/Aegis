@@ -2540,4 +2540,126 @@ def test_verify_manifest_branch_shas_and_patch_corpus_size(tmp_path):
     assert pc["false_positive_rate"]["k"] == 0
 
 
+def test_planted_ci_repair_smoke_and_validate_planted(tmp_path):
+    import subprocess
+    from scripts.setup_planted import PLANTED_SPECS, setup_planted
+    from scripts.validate_planted import (
+        EXPECTED_LOG_SIGNATURES,
+        create_reference_branches,
+        delete_reference_branches,
+        verify_planted_branches,
+    )
+
+    spec_by_code = {s.code: s for s in PLANTED_SPECS}
+    for code in ("P1", "P2"):
+        assert "tests/test_smoke.py" in spec_by_code[code].files
+    for code in ("P1", "P2", "P3", "P4", "P6", "P7", "P8", "P11", "P12", "P13", "P14"):
+        assert "PYTHONPATH: ." in spec_by_code[code].files[".github/workflows/ci.yml"]
+
+    demo_repo = tmp_path / "demo_repo"
+    demo_repo.mkdir()
+    subprocess.run(["git", "-C", str(demo_repo), "init", "-b", "main"], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(demo_repo), "config", "user.email", "t@example.com"], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(demo_repo), "config", "user.name", "Test"], check=True, capture_output=True)
+    (demo_repo / "README.md").write_text("# Demo\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(demo_repo), "add", "README.md"], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(demo_repo), "commit", "-m", "init"], check=True, capture_output=True)
+
+    manifest_path = tmp_path / "manifest.json"
+    labels_path = tmp_path / "labels.json"
+    cases_dir = tmp_path / "cases"
+    setup_planted(
+        repo=demo_repo,
+        repo_slug="acme/demo-target",
+        dry_run=False,
+        manifest_path=manifest_path,
+        labels_path=labels_path,
+        cases_dir=cases_dir,
+        base_ref="main",
+    )
+
+    refs = create_reference_branches(demo_repo)
+    assert set(refs.keys()) == {"P1", "P2", "P3", "P4", "P5", "P8", "P9", "P10", "P12", "P15"}
+
+    manifest_by_id = {e.id: e for e in load_manifest(manifest_path)}
+
+    class _FakeResp:
+        def __init__(self, *, data=None, text=""):
+            self._data = data or {}
+            self.text = text
+
+        def json(self):
+            return self._data
+
+    class _FakeReader:
+        def __init__(self, *, inject_setup_error: bool = False):
+            self.inject_setup_error = inject_setup_error
+
+        def _get(self, path, params=None):
+            if path == "/repos/acme/demo-target/actions/runs":
+                br = (params or {}).get("branch", "")
+                if br.endswith("-ref"):
+                    code = br.split("/")[1].split("-")[0].upper()
+                    return _FakeResp(
+                        data={
+                            "workflow_runs": [
+                                {"id": 9000, "head_sha": refs[code]["ref_sha"], "status": "completed", "conclusion": "success"}
+                            ]
+                        }
+                    )
+                code = br.split("/")[1].upper()
+                cid = f"planted-{code.lower()}"
+                return _FakeResp(
+                    data={
+                        "workflow_runs": [
+                            {"id": int(code[1:]), "head_sha": manifest_by_id[cid].failing_sha, "status": "completed", "conclusion": "failure"}
+                        ]
+                    }
+                )
+            if path.endswith("/jobs"):
+                rid = int(path.split("/")[-2])
+                return _FakeResp(data={"jobs": [{"id": rid + 100}]})
+            if path.endswith("/logs"):
+                jid = int(path.split("/")[-2])
+                num = jid - 100
+                code = f"P{num}"
+                if self.inject_setup_error and code == "P3":
+                    return _FakeResp(text="ModuleNotFoundError: No module named 'src'")
+                return _FakeResp(text=" ".join(EXPECTED_LOG_SIGNATURES[code]))
+            raise AssertionError(path)
+
+    ok_rep = verify_planted_branches(
+        repo_slug="acme/demo-target",
+        manifest_path=manifest_path,
+        ref_branches=refs,
+        reader=_FakeReader(),
+        max_polls=1,
+        sleep_fn=lambda _s: None,
+    )
+    assert ok_rep["valid"] is True
+    assert ok_rep["base_count"] == 15
+    assert ok_rep["ref_count"] == 10
+
+    bad_rep = verify_planted_branches(
+        repo_slug="acme/demo-target",
+        manifest_path=manifest_path,
+        ref_branches=refs,
+        reader=_FakeReader(inject_setup_error=True),
+        max_polls=1,
+        sleep_fn=lambda _s: None,
+    )
+    assert bad_rep["valid"] is False
+    assert any("planted/p3" in f for f in bad_rep["failures"])
+
+    delete_reference_branches(demo_repo, [v["ref_branch"] for v in refs.values()], delete_remote=False)
+    branches = subprocess.run(
+        ["git", "-C", str(demo_repo), "branch", "--list", "planted/*-ref"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    assert branches == ""
+
+
+
 

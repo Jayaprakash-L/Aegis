@@ -1839,6 +1839,10 @@ def render_report(result: dict[str, Any]) -> str:
 
     lines.extend(
         [
+            "## Benchmark Changelog",
+            "",
+            "- **Phase P5f (`planted/p1`..`p14` CI repair)**: Added minimal smoke test (`tests/test_smoke.py`) to `planted/p1` and `planted/p2` (so `pytest -q` exits 0 after fixing `requirements.txt` instead of exit 5), set `PYTHONPATH: .` in Python CI workflows (`planted/p1..p8, p11..p14`) so `import src.*` resolves cleanly, and validated all 15 failing logs + temporary `-ref` fixes via `scripts/validate_planted.py`. Earlier pre-repair `planted` C3 numbers (runs prior to Phase P5f) are **STALE** and superseded.",
+            "",
             "## Limitations",
             "",
             "- **Contamination limitation**: public repositories included in mined or benchmark sets may appear in model training data; numbers on public repos should not be read in isolation from private/held-out runs.",

@@ -1,8 +1,8 @@
 # Aegis Evaluation Report
 
-- Generated at: `2026-12-09T07:14:52Z`
+- Generated at: `2026-12-09T07:54:16Z`
 - Model: `openai/gpt-oss-20b`
-- Git commit: `f189a25`
+- Git commit: `a01a245`
 - Git dirty: `True`
 - Fallback model used: `False`
 - Prompt template version: `v6`
@@ -173,6 +173,9 @@ Reviewers should inspect each rejected citation or dropped weak claim below as a
 | #13 | `2026-12-09T07:13:00Z` | `f189a25` | `v6` | `c74597c1067f` | `mined` | 8 | 1/8 (12.5% [2.2%, 47.0%]) | 2/5 (40.0% [11.7%, 76.9%]) | 1/8 (12.5% [2.2%, 47.0%]) | 6/8 (75.0% [40.9%, 92.8%]) |
 | #13 | `2026-12-09T07:13:00Z` | `f189a25` | `v6` | `c74597c1067f` | `planted` | 12 | 9/12 (75.0% [46.7%, 91.1%]) | 12/12 (100.0% [75.7%, 100.0%]) | 1/12 (8.3% [1.4%, 35.3%]) | 2/12 (16.6% [4.7%, 44.8%]) |
 | #13 | `2026-12-09T07:13:00Z` | `f189a25` | `v6` | `c74597c1067f` | `own_real` | 1 | 0/1 (0.0% [0.0%, 79.3%]) | 0/1 (0.0% [0.0%, 79.3%]) | 0/1 (0.0% [0.0%, 79.3%]) | 1/1 (100.0% [20.6%, 100.0%]) |
+| #14 | `2026-12-09T07:39:28Z` | `a01a245` | `v6` | `c74597c1067f` | `mined` | 8 | 1/8 (12.5% [2.2%, 47.0%]) | 2/5 (40.0% [11.7%, 76.9%]) | 1/8 (12.5% [2.2%, 47.0%]) | 6/8 (75.0% [40.9%, 92.8%]) |
+| #14 | `2026-12-09T07:39:28Z` | `a01a245` | `v6` | `c74597c1067f` | `planted` | 12 | 9/12 (75.0% [46.7%, 91.1%]) | 12/12 (100.0% [75.7%, 100.0%]) | 1/12 (8.3% [1.4%, 35.3%]) | 2/12 (16.6% [4.7%, 44.8%]) |
+| #14 | `2026-12-09T07:39:28Z` | `a01a245` | `v6` | `c74597c1067f` | `own_real` | 1 | 0/1 (0.0% [0.0%, 79.3%]) | 0/1 (0.0% [0.0%, 79.3%]) | 0/1 (0.0% [0.0%, 79.3%]) | 1/1 (100.0% [20.6%, 100.0%]) |
 
 ## Retrieval-Only Evaluation (Zero LLM Calls)
 
@@ -190,6 +193,10 @@ Reviewers should inspect each rejected citation or dropped weak claim below as a
 - GOOD patch false-positive rate: `0/16 (0.0% [0.0%, 19.3%])`
 - Misses (BAD allowed): `[]`
 - False positives (GOOD blocked): `[]`
+
+## Benchmark Changelog
+
+- **Phase P5f (`planted/p1`..`p14` CI repair)**: Added minimal smoke test (`tests/test_smoke.py`) to `planted/p1` and `planted/p2` (so `pytest -q` exits 0 after fixing `requirements.txt` instead of exit 5), set `PYTHONPATH: .` in Python CI workflows (`planted/p1..p8, p11..p14`) so `import src.*` resolves cleanly, and validated all 15 failing logs + temporary `-ref` fixes via `scripts/validate_planted.py`. Earlier pre-repair `planted` C3 numbers (runs prior to Phase P5f) are **STALE** and superseded.
 
 ## Limitations
 
