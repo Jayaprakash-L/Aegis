@@ -37,7 +37,7 @@ export function App() {
         healthError={healthError}
       />
       <main className="main-content">
-        {activeTab === "run" ? <RunPage /> : null}
+        {activeTab === "run" ? <RunPage writeEnabled={health?.write_enabled ?? false} /> : null}
         {activeTab === "evals" ? <EvalsPage /> : null}
         {activeTab === "inbox" ? (
           <div className="state-box">Inbox (approvals) — scheduled for next step.</div>
