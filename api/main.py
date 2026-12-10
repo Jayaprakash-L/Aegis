@@ -66,7 +66,7 @@ from eka_core.vercel import (
 
 logger = logging.getLogger(__name__)
 _DEFAULT_PURGE_INTERVAL_SECONDS = 3600.0
-_DEFAULT_POLL_INTERVAL_SECONDS = 45.0
+_DEFAULT_POLL_INTERVAL_SECONDS = 10.0
 _DEFAULT_RUNBOOK_DIR = "./runbooks"
 
 
@@ -323,6 +323,9 @@ def create_app(
         app.state.coords = {}
         app.state.raw_by_thread = {}
         app.state.bg_tasks = set()
+        app.state.feed_subscribers = []
+        app.state.feed_lock = threading.Lock()
+        app.state.poll_adapters = {}
         app.state.loop = asyncio.get_running_loop()
 
         async def _purge_loop() -> None:
@@ -367,6 +370,13 @@ def create_app(
                 await asyncio.gather(poll_task, return_exceptions=True)
             if app.state.bg_tasks:
                 await asyncio.gather(*list(app.state.bg_tasks), return_exceptions=True)
+            with app.state.feed_lock:
+                feed_subs = list(app.state.feed_subscribers)
+            for _lp, q in feed_subs:
+                try:
+                    _lp.call_soon_threadsafe(q.put_nowait, None)
+                except RuntimeError:
+                    pass
             close_checkpoint_db(checkpoint_conn)
             if audit_conn is not conn:
                 close_audit_db(audit_conn)
@@ -420,7 +430,25 @@ def create_app(
             coords[thread_id] = _RunCoordinator()
         return coords[thread_id]
 
-    def _broadcast(coord: _RunCoordinator, ev_idx: int | None, ev_type: str | None, data: dict[str, Any] | None) -> None:
+    def _broadcast_feed(event_type: str, data: dict[str, Any]) -> None:
+        feed_lock: threading.Lock = app.state.feed_lock
+        with feed_lock:
+            subs = list(app.state.feed_subscribers)
+        payload = dict(data)
+        for loop, queue in subs:
+            try:
+                loop.call_soon_threadsafe(queue.put_nowait, (event_type, payload))
+            except RuntimeError:
+                pass
+
+    def _broadcast(
+        coord: _RunCoordinator,
+        ev_idx: int | None,
+        ev_type: str | None,
+        data: dict[str, Any] | None,
+        *,
+        thread_id: str | None = None,
+    ) -> None:
         with coord.lock:
             subs = list(coord.subscribers)
         item = None if ev_type is None else (ev_idx, ev_type, data)
@@ -429,6 +457,8 @@ def create_app(
                 loop.call_soon_threadsafe(queue.put_nowait, item)
             except RuntimeError:
                 pass
+        if ev_type is not None and data is not None and thread_id is not None:
+            _broadcast_feed(ev_type, {"thread_id": thread_id, **data})
 
     def _run_graph_sync(
         thread_id: str,
@@ -474,12 +504,28 @@ def create_app(
                             if p:
                                 notes_files[p] = str(note.get("out", ""))
                     run_now = get_run_record(conn, thread_id) or {}
+                    policy_cur = cur_vals.get("policy") or {}
+                    risk_str = str(
+                        policy_cur.get("tier")
+                        or ("requires_human_approval" if policy_cur.get("requires_human_approval") else "auto")
+                    )
+                    orig_wf = str(run_now.get("orig_workflow") or "")
+                    orig_jobs = json.loads(run_now.get("orig_jobs_json") or "[]")
+                    ci_exp = (
+                        f"Workflow `{orig_wf}` jobs {orig_jobs} pass on PR head SHA"
+                        if orig_wf or orig_jobs
+                        else "All original workflow jobs pass on PR head SHA"
+                    )
                     return {
                         "fingerprint": fp,
                         "audit_head": run_now.get("audit_head") or get_audit_head(audit_conn),
                         "verified_quotes": verified_quotes,
                         "real_files": notes_files,
                         "allowed_prefixes": getattr(deps, "allowed_prefixes", None),
+                        "log_text": log_cur,
+                        "confidence": dx_cur.get("confidence") if isinstance(dx_cur, dict) else None,
+                        "risk": risk_str,
+                        "ci_expectation": ci_exp,
                     }
 
                 deps.github.context_provider = _pr_ctx
@@ -635,6 +681,7 @@ def create_app(
                                     loop.call_soon_threadsafe(queue.put_nowait, (idx, "node", trace_item))
                                 except RuntimeError:
                                     pass
+                            _broadcast_feed("node", {"thread_id": thread_id, **trace_item})
 
             st = graph.get_state(cfg)
             values = st.values or {}
@@ -695,7 +742,7 @@ def create_app(
             with coord.lock:
                 coord.running = False
             if pending_terminal is not None:
-                _broadcast(coord, None, pending_terminal[0], pending_terminal[1])
+                _broadcast(coord, None, pending_terminal[0], pending_terminal[1], thread_id=thread_id)
             _broadcast(coord, None, None, None)
 
     def _spawn_graph_task(
@@ -795,6 +842,16 @@ def create_app(
                 f"thread={thread_id} run={raw.failure_id} fp={fp[:12]}",
                 thread_id=thread_id,
             )
+            _broadcast_feed(
+                "run_created",
+                {
+                    "thread_id": thread_id,
+                    "source": raw.source,
+                    "repo": repo_key,
+                    "failure_id": raw.failure_id,
+                    "status": "CACHE_HIT",
+                },
+            )
             return {
                 "status": "CACHE_HIT",
                 "thread_id": thread_id,
@@ -822,6 +879,16 @@ def create_app(
             "TRIAGE_NOVEL",
             f"thread={thread_id} run={raw.failure_id} fp={fp[:12]}",
             thread_id=thread_id,
+        )
+        _broadcast_feed(
+            "run_created",
+            {
+                "thread_id": thread_id,
+                "source": raw.source,
+                "repo": repo_key,
+                "failure_id": raw.failure_id,
+                "status": "RUNNING",
+            },
         )
         compacted_log = compact_log(clean_log)
         raw_clean = RawFailure(
@@ -1041,7 +1108,10 @@ def create_app(
             app.state.last_poll_error = None
             for repo in resolved_poll_repos:
                 try:
-                    adapter = make_adapter(repo)
+                    adapter = app.state.poll_adapters.get(repo)
+                    if adapter is None:
+                        adapter = make_adapter(repo)
+                        app.state.poll_adapters[repo] = adapter
                     for raw in adapter.fetch_failures():
                         _ingest_and_route(raw, "poller", dedupe=True, loop=loop)
                 except Exception as exc:
@@ -1211,6 +1281,33 @@ def create_app(
                     coord.subscribers = [(lp, q) for lp, q in coord.subscribers if q is not queue]
 
         return StreamingResponse(_event_gen(), media_type="text/event-stream")
+
+    @app.get("/feed")
+    async def stream_global_feed(
+        _actor: str = Depends(require_bearer_auth),
+    ) -> StreamingResponse:
+        loop = asyncio.get_running_loop()
+        queue: asyncio.Queue[tuple[str, dict[str, Any]] | None] = asyncio.Queue()
+        feed_lock: threading.Lock = app.state.feed_lock
+        with feed_lock:
+            app.state.feed_subscribers.append((loop, queue))
+
+        async def _feed_gen():
+            yield ": connected\n\n"
+            try:
+                while True:
+                    item = await queue.get()
+                    if item is None:
+                        break
+                    ev_type, ev_data = item
+                    yield _format_sse(ev_type, ev_data)
+            finally:
+                with feed_lock:
+                    app.state.feed_subscribers = [
+                        (lp, q) for lp, q in app.state.feed_subscribers if q is not queue
+                    ]
+
+        return StreamingResponse(_feed_gen(), media_type="text/event-stream")
 
     def _get_raw_for_thread(thread_id: str, run_row: dict[str, Any]) -> tuple[RawFailure, str]:
         if thread_id in app.state.raw_by_thread:

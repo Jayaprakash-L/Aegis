@@ -93,9 +93,13 @@ class GitHubReadTools:
         *,
         params: dict[str, Any] | None = None,
         accept: str = "application/vnd.github+json",
+        extra_headers: dict[str, str] | None = None,
+        allow_not_modified: bool = False,
     ) -> httpx.Response:
         url = f"{self.base_url}{endpoint}"
         headers = self._headers(accept=accept)
+        if extra_headers:
+            headers.update(extra_headers)
         try:
             if self.http_client is not None:
                 resp = self.http_client.get(
@@ -108,6 +112,8 @@ class GitHubReadTools:
             else:
                 with httpx.Client(timeout=self.timeout, follow_redirects=True) as client:
                     resp = client.get(url, headers=headers, params=params, follow_redirects=True)
+            if allow_not_modified and resp.status_code == 304:
+                return resp
             resp.raise_for_status()
             return resp
         except httpx.HTTPError as exc:

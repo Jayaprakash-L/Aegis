@@ -86,6 +86,7 @@ class GitHubActionsAdapter:
             base_url=base_url,
             http_client=http_client,
         )
+        self._etags: dict[tuple[str, tuple[tuple[str, str], ...]], str] = {}
 
     def _download_log(self, endpoint: str) -> str:
         resp = self.tools._get(endpoint, accept="application/vnd.github+json")
@@ -97,7 +98,21 @@ class GitHubActionsAdapter:
         if since_str:
             params["created"] = f">={since_str}"
 
-        runs_resp = self.tools._get(f"/repos/{self.repo}/actions/runs", params=params)
+        endpoint = f"/repos/{self.repo}/actions/runs"
+        cache_key = (endpoint, tuple(sorted((k, str(v)) for k, v in params.items())))
+        extra_headers = {"If-None-Match": self._etags[cache_key]} if cache_key in self._etags else None
+        runs_resp = self.tools._get(
+            endpoint,
+            params=params,
+            extra_headers=extra_headers,
+            allow_not_modified=True,
+        )
+        if getattr(runs_resp, "status_code", 200) == 304:
+            return []
+        headers = getattr(runs_resp, "headers", None) or {}
+        etag = headers.get("ETag") or headers.get("etag")
+        if etag:
+            self._etags[cache_key] = str(etag)
         runs = runs_resp.json().get("workflow_runs", [])
 
         failures: list[RawFailure] = []

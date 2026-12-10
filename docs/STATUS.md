@@ -20,7 +20,7 @@ Retrieval R@1 63.6% -> 81.8% (n=11).
 Patch corpus first-pass 34/43 = 79.1%, 43/43 after rules, 0/16 false positives.
 
 ## Rules
-1. No LLM calls to Groq except the single final run. Develop with LLM_MODE=replay.
+1. Develop and test in `LLM_MODE=replay`. Live demo runs are allowed sparingly (~8k tokens each) with a calendar split: keep eval days separate from live rehearsal days (27 Dec: one dry run + backup recording), and never rotate keys/accounts.
 2. Final run: clean tree, one model (openai/gpt-oss-20b), no fallback, one result directory, resumable. Locked set is one-shot: no silent re-runs; fixes found afterwards become a disclosed v2.
 3. Labels are written by the HUMAN (case_valid, expected_outcome, category) from fix commits before any model output. Agents never label.
 4. Do not edit grounding.py, patchguard.py or graph.py without explaining why and adding tests.

@@ -37,27 +37,54 @@ def make_branch_name(fingerprint: str, attempt: int = 0) -> str:
     return f"aegis/fix-{fp8}-{int(attempt)}"
 
 
+def _find_log_line_span(log_text: str, quote: str) -> str:
+    if not log_text or not quote:
+        return ""
+    idx = log_text.find(quote)
+    if idx < 0:
+        return ""
+    start_line = log_text.count("\n", 0, idx) + 1
+    end_line = start_line + quote.count("\n")
+    return f"line {start_line}" if start_line == end_line else f"lines {start_line}-{end_line}"
+
+
 def build_pr_body(
     *,
     root_cause: str,
     verified_quotes: list[tuple[str, str | None, str]],
     diff: str,
     audit_head: str,
+    log_text: str = "",
+    why_patch: str = "",
+    confidence: float | None = None,
+    risk: str = "",
+    ci_expectation: str = "",
 ) -> str:
-    """Build PR description containing root cause, verified quotes, diff summary, audit head, and footer."""
+    """Build PR description with root cause, line-numbered log quotes, rationale, risk, CI goal, audit head, and footer."""
     quote_lines = []
     for source_kind, chunk_id, quote in verified_quotes:
-        src = f"{source_kind}:{chunk_id}" if chunk_id else source_kind
+        if source_kind == "log":
+            span = _find_log_line_span(log_text, quote)
+            src = f"log {span}".strip()
+        else:
+            src = f"{source_kind}:{chunk_id}" if chunk_id else source_kind
         quote_lines.append(f"- [{src}] \"{quote}\"")
     quotes_section = "\n".join(quote_lines) if quote_lines else "- (none)"
     diff_lines = diff.splitlines()
     changed_count = sum(1 for ln in diff_lines if ln.startswith(("+", "-")) and not ln.startswith(("+++", "---")))
+    conf_str = f"{confidence:.2f}" if isinstance(confidence, (int, float)) else "n/a"
+    risk_str = risk.strip() or "standard"
+    why_str = why_patch.strip() or root_cause or "Minimal patch addressing the diagnosed root cause."
+    ci_str = ci_expectation.strip() or "All original workflow jobs pass on the PR head SHA."
     return (
         f"## Root Cause\n{root_cause}\n\n"
         f"## Verified Evidence\n{quotes_section}\n\n"
+        f"## Why This Patch\n{why_str}\n\n"
+        f"## Confidence & Risk\nConfidence: `{conf_str}` | Risk: `{risk_str}`\n\n"
+        f"## What CI Must Prove\n{ci_str}\n\n"
         f"## Diff Summary ({changed_count} changed lines)\n```diff\n{diff.strip()}\n```\n\n"
         f"Audit Head: `{audit_head}`\n\n"
-        "Opened by Aegis; never auto-merged\n"
+        "Opened by Aegis; never auto-merged. Aegis never merges.\n"
     )
 
 
@@ -397,11 +424,22 @@ class GitHubPRClient:
             diff = edits_to_diff(edits, files_map)
 
         title = f"Aegis fix: {str(diagnosis.get('root_cause') or 'CI failure')[:72]}"
+        log_text = str(ctx.get("log_text") or "")
+        why_patch = str(diagnosis.get("why_patch") or diagnosis.get("rationale") or ctx.get("why_patch") or "")
+        raw_conf = diagnosis.get("confidence", ctx.get("confidence"))
+        conf_val = float(raw_conf) if isinstance(raw_conf, (int, float)) else None
+        risk_val = str(ctx.get("risk") or "")
+        ci_exp = str(ctx.get("ci_expectation") or "")
         body = build_pr_body(
             root_cause=str(diagnosis.get("root_cause") or ""),
             verified_quotes=quotes,
             diff=diff,
             audit_head=head_hash,
+            log_text=log_text,
+            why_patch=why_patch,
+            confidence=conf_val,
+            risk=risk_val,
+            ci_expectation=ci_exp,
         )
 
         if not is_write_allowed(tenant):
@@ -443,6 +481,11 @@ class GitHubPRClient:
             verified_quotes=quotes,
             diff=committed_diff,
             audit_head=head_hash,
+            log_text=log_text,
+            why_patch=why_patch,
+            confidence=conf_val,
+            risk=risk_val,
+            ci_expectation=ci_exp,
         )
         pr = open_pr(
             tenant,
