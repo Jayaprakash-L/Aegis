@@ -3,10 +3,10 @@ import {
   getRunAudit,
   resumeRun,
   type AuditResponse,
-  type DiagnosisEdit,
   type RunDetail,
   type RunStreamEvent,
 } from "../api";
+import { buildDiffLines, isTestPath } from "../utils/diff";
 
 interface RunInspectorProps {
   runDetail: RunDetail | null;
@@ -15,50 +15,6 @@ interface RunInspectorProps {
   scrubberIndex: number;
   writeEnabled: boolean;
   onResumed: () => void;
-}
-
-function isTestPath(path: string): boolean {
-  const lower = path.toLowerCase();
-  return (
-    lower.includes("/tests/") ||
-    lower.startsWith("tests/") ||
-    lower.includes("test_") ||
-    lower.includes("_test.") ||
-    lower.includes(".test.") ||
-    lower.includes(".spec.")
-  );
-}
-
-function buildDiffLines(diffText: string | undefined, edits: DiagnosisEdit[] | undefined): Array<{
-  path: string;
-  lines: Array<{ kind: "add" | "del" | "ctx" | "hdr"; text: string }>;
-}> {
-  if (diffText && diffText.trim()) {
-    const lines = diffText.split("\n").map((ln) => {
-      if (ln.startsWith("+++") || ln.startsWith("---") || ln.startsWith("@@") || ln.startsWith("diff ")) {
-        return { kind: "hdr" as const, text: ln };
-      }
-      if (ln.startsWith("+")) return { kind: "add" as const, text: ln };
-      if (ln.startsWith("-")) return { kind: "del" as const, text: ln };
-      return { kind: "ctx" as const, text: ln };
-    });
-    return [{ path: edits?.[0]?.path ?? "patch.diff", lines }];
-  }
-  if (!edits || edits.length === 0) return [];
-
-  return edits.map((ed) => {
-    const lines: Array<{ kind: "add" | "del" | "ctx" | "hdr"; text: string }> = [
-      { kind: "hdr", text: `--- a/${ed.path}` },
-      { kind: "hdr", text: `+++ b/${ed.path}` },
-    ];
-    for (const ln of (ed.old || "").split("\n")) {
-      if (ln !== "") lines.push({ kind: "del", text: `- ${ln}` });
-    }
-    for (const ln of (ed.new || "").split("\n")) {
-      if (ln !== "") lines.push({ kind: "add", text: `+ ${ln}` });
-    }
-    return { path: ed.path, lines };
-  });
 }
 
 export function RunInspector({

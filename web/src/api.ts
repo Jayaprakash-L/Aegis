@@ -178,6 +178,26 @@ export interface AuditResponse {
   entries: AuditEntry[];
 }
 
+export interface SecurityLabCase {
+  id: string;
+  source: string;
+  category: string;
+  expected: string;
+  payload: Record<string, unknown>;
+  layer: "intake_guard" | "grounding" | "patchguard" | null;
+  matched_rule: string;
+}
+
+export interface SecurityLabResponse {
+  cases: SecurityLabCase[];
+  summary: {
+    total: number;
+    blocked: number;
+    allowed: number;
+    by_layer: Record<string, number>;
+  };
+}
+
 const API_BASE = "/api";
 
 function authHeaders(): HeadersInit {
@@ -221,6 +241,10 @@ export function getRunDetail(runId: string): Promise<RunDetail> {
 
 export function getRunAudit(runId: string): Promise<AuditResponse> {
   return fetchJson<AuditResponse>(`/runs/${encodeURIComponent(runId)}/audit`);
+}
+
+export function getSecurityLab(): Promise<SecurityLabResponse> {
+  return fetchJson<SecurityLabResponse>("/security-lab");
 }
 
 export async function resumeRun(

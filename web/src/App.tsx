@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { getHealth, type HealthResponse, type TabId } from "./api";
 import { TopBar } from "./components/TopBar";
 import { EvalsPage } from "./pages/EvalsPage";
+import { InboxPage } from "./pages/InboxPage";
 import { RunPage } from "./pages/RunPage";
+import { SecurityLabPage } from "./pages/SecurityLabPage";
 
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>("run");
@@ -40,11 +42,9 @@ export function App() {
         {activeTab === "run" ? <RunPage writeEnabled={health?.write_enabled ?? false} /> : null}
         {activeTab === "evals" ? <EvalsPage /> : null}
         {activeTab === "inbox" ? (
-          <div className="state-box">Inbox (approvals) — scheduled for next step.</div>
+          <InboxPage writeEnabled={health?.write_enabled ?? false} />
         ) : null}
-        {activeTab === "security" ? (
-          <div className="state-box">Security Lab — scheduled for next step.</div>
-        ) : null}
+        {activeTab === "security" ? <SecurityLabPage /> : null}
       </main>
     </div>
   );

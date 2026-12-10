@@ -10,6 +10,7 @@ Secrets live in .env.local (gitignored). Never print or commit them.
 - Guards: grounding (verbatim quotes, FABRICATED blocks, WEAK dropped), patchguard (paths, size, suppression, apply check, unread-file rule, test-file edits require approval, assertion-drop escalates).
 - Triage funnel, SQLite store with TTL, hash-chained audit, API + SSE + resume, poller, VercelAdapter (read-only, probed on github-auditor-frontend).
 - Eval harness: mined dev (10), planted (15), own_real (1), locked candidate set (30, UNLABELLED). Reports in evals/REPORT.md. Retrieval: model2vec + saturating BM25.
+- Frontend (`web/`): React+Vite+TS 4 screens (Run with live LangGraph SVG canvas/scrubber/inspector, Inbox with keyboard nav, Security Lab 3-shield pipeline, Evals with Wilson CIs) + read-only API endpoints (`/runs`, `/graph`, `/evals`, `/security-lab`, `/health` `write_enabled`).
 
 ## Provisional results (mixed models, NOT final)
 planted C2: 8/12 correct, 11/11 correct action; no-retrieval: 4/12 fabricated citations, all caught by grounding.
@@ -28,7 +29,7 @@ Patch corpus first-pass 34/43 = 79.1%, 43/43 after rules, 0/16 false positives.
 
 ## Next (in order)
 1. HUMAN: label evals/locked_labels.json, commit, tag locked-v1.
-2. Frontend (4 screens, below) using replay data; no hard-coded numbers.
+2. DONE: Frontend (4 screens) using replay data; no hard-coded numbers.
 3. When quota allows: python -m evals.run_eval --final --model openai/gpt-oss-20b for dev+planted first, then locked after the tag; verify --final supports resuming into one directory, add the minimum if not.
 4. Prompt Guard L2 + red-team numbers (only if time), threat-model doc, deck.
 Do NOT build: GitHub App, auto-merge, more adapters, extra pages. Presentation: 28 Dec 2026.
