@@ -472,7 +472,7 @@ class GroqLLM:
         self.max_429_retries = (
             max(0, int(max_429_retries))
             if max_429_retries is not None
-            else max(0, int(os.environ.get("LLM_429_RETRIES", "2")))
+            else max(0, int(os.environ.get("LLM_429_RETRIES", "0")))
         )
         if time_fn is None:
             key_src = (self.api_key or os.environ.get("GROQ_API_KEY", "") or "").strip()
