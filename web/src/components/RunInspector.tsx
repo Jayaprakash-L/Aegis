@@ -8,12 +8,15 @@ import {
 } from "../api";
 import { buildDiffLines, isTestPath } from "../utils/diff";
 
+export type InspectorTab = "evidence" | "patch" | "policy";
+
 interface RunInspectorProps {
   runDetail: RunDetail | null;
   detailError: string | null;
   events: RunStreamEvent[];
   scrubberIndex: number;
   writeEnabled: boolean;
+  activeTab?: InspectorTab;
   onResumed: () => void;
 }
 
@@ -23,6 +26,7 @@ export function RunInspector({
   events,
   scrubberIndex,
   writeEnabled,
+  activeTab,
   onResumed,
 }: RunInspectorProps) {
   const [highlightedQuote, setHighlightedQuote] = useState<string | null>(null);
@@ -108,10 +112,16 @@ export function RunInspector({
   }
 
   const citations = dx.citations ?? [];
+  const totalQuotes = logEvidenceQuotes.length + citations.length;
+  const quoteLabel = `${totalQuotes} ${totalQuotes === 1 ? "citation" : "citations"}`;
   const diffGroups = buildDiffLines(dx.diff, dx.edits);
   const modifiesTests = (dx.edits ?? []).some((e) => isTestPath(e.path));
   const awaitingApproval = runDetail.status === "AWAITING_APPROVAL";
   const canResume = awaitingApproval && writeEnabled && !resumeBusy;
+
+  const showEvidence = !activeTab || activeTab === "evidence";
+  const showPatch = !activeTab || activeTab === "patch";
+  const showPolicy = !activeTab || activeTab === "policy";
 
   const scrollToQuote = (quote: string) => {
     setHighlightedQuote(quote);
@@ -153,10 +163,11 @@ export function RunInspector({
   return (
     <div className="inspector-grid">
       {/* Evidence Panel */}
+      {showEvidence ? (
       <section className="card" aria-label="Evidence panel">
         <div className="card-header">
           <h3 className="card-title">Evidence &amp; Grounding</h3>
-          <span className="badge badge-info num">{citations.length} citations</span>
+          <span className="badge badge-info num">{quoteLabel}</span>
         </div>
 
         {dx.root_cause ? (
@@ -170,7 +181,7 @@ export function RunInspector({
           <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginBottom: "12px" }}>
             {groundingRejections.map((rej, i) => (
               <div key={i} className="inset rejection-item">
-                <span className="badge badge-danger">{rej.level}</span>
+                <span className="badge badge-danger">{rej.level === "WEAK" ? "Weak" : "Fabricated"}</span>
                 <span className="mono" style={{ fontSize: "12px" }}>
                   {rej.reason}
                 </span>
@@ -179,7 +190,7 @@ export function RunInspector({
           </div>
         ) : null}
 
-        {citations.length > 0 || logEvidenceQuotes.length > 0 ? (
+        {totalQuotes > 0 ? (
           <div className="citation-list" style={{ marginBottom: "12px" }}>
             {logEvidenceQuotes.map((q, i) => (
               <button
@@ -188,7 +199,7 @@ export function RunInspector({
                 className="citation-chip"
                 onClick={() => scrollToQuote(q)}
               >
-                <span className="badge badge-ok">LOG</span>
+                <span className="badge badge-ok">Log</span>
                 <span className="mono">{q}</span>
               </button>
             ))}
@@ -199,7 +210,7 @@ export function RunInspector({
                 className="citation-chip"
                 onClick={() => scrollToQuote(c.quote)}
               >
-                <span className="badge badge-info">{c.chunk_id ?? "runbook"}</span>
+                <span className="badge badge-info">{c.chunk_id ?? "Runbook"}</span>
                 <span className="mono">{c.quote}</span>
               </button>
             ))}
@@ -232,16 +243,18 @@ export function RunInspector({
           <div className="state-box">No log lines captured for this run yet.</div>
         )}
       </section>
+      ) : null}
 
       {/* Unified Diff Viewer */}
+      {showPatch ? (
       <section className="card" aria-label="Unified diff viewer">
         <div className="card-header">
           <h3 className="card-title">Proposed Patch</h3>
           <div className="badges">
             {awaitingApproval ? (
-              <span className="badge badge-warn">requires_human_approval</span>
+              <span className="badge badge-warn">Requires approval</span>
             ) : null}
-            {modifiesTests ? <span className="badge badge-danger">modifies tests</span> : null}
+            {modifiesTests ? <span className="badge badge-danger">Modifies tests</span> : null}
           </div>
         </div>
 
@@ -264,8 +277,10 @@ export function RunInspector({
           </div>
         )}
       </section>
+      ) : null}
 
       {/* Policy Gate & Actions Card */}
+      {showPolicy ? (
       <section className="card" aria-label="Policy gate and actions">
         <div className="card-header">
           <h3 className="card-title">Policy Gate &amp; Actions</h3>
@@ -279,7 +294,7 @@ export function RunInspector({
           </div>
           <div className="inset">
             <div className="kv-label">Policy Decision</div>
-            <div className="kv-value mono">{policyDecision || runDetail.status}</div>
+            <div className="kv-value">{policyDecision || runDetail.status || "—"}</div>
           </div>
           <div className="inset">
             <div className="kv-label">LLM Calls (Saved)</div>
@@ -289,7 +304,7 @@ export function RunInspector({
           </div>
           <div className="inset">
             <div className="kv-label">CI Status</div>
-            <div className="kv-value mono">{ciStatus || "—"}</div>
+            <div className="kv-value">{ciStatus || "—"}</div>
           </div>
         </div>
 
@@ -307,7 +322,7 @@ export function RunInspector({
             disabled={!canResume}
             title={
               !writeEnabled
-                ? "Disabled in DRY-RUN mode (AEGIS_ALLOW_WRITE != 1)"
+                ? "Disabled in dry-run mode (AEGIS_ALLOW_WRITE != 1)"
                 : !awaitingApproval
                   ? "Run is not awaiting approval"
                   : "Approve and open PR"
@@ -322,7 +337,7 @@ export function RunInspector({
             disabled={!canResume}
             title={
               !writeEnabled
-                ? "Disabled in DRY-RUN mode (AEGIS_ALLOW_WRITE != 1)"
+                ? "Disabled in dry-run mode (AEGIS_ALLOW_WRITE != 1)"
                 : !awaitingApproval
                   ? "Run is not awaiting approval"
                   : "Reject proposed patch"
@@ -333,7 +348,7 @@ export function RunInspector({
           </button>
           {!writeEnabled ? (
             <span className="badge badge-warn">
-              DRY-RUN: writes disabled (enable AEGIS_ALLOW_WRITE=1 to resume)
+              Dry run · writes disabled
             </span>
           ) : null}
           {runDetail.pr_url ? (
@@ -363,22 +378,23 @@ export function RunInspector({
               {auditLoading ? "Verifying..." : "Verify chain"}
             </button>
           </div>
-          <div className="mono" style={{ fontSize: "12px", wordBreak: "break-all" }}>
+          <div className="mono break-anywhere" style={{ fontSize: "12px" }}>
             {runDetail.audit_head || audit?.head_hash || "—"}
           </div>
           {audit ? (
             <div style={{ marginTop: "8px", display: "flex", gap: "8px", alignItems: "center" }}>
               <span className={`badge ${audit.valid ? "badge-ok" : "badge-danger"}`}>
-                {audit.valid ? "CHAIN VALID" : "CHAIN BROKEN"}
+                {audit.valid ? "Chain valid" : "Chain broken"}
               </span>
               <span className="num" style={{ fontSize: "12px", color: "var(--text-secondary)" }}>
-                {audit.entries.length} entries
+                {audit.entries.length} {audit.entries.length === 1 ? "entry" : "entries"}
               </span>
             </div>
           ) : null}
           {auditError ? <div className="badge badge-danger">{auditError}</div> : null}
         </div>
       </section>
+      ) : null}
     </div>
   );
 }

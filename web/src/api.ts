@@ -11,12 +11,16 @@ export interface HealthResponse {
 
 export interface RunSummary {
   id: string;
+  failure_id?: string;
   status: string;
   repo: string;
   branch: string;
   created: string;
   confidence: number | null;
   awaiting_approval: boolean;
+  prompt_tokens?: number;
+  completion_tokens?: number;
+  error_detail?: string;
 }
 
 export interface RunTraceEvent {
@@ -272,7 +276,22 @@ export async function streamRunEvents(
   onEvent: (ev: RunStreamEvent) => void,
   signal?: AbortSignal,
 ): Promise<void> {
-  const resp = await fetch(`${API_BASE}/runs/${encodeURIComponent(runId)}/events`, {
+  return streamSse(`/runs/${encodeURIComponent(runId)}/events`, onEvent, signal);
+}
+
+export async function streamFeedEvents(
+  onEvent: (ev: RunStreamEvent) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  return streamSse("/feed", onEvent, signal);
+}
+
+async function streamSse(
+  path: string,
+  onEvent: (ev: RunStreamEvent) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  const resp = await fetch(`${API_BASE}${path}`, {
     headers: {
       Accept: "text/event-stream",
       ...authHeaders(),

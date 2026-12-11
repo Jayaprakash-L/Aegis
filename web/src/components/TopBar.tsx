@@ -14,17 +14,11 @@ const TABS: ReadonlyArray<{ id: TabId; label: string }> = [
   { id: "evals", label: "Evals" },
 ];
 
-const FUTURE_LANES = [
-  "Dependency-Bump",
-  "Flaky-Test Quarantine",
-  "On-Call Summariser",
-] as const;
-
 export function TopBar({ activeTab, onSelectTab, health, healthError }: TopBarProps) {
-  const llmLabel = health ? (health.llm_mode === "groq" ? "LIVE" : health.llm_mode.toUpperCase()) : "UNKNOWN";
+  const llmLabel = health ? (health.llm_mode === "groq" ? "Live" : health.llm_mode) : "Unknown";
   const llmClass = health?.llm_mode === "groq" ? "badge-warn" : "badge-info";
 
-  const writeLabel = health ? (health.write_enabled ? "LIVE-WRITE" : "DRY-RUN") : "UNKNOWN";
+  const writeLabel = health ? (health.write_enabled ? "Live write" : "Dry run") : "Unknown";
   const writeClass = health?.write_enabled ? "badge-danger" : "badge-ok";
 
   return (
@@ -54,25 +48,15 @@ export function TopBar({ activeTab, onSelectTab, health, healthError }: TopBarPr
         <div className="badges">
           {healthError ? (
             <span className="badge badge-danger" title={healthError}>
-              API OFFLINE
+              API offline
             </span>
           ) : (
             <>
               <span className={`badge ${llmClass}`}>LLM: {llmLabel}</span>
-              <span className={`badge ${writeClass}`}>WRITE: {writeLabel}</span>
+              <span className={`badge ${writeClass}`}>Write: {writeLabel}</span>
             </>
           )}
         </div>
-      </div>
-
-      <div className="roadmap-strip" aria-label="Agent roadmap">
-        <span className="roadmap-label">Roadmap</span>
-        <span className="lane lane-live">CI-Fixer Agent (LIVE)</span>
-        {FUTURE_LANES.map((lane) => (
-          <span key={lane} className="lane lane-future">
-            {lane}
-          </span>
-        ))}
       </div>
     </header>
   );

@@ -6,6 +6,12 @@ import { InboxPage } from "./pages/InboxPage";
 import { RunPage } from "./pages/RunPage";
 import { SecurityLabPage } from "./pages/SecurityLabPage";
 
+const FUTURE_LANES = [
+  "Dependency-Bump",
+  "Flaky-Test Quarantine",
+  "On-Call Summariser",
+] as const;
+
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>("run");
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -46,6 +52,17 @@ export function App() {
         ) : null}
         {activeTab === "security" ? <SecurityLabPage /> : null}
       </main>
+      <footer className="app-footer">
+        <div className="roadmap-strip" aria-label="Agent roadmap">
+          <span className="roadmap-label">Roadmap</span>
+          <span className="lane lane-live">CI-Fixer Agent (Live)</span>
+          {FUTURE_LANES.map((lane) => (
+            <span key={lane} className="lane lane-future">
+              {lane}
+            </span>
+          ))}
+        </div>
+      </footer>
     </div>
   );
 }
