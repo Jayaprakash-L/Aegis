@@ -3,8 +3,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import re
+import sys
+import tempfile
 import threading
 import time
 from collections import deque
@@ -43,14 +46,33 @@ class LLMBudgetError(LLMError):
 
 class LLMParseError(LLMError):
     """Raised when LLM output fails JSON/schema validation after retry."""
+    error_kind = "model_error"
 
 
 class CassetteNotFoundError(LLMError):
-    """Raised in replay mode when the expected cassette file is missing."""
+    """Raised in replay mode when the expected cassette file missing."""
 
 
 class LLMCallError(LLMError):
     """Raised on HTTP transport, timeout, or API error."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        error_kind: str = "infra",
+        status_code: int | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.error_kind = error_kind
+        self.status_code = status_code
+
+
+class LLMModelError(LLMCallError):
+    """Raised on HTTP 400-level model/request validation errors (e.g. json_validate_failed)."""
+
+    def __init__(self, message: str, *, status_code: int | None = 400) -> None:
+        super().__init__(message, error_kind="model_error", status_code=status_code)
 
 
 class LLMRateLimitError(LLMCallError):
@@ -63,9 +85,72 @@ class LLMRateLimitError(LLMCallError):
         *,
         from_pacing: bool = False,
     ) -> None:
-        super().__init__(message)
+        super().__init__(message, error_kind="infra", status_code=429)
         self.retry_after = retry_after
         self.from_pacing = from_pacing
+
+
+_logger = logging.getLogger(__name__)
+_SHARED_PACERS_LOCK = threading.Lock()
+_SHARED_PACERS: dict[str, dict[str, Any]] = {}
+_WARNED_KEY_LOCKS: set[str] = set()
+
+
+def _get_shared_pacer(key: str) -> dict[str, Any]:
+    with _SHARED_PACERS_LOCK:
+        bucket = _SHARED_PACERS.get(key)
+        if bucket is None:
+            bucket = {
+                "lock": threading.Lock(),
+                "window": deque(),
+                "remaining": None,
+                "reset_at": None,
+            }
+            _SHARED_PACERS[key] = bucket
+        return bucket
+
+
+def _is_pid_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+
+
+def warn_if_key_held_by_other_process(api_key: str) -> bool:
+    """Warn if another live process holds a lockfile for the same Groq API key."""
+    if not api_key:
+        return False
+    key_hash = hashlib.sha256(api_key.encode("utf-8")).hexdigest()[:12]
+    lock_path = Path(tempfile.gettempdir()) / f"aegis_groq_{key_hash}.pid"
+    my_pid = os.getpid()
+    other_alive = False
+    try:
+        if lock_path.is_file():
+            raw_pid = lock_path.read_text(encoding="utf-8").strip()
+            if raw_pid.isdigit():
+                other_pid = int(raw_pid)
+                if other_pid != my_pid and _is_pid_alive(other_pid):
+                    other_alive = True
+                    if key_hash not in _WARNED_KEY_LOCKS:
+                        _WARNED_KEY_LOCKS.add(key_hash)
+                        msg = (
+                            f"WARNING: Another process (PID {other_pid}) is using the same Groq API key "
+                            f"(key={key_hash}); concurrent processes will compete for the 8000 TPM budget."
+                        )
+                        _logger.warning(msg)
+                        print(msg, file=sys.stderr)
+        lock_path.write_text(str(my_pid), encoding="utf-8")
+    except OSError:
+        pass
+    return other_alive
 
 
 def resolve_llm_mode(mode: str | None = None) -> str:
@@ -337,6 +422,7 @@ class GroqLLM:
         reasoning_effort: str | None = None,
         time_fn: Callable[[], float] | None = None,
         max_pacing_wait: float | None = None,
+        max_429_retries: int | None = None,
     ) -> None:
         resolved_model = model if model is not None else os.environ.get("LLM_MODEL", "")
         if not resolved_model:
@@ -383,16 +469,39 @@ class GroqLLM:
         self.reasoning_effort = resolved_effort
         self._time_fn = time_fn
         self.max_pacing_wait = max(0.0, resolved_max_wait)
-        self._pacing_lock = threading.Lock()
-        self._token_window: deque[tuple[float, int]] = deque()
-        self._last_server_remaining: int | None = None
-        self._last_server_reset_at: float | None = None
+        self.max_429_retries = (
+            max(0, int(max_429_retries))
+            if max_429_retries is not None
+            else max(0, int(os.environ.get("LLM_429_RETRIES", "2")))
+        )
+        if time_fn is None:
+            key_src = (self.api_key or os.environ.get("GROQ_API_KEY", "") or "").strip()
+            key_hash = hashlib.sha256(key_src.encode("utf-8")).hexdigest()[:12] if key_src else "nokey"
+            pacer = _get_shared_pacer(f"{self.base_url}:{key_hash}")
+            self._pacing_lock = pacer["lock"]
+            self._token_window = pacer["window"]
+            self._pacer_state = pacer
+            if self.mode in {"live", "record"} and key_src:
+                warn_if_key_held_by_other_process(key_src)
+        else:
+            self._pacing_lock = threading.Lock()
+            self._token_window = deque()
+            self._pacer_state = {
+                "lock": self._pacing_lock,
+                "window": self._token_window,
+                "remaining": None,
+                "reset_at": None,
+            }
         self._cache: dict[str, str] = {}
         self._cache_meta: dict[str, tuple[str, bool]] = {}
         self.last_used_model: str = resolved_model
         self.last_used_fallback: bool = False
         self.total_wait_seconds: float = 0.0
         self.total_actual_wait_seconds: float = 0.0
+        self.total_prompt_tokens: int = 0
+        self.total_completion_tokens: int = 0
+        self.last_prompt_tokens: int = 0
+        self.last_completion_tokens: int = 0
 
     def _sleep_tracked(self, seconds: float) -> None:
         if seconds <= 0:
@@ -411,20 +520,22 @@ class GroqLLM:
         with self._pacing_lock:
             while self._token_window and self._token_window[0][0] <= cutoff:
                 self._token_window.popleft()
-            if self._last_server_reset_at is not None and now >= self._last_server_reset_at:
-                self._last_server_remaining = None
-                self._last_server_reset_at = None
+            if self._pacer_state["reset_at"] is not None and now >= self._pacer_state["reset_at"]:
+                self._pacer_state["remaining"] = None
+                self._pacer_state["reset_at"] = None
 
             used_in_window = sum(tok for _, tok in self._token_window)
             local_remaining = max(0, self.tpm_limit - used_in_window)
 
             required_wait = 0.0
+            srv_rem = self._pacer_state["remaining"]
+            srv_reset = self._pacer_state["reset_at"]
             if (
-                self._last_server_remaining is not None
-                and estimated_tokens > self._last_server_remaining
-                and self._last_server_reset_at is not None
+                srv_rem is not None
+                and estimated_tokens > srv_rem
+                and srv_reset is not None
             ):
-                required_wait = max(required_wait, max(0.0, self._last_server_reset_at - now))
+                required_wait = max(required_wait, max(0.0, srv_reset - now))
 
             if self._token_window and estimated_tokens > local_remaining:
                 needed = estimated_tokens - local_remaining
@@ -452,14 +563,22 @@ class GroqLLM:
                 after_cutoff = after - PACING_WINDOW_SECONDS
                 while self._token_window and self._token_window[0][0] <= after_cutoff:
                     self._token_window.popleft()
-                if self._last_server_reset_at is not None and after >= self._last_server_reset_at:
-                    self._last_server_remaining = None
-                    self._last_server_reset_at = None
+                if self._pacer_state["reset_at"] is not None and after >= self._pacer_state["reset_at"]:
+                    self._pacer_state["remaining"] = None
+                    self._pacer_state["reset_at"] = None
 
     def _record_response_usage(self, resp: httpx.Response, estimated_tokens: int, body: dict[str, Any]) -> None:
         now = self._now()
         usage = body.get("usage") if isinstance(body, dict) else None
         raw_total = usage.get("total_tokens") if isinstance(usage, dict) else None
+        raw_prompt = usage.get("prompt_tokens") if isinstance(usage, dict) else None
+        raw_completion = usage.get("completion_tokens") if isinstance(usage, dict) else None
+        p_tok = int(raw_prompt) if isinstance(raw_prompt, (int, float)) and raw_prompt >= 0 else 0
+        c_tok = int(raw_completion) if isinstance(raw_completion, (int, float)) and raw_completion >= 0 else 0
+        self.last_prompt_tokens = p_tok
+        self.last_completion_tokens = c_tok
+        self.total_prompt_tokens += p_tok
+        self.total_completion_tokens += c_tok
         used = int(raw_total) if isinstance(raw_total, (int, float)) and raw_total > 0 else estimated_tokens
 
         rem_hdr = _parse_int_header(resp.headers.get("x-ratelimit-remaining-tokens"))
@@ -468,12 +587,12 @@ class GroqLLM:
         with self._pacing_lock:
             self._token_window.append((now, used))
             if rem_hdr is not None:
-                self._last_server_remaining = rem_hdr
+                self._pacer_state["remaining"] = rem_hdr
                 reset_s = reset_hdr if reset_hdr is not None else PACING_WINDOW_SECONDS
-                self._last_server_reset_at = now + reset_s
+                self._pacer_state["reset_at"] = now + reset_s
             else:
-                self._last_server_remaining = None
-                self._last_server_reset_at = None
+                self._pacer_state["remaining"] = None
+                self._pacer_state["reset_at"] = None
 
     def _consume_budget(self) -> None:
         if self.budget_deps is not None:
@@ -483,9 +602,6 @@ class GroqLLM:
         api_key = self.api_key if self.api_key is not None else os.environ.get("GROQ_API_KEY", "")
         if not api_key:
             raise LLMCallError("GROQ_API_KEY environment variable is required")
-
-        estimated_tokens = estimate_prompt_tokens(messages, self.max_tokens)
-        self._pace_before_call(estimated_tokens)
 
         url = f"{self.base_url}/chat/completions"
         headers = {
@@ -501,31 +617,56 @@ class GroqLLM:
         }
         if self.reasoning_effort:
             payload["reasoning_effort"] = self.reasoning_effort
-        try:
-            if self.http_client is not None:
-                resp = self.http_client.post(url, headers=headers, json=payload, timeout=self.timeout)
-            else:
-                with httpx.Client(timeout=self.timeout) as client:
-                    resp = client.post(url, headers=headers, json=payload)
-            if resp.status_code == 429:
-                rate_headers = {
-                    k.lower(): _redact_error_text(v)
-                    for k, v in resp.headers.items()
-                    if k.lower() == "retry-after" or k.lower().startswith("x-ratelimit-")
-                }
-                header_str = ", ".join(f"{k}={rate_headers[k]}" for k in sorted(rate_headers))
-                body_str = _redact_error_text(resp.text[:500])
-                detail = f"429 rate limited ({header_str}) body={body_str}"
-                raise LLMRateLimitError(detail, retry_after=_parse_retry_after(resp.headers.get("retry-after")))
-            resp.raise_for_status()
-            body = resp.json()
-            content = body["choices"][0]["message"]["content"]
-            self._record_response_usage(resp, estimated_tokens, body)
-            return content
-        except LLMRateLimitError:
-            raise
-        except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as exc:
-            raise LLMCallError(f"LLM API call failed: {_redact_error_text(str(exc))}") from exc
+
+        retries_429 = max(0, int(os.environ.get("LLM_429_RETRIES", str(self.max_429_retries))))
+        for attempt in range(retries_429 + 1):
+            estimated_tokens = estimate_prompt_tokens(messages, self.max_tokens)
+            self._pace_before_call(estimated_tokens)
+            try:
+                if self.http_client is not None:
+                    resp = self.http_client.post(url, headers=headers, json=payload, timeout=self.timeout)
+                else:
+                    with httpx.Client(timeout=self.timeout) as client:
+                        resp = client.post(url, headers=headers, json=payload)
+                if resp.status_code == 429:
+                    rate_headers = {
+                        k.lower(): _redact_error_text(v)
+                        for k, v in resp.headers.items()
+                        if k.lower() == "retry-after" or k.lower().startswith("x-ratelimit-")
+                    }
+                    header_str = ", ".join(f"{k}={rate_headers[k]}" for k in sorted(rate_headers))
+                    body_str = _redact_error_text(resp.text[:500])
+                    retry_after = _parse_retry_after(resp.headers.get("retry-after"))
+                    detail = f"429 rate limited ({header_str}) body={body_str}"
+                    if attempt < retries_429:
+                        wait_s = min(retry_after if retry_after is not None else 1.0, self.max_pacing_wait)
+                        self._sleep_tracked(wait_s)
+                        continue
+                    raise LLMRateLimitError(detail, retry_after=retry_after)
+                if resp.status_code >= 400:
+                    body_str = _redact_error_text(resp.text[:500])
+                    if 400 <= resp.status_code < 500:
+                        raise LLMModelError(
+                            f"HTTP {resp.status_code} model error: {body_str}",
+                            status_code=resp.status_code,
+                        )
+                    raise LLMCallError(
+                        f"HTTP {resp.status_code} infra error: {body_str}",
+                        error_kind="infra",
+                        status_code=resp.status_code,
+                    )
+                body = resp.json()
+                content = body["choices"][0]["message"]["content"]
+                self._record_response_usage(resp, estimated_tokens, body)
+                return content
+            except (LLMRateLimitError, LLMModelError, LLMCallError):
+                raise
+            except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as exc:
+                raise LLMCallError(
+                    f"LLM API call failed: {_redact_error_text(str(exc)[:500])}",
+                    error_kind="infra",
+                ) from exc
+        raise LLMRateLimitError("429 rate limited after retries")
 
     def _complete(self, messages: list[dict[str, str]]) -> str:
         self._consume_budget()
@@ -546,6 +687,12 @@ class GroqLLM:
             content = data["content"]
             used_model = str(data.get("model") or self.model)
             used_fb = bool(data.get("used_fallback", used_model != self.model))
+            p_tok = int(data.get("prompt_tokens") or 0)
+            c_tok = int(data.get("completion_tokens") or 0)
+            self.last_prompt_tokens = p_tok
+            self.last_completion_tokens = c_tok
+            self.total_prompt_tokens += p_tok
+            self.total_completion_tokens += c_tok
             self.last_used_model = used_model
             self.last_used_fallback = used_fb
             self._cache[prompt_hash] = content
@@ -583,6 +730,8 @@ class GroqLLM:
                 "model": used_model,
                 "used_fallback": used_fb,
                 "prompt_template_version": PROMPT_TEMPLATE_VERSION,
+                "prompt_tokens": self.last_prompt_tokens,
+                "completion_tokens": self.last_completion_tokens,
                 "messages": messages,
                 "content": content,
             }

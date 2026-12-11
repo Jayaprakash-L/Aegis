@@ -128,6 +128,9 @@ def init_store(db_path: str = ":memory:") -> sqlite3.Connection:
                 status TEXT NOT NULL,
                 llm_calls INTEGER NOT NULL DEFAULT 0,
                 saved_llm_calls INTEGER NOT NULL DEFAULT 0,
+                prompt_tokens INTEGER NOT NULL DEFAULT 0,
+                completion_tokens INTEGER NOT NULL DEFAULT 0,
+                error_detail TEXT NOT NULL DEFAULT '',
                 diagnosis_json TEXT NOT NULL DEFAULT '{}',
                 pr_branch TEXT NOT NULL DEFAULT '',
                 pr_head_sha TEXT NOT NULL DEFAULT '',
@@ -185,6 +188,16 @@ def init_store(db_path: str = ":memory:") -> sqlite3.Connection:
                 "INSERT OR IGNORE INTO store_stats (key, value) VALUES ('normal_logs_purged', 0)"
             )
         ensure_audit_table(conn)
+        existing_cols = {
+            row["name"] for row in conn.execute("PRAGMA table_info(runs)").fetchall()
+        }
+        if "prompt_tokens" not in existing_cols:
+            conn.execute("ALTER TABLE runs ADD COLUMN prompt_tokens INTEGER NOT NULL DEFAULT 0")
+        if "completion_tokens" not in existing_cols:
+            conn.execute("ALTER TABLE runs ADD COLUMN completion_tokens INTEGER NOT NULL DEFAULT 0")
+        if "error_detail" not in existing_cols:
+            conn.execute("ALTER TABLE runs ADD COLUMN error_detail TEXT NOT NULL DEFAULT ''")
+        conn.commit()
         return conn
 
 
@@ -438,6 +451,9 @@ def create_run_record(
     status: str = "RUNNING",
     llm_calls: int = 0,
     saved_llm_calls: int = 0,
+    prompt_tokens: int = 0,
+    completion_tokens: int = 0,
+    error_detail: str = "",
     diagnosis: dict[str, Any] | None = None,
     pr_branch: str = "",
     pr_head_sha: str = "",
@@ -454,11 +470,11 @@ def create_run_record(
             """
             INSERT INTO runs (
                 thread_id, source, repo, failure_id, fingerprint, status,
-                llm_calls, saved_llm_calls, diagnosis_json, pr_branch,
-                pr_head_sha, pr_url, orig_workflow, orig_jobs_json,
+                llm_calls, saved_llm_calls, prompt_tokens, completion_tokens, error_detail,
+                diagnosis_json, pr_branch, pr_head_sha, pr_url, orig_workflow, orig_jobs_json,
                 audit_head, created_at, updated_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 thread_id,
@@ -469,6 +485,9 @@ def create_run_record(
                 status,
                 int(llm_calls),
                 int(saved_llm_calls),
+                int(prompt_tokens),
+                int(completion_tokens),
+                str(error_detail or "")[:500],
                 json.dumps(diagnosis or {}, ensure_ascii=False),
                 pr_branch,
                 pr_head_sha,
@@ -489,6 +508,9 @@ def update_run_record(
     status: str | None = None,
     llm_calls: int | None = None,
     saved_llm_calls: int | None = None,
+    prompt_tokens: int | None = None,
+    completion_tokens: int | None = None,
+    error_detail: str | None = None,
     diagnosis: dict[str, Any] | None = None,
     pr_branch: str | None = None,
     pr_head_sha: str | None = None,
@@ -508,6 +530,15 @@ def update_run_record(
     if saved_llm_calls is not None:
         fields.append("saved_llm_calls = ?")
         params.append(int(saved_llm_calls))
+    if prompt_tokens is not None:
+        fields.append("prompt_tokens = ?")
+        params.append(int(prompt_tokens))
+    if completion_tokens is not None:
+        fields.append("completion_tokens = ?")
+        params.append(int(completion_tokens))
+    if error_detail is not None:
+        fields.append("error_detail = ?")
+        params.append(str(error_detail)[:500])
     if diagnosis is not None:
         fields.append("diagnosis_json = ?")
         params.append(json.dumps(diagnosis, ensure_ascii=False))

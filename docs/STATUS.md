@@ -30,6 +30,6 @@ Patch corpus first-pass 34/43 = 79.1%, 43/43 after rules, 0/16 false positives.
 ## Next (in order)
 1. HUMAN: label evals/locked_labels.json, commit, tag locked-v1.
 2. DONE: Frontend (4 screens) using replay data; no hard-coded numbers.
-3. When quota allows: python -m evals.run_eval --final --model openai/gpt-oss-20b for dev+planted first, then locked after the tag; verify --final supports resuming into one directory, add the minimum if not.
+3. When quota allows: python -m evals.run_eval --final --model openai/gpt-oss-20b for dev+planted first, then locked after the tag; verify --final supports resuming into one directory, add the minimum if not (pass `--new-dir` if a prior `--final` dir exists from another commit).
 4. Prompt Guard L2 + red-team numbers (only if time), threat-model doc, deck.
 Do NOT build: GitHub App, auto-merge, more adapters, extra pages. Presentation: 28 Dec 2026.

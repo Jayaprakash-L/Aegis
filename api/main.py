@@ -12,6 +12,7 @@ import threading
 import uuid
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field, replace
+from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Callable
@@ -260,6 +261,8 @@ def create_app(
     poll_repos: list[str] | None = None,
     poll_vercel_projects: list[str] | None = None,
     poll_interval_seconds: float | None = None,
+    poll_since: str | None = None,
+    llm_queue_cap: int | None = None,
     purge_interval_seconds: float = _DEFAULT_PURGE_INTERVAL_SECONDS,
     require_token_on_create: bool = True,
 ) -> FastAPI:
@@ -285,6 +288,19 @@ def create_app(
         poll_interval_seconds
         if poll_interval_seconds is not None
         else float(os.environ.get("AEGIS_POLL_INTERVAL_SECONDS", str(_DEFAULT_POLL_INTERVAL_SECONDS)))
+    )
+    resolved_poll_since = (
+        poll_since.strip()
+        if poll_since is not None
+        else os.environ.get("AEGIS_POLL_SINCE", "").strip()
+    ) or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    resolved_queue_cap = max(
+        1,
+        int(
+            llm_queue_cap
+            if llm_queue_cap is not None
+            else os.environ.get("AEGIS_LLM_QUEUE_CAP", "10")
+        ),
     )
 
     @asynccontextmanager
@@ -326,7 +342,27 @@ def create_app(
         app.state.feed_subscribers = []
         app.state.feed_lock = threading.Lock()
         app.state.poll_adapters = {}
+        app.state.poll_since = resolved_poll_since
+        app.state.llm_queue_lock = threading.Lock()
+        app.state.llm_queue_cond = threading.Condition(app.state.llm_queue_lock)
+        app.state.llm_queue = []
+        app.state.llm_worker_stop = False
         app.state.loop = asyncio.get_running_loop()
+
+        def _llm_worker_loop() -> None:
+            while True:
+                with app.state.llm_queue_cond:
+                    while not app.state.llm_queue and not app.state.llm_worker_stop:
+                        app.state.llm_queue_cond.wait(timeout=0.5)
+                    if app.state.llm_worker_stop and not app.state.llm_queue:
+                        break
+                    # Newest first (LIFO)
+                    item = app.state.llm_queue.pop()
+                tid_w, g_in_w, raw_w, fp_w, init_calls_w = item
+                _run_graph_sync(tid_w, g_in_w, raw_w, fp_w, initial_llm_calls=init_calls_w)
+
+        llm_worker_thread = threading.Thread(target=_llm_worker_loop, name="aegis-llm-worker", daemon=True)
+        llm_worker_thread.start()
 
         async def _purge_loop() -> None:
             while True:
@@ -370,6 +406,10 @@ def create_app(
                 await asyncio.gather(poll_task, return_exceptions=True)
             if app.state.bg_tasks:
                 await asyncio.gather(*list(app.state.bg_tasks), return_exceptions=True)
+            with app.state.llm_queue_cond:
+                app.state.llm_worker_stop = True
+                app.state.llm_queue_cond.notify_all()
+            await asyncio.to_thread(llm_worker_thread.join, 5.0)
             with app.state.feed_lock:
                 feed_subs = list(app.state.feed_subscribers)
             for _lp, q in feed_subs:
@@ -562,11 +602,13 @@ def create_app(
                     )
                 elif node_name == "diagnose":
                     if node_delta.get("status") == "LLM_UNAVAILABLE":
+                        err_reason = str(node_delta.get("reason") or "")[:500]
+                        update_run_record(conn, thread_id, error_detail=err_reason)
                         _record_audit(
                             audit_tenant,
                             "agent",
                             "LLM_UNAVAILABLE",
-                            f"thread={thread_id} {node_delta.get('reason', '')}".strip(),
+                            f"thread={thread_id} {err_reason}".strip(),
                             thread_id=thread_id,
                         )
                     else:
@@ -686,6 +728,8 @@ def create_app(
             st = graph.get_state(cfg)
             values = st.values or {}
             used_calls = int(getattr(deps, "llm_calls", 0))
+            p_tokens = int(getattr(getattr(deps, "llm", None), "total_prompt_tokens", 0) or 0)
+            c_tokens = int(getattr(getattr(deps, "llm", None), "total_completion_tokens", 0) or 0)
             dx = values.get("diagnosis")
             pr_info = values.get("pr") or {}
             if not st.interrupts:
@@ -695,6 +739,8 @@ def create_app(
                     thread_id,
                     status=final_status,
                     llm_calls=used_calls,
+                    prompt_tokens=p_tokens,
+                    completion_tokens=c_tokens,
                     diagnosis=dx,
                     pr_branch=str(pr_info.get("branch", "")),
                     pr_head_sha=str(pr_info.get("head_sha", "")),
@@ -718,6 +764,8 @@ def create_app(
                     conn,
                     thread_id,
                     llm_calls=used_calls,
+                    prompt_tokens=p_tokens,
+                    completion_tokens=c_tokens,
                     diagnosis=dx,
                     pr_branch=str(pr_info.get("branch", "")),
                     pr_head_sha=str(pr_info.get("head_sha", "")),
@@ -725,9 +773,10 @@ def create_app(
                 )
         except Exception as exc:
             exc_name = type(exc).__name__
+            err_msg = str(exc)[:500]
             logger.exception("Unhandled exception in run thread=%s (%s)", thread_id, exc_name)
             try:
-                update_run_record(conn, thread_id, status="FAILED")
+                update_run_record(conn, thread_id, status="FAILED", error_detail=f"{exc_name}: {err_msg}"[:500])
                 _record_audit(
                     audit_tenant,
                     "agent",
@@ -752,20 +801,39 @@ def create_app(
         fp: str,
         initial_llm_calls: int = 0,
     ) -> None:
-        try:
-            asyncio.get_running_loop()
-        except RuntimeError:
-            app_loop: asyncio.AbstractEventLoop | None = getattr(app.state, "loop", None)
-            if app_loop is not None:
-                app_loop.call_soon_threadsafe(_spawn_graph_task, thread_id, graph_input, raw, fp, initial_llm_calls)
-                return
-            _run_graph_sync(thread_id, graph_input, raw, fp, initial_llm_calls)
-            return
-        task = asyncio.create_task(
-            asyncio.to_thread(_run_graph_sync, thread_id, graph_input, raw, fp, initial_llm_calls)
-        )
-        app.state.bg_tasks.add(task)
-        task.add_done_callback(app.state.bg_tasks.discard)
+        dropped: list[tuple[str, RawFailure]] = []
+        with app.state.llm_queue_cond:
+            app.state.llm_queue.append((thread_id, graph_input, raw, fp, initial_llm_calls))
+            while len(app.state.llm_queue) > resolved_queue_cap:
+                drop_idx = next(
+                    (i for i, it in enumerate(app.state.llm_queue) if isinstance(it[1], dict)),
+                    None,
+                )
+                if drop_idx is None:
+                    break
+                dropped_item = app.state.llm_queue.pop(drop_idx)
+                dropped.append((dropped_item[0], dropped_item[2]))
+            app.state.llm_queue_cond.notify()
+
+        for drop_tid, drop_raw in dropped:
+            update_run_record(
+                app.state.conn,
+                drop_tid,
+                status="skipped_backlog",
+                error_detail="skipped due to global LLM backlog cap",
+            )
+            _record_audit(
+                drop_raw.repo or drop_raw.project,
+                "poller",
+                "SKIPPED_BACKLOG",
+                f"thread={drop_tid} run={drop_raw.failure_id}",
+                thread_id=drop_tid,
+            )
+            coord = _get_coord(drop_tid)
+            with coord.lock:
+                coord.running = False
+            _broadcast(coord, None, "done", {"status": "skipped_backlog"}, thread_id=drop_tid)
+            _broadcast(coord, None, None, None)
 
     def require_bearer_auth(authorization: str | None = Header(default=None)) -> str:
         expected = os.environ.get("AEGIS_API_TOKEN", "")
@@ -1112,7 +1180,7 @@ def create_app(
                     if adapter is None:
                         adapter = make_adapter(repo)
                         app.state.poll_adapters[repo] = adapter
-                    for raw in adapter.fetch_failures():
+                    for raw in adapter.fetch_failures(since=app.state.poll_since):
                         _ingest_and_route(raw, "poller", dedupe=True, loop=loop)
                 except Exception as exc:
                     app.state.last_poll_error = str(exc)
@@ -1168,12 +1236,16 @@ def create_app(
             items.append(
                 {
                     "id": row["thread_id"],
+                    "failure_id": row["failure_id"],
                     "status": row["status"],
                     "repo": row["repo"],
                     "branch": row.get("pr_branch") or "",
                     "created": row["created_at"],
                     "confidence": conf,
                     "awaiting_approval": row["status"] == "AWAITING_APPROVAL",
+                    "prompt_tokens": int(row.get("prompt_tokens") or 0),
+                    "completion_tokens": int(row.get("completion_tokens") or 0),
+                    "error_detail": row.get("error_detail") or "",
                 }
             )
         return {"runs": items}

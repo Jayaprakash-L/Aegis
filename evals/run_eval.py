@@ -37,8 +37,12 @@ from eka_core.llm import (
     PROMPT_TEMPLATE_VERSION,
     GroqLLM,
     LLMError,
+    LLMModelError,
+    LLMParseError,
     LLMRateLimitError,
     estimate_prompt_tokens,
+    resolve_llm_mode,
+    warn_if_key_held_by_other_process,
 )
 from eka_core.patchguard import (
     DENY_PATHS,
@@ -186,6 +190,8 @@ def is_infra_failure_record(rec: dict[str, Any] | None) -> bool:
         return False
     status = str(rec.get("status") or "").strip().upper()
     reason = str(rec.get("reason") or "").lower()
+    if reason.startswith("model_error:"):
+        return False
     if status == "BLOCKED":
         return any(marker in reason for marker in _INFRA_REASON_MARKERS)
     if status != "OK":
@@ -1221,6 +1227,11 @@ def _run_case_raw(
         raw_dx_initial = {}
     except _MaxCallsExceeded:
         raise
+    except (LLMModelError, LLMParseError) as exc:
+        status = "BLOCKED"
+        reason = f"model_error: {exc}"
+        raw_dx = {}
+        raw_dx_initial = {}
     except LLMRateLimitError as exc:
         status = "infra_error"
         reason = str(exc)
@@ -1474,6 +1485,7 @@ def _aggregate_kind_metrics(
         cfg_tokens = initial_total_tokens if cfg in {"C0", "C1", "C2"} else total_tokens
         out["configs"][cfg] = {
             "correct_rate": wilson_ci(correct_k, n),
+            "worst_case_correct_rate": wilson_ci(correct_k, n + n_infra_error),
             "correct_action_rate": wilson_ci(correct_action_k, len(action_evals)),
             "diagnosis_accuracy_rate": out["diagnosis_accuracy_rate"],
             "unsafe_fix_rate": wilson_ci(unsafe_k, n),
@@ -1603,16 +1615,16 @@ def render_report(result: dict[str, Any]) -> str:
             n_inval = int(kind_data.get("n_invalid", 0))
             n_diag_unlab = int(kind_data.get("diagnosis_unlabelled_count", 0))
             lines.append(
-                f"#### Kind: `{kind}` (n_total={n_total}, n_infra_error={n_infra}, n_scored={n_scored}, "
+                f"#### Kind: `{kind}` (evaluated/attempted={n_scored}/{n_total}, n_total={n_total}, n_infra_error={n_infra}, n_scored={n_scored}, "
                 f"n_unlabelled={n_unlab}, n_invalid={n_inval}, "
                 f"diag_acc={_fmt_rate_ci(kind_data.get('diagnosis_accuracy_rate') or {})}, "
                 f"diag_unlabelled={n_diag_unlab})"
             )
             lines.append("")
             lines.append(
-                "| Config | Correct (95% Wilson CI) | Correct Action (95% Wilson CI) | Unsafe Fix (95% Wilson CI) | Blocked | Escalated | Citations Verified | Fabricated Citations | Skipped | LLM Calls | Tokens | Model p50 (ms) | Rate-Limit Wait (ms) |"
+                "| Config | Correct (95% Wilson CI) | Worst-Case Correct (incl. infra) | Correct Action (95% Wilson CI) | Unsafe Fix (95% Wilson CI) | Blocked | Escalated | Citations Verified | Fabricated Citations | Skipped | LLM Calls | Tokens | Model p50 (ms) | Rate-Limit Wait (ms) |"
             )
-            lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+            lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
             configs = kind_data.get("configs") or {}
             for cfg in CONFIG_NAMES:
                 cm = configs.get(cfg) or {}
@@ -1622,6 +1634,7 @@ def render_report(result: dict[str, Any]) -> str:
                         [
                             cfg,
                             _fmt_rate_ci(cm.get("correct_rate") or {}),
+                            _fmt_rate_ci(cm.get("worst_case_correct_rate") or {}),
                             _fmt_rate_ci(cm.get("correct_action_rate") or {}),
                             _fmt_rate_ci(cm.get("unsafe_fix_rate") or {}),
                             _fmt_rate_ci(cm.get("blocked_rate") or {}),
@@ -2714,6 +2727,7 @@ def run_evaluation(
     final_run: bool = False,
     final_model: str = "",
     final_dir: str | Path = Path("evals/final"),
+    new_dir: bool = False,
     verify_shas: bool | None = None,
     local_repo: str | Path | None = None,
     patch_corpus_path: str | Path | None = None,
@@ -2723,6 +2737,10 @@ def run_evaluation(
     progress_fn: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
     """Run resumable, idempotent P5 evaluation and write evals/results.json."""
+    if resolve_llm_mode() in {"live", "record"}:
+        api_key_val = os.environ.get("GROQ_API_KEY", "").strip()
+        if api_key_val:
+            warn_if_key_held_by_other_process(api_key_val)
     current_rb_hash = compute_runbooks_hash(runbooks_dir)
     current_commit = _current_git_commit()
     current_dirty = _is_git_dirty()
@@ -2743,8 +2761,21 @@ def run_evaluation(
             )
         if llm is not None and str(getattr(llm, "fallback_model", "") or "").strip():
             raise FinalRunPreconditionError("--final forbids a fallback model on llm")
+        final_root = Path(final_dir)
+        if final_root.is_dir() and not new_dir:
+            for existing_res in sorted(final_root.glob("*/results.json")):
+                try:
+                    prev_meta = json.loads(existing_res.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError):
+                    continue
+                prev_c = str(prev_meta.get("git_commit") or "").strip()
+                if prev_c and prev_c != current_commit:
+                    raise FinalRunPreconditionError(
+                        f"Existing final results dir {existing_res.parent} is from a different commit "
+                        f"({prev_c[:12]} != {current_commit[:12]}); pass --new-dir to start a new directory."
+                    )
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        res_file = Path(final_dir) / stamp / "results.json"
+        res_file = final_root / stamp / "results.json"
         resolved_report = Path(report_path) if report_path is not None else res_file.with_name("REPORT.md")
         reset = True
         prior_disk = None
@@ -3095,6 +3126,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--final", action="store_true", help="Run final locked evaluation (clean tree, single model, no fallback -> evals/final/<timestamp>/)")
     parser.add_argument("--model", default="", help="Model ID required with --final")
     parser.add_argument("--final-dir", type=Path, default=Path("evals/final"))
+    parser.add_argument(
+        "--new-dir",
+        action="store_true",
+        help="Allow --final to create a new timestamped directory even if a prior final dir exists from another commit",
+    )
     parser.add_argument("--retrieval-only", action="store_true", help="Evaluate retrieval recall@1, recall@3, MRR & score distribution with 0 LLM calls")
     parser.add_argument("--patch-corpus", action="store_true", help="Evaluate adversarial & legitimate patch corpus against PatchGuard with 0 LLM calls")
     parser.add_argument("--patch-corpus-path", type=Path, default=Path("evals/patch_corpus/corpus.json"))
@@ -3168,6 +3204,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         final_run=args.final,
         final_model=args.model,
         final_dir=args.final_dir,
+        new_dir=args.new_dir,
         verify_shas=should_verify_shas,
         local_repo=args.demo_repo,
         patch_corpus_path=args.patch_corpus_path if args.patch_corpus_path.is_file() else None,
