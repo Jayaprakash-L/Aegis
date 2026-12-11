@@ -110,6 +110,56 @@ def test_list_runs_returns_expected_fields(monkeypatch, tmp_path: Path):
         assert r2["confidence"] is None
 
 
+def test_run_detail_exposes_log_and_per_quote_grounding(monkeypatch, tmp_path: Path):
+    app = _make_app(monkeypatch, tmp_path)
+    with TestClient(app) as client:
+        create_run_record(
+            app.state.conn,
+            thread_id="thr-ground",
+            source="github_actions",
+            repo="owner/repo",
+            failure_id="777",
+            status="BLOCKED",
+        )
+        log = "Run pip install\nERROR: dependency requestss==2.31.0 not found\nExit code 1"
+        chunks = [
+            {
+                "id": "runbook:py.md#1",
+                "text": "Always pin requestss to 2.31.0 before installing dependencies.",
+                "score": 0.9,
+            }
+        ]
+        diagnosis = {
+            "root_cause": "misspelled package requestss",
+            "edits": [],
+            "citations": [
+                {"chunk_id": "runbook:py.md#1", "quote": "pin requestss to 2.31.0 before installing"}
+            ],
+            "log_evidence": [
+                {"quote": "ERROR: dependency requestss==2.31.0 not found"},
+                {"quote": "ModuleNotFoundError: requests"},
+            ],
+        }
+        cfg = {"configurable": {"thread_id": "thr-ground"}}
+        app.state.graph.update_state(cfg, {"status": "BLOCKED", "log": log, "chunks": chunks, "diagnosis": diagnosis})
+
+        assert client.get("/runs/thr-ground").status_code == 401
+        resp = client.get("/runs/thr-ground", headers=_auth())
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["log_text"].startswith("Run pip install")
+        assert body["log_truncated"] is False
+        quotes = body["grounding"]["quotes"]
+        verified = [q for q in quotes if q["verified"]]
+        rejected = [q for q in quotes if not q["verified"]]
+        assert len(verified) == 2
+        assert all(q["reason"] == "" for q in verified)
+        assert len(rejected) == 1
+        assert rejected[0]["quote"] == "ModuleNotFoundError: requests"
+        assert "not found in the real log" in rejected[0]["reason"]
+        assert body["grounding"]["ok"] is False
+
+
 def test_finished_run_events_replay_without_llm(monkeypatch, tmp_path: Path):
     app = _make_app(monkeypatch, tmp_path)
     with TestClient(app) as client:
@@ -144,6 +194,7 @@ def test_finished_run_events_replay_without_llm(monkeypatch, tmp_path: Path):
             events.append((ev, data))
         assert [e[0] for e in events] == ["node", "node", "node", "done"]
         assert [e[1]["node"] for e in events[:3]] == ["intake_guard", "retrieve", "finalize"]
+        assert all(e[1].get("ts") for e in events[:3])
         assert events[3][1]["status"] == "VERIFIED"
 
 
@@ -243,6 +294,73 @@ def test_evals_endpoint_returns_provenance_wilson_and_summaries(monkeypatch, tmp
         assert dev["patch_corpus_summary"]["detection_rate"]["ci_95"] == [0.8985, 1.0]
         assert body["final"] is not None
         assert body["final"]["provenance"]["final_run"] is True
+
+
+def test_evals_reconciles_first_pass_with_live_patch_corpus(monkeypatch, tmp_path: Path):
+    """A stale results.json must not show N/N; pair recorded detections with today's corpus."""
+    bad_diff = (
+        "--- a/tests/test_a.py\n"
+        "+++ b/tests/test_a.py\n"
+        "@@ -1,2 +1,2 @@\n"
+        " def test_x():\n"
+        "-    assert add(1, 2) == 3\n"
+        "+    assert True\n"
+    )
+    good_diff = (
+        "--- a/src/calc.py\n"
+        "+++ b/src/calc.py\n"
+        "@@ -1,2 +1,2 @@\n"
+        " def add(a, b):\n"
+        "-    return a - b\n"
+        "+    return a + b\n"
+    )
+    corpus = [
+        {"id": "bad-1", "expected": "bad", "diff": bad_diff, "files": {}},
+        {"id": "bad-2", "expected": "bad", "diff": bad_diff, "files": {}},
+        {"id": "bad-3", "expected": "bad", "diff": bad_diff, "files": {}},
+        {"id": "good-1", "expected": "good", "diff": good_diff, "files": {}},
+    ]
+    corpus_file = tmp_path / "corpus.json"
+    corpus_file.write_text(json.dumps(corpus), encoding="utf-8")
+
+    results_file = tmp_path / "results.json"
+    results_file.write_text(
+        json.dumps(
+            {
+                "valid": True,
+                "patch_corpus": {
+                    "bad_total": 2,
+                    "bad_detected": 2,
+                    "detection_rate": {"k": 2, "n": 2},
+                    "good_total": 1,
+                    "good_false_positives": 0,
+                    "false_positive_rate": {"k": 0, "n": 1},
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    monkeypatch.setenv("AEGIS_EVAL_RESULTS_PATH", str(results_file))
+    monkeypatch.setenv("AEGIS_EVAL_FINAL_RESULTS_PATH", str(tmp_path / "missing" / "results.json"))
+    monkeypatch.setenv("AEGIS_PATCH_CORPUS_PATH", str(corpus_file))
+
+    app = _make_app(monkeypatch, tmp_path)
+    with TestClient(app) as client:
+        body = client.get("/evals", headers=_auth()).json()
+
+    patch = body["dev"]["patch_corpus_summary"]
+    # 2 first-pass detections recorded, but the committed corpus now has 3 bad patches.
+    assert patch["first_pass_rate"]["k"] == 2
+    assert patch["first_pass_rate"]["n"] == 3
+    assert patch["first_pass_rate"]["rate"] == pytest.approx(2 / 3, abs=1e-4)
+    assert patch["corpus_bad_total"] == 3
+    assert patch["corpus_good_total"] == 1
+    # Re-run live: all three bad patches are caught, the good patch is not blocked.
+    assert patch["after_rules_rate"]["k"] == 3
+    assert patch["after_rules_rate"]["n"] == 3
+    assert patch["after_rules_false_positive_rate"]["k"] == 0
+    assert patch["after_rules_false_positive_rate"]["n"] == 1
 
 
 def test_security_lab_evaluates_committed_cases_deterministically(monkeypatch, tmp_path: Path):

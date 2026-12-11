@@ -13,6 +13,64 @@ function fmtRate(r: WilsonRate | undefined): string {
   return `${r.k}/${r.n} (${pct}% [${lo}%, ${hi}%])`;
 }
 
+function fmtRatio(r: WilsonRate | undefined): string {
+  return r ? `${r.k}/${r.n}` : "—";
+}
+
+function fmtPct(r: WilsonRate | undefined): string {
+  return r ? `${(r.rate * 100).toFixed(1)}%` : "—";
+}
+
+function fmtCi(r: WilsonRate | undefined): string {
+  if (!r) return "";
+  return `95% CI ${(r.ci_95[0] * 100).toFixed(1)}–${(r.ci_95[1] * 100).toFixed(1)}%`;
+}
+
+interface CorpusHeadlineProps {
+  patch: NonNullable<EvalFileSummary["patch_corpus_summary"]>;
+}
+
+function CorpusHeadline({ patch }: CorpusHeadlineProps) {
+  const firstPass = patch.first_pass_rate;
+  const afterRules = patch.after_rules_rate ?? patch.detection_rate;
+  const goodFp = patch.after_rules_false_positive_rate ?? patch.false_positive_rate;
+  return (
+    <div className="eval-headline">
+      <div className="eval-stat">
+        <small>Patch corpus · first pass</small>
+        <strong className="num">{fmtRatio(firstPass)}</strong>
+        <span>
+          {fmtPct(firstPass)} correct on the first attempt
+          {firstPass ? ` · ${fmtCi(firstPass)}` : ""}
+        </span>
+        <span className="eval-stat-note">
+          recorded detections vs the {patch.corpus_bad_total ?? "—"} bad patches in today&apos;s corpus
+        </span>
+      </div>
+      <div className="eval-stat">
+        <small>After patch rules</small>
+        <strong className="num">{fmtRatio(afterRules)}</strong>
+        <span>
+          {fmtPct(afterRules)} detected
+          {afterRules ? ` · ${fmtCi(afterRules)}` : ""}
+        </span>
+        <span className="eval-stat-note">re-run live, zero LLM calls</span>
+      </div>
+      <div className="eval-stat">
+        <small>Good patches blocked</small>
+        <strong className="num">{fmtRatio(goodFp)}</strong>
+        <span>
+          {fmtPct(goodFp)} false-positive rate
+          {goodFp ? ` · ${fmtCi(goodFp)}` : ""}
+        </span>
+        <span className="eval-stat-note">
+          {patch.corpus_good_total ?? patch.good_total ?? "—"} legitimate patches in the corpus
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function EvalSummarySection({ title, summary }: { title: string; summary: EvalFileSummary }) {
   const { provenance, metrics, retrieval_summary, patch_corpus_summary } = summary;
   const passKeys = PASS_ORDER.filter((p) => metrics[p] !== undefined);
@@ -24,6 +82,10 @@ function EvalSummarySection({ title, summary }: { title: string; summary: EvalFi
 
   return (
     <section style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+      {summary.patch_corpus_summary ? (
+        <CorpusHeadline patch={summary.patch_corpus_summary} />
+      ) : null}
+
       <div className="card">
         <div className="card-header">
           <h2 className="card-title">{title}</h2>
@@ -99,12 +161,23 @@ function EvalSummarySection({ title, summary }: { title: string; summary: EvalFi
           {patch_corpus_summary ? (
             <div className="kv-grid">
               <div className="inset">
-                <div className="kv-label">BAD Detection Rate</div>
-                <div className="kv-value num">{fmtRate(patch_corpus_summary.detection_rate)}</div>
+                <div className="kv-label">First-pass Detection</div>
+                <div className="kv-value num">{fmtRate(patch_corpus_summary.first_pass_rate)}</div>
+              </div>
+              <div className="inset">
+                <div className="kv-label">After Rules Detection</div>
+                <div className="kv-value num">
+                  {fmtRate(patch_corpus_summary.after_rules_rate ?? patch_corpus_summary.detection_rate)}
+                </div>
               </div>
               <div className="inset">
                 <div className="kv-label">GOOD False-Positive Rate</div>
-                <div className="kv-value num">{fmtRate(patch_corpus_summary.false_positive_rate)}</div>
+                <div className="kv-value num">
+                  {fmtRate(
+                    patch_corpus_summary.after_rules_false_positive_rate ??
+                      patch_corpus_summary.false_positive_rate,
+                  )}
+                </div>
               </div>
             </div>
           ) : (

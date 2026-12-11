@@ -1,20 +1,7 @@
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import type { GraphResponse, RunStreamEvent } from "../api";
 
-export type NodeVisualState =
-  | "pending"
-  | "active"
-  | "completed"
-  | "awaiting_approval"
-  | "blocked";
-
-interface NodeLayout {
-  id: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
+export type NodeVisualState = "pending" | "active" | "done" | "wait" | "bad";
 
 interface GraphCanvasProps {
   graph: GraphResponse | null;
@@ -23,12 +10,19 @@ interface GraphCanvasProps {
   scrubberIndex: number;
   isStreaming: boolean;
   isCacheHit: boolean;
-  llmCalls?: number;
-  maxLlmCalls?: number;
-  startedAt?: string;
   selectedNode: string | null;
   onSelectNode: (nodeId: string) => void;
 }
+
+/**
+ * Reference geometry: 11 nodes in 5 stage groups, one horizontal spine,
+ * a retry arc (verify -> diagnose) and a cache fast-path lane.
+ */
+const NODE_W = 92;
+const NODE_GAP = 22;
+const X0 = 14;
+const ROW_Y = 92;
+const NODE_H = 66;
 
 const PIPELINE_ORDER = [
   "intake_guard",
@@ -44,34 +38,42 @@ const PIPELINE_ORDER = [
   "finalize",
 ] as const;
 
-const NODE_ROLES: Record<string, string> = {
-  intake_guard: "Triage",
-  retrieve: "Triage",
-  gather_context: "Investigator",
-  investigate: "Investigator",
-  diagnose: "Investigator",
-  verify: "Verifier",
-  policy: "Policy",
-  approval: "Gatekeeper",
-  open_pr: "Executor",
-  await_ci: "Verifier",
-  finalize: "Executor",
+const NODE_META: Record<string, { name: string; sub: string }> = {
+  intake_guard: { name: "Intake", sub: "injection scan" },
+  retrieve: { name: "Retrieve", sub: "runbook match" },
+  gather_context: { name: "Context", sub: "prefetch files" },
+  investigate: { name: "Investigate", sub: "read-only tools" },
+  diagnose: { name: "Diagnose", sub: "root cause" },
+  verify: { name: "Verify", sub: "grounding" },
+  policy: { name: "Policy", sub: "risk score" },
+  approval: { name: "Approval", sub: "human click" },
+  open_pr: { name: "Open PR", sub: "branch + PR" },
+  await_ci: { name: "Await CI", sub: "same SHA" },
+  finalize: { name: "Finalize", sub: "audit log" },
 };
 
-const NODE_W = 112;
-const NODE_H = 62;
-const NODE_GAP = 14;
-const PAD_X = 18;
-const ROW_Y = 52;
-const EARLY_BUS_Y = 140;
-const CACHE_LANE_Y = 166;
-const RETRY_ARC_Y = 22;
+const STAGE_GROUPS: ReadonlyArray<{ label: string; ids: readonly string[] }> = [
+  { label: "Triage", ids: ["intake_guard", "retrieve"] },
+  { label: "Investigator", ids: ["gather_context", "investigate", "diagnose"] },
+  { label: "Verifier", ids: ["verify", "policy"] },
+  { label: "Gate", ids: ["approval"] },
+  { label: "Executor", ids: ["open_pr", "await_ci", "finalize"] },
+];
+
+const FAIL_KINDS = new Set([
+  "block",
+  "fail",
+  "failed",
+  "grounding_fail",
+  "patch_fail",
+  "rejected",
+]);
 
 function orderNodes(rawIds: string[]): string[] {
-  const set = new Set(rawIds);
+  const present = new Set(rawIds);
   const ordered: string[] = [];
   for (const id of PIPELINE_ORDER) {
-    if (set.has(id)) ordered.push(id);
+    if (present.has(id)) ordered.push(id);
   }
   for (const id of rawIds) {
     if (!ordered.includes(id)) ordered.push(id);
@@ -79,164 +81,115 @@ function orderNodes(rawIds: string[]): string[] {
   return ordered;
 }
 
-function deriveNodeStates(
+function nodeCenterX(index: number): number {
+  return X0 + index * (NODE_W + NODE_GAP) + NODE_W / 2;
+}
+
+function formatDuration(ms: number | null): string {
+  if (ms === null || Number.isNaN(ms) || ms < 0) return "";
+  if (ms < 1000) return `${Math.round(ms)} ms`;
+  return `${(ms / 1000).toFixed(1)} s`;
+}
+
+interface DerivedNode {
+  state: NodeVisualState;
+  durationMs: number | null;
+}
+
+interface DerivedGraph {
+  nodes: Record<string, DerivedNode>;
+  lastNode: string | null;
+  transition: { from: string; to: string } | null;
+  tickerNode: string | null;
+  tickerDetail: string;
+}
+
+/**
+ * Fold streamed node events into per-node visual state and durations.
+ * Durations come from event `elapsed_ms` when the backend stamped it,
+ * otherwise from the gap between consecutive event timestamps.
+ */
+function deriveGraph(
   nodeIds: string[],
   events: RunStreamEvent[],
   scrubberIndex: number,
   isStreaming: boolean,
   isCacheHit: boolean,
-): {
-  states: Record<string, NodeVisualState>;
-  elapsedByNode: Record<string, number | null>;
-  activeEdge: { source: string; target: string } | null;
-  activeNodeId: string | null;
-  activeDetail: string;
-} {
-  const states: Record<string, NodeVisualState> = {};
-  const elapsedByNode: Record<string, number | null> = {};
-  for (const id of nodeIds) {
-    states[id] = "pending";
-    elapsedByNode[id] = null;
-  }
+): DerivedGraph {
+  const nodes: Record<string, DerivedNode> = {};
+  for (const id of nodeIds) nodes[id] = { state: "pending", durationMs: null };
 
   const slice = events.slice(0, Math.max(0, scrubberIndex + 1));
   let prevNode: string | null = null;
   let lastNode: string | null = null;
-  let lastDetail = "";
+  let tickerNode: string | null = null;
+  let tickerDetail = "";
+  let prevTs: number | null = null;
 
-  for (let i = 0; i < slice.length; i += 1) {
-    const ev = slice[i];
+  for (const ev of slice) {
+    const tsRaw = typeof ev.data.ts === "string" ? Date.parse(ev.data.ts) : NaN;
+    const ts = Number.isNaN(tsRaw) ? null : tsRaw;
+
     if (ev.event === "node") {
-      const nId = String(ev.data.node ?? "");
-      const kind = String(ev.data.kind ?? "");
-      if (!nId || !(nId in states)) continue;
+      const nodeId = String(ev.data.node ?? "");
+      if (!nodeId || !(nodeId in nodes)) continue;
+      const kind = String(ev.data.kind ?? "").toLowerCase();
 
-      if (typeof ev.data.elapsed_ms === "number") {
-        elapsedByNode[nId] = ev.data.elapsed_ms;
-      } else if (typeof ev.data.latency_ms === "number") {
-        elapsedByNode[nId] = ev.data.latency_ms;
+      const elapsed = typeof ev.data.elapsed_ms === "number" ? ev.data.elapsed_ms : null;
+      const delta = prevTs !== null && ts !== null ? Math.max(0, ts - prevTs) : null;
+      const measured = elapsed ?? delta;
+      if (measured !== null) {
+        const prior = nodes[nodeId].durationMs ?? 0;
+        nodes[nodeId].durationMs = prior + measured;
       }
 
-      if (
-        kind === "block" ||
-        kind === "fail" ||
-        kind === "grounding_fail" ||
-        kind === "patch_fail" ||
-        kind === "rejected"
-      ) {
-        states[nId] = "blocked";
-      } else {
-        states[nId] = "completed";
-      }
-      if (typeof ev.data.detail === "string" && ev.data.detail.trim()) {
-        lastDetail = ev.data.detail.trim();
-      } else if (typeof ev.data.tool === "string" && ev.data.tool.trim()) {
-        lastDetail = ev.data.tool.trim();
-      } else {
-        lastDetail = kind;
-      }
+      nodes[nodeId].state = FAIL_KINDS.has(kind) ? "bad" : "done";
       prevNode = lastNode;
-      lastNode = nId;
+      lastNode = nodeId;
+      tickerNode = nodeId;
+      const detail = String(ev.data.detail ?? "").trim();
+      tickerDetail = detail || kind;
     } else if (ev.event === "interrupt") {
       const kind = String(ev.data.kind ?? "");
-      if (kind === "approval" && "approval" in states) {
-        states.approval = "awaiting_approval";
-        lastDetail = "Awaiting human approval";
+      const target = kind === "approval" ? "approval" : kind === "await_ci" ? "await_ci" : null;
+      if (target && target in nodes) {
+        nodes[target].state = "wait";
         prevNode = lastNode;
-        lastNode = "approval";
-      } else if (kind === "await_ci" && "await_ci" in states) {
-        states.await_ci = "awaiting_approval";
-        lastDetail = "Waiting for CI checks";
-        prevNode = lastNode;
-        lastNode = "await_ci";
+        lastNode = target;
+        tickerNode = target;
+        tickerDetail =
+          kind === "approval" ? "paused — nothing is written until a human decides" : "waiting for the repo's CI";
       }
     }
+
+    if (ts !== null) prevTs = ts;
   }
 
   if (isCacheHit) {
-    if ("intake_guard" in states && states.intake_guard === "pending") {
-      states.intake_guard = "completed";
-    }
-    if ("finalize" in states && states.finalize === "pending") {
-      states.finalize = "completed";
-    }
-    if (!lastNode) {
-      lastDetail = "Cache hit · 0 LLM calls";
+    if (nodes.intake_guard?.state === "pending") nodes.intake_guard.state = "done";
+    if (nodes.finalize?.state === "pending") nodes.finalize.state = "done";
+    if (!tickerNode) {
+      tickerNode = "finalize";
+      tickerDetail = "same failure seen before — revalidated from cache, 0 LLM calls";
     }
   }
 
-  if (
-    lastNode &&
-    isStreaming &&
-    scrubberIndex === events.length - 1 &&
-    states[lastNode] === "completed"
-  ) {
-    states[lastNode] = "active";
-  } else if (
-    lastNode &&
-    scrubberIndex >= 0 &&
-    scrubberIndex < events.length - 1 &&
-    states[lastNode] !== "blocked"
-  ) {
-    states[lastNode] = "active";
+  const atTail = scrubberIndex >= events.length - 1;
+  if (lastNode) {
+    const live = isStreaming && atTail;
+    const replaying = !atTail;
+    if ((live || replaying) && nodes[lastNode].state === "done") {
+      nodes[lastNode].state = "active";
+    }
   }
-
-  const activeEdge =
-    isCacheHit && !prevNode
-      ? { source: "intake_guard", target: "finalize" }
-      : prevNode && lastNode && prevNode !== lastNode
-        ? { source: prevNode, target: lastNode }
-        : null;
 
   return {
-    states,
-    elapsedByNode,
-    activeEdge,
-    activeNodeId: lastNode,
-    activeDetail: lastDetail,
+    nodes,
+    lastNode,
+    transition: prevNode && lastNode && prevNode !== lastNode ? { from: prevNode, to: lastNode } : null,
+    tickerNode,
+    tickerDetail,
   };
-}
-
-function buildHorizontalLayout(nodeIds: string[]): {
-  layout: Record<string, NodeLayout>;
-  totalWidth: number;
-} {
-  const layout: Record<string, NodeLayout> = {};
-  nodeIds.forEach((id, idx) => {
-    layout[id] = {
-      id,
-      x: PAD_X + idx * (NODE_W + NODE_GAP),
-      y: ROW_Y,
-      w: NODE_W,
-      h: NODE_H,
-    };
-  });
-  const totalWidth = Math.max(
-    900,
-    PAD_X * 2 + nodeIds.length * NODE_W + Math.max(0, nodeIds.length - 1) * NODE_GAP,
-  );
-  return { layout, totalWidth };
-}
-
-function statusIcon(st: NodeVisualState): string {
-  if (st === "completed") return "✓";
-  if (st === "active") return "●";
-  if (st === "awaiting_approval") return "⏸";
-  if (st === "blocked") return "✕";
-  return "○";
-}
-
-function formatDuration(ms: number | null): string {
-  if (ms === null || Number.isNaN(ms)) return "—";
-  if (ms < 1000) return `${Math.round(ms)}ms`;
-  return `${(ms / 1000).toFixed(1)}s`;
-}
-
-function formatElapsedSeconds(sec: number): string {
-  if (sec < 60) return `${sec.toFixed(1)}s`;
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60);
-  return `${m}m ${s}s`;
 }
 
 export function GraphCanvas({
@@ -246,306 +199,201 @@ export function GraphCanvas({
   scrubberIndex,
   isStreaming,
   isCacheHit,
-  llmCalls = 0,
-  maxLlmCalls = 6,
-  startedAt,
   selectedNode,
   onSelectNode,
 }: GraphCanvasProps) {
-  const [nowMs, setNowMs] = useState(() => Date.now());
-
-  useEffect(() => {
-    if (!isStreaming) return;
-    const timer = window.setInterval(() => setNowMs(Date.now()), 500);
-    return () => window.clearInterval(timer);
-  }, [isStreaming]);
+  const nodeIds = useMemo(
+    () => (graph ? orderNodes(graph.nodes.filter((n) => n.type === "node").map((n) => n.id)) : []),
+    [graph],
+  );
+  const derived = useMemo(
+    () => deriveGraph(nodeIds, events, scrubberIndex, isStreaming, isCacheHit),
+    [nodeIds, events, scrubberIndex, isStreaming, isCacheHit],
+  );
 
   if (graphError) {
     return (
-      <div className="state-box state-error">
-        Failed to load graph topology: {graphError}
-      </div>
+      <div className="state-box state-error">Failed to load graph topology: {graphError}</div>
     );
   }
-  if (!graph) {
+  if (!graph || nodeIds.length === 0) {
     return <div className="state-box">Loading LangGraph topology...</div>;
   }
 
-  const rawVisible = graph.nodes.filter((n) => n.type === "node").map((n) => n.id);
-  const visibleNodes = orderNodes(rawVisible);
-  const { layout, totalWidth } = buildHorizontalLayout(visibleNodes);
-  const { states, elapsedByNode, activeEdge, activeNodeId, activeDetail } =
-    deriveNodeStates(visibleNodes, events, scrubberIndex, isStreaming, isCacheHit);
+  const indexOf = new Map(nodeIds.map((id, idx) => [id, idx]));
+  const viewW = X0 * 2 + nodeIds.length * NODE_W + Math.max(0, nodeIds.length - 1) * NODE_GAP;
+  const cacheLaneY = ROW_Y + NODE_H + 36;
+  const retryArcY = ROW_Y - 40;
 
-  // Sum recorded node durations, or live elapsed from startedAt when streaming
-  const summedMs = Object.values(elapsedByNode).reduce<number>(
-    (acc, v) => acc + (typeof v === "number" ? v : 0),
-    0,
-  );
-  let elapsedDisplay = summedMs > 0 ? formatDuration(summedMs) : "—";
-  if (isStreaming && startedAt) {
-    const parsed = Date.parse(startedAt);
-    if (!Number.isNaN(parsed)) {
-      elapsedDisplay = formatElapsedSeconds(Math.max(0, (nowMs - parsed) / 1000));
-    }
-  }
+  const stageSpans = STAGE_GROUPS.map((group) => {
+    const idxs = group.ids.map((id) => indexOf.get(id)).filter((n): n is number => n !== undefined);
+    if (idxs.length === 0) return null;
+    const from = Math.min(...idxs);
+    const to = Math.max(...idxs);
+    return {
+      label: group.label,
+      x1: X0 + from * (NODE_W + NODE_GAP),
+      x2: X0 + to * (NODE_W + NODE_GAP) + NODE_W,
+    };
+  }).filter((g): g is { label: string; x1: number; x2: number } => g !== null);
 
-  const visibleEdges = graph.edges.filter(
-    (e) => e.source in layout && e.target in layout,
-  );
-  const finalizePos = layout.finalize;
-  const intakePos = layout.intake_guard;
+  const verifyIdx = indexOf.get("verify");
+  const diagnoseIdx = indexOf.get("diagnose");
+  const firstIdx = 0;
+  const lastIdx = nodeIds.length - 1;
 
-  const isEdgeActive = (srcId: string, dstId: string) =>
-    activeEdge !== null && activeEdge.source === srcId && activeEdge.target === dstId;
-
-  const activeNodePos = activeNodeId ? layout[activeNodeId] : null;
-  const svgHeight = 204;
+  const tickerLabel = derived.tickerNode
+    ? NODE_META[derived.tickerNode]?.name ?? derived.tickerNode
+    : isCacheHit
+      ? "cache"
+      : "idle";
 
   return (
-    <div className="graph-wrap">
-      <div className="graph-legend">
-        <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-          <span className="kv-label">Execution Graph</span>
-          <span className="graph-stat num">
-            Elapsed {elapsedDisplay}
-          </span>
-          <span className="graph-stat num">
-            {isCacheHit
-              ? "LLM calls 0 (cached)"
-              : `LLM calls ${llmCalls}/${maxLlmCalls}`}
-          </span>
-        </div>
-
-        <div className="graph-key">
-          {isCacheHit ? (
-            <span className="badge badge-ok">Cache hit fast path</span>
-          ) : null}
-          <span className="key-item"><i className="key-dot dot-pending" />Pending</span>
-          <span className="key-item"><i className="key-dot dot-active" />Active</span>
-          <span className="key-item"><i className="key-dot dot-ok" />Completed</span>
-          <span className="key-item"><i className="key-dot dot-warn" />Approval</span>
-          <span className="key-item"><i className="key-dot dot-danger" />Blocked</span>
-        </div>
-      </div>
-
+    <>
       <div className="graph-scroll">
         <svg
-          className="graph-svg"
-          viewBox={`0 0 ${totalWidth} ${svgHeight}`}
+          className="graph"
+          viewBox={`0 0 ${viewW} 232`}
           role="img"
-          aria-label="Aegis LangGraph execution topology"
+          aria-label="Aegis execution graph: triage, investigation, verification, human gate and executor"
         >
           <defs>
             <marker
               id="arrow-muted"
-              viewBox="0 0 10 10"
-              refX="8"
-              refY="5"
-              markerWidth="6"
-              markerHeight="6"
-              orient="auto-start-reverse"
+              viewBox="0 0 8 8"
+              refX="7"
+              refY="4"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto"
             >
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#3a4356" />
+              <path d="M0 0L8 4L0 8z" fill="#3a4a60" />
             </marker>
             <marker
-              id="arrow-active"
-              viewBox="0 0 10 10"
-              refX="8"
-              refY="5"
-              markerWidth="6"
-              markerHeight="6"
-              orient="auto-start-reverse"
+              id="arrow-on"
+              viewBox="0 0 8 8"
+              refX="7"
+              refY="4"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto"
             >
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#58a6ff" />
+              <path d="M0 0L8 4L0 8z" fill="#7aa2ff" />
             </marker>
             <marker
-              id="arrow-cache"
-              viewBox="0 0 10 10"
-              refX="8"
-              refY="5"
-              markerWidth="6"
-              markerHeight="6"
-              orient="auto-start-reverse"
+              id="arrow-done"
+              viewBox="0 0 8 8"
+              refX="7"
+              refY="4"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto"
             >
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#3fb950" />
-            </marker>
-            <marker
-              id="arrow-retry"
-              viewBox="0 0 10 10"
-              refX="8"
-              refY="5"
-              markerWidth="6"
-              markerHeight="6"
-              orient="auto-start-reverse"
-            >
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#d29922" />
+              <path d="M0 0L8 4L0 8z" fill="#3ecf8e" />
             </marker>
           </defs>
 
-          {/* Main horizontal spine connectors */}
-          {visibleNodes.slice(0, -1).map((id, idx) => {
-            const nextId = visibleNodes[idx + 1];
-            const src = layout[id];
-            const dst = layout[nextId];
-            const x1 = src.x + src.w;
-            const y1 = src.y + src.h / 2;
-            const x2 = dst.x;
-            const y2 = dst.y + dst.h / 2;
-            const active = isEdgeActive(id, nextId);
+          {stageSpans.map((group) => (
+            <g key={group.label}>
+              <text className="gl" x={group.x1} y="22">
+                {group.label}
+              </text>
+              <line className="glline" x1={group.x1} x2={group.x2} y1="30" y2="30" />
+            </g>
+          ))}
+
+          {nodeIds.slice(0, -1).map((id, idx) => {
+            const nextId = nodeIds[idx + 1];
+            const x1 = X0 + idx * (NODE_W + NODE_GAP) + NODE_W + 1;
+            const x2 = x1 + NODE_GAP - 3;
+            const y = ROW_Y + NODE_H / 2;
+            const fromState = derived.nodes[id].state;
+            const toState = derived.nodes[nextId].state;
+            const on =
+              derived.transition !== null &&
+              derived.transition.from === id &&
+              derived.transition.to === nextId;
+            const done =
+              !on && fromState === "done" && (toState === "done" || toState === "active");
+            const cls = on ? "edge on" : done ? "edge done" : "edge";
+            const marker = on ? "url(#arrow-on)" : done ? "url(#arrow-done)" : "url(#arrow-muted)";
             return (
-              <g key={`main-${id}-${nextId}`}>
-                <path
-                  d={`M ${x1} ${y1} L ${x2} ${y2}`}
-                  fill="none"
-                  className={`graph-edge${active ? " active-beam" : ""}`}
-                  markerEnd={active ? "url(#arrow-active)" : "url(#arrow-muted)"}
-                />
-                {active ? (
-                  <circle r="3.5" fill="#58a6ff">
-                    <animateMotion
-                      dur="0.8s"
-                      repeatCount="indefinite"
-                      path={`M ${x1} ${y1} L ${x2} ${y2}`}
-                    />
-                  </circle>
-                ) : null}
-              </g>
+              <line
+                key={`edge-${id}-${nextId}`}
+                className={cls}
+                x1={x1}
+                x2={x2}
+                y1={y}
+                y2={y}
+                markerEnd={marker}
+              />
             );
           })}
 
-          {/* Single retry arc above verify -> diagnose */}
-          {layout.verify && layout.diagnose ? (() => {
-            const v = layout.verify;
-            const dPos = layout.diagnose;
-            const x1 = v.x + v.w / 2;
-            const y1 = v.y;
-            const x2 = dPos.x + dPos.w / 2;
-            const y2 = dPos.y;
-            const active = isEdgeActive("verify", "diagnose");
-            const pathD = `M ${x1} ${y1} L ${x1} ${RETRY_ARC_Y} L ${x2} ${RETRY_ARC_Y} L ${x2} ${y2}`;
-            return (
-              <g>
-                <path
-                  d={pathD}
-                  fill="none"
-                  className={`graph-edge retry-arc${active ? " active-beam" : ""}`}
-                  markerEnd={active ? "url(#arrow-active)" : "url(#arrow-retry)"}
-                />
-                <text
-                  x={(x1 + x2) / 2}
-                  y={RETRY_ARC_Y - 6}
-                  className="graph-arc-label"
-                  textAnchor="middle"
-                >
-                  retry (verify → diagnose)
-                </text>
-              </g>
-            );
-          })() : null}
+          {verifyIdx !== undefined && diagnoseIdx !== undefined ? (
+            <g>
+              <path
+                className="side"
+                stroke="#f5a524"
+                opacity=".45"
+                d={`M${nodeCenterX(verifyIdx)} ${ROW_Y - 2} C ${nodeCenterX(verifyIdx)} ${
+                  ROW_Y - 40
+                }, ${nodeCenterX(diagnoseIdx)} ${ROW_Y - 40}, ${nodeCenterX(diagnoseIdx)} ${ROW_Y - 2}`}
+              />
+              <text
+                className="sidelb"
+                fill="#f5a524"
+                opacity=".7"
+                x={(nodeCenterX(verifyIdx) + nodeCenterX(diagnoseIdx)) / 2}
+                y={retryArcY}
+                textAnchor="middle"
+              >
+                retry · max 2
+              </text>
+            </g>
+          ) : null}
 
-          {/* Early-exit orthogonal bus line to finalize */}
-          {finalizePos ? (() => {
-            const busTargetX = finalizePos.x + finalizePos.w / 2 - 14;
-            const earlySources = visibleEdges
-              .filter(
-                (e) =>
-                  e.target === "finalize" &&
-                  e.source !== "await_ci" &&
-                  e.source !== "intake_guard" &&
-                  e.source in layout,
-              )
-              .map((e) => e.source);
-            const uniqueSources = Array.from(new Set(earlySources));
-            if (uniqueSources.length === 0) return null;
+          {firstIdx !== lastIdx ? (
+            <g>
+              <path
+                className={`side${isCacheHit ? " cache-on" : ""}`}
+                stroke="#8896a9"
+                opacity={isCacheHit ? 1 : 0.5}
+                d={`M${nodeCenterX(firstIdx)} ${ROW_Y + NODE_H + 2} V${cacheLaneY - 10} Q${
+                  nodeCenterX(firstIdx)
+                } ${cacheLaneY} ${nodeCenterX(firstIdx) + 10} ${cacheLaneY} H${
+                  nodeCenterX(lastIdx) - 10
+                } Q${nodeCenterX(lastIdx)} ${cacheLaneY} ${nodeCenterX(lastIdx)} ${
+                  cacheLaneY - 10
+                } V${ROW_Y + NODE_H + 2}`}
+              />
+              <text
+                className="sidelb"
+                fill="#8896a9"
+                opacity={isCacheHit ? 1 : 0.8}
+                x={(nodeCenterX(firstIdx) + nodeCenterX(lastIdx)) / 2}
+                y={cacheLaneY + 17}
+                textAnchor="middle"
+              >
+                {isCacheHit
+                  ? "cache hit — revalidated in place · 0 LLM calls"
+                  : "same failure seen before → cache hit → 0 LLM calls"}
+              </text>
+            </g>
+          ) : null}
 
-            const minX = Math.min(
-              ...uniqueSources.map((s) => layout[s].x + layout[s].w / 2),
-            );
-            const anyEarlyActive = uniqueSources.some((s) =>
-              isEdgeActive(s, "finalize"),
-            );
-
-            return (
-              <g>
-                {uniqueSources.map((s) => {
-                  const pos = layout[s];
-                  const sx = pos.x + pos.w / 2;
-                  const sy = pos.y + pos.h;
-                  const active = isEdgeActive(s, "finalize");
-                  return (
-                    <path
-                      key={`early-drop-${s}`}
-                      d={`M ${sx} ${sy} L ${sx} ${EARLY_BUS_Y}`}
-                      fill="none"
-                      className={`graph-edge conditional${active ? " active-beam" : ""}`}
-                    />
-                  );
-                })}
-                <path
-                  d={`M ${minX} ${EARLY_BUS_Y} L ${busTargetX} ${EARLY_BUS_Y} L ${busTargetX} ${finalizePos.y + finalizePos.h}`}
-                  fill="none"
-                  className={`graph-edge conditional${anyEarlyActive ? " active-beam" : ""}`}
-                  markerEnd={
-                    anyEarlyActive ? "url(#arrow-active)" : "url(#arrow-muted)"
-                  }
-                />
-                <text
-                  x={(minX + busTargetX) / 2}
-                  y={EARLY_BUS_Y - 5}
-                  className="graph-bus-label"
-                  textAnchor="middle"
-                >
-                  early exit bus
-                </text>
-              </g>
-            );
-          })() : null}
-
-          {/* CACHE_HIT fast-path lower lane: intake_guard -> finalize */}
-          {intakePos && finalizePos ? (() => {
-            const x1 = intakePos.x + intakePos.w / 2;
-            const y1 = intakePos.y + intakePos.h;
-            const x2 = finalizePos.x + finalizePos.w / 2 + 14;
-            const y2 = finalizePos.y + finalizePos.h;
-            const pathD = `M ${x1} ${y1} L ${x1} ${CACHE_LANE_Y} L ${x2} ${CACHE_LANE_Y} L ${x2} ${y2}`;
-            return (
-              <g>
-                <path
-                  d={pathD}
-                  fill="none"
-                  className={`graph-edge${isCacheHit ? " cache-fast-path" : " conditional"}`}
-                  markerEnd={isCacheHit ? "url(#arrow-cache)" : "url(#arrow-muted)"}
-                />
-                <text
-                  x={(x1 + x2) / 2}
-                  y={CACHE_LANE_Y + 14}
-                  className={`graph-bus-label${isCacheHit ? " cache-active-label" : ""}`}
-                  textAnchor="middle"
-                >
-                  {isCacheHit
-                    ? "CACHE_HIT fast path · 0 LLM calls"
-                    : "cache_hit fast path"}
-                </text>
-              </g>
-            );
-          })() : null}
-
-          {/* Node cards */}
-          {visibleNodes.map((id) => {
-            const pos = layout[id];
-            const st = states[id];
-            const isSelected = selectedNode === id;
-            const role = NODE_ROLES[id] ?? "Node";
-            const dur = formatDuration(elapsedByNode[id]);
+          {nodeIds.map((id, idx) => {
+            const x = X0 + idx * (NODE_W + NODE_GAP);
+            const meta = NODE_META[id] ?? { name: id, sub: "" };
+            const node = derived.nodes[id];
+            const cls = `node ${node.state}${selectedNode === id ? " selected" : ""}`;
             return (
               <g
                 key={id}
-                className={`graph-node state-${st}${isSelected ? " selected" : ""}`}
-                transform={`translate(${pos.x}, ${pos.y})`}
+                className={cls}
                 role="button"
                 tabIndex={0}
-                aria-label={`Node ${id} (${role}), state ${st}`}
+                aria-label={`${meta.name} (${id}) — ${node.state}`}
                 onClick={() => onSelectNode(id)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -554,44 +402,64 @@ export function GraphCanvas({
                   }
                 }}
               >
-                <rect
-                  width={pos.w}
-                  height={pos.h}
-                  rx={6}
-                  ry={6}
-                  className="graph-node-rect"
-                />
-                <text x={8} y={15} className="graph-node-role">
-                  {role}
+                <rect className="ring" x={x} y={ROW_Y} width={NODE_W} height={NODE_H} rx="11" />
+                <rect className="box" x={x} y={ROW_Y} width={NODE_W} height={NODE_H} rx="11" />
+                <text className="nm" x={x + 12} y={ROW_Y + 26}>
+                  {meta.name}
                 </text>
-                <text x={pos.w - 8} y={15} textAnchor="end" className={`graph-node-icon state-${st}`}>
-                  {statusIcon(st)}
+                <text className="sb" x={x + 12} y={ROW_Y + 42}>
+                  {meta.sub}
                 </text>
-                <text x={8} y={34} className="graph-node-title">
-                  {id}
+                <text className="du" x={x + 12} y={ROW_Y + 58}>
+                  {formatDuration(node.durationMs)}
                 </text>
-                <text x={8} y={51} className="graph-node-sub num">
-                  {dur}
-                </text>
+                <g className="ic ok" transform={`translate(${x + NODE_W - 23},${ROW_Y + NODE_H - 21})`}>
+                  <circle cx="7" cy="7" r="7" fill="rgba(62,207,142,.18)" />
+                  <path
+                    d="M3.8 7.2l2.2 2.2 4.2-4.4"
+                    stroke="#3ecf8e"
+                    strokeWidth="1.6"
+                    fill="none"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </g>
+                <g className="ic pause" transform={`translate(${x + NODE_W - 23},${ROW_Y + NODE_H - 21})`}>
+                  <circle cx="7" cy="7" r="7" fill="rgba(245,165,36,.2)" />
+                  <path
+                    d="M5.2 4.6v4.8M8.8 4.6v4.8"
+                    stroke="#f5a524"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                  />
+                </g>
+                <g className="ic err" transform={`translate(${x + NODE_W - 23},${ROW_Y + NODE_H - 21})`}>
+                  <circle cx="7" cy="7" r="7" fill="rgba(240,97,109,.2)" />
+                  <path
+                    d="M4.6 4.6l4.8 4.8M9.4 4.6l-4.8 4.8"
+                    stroke="#f0616d"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                  />
+                </g>
               </g>
             );
           })}
-
-          {/* Live status line under active node */}
-          {activeNodePos && activeDetail ? (
-            <text
-              x={activeNodePos.x + activeNodePos.w / 2}
-              y={activeNodePos.y + activeNodePos.h + 15}
-              textAnchor="middle"
-              className="graph-active-status mono"
-            >
-              {activeDetail.length > 42
-                ? `${activeDetail.slice(0, 39)}...`
-                : activeDetail}
-            </text>
-          ) : null}
         </svg>
       </div>
-    </div>
+
+      <div className="ticker">
+        <b>{tickerLabel}</b>
+        <span>
+          {derived.tickerDetail ||
+            (isStreaming ? "waiting for the next node event" : "no events recorded for this run")}
+        </span>
+        {isStreaming ? <span className="caret" aria-hidden="true" /> : null}
+      </div>
+    </>
   );
+}
+
+export function nodeDisplayName(nodeId: string): string {
+  return NODE_META[nodeId]?.name ?? nodeId;
 }

@@ -98,6 +98,12 @@ export interface EvalFileSummary {
     good_total?: number;
     good_false_positives?: number;
     false_positive_rate?: WilsonRate;
+    /** Live corpus size (re-evaluated zero-LLM), paired with the recorded first-pass detections. */
+    corpus_bad_total?: number;
+    corpus_good_total?: number;
+    first_pass_rate?: WilsonRate;
+    after_rules_rate?: WilsonRate;
+    after_rules_false_positive_rate?: WilsonRate;
   } | null;
 }
 
@@ -144,6 +150,22 @@ export interface RunDiagnosis {
   [key: string]: unknown;
 }
 
+export interface GroundingQuote {
+  source: "runbook" | "log" | string;
+  chunk_id: string | null;
+  quote: string;
+  verified: boolean;
+  reason: string;
+}
+
+export interface RunGrounding {
+  ok: boolean;
+  verified: number;
+  failed: string[];
+  dropped: string[];
+  quotes: GroundingQuote[];
+}
+
 export interface RunDetail {
   thread_id: string;
   source: string;
@@ -153,6 +175,8 @@ export interface RunDetail {
   status: string;
   llm_calls: number;
   saved_llm_calls: number;
+  prompt_tokens: number;
+  completion_tokens: number;
   pr_branch: string;
   pr_head_sha: string;
   pr_url: string;
@@ -161,6 +185,11 @@ export interface RunDetail {
   created_at: string;
   updated_at: string;
   diagnosis: RunDiagnosis;
+  /** The redacted CI log that the diagnosis was grounded against. */
+  log_text: string;
+  log_truncated: boolean;
+  /** Per-quote verification result; null when no checkpointed log exists. */
+  grounding: RunGrounding | null;
 }
 
 export interface AuditEntry {

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   getRunAudit,
   resumeRun,
@@ -6,39 +6,41 @@ import {
   type RunDetail,
   type RunStreamEvent,
 } from "../api";
-import { buildDiffLines, isTestPath } from "../utils/diff";
+import { buildDiffLines, countChanges, isCiPath, isTestPath } from "../utils/diff";
 
-export type InspectorTab = "evidence" | "patch" | "policy";
-
-interface RunInspectorProps {
+interface CardProps {
   runDetail: RunDetail | null;
   detailError: string | null;
   events: RunStreamEvent[];
   scrubberIndex: number;
-  writeEnabled: boolean;
-  activeTab?: InspectorTab;
-  onResumed: () => void;
 }
 
-export function RunInspector({
-  runDetail,
-  detailError,
-  events,
-  scrubberIndex,
-  writeEnabled,
-  activeTab,
-  onResumed,
-}: RunInspectorProps) {
-  const [highlightedQuote, setHighlightedQuote] = useState<string | null>(null);
-  const [audit, setAudit] = useState<AuditResponse | null>(null);
-  const [auditError, setAuditError] = useState<string | null>(null);
-  const [auditLoading, setAuditLoading] = useState(false);
+const MAX_LOG_LINES = 600;
 
-  const [resumeBusy, setResumeBusy] = useState(false);
-  const [resumeMsg, setResumeMsg] = useState<string | null>(null);
-  const [resumeError, setResumeError] = useState<string | null>(null);
+function activeSlice(events: RunStreamEvent[], scrubberIndex: number): RunStreamEvent[] {
+  return events.slice(0, Math.max(0, scrubberIndex + 1));
+}
 
-  const logLineRefs = useRef<Record<number, HTMLDivElement | null>>({});
+function lastNodeEvent(
+  events: RunStreamEvent[],
+  nodeId: string,
+): RunStreamEvent | null {
+  for (let i = events.length - 1; i >= 0; i -= 1) {
+    const ev = events[i];
+    if (ev.event === "node" && ev.data.node === nodeId) return ev;
+  }
+  return null;
+}
+
+/** First line of a quote is enough to locate a (possibly multi-line) match. */
+function quoteAnchor(quote: string): string {
+  return quote.split("\n").find((ln) => ln.trim().length > 0)?.trim() ?? "";
+}
+
+export function RunEvidenceCard({ runDetail, detailError, events, scrubberIndex }: CardProps) {
+  const slice = useMemo(() => activeSlice(events, scrubberIndex), [events, scrubberIndex]);
+  const logText = runDetail?.log_text ?? "";
+  const logLines = useMemo(() => (logText ? logText.split(/\r?\n/) : []), [logText]);
 
   if (detailError) {
     return <div className="state-box state-error">Failed to load run detail: {detailError}</div>;
@@ -47,97 +49,286 @@ export function RunInspector({
     return <div className="state-box">Loading run details...</div>;
   }
 
-  const activeSlice = events.slice(0, Math.max(0, scrubberIndex + 1));
   const dx = runDetail.diagnosis ?? {};
+  const quotes = runDetail.grounding?.quotes ?? [];
+  const verified = quotes.filter((q) => q.verified);
+  const rejected = quotes.filter((q) => !q.verified);
+  // Cache hits keep the stored diagnosis but not the log, so show them as stored, never as verified.
+  const cachedQuotes: Array<{ quote: string; chunk_id: string | null }> = [
+    ...(dx.log_evidence ?? []).map((e) => ({ quote: String(e.quote ?? ""), chunk_id: null })),
+    ...(dx.citations ?? []).map((c) => ({
+      quote: String(c.quote ?? ""),
+      chunk_id: c.chunk_id ?? null,
+    })),
+  ].filter((q) => q.quote.trim().length > 0);
 
-  // Extract log text if emitted in trace, otherwise build from log_evidence quotes
-  let rawLog = "";
-  for (const ev of activeSlice) {
-    if (ev.event === "node" && typeof ev.data.log === "string" && ev.data.log) {
-      rawLog = ev.data.log;
-    } else if (ev.event === "node" && typeof ev.data.output === "string" && ev.data.output) {
-      rawLog = rawLog ? `${rawLog}\n${ev.data.output}` : ev.data.output;
-    }
-  }
-  const logEvidenceQuotes = (dx.log_evidence ?? []).map((e) => e.quote).filter(Boolean);
-  if (!rawLog && logEvidenceQuotes.length > 0) {
-    rawLog = logEvidenceQuotes.join("\n");
-  }
-  const logLines = rawLog ? rawLog.split("\n") : [];
+  const logQuotes = verified
+    .filter((q) => q.source === "log")
+    .map((q) => quoteAnchor(q.quote))
+    .filter(Boolean);
 
-  // Extract grounding rejections (WEAK / FABRICATED) from verify events up to scrubberIndex
-  const groundingRejections: Array<{ level: string; reason: string }> = [];
-  for (const ev of activeSlice) {
-    if (ev.event === "node" && ev.data.node === "verify") {
-      const kind = String(ev.data.kind ?? "");
-      if (kind.includes("fail") || kind === "grounding_fail") {
-        groundingRejections.push({
-          level: "FABRICATED",
-          reason: String(ev.data.detail ?? "grounding verification failed"),
-        });
-      }
-      if (Array.isArray(ev.data.dropped)) {
-        for (const d of ev.data.dropped) {
-          groundingRejections.push({ level: "WEAK", reason: String(d) });
-        }
-      }
-      if (Array.isArray(ev.data.fabricated)) {
-        for (const f of ev.data.fabricated) {
-          groundingRejections.push({ level: "FABRICATED", reason: String(f) });
-        }
-      }
-    }
+  const verifiedLineIdx = new Map<number, string>();
+  if (logQuotes.length > 0) {
+    logLines.forEach((line, idx) => {
+      const hit = logQuotes.find((q) => line.includes(q));
+      if (hit) verifiedLineIdx.set(idx, hit);
+    });
   }
 
-  // Extract policy, confidence, and CI status from events up to scrubberIndex
-  let policyDecision = "";
-  let policyReason = "";
-  let ciStatus = runDetail.status === "AWAITING_CI" ? "AWAITING_CI" : "";
-  let topScore: number | null = typeof dx.confidence === "number" ? dx.confidence : null;
+  const verifyEv = lastNodeEvent(slice, "verify");
+  const fresh = verifyEv !== null && slice[slice.length - 1] === verifyEv;
 
-  for (const ev of activeSlice) {
-    if (ev.event === "node") {
-      if (ev.data.node === "retrieve" && typeof ev.data.detail === "string") {
-        const m = /top score ([0-9.]+)/i.exec(ev.data.detail);
-        if (m && topScore === null) topScore = Number.parseFloat(m[1]);
-      }
-      if (ev.data.node === "policy") {
-        policyDecision = String(ev.data.kind ?? "");
-        policyReason = String(ev.data.detail ?? "");
-      }
-      if (ev.data.node === "await_ci") {
-        ciStatus = `${String(ev.data.kind ?? "")}: ${String(ev.data.detail ?? "")}`.trim();
-      }
-    }
+  const shownLines = logLines.slice(0, MAX_LOG_LINES);
+  const hiddenLines = logLines.length - shownLines.length;
+
+  return (
+    <section className="card" aria-label="Grounded evidence">
+      <div className="hd">
+        Grounded evidence
+        <span className="r">every quote is checked against the real log</span>
+      </div>
+      <div className="body">
+        <div className="diag">
+          <small>Root cause</small>
+          <span>{dx.root_cause || "no diagnosis recorded for this run yet"}</span>
+        </div>
+
+        {shownLines.length > 0 ? (
+          <div className="log" role="region" aria-label="CI log lines">
+            {shownLines.map((line, idx) => {
+              const isVerified = verifiedLineIdx.has(idx);
+              return (
+                <div
+                  key={idx}
+                  className={`ln${isVerified ? " v" : ""}${isVerified && fresh ? " flash" : ""}`}
+                >
+                  <span>{idx + 1}</span>
+                  <span className="g">{isVerified ? "✓" : ""}</span>
+                  <span>{line || " "}</span>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="state-box">
+            No checkpointed log for this run — nothing to re-verify here.
+          </div>
+        )}
+
+        {hiddenLines > 0 ? (
+          <div className="kv" style={{ marginTop: 6 }}>
+            Showing the first {MAX_LOG_LINES} of {logLines.length} log lines.
+          </div>
+        ) : null}
+        {runDetail.log_truncated ? (
+          <div className="kv" style={{ marginTop: 6 }}>
+            The stored log was truncated when the run was captured.
+          </div>
+        ) : null}
+
+        {quotes.length > 0 ? (
+          <div className="cites">
+            {verified.map((q, i) => (
+              <span key={`ok-${i}`} className="cite ok show">
+                {q.source === "log"
+                  ? `✓ verbatim match · ${q.quote.slice(0, 48)}${q.quote.length > 48 ? "…" : ""}`
+                  : `✓ ${q.chunk_id ?? "runbook"}`}
+              </span>
+            ))}
+            {rejected.map((q, i) => (
+              <span key={`no-${i}`} className="cite no show" title={q.reason}>
+                ✗ “{q.quote}” — {q.reason || "not verified"}
+              </span>
+            ))}
+          </div>
+        ) : cachedQuotes.length > 0 ? (
+          <>
+            <div className="cites">
+              {cachedQuotes.map((q, i) => (
+                <span key={`cached-${i}`} className="cite show" title="stored diagnosis, not re-verified">
+                  {q.chunk_id ? `runbook · ${q.chunk_id}` : "log"} ·{" "}
+                  {q.quote.slice(0, 56)}
+                  {q.quote.length > 56 ? "…" : ""}
+                </span>
+              ))}
+            </div>
+            <div className="kv" style={{ marginTop: 8 }}>
+              Stored with the run — no checkpointed log was kept, so these quotes cannot be
+              re-verified here.
+            </div>
+          </>
+        ) : (
+          <div className="kv" style={{ marginTop: 12 }}>
+            No citations recorded yet.
+          </div>
+        )}
+
+        {runDetail.grounding && !runDetail.grounding.ok ? (
+          <div className="kv" style={{ marginTop: 8 }}>
+            Grounding failed closed: {runDetail.grounding.failed.length} quote(s) rejected,{" "}
+            {runDetail.grounding.dropped.length} dropped.
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+export function RunPatchCard({ runDetail, detailError, events, scrubberIndex }: CardProps) {
+  const slice = useMemo(() => activeSlice(events, scrubberIndex), [events, scrubberIndex]);
+  const dx = runDetail?.diagnosis ?? {};
+  const groups = useMemo(() => buildDiffLines(dx.diff, dx.edits), [dx.diff, dx.edits]);
+
+  if (detailError) {
+    return <div className="state-box state-error">Failed to load run detail: {detailError}</div>;
+  }
+  if (!runDetail) {
+    return <div className="state-box">Loading run details...</div>;
   }
 
-  const citations = dx.citations ?? [];
-  const totalQuotes = logEvidenceQuotes.length + citations.length;
-  const quoteLabel = `${totalQuotes} ${totalQuotes === 1 ? "citation" : "citations"}`;
-  const diffGroups = buildDiffLines(dx.diff, dx.edits);
-  const modifiesTests = (dx.edits ?? []).some((e) => isTestPath(e.path));
+  const edits = dx.edits ?? [];
+  const totalChanged = groups.reduce((acc, g) => {
+    const c = countChanges(g);
+    return acc + c.added + c.removed;
+  }, 0);
+  const touchesTestsOrCi = edits.some((e) => isTestPath(e.path) || isCiPath(e.path));
+
+  const verifyEv = lastNodeEvent(slice, "verify");
+  const patchReasons = Array.isArray(verifyEv?.data.patch)
+    ? (verifyEv?.data.patch as unknown[]).map((r) => String(r))
+    : [];
+  const patchOk = verifyEv ? String(verifyEv.data.kind ?? "") === "ok" : null;
+  const suppressionRejected = patchReasons.some((r) => r.toLowerCase().includes("suppress"));
+
+  return (
+    <section className="card" aria-label="Proposed patch">
+      <div className="hd">
+        Proposed patch
+        <span className="r">built by code from {"{path, old, new}"}</span>
+      </div>
+      <div className="body">
+        {groups.length === 0 ? (
+          <div className="state-box">No patch has been proposed for this run.</div>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {groups.map((group) => {
+              const counts = countChanges(group);
+              return (
+                <div key={group.path} className="diff show">
+                  <div className="diffhd">
+                    {group.path}
+                    <span className="p">+{counts.added}</span>
+                    <span className="m">−{counts.removed}</span>
+                  </div>
+                  <pre>
+                    {group.lines.map((ln, i) => (
+                      <span
+                        key={i}
+                        className={`l${ln.kind === "add" ? " a" : ln.kind === "del" ? " d" : ln.kind === "hdr" ? " h" : ""}`}
+                      >
+                        {ln.text}
+                      </span>
+                    ))}
+                  </pre>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="checks">
+          <span className={`chk${groups.length > 0 ? " on" : ""}`}>
+            {groups.length} file{groups.length === 1 ? "" : "s"} · {totalChanged} line
+            {totalChanged === 1 ? "" : "s"}
+          </span>
+          <span className={`chk${touchesTestsOrCi ? " bad" : " on"}`}>
+            {touchesTestsOrCi ? "touches tests or CI files" : "no test or CI files"}
+          </span>
+          <span className={`chk${suppressionRejected ? " bad" : patchReasons.length > 0 ? "" : " on"}`}>
+            {suppressionRejected ? "suppression rejected" : "no suppression"}
+          </span>
+          <span className={`chk${patchOk ? " on" : patchOk === false ? " bad" : ""}`}>
+            {patchOk ? "applies cleanly" : patchOk === false ? "patch guard rejected" : "not verified yet"}
+          </span>
+        </div>
+
+        {patchReasons.length > 0 ? (
+          <div className="kv" style={{ marginTop: 8 }}>
+            {patchReasons.join("; ")}
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+interface GateProps extends CardProps {
+  writeEnabled: boolean;
+  onResumed: () => void;
+}
+
+export function RunGateCard({
+  runDetail,
+  detailError,
+  events,
+  scrubberIndex,
+  writeEnabled,
+  onResumed,
+}: GateProps) {
+  const [audit, setAudit] = useState<AuditResponse | null>(null);
+  const [auditError, setAuditError] = useState<string | null>(null);
+  const [auditLoading, setAuditLoading] = useState(false);
+  const [resumeBusy, setResumeBusy] = useState(false);
+  const [resumeMsg, setResumeMsg] = useState<string | null>(null);
+  const [resumeError, setResumeError] = useState<string | null>(null);
+
+  const slice = useMemo(() => activeSlice(events, scrubberIndex), [events, scrubberIndex]);
+
+  if (detailError) {
+    return <div className="state-box state-error">Failed to load run detail: {detailError}</div>;
+  }
+  if (!runDetail) {
+    return <div className="state-box">Loading run details...</div>;
+  }
+
+  const policyEv = lastNodeEvent(slice, "policy");
+  const retrieveEv = lastNodeEvent(slice, "retrieve");
+  const ciEv = lastNodeEvent(slice, "await_ci");
+  const approvalEv = lastNodeEvent(slice, "approval");
+
+  const retrieveMatch = /top score ([0-9.]+)/i.exec(String(retrieveEv?.data.detail ?? ""));
+  const dxConfidence =
+    typeof runDetail.diagnosis?.confidence === "number" ? runDetail.diagnosis.confidence : null;
+  const score = dxConfidence ?? (retrieveMatch ? Number.parseFloat(retrieveMatch[1]) : null);
+  const meterWidth = score === null ? 0 : Math.max(0, Math.min(100, Math.round(score * 100)));
+
+  const policyReason = policyEv
+    ? String(policyEv.data.detail ?? "")
+    : "waiting for a verified diagnosis";
+  const policyDecision = policyEv ? String(policyEv.data.kind ?? "").toUpperCase() : "";
+
   const awaitingApproval = runDetail.status === "AWAITING_APPROVAL";
   const canResume = awaitingApproval && writeEnabled && !resumeBusy;
 
-  const showEvidence = !activeTab || activeTab === "evidence";
-  const showPatch = !activeTab || activeTab === "patch";
-  const showPolicy = !activeTab || activeTab === "policy";
+  const decisionCopy = awaitingApproval
+    ? "Review the evidence and the patch, then decide. Nothing is written without you."
+    : approvalEv
+      ? String(approvalEv.data.detail ?? "")
+      : runDetail.status === "REJECTED"
+        ? "Rejected — nothing was written."
+        : "Aegis pauses here when a patch needs a human.";
 
-  const scrollToQuote = (quote: string) => {
-    setHighlightedQuote(quote);
-    const qLower = quote.toLowerCase();
-    const idx = logLines.findIndex((ln) => ln.toLowerCase().includes(qLower));
-    if (idx >= 0 && logLineRefs.current[idx]) {
-      logLineRefs.current[idx]?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  };
+  const ciLabel = ciEv
+    ? `${String(ciEv.data.kind ?? "")} — ${String(ciEv.data.detail ?? "")}`
+    : runDetail.status === "AWAITING_CI"
+      ? "CI running…"
+      : "";
 
   const handleVerifyAudit = async () => {
     setAuditLoading(true);
     setAuditError(null);
     try {
-      const res = await getRunAudit(runDetail.thread_id);
-      setAudit(res);
+      setAudit(await getRunAudit(runDetail.thread_id));
     } catch (err: unknown) {
       setAuditError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -151,7 +342,7 @@ export function RunInspector({
     setResumeMsg(null);
     try {
       const res = await resumeRun(runDetail.thread_id, approved);
-      setResumeMsg(`Resumed (${res.approved ? "approved" : "rejected"})`);
+      setResumeMsg(`Resumed — ${res.approved ? "approved" : "rejected"}`);
       onResumed();
     } catch (err: unknown) {
       setResumeError(err instanceof Error ? err.message : String(err));
@@ -160,241 +351,129 @@ export function RunInspector({
     }
   };
 
+  const auditHead = runDetail.audit_head || audit?.head_hash || "";
+
   return (
-    <div className="inspector-grid">
-      {/* Evidence Panel */}
-      {showEvidence ? (
-      <section className="card" aria-label="Evidence panel">
-        <div className="card-header">
-          <h3 className="card-title">Evidence &amp; Grounding</h3>
-          <span className="badge badge-info num">{quoteLabel}</span>
-        </div>
-
-        {dx.root_cause ? (
-          <div className="inset" style={{ marginBottom: "12px" }}>
-            <div className="kv-label">Root Cause</div>
-            <div className="kv-value">{dx.root_cause}</div>
+    <section className="card" aria-label="Policy gate, decision, PR and audit">
+      <div className="gate">
+        <div>
+          <h4>Policy</h4>
+          <div className="big">{score !== null ? score.toFixed(2) : "—"}</div>
+          <div className="meter">
+            <i style={{ width: `${meterWidth}%` }} />
           </div>
-        ) : null}
-
-        {groundingRejections.length > 0 ? (
-          <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginBottom: "12px" }}>
-            {groundingRejections.map((rej, i) => (
-              <div key={i} className="inset rejection-item">
-                <span className="badge badge-danger">{rej.level === "WEAK" ? "Weak" : "Fabricated"}</span>
-                <span className="mono" style={{ fontSize: "12px" }}>
-                  {rej.reason}
-                </span>
-              </div>
-            ))}
-          </div>
-        ) : null}
-
-        {totalQuotes > 0 ? (
-          <div className="citation-list" style={{ marginBottom: "12px" }}>
-            {logEvidenceQuotes.map((q, i) => (
-              <button
-                key={`le-${i}`}
-                type="button"
-                className="citation-chip"
-                onClick={() => scrollToQuote(q)}
-              >
-                <span className="badge badge-ok">Log</span>
-                <span className="mono">{q}</span>
-              </button>
-            ))}
-            {citations.map((c, i) => (
-              <button
-                key={`cit-${i}`}
-                type="button"
-                className="citation-chip"
-                onClick={() => scrollToQuote(c.quote)}
-              >
-                <span className="badge badge-info">{c.chunk_id ?? "Runbook"}</span>
-                <span className="mono">{c.quote}</span>
-              </button>
-            ))}
-          </div>
-        ) : null}
-
-        {logLines.length > 0 ? (
-          <div className="log-box" role="region" aria-label="CI log lines">
-            {logLines.map((line, idx) => {
-              const lower = line.toLowerCase();
-              const isVerified = logEvidenceQuotes.some((q) => q && lower.includes(q.toLowerCase()));
-              const isFocused = Boolean(
-                highlightedQuote && lower.includes(highlightedQuote.toLowerCase()),
-              );
-              return (
-                <div
-                  key={idx}
-                  ref={(el) => {
-                    logLineRefs.current[idx] = el;
-                  }}
-                  className={`log-line${isVerified ? " verified" : ""}${isFocused ? " focused" : ""}`}
-                >
-                  <span className="log-ln num">{idx + 1}</span>
-                  <span className="mono">{line || " "}</span>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="state-box">No log lines captured for this run yet.</div>
-        )}
-      </section>
-      ) : null}
-
-      {/* Unified Diff Viewer */}
-      {showPatch ? (
-      <section className="card" aria-label="Unified diff viewer">
-        <div className="card-header">
-          <h3 className="card-title">Proposed Patch</h3>
-          <div className="badges">
-            {awaitingApproval ? (
-              <span className="badge badge-warn">Requires approval</span>
-            ) : null}
-            {modifiesTests ? <span className="badge badge-danger">Modifies tests</span> : null}
+          <div className="kv">
+            {policyDecision ? <b>{policyDecision} · </b> : null}
+            {policyReason}
           </div>
         </div>
 
-        {diffGroups.length === 0 ? (
-          <div className="state-box">No patch edits proposed for this run.</div>
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-            {diffGroups.map((grp, gi) => (
-              <div key={gi} className="diff-file">
-                <div className="diff-file-hdr mono">{grp.path}</div>
-                <div className="diff-lines">
-                  {grp.lines.map((ln, li) => (
-                    <div key={li} className={`diff-line diff-${ln.kind} mono`}>
-                      {ln.text}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-      ) : null}
-
-      {/* Policy Gate & Actions Card */}
-      {showPolicy ? (
-      <section className="card" aria-label="Policy gate and actions">
-        <div className="card-header">
-          <h3 className="card-title">Policy Gate &amp; Actions</h3>
-          <span className="badge badge-info">{runDetail.status}</span>
-        </div>
-
-        <div className="kv-grid" style={{ marginBottom: "12px" }}>
-          <div className="inset">
-            <div className="kv-label">Confidence / Score</div>
-            <div className="kv-value num">{topScore !== null ? topScore.toFixed(4) : "—"}</div>
-          </div>
-          <div className="inset">
-            <div className="kv-label">Policy Decision</div>
-            <div className="kv-value">{policyDecision || runDetail.status || "—"}</div>
-          </div>
-          <div className="inset">
-            <div className="kv-label">LLM Calls (Saved)</div>
-            <div className="kv-value num">
-              {runDetail.llm_calls} ({runDetail.saved_llm_calls})
-            </div>
-          </div>
-          <div className="inset">
-            <div className="kv-label">CI Status</div>
-            <div className="kv-value">{ciStatus || "—"}</div>
-          </div>
-        </div>
-
-        {policyReason ? (
-          <div className="inset" style={{ marginBottom: "12px" }}>
-            <div className="kv-label">Decision Reason</div>
-            <div className="kv-value">{policyReason}</div>
-          </div>
-        ) : null}
-
-        <div className="action-row" style={{ marginBottom: "12px" }}>
-          <button
-            type="button"
-            className="btn btn-approve"
-            disabled={!canResume}
-            title={
-              !writeEnabled
-                ? "Disabled in dry-run mode (AEGIS_ALLOW_WRITE != 1)"
-                : !awaitingApproval
-                  ? "Run is not awaiting approval"
-                  : "Approve and open PR"
-            }
-            onClick={() => handleResume(true)}
-          >
-            Approve
-          </button>
-          <button
-            type="button"
-            className="btn btn-reject"
-            disabled={!canResume}
-            title={
-              !writeEnabled
-                ? "Disabled in dry-run mode (AEGIS_ALLOW_WRITE != 1)"
-                : !awaitingApproval
-                  ? "Run is not awaiting approval"
-                  : "Reject proposed patch"
-            }
-            onClick={() => handleResume(false)}
-          >
-            Reject
-          </button>
-          {!writeEnabled ? (
-            <span className="badge badge-warn">
-              Dry run · writes disabled
-            </span>
-          ) : null}
-          {runDetail.pr_url ? (
-            <a
-              href={runDetail.pr_url}
-              target="_blank"
-              rel="noreferrer"
-              className="btn-link"
-            >
-              Open PR ↗
-            </a>
-          ) : null}
-        </div>
-
-        {resumeMsg ? <div className="badge badge-ok">{resumeMsg}</div> : null}
-        {resumeError ? <div className="badge badge-danger">{resumeError}</div> : null}
-
-        <div className="inset" style={{ marginTop: "12px" }}>
-          <div className="card-header" style={{ marginBottom: "4px" }}>
-            <span className="kv-label">Audit Head Hash</span>
+        <div>
+          <h4>Your decision</h4>
+          <div className="kv">{decisionCopy}</div>
+          <div className="btns">
             <button
               type="button"
-              className="btn-link"
+              className={`gate-btn${canResume ? " go" : ""}`}
+              disabled={!canResume}
+              title={
+                !writeEnabled
+                  ? "Writes are disabled (AEGIS_ALLOW_WRITE != 1)"
+                  : !awaitingApproval
+                    ? "This run is not awaiting approval"
+                    : "Approve and open the PR"
+              }
+              onClick={() => handleResume(true)}
+            >
+              Approve &amp; open PR
+            </button>
+            <button
+              type="button"
+              className={`gate-btn${canResume ? " rej" : ""}`}
+              disabled={!canResume}
+              title={
+                !writeEnabled
+                  ? "Writes are disabled (AEGIS_ALLOW_WRITE != 1)"
+                  : !awaitingApproval
+                    ? "This run is not awaiting approval"
+                    : "Reject the proposed patch"
+              }
+              onClick={() => handleResume(false)}
+            >
+              Reject
+            </button>
+          </div>
+          {!writeEnabled ? (
+            <div className="badges" style={{ marginTop: 8 }}>
+              <span className="badge badge-warn">Dry run · writes disabled</span>
+            </div>
+          ) : null}
+          {resumeMsg ? (
+            <div className="badges" style={{ marginTop: 8 }}>
+              <span className="badge badge-ok">{resumeMsg}</span>
+            </div>
+          ) : null}
+          {resumeError ? (
+            <div className="badges" style={{ marginTop: 8 }}>
+              <span className="badge badge-danger">{resumeError}</span>
+            </div>
+          ) : null}
+        </div>
+
+        <div>
+          <h4>Pull request &amp; CI</h4>
+          {runDetail.pr_url ? (
+            <div className="kv">
+              <a href={runDetail.pr_url} target="_blank" rel="noreferrer">
+                PR opened ↗
+              </a>
+              {runDetail.pr_branch ? (
+                <>
+                  {" "}
+                  · <span className="mono">{runDetail.pr_branch}</span>
+                </>
+              ) : null}
+            </div>
+          ) : (
+            <div className="kv">Not opened.</div>
+          )}
+          <div className="kv" style={{ marginTop: 4 }}>
+            {ciLabel || "CI not started."}
+          </div>
+        </div>
+
+        <div>
+          <h4>Audit chain</h4>
+          <div className={`hash${auditHead ? " on" : ""}`}>{auditHead || "pending"}</div>
+          <div className="kv" style={{ marginTop: 6 }}>
+            {audit ? (
+              <>
+                <b style={{ color: audit.valid ? "var(--ok)" : "var(--bad)" }}>
+                  {audit.valid ? "chain valid" : "chain broken"}
+                </b>{" "}
+                · {audit.entries.length} {audit.entries.length === 1 ? "entry" : "entries"}
+              </>
+            ) : (
+              "verify the hash chain against the stored entries"
+            )}
+          </div>
+          <div className="btns">
+            <button
+              type="button"
+              className="ghost"
               disabled={auditLoading}
               onClick={handleVerifyAudit}
             >
-              {auditLoading ? "Verifying..." : "Verify chain"}
+              {auditLoading ? "Verifying…" : "Verify chain"}
             </button>
           </div>
-          <div className="mono break-anywhere" style={{ fontSize: "12px" }}>
-            {runDetail.audit_head || audit?.head_hash || "—"}
-          </div>
-          {audit ? (
-            <div style={{ marginTop: "8px", display: "flex", gap: "8px", alignItems: "center" }}>
-              <span className={`badge ${audit.valid ? "badge-ok" : "badge-danger"}`}>
-                {audit.valid ? "Chain valid" : "Chain broken"}
-              </span>
-              <span className="num" style={{ fontSize: "12px", color: "var(--text-secondary)" }}>
-                {audit.entries.length} {audit.entries.length === 1 ? "entry" : "entries"}
-              </span>
+          {auditError ? (
+            <div className="badges" style={{ marginTop: 8 }}>
+              <span className="badge badge-danger">{auditError}</span>
             </div>
           ) : null}
-          {auditError ? <div className="badge badge-danger">{auditError}</div> : null}
         </div>
-      </section>
-      ) : null}
-    </div>
+      </div>
+    </section>
   );
 }

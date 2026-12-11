@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   getGraph,
   getRunDetail,
@@ -10,39 +10,15 @@ import {
   type RunStreamEvent,
   type RunSummary,
 } from "../api";
-import { GraphCanvas } from "../components/GraphCanvas";
-import { RunInspector, type InspectorTab } from "../components/RunInspector";
+import { GraphCanvas, nodeDisplayName } from "../components/GraphCanvas";
+import { RunEvidenceCard, RunGateCard, RunPatchCard } from "../components/RunInspector";
 
 interface RunPageProps {
   writeEnabled: boolean;
 }
 
-type CenterTab = InspectorTab | "timeline";
-
-function statusDotClass(status: string): string {
-  const s = status.toUpperCase();
-  if (s === "VERIFIED" || s === "PR_OPENED" || s === "CACHE_HIT") return "dot-ok";
-  if (s === "AWAITING_APPROVAL" || s === "AWAITING_CI" || s === "RUNNING") return "dot-warn";
-  if (s === "BLOCKED" || s === "FAILED" || s === "LLM_UNAVAILABLE") return "dot-danger";
-  return "dot-pending";
-}
-
-function statusBadgeClass(status: string): string {
-  const s = status.toUpperCase();
-  if (s === "VERIFIED" || s === "PR_OPENED" || s === "CACHE_HIT") return "badge-ok";
-  if (s === "AWAITING_APPROVAL" || s === "AWAITING_CI" || s === "RUNNING") return "badge-warn";
-  if (s === "BLOCKED" || s === "FAILED" || s === "LLM_UNAVAILABLE") return "badge-danger";
-  return "badge-muted";
-}
-
-function formatStatusLabel(status: string): string {
-  if (!status) return "Unknown";
-  return status
-    .toLowerCase()
-    .split("_")
-    .map((w, idx) => (idx === 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w))
-    .join(" ");
-}
+/** Hard ceiling from AGENTS.md: retries count against 6 LLM calls per run. */
+const LLM_BUDGET = 6;
 
 function formatRelativeTime(iso: string): string {
   if (!iso) return "—";
@@ -57,6 +33,62 @@ function formatRelativeTime(iso: string): string {
   if (diffHr < 24) return `${diffHr}h ago`;
   const diffDay = Math.floor(diffHr / 24);
   return `${diffDay}d ago`;
+}
+
+function formatStatusLabel(status: string): string {
+  if (!status) return "Unknown";
+  return status
+    .toLowerCase()
+    .split("_")
+    .map((w, idx) => (idx === 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w))
+    .join(" ");
+}
+
+function dotClass(status: string): string {
+  const s = status.toUpperCase();
+  if (s === "CACHE_HIT") return "cache";
+  if (s === "VERIFIED" || s === "PR_OPENED") return "ok";
+  if (s === "AWAITING_APPROVAL" || s === "AWAITING_CI" || s === "RUNNING") return "live";
+  if (s === "BLOCKED" || s === "FAILED" || s === "LLM_UNAVAILABLE" || s === "REJECTED") return "bad";
+  return "";
+}
+
+function pillFor(status: string): { label: string; cls: string } {
+  const s = status.toUpperCase();
+  if (s === "VERIFIED" || s === "PR_OPENED") return { label: "Verified by CI", cls: "pill ok" };
+  if (s === "CACHE_HIT") return { label: "Cache hit · 0 LLM calls", cls: "pill ok" };
+  if (s === "AWAITING_APPROVAL") return { label: "Waiting for you", cls: "pill warn" };
+  if (s === "AWAITING_CI") return { label: "Waiting for CI", cls: "pill warn" };
+  if (s === "RUNNING") return { label: "Detected", cls: "pill" };
+  if (s === "BLOCKED" || s === "FAILED" || s === "LLM_UNAVAILABLE") {
+    return { label: formatStatusLabel(status), cls: "pill bad" };
+  }
+  if (s === "REJECTED") return { label: "Rejected — nothing written", cls: "pill bad" };
+  return { label: formatStatusLabel(status), cls: "pill" };
+}
+
+function incidentLine(run: RunSummary): string {
+  const s = run.status.toUpperCase();
+  if (s === "CACHE_HIT") return `Cache hit · 0 LLM calls · ${run.repo || "—"}`;
+  if (s === "VERIFIED" || s === "PR_OPENED") {
+    return `${formatStatusLabel(run.status)}${run.branch ? ` · ${run.branch}` : ""}`;
+  }
+  if (s === "AWAITING_APPROVAL") return `Awaiting approval · ${run.repo || "—"}`;
+  if (s === "AWAITING_CI") return `Waiting for CI · ${run.repo || "—"}`;
+  return `${formatStatusLabel(run.status)} · ${run.repo || "—"}`;
+}
+
+function parseTs(value: unknown): number | null {
+  if (typeof value !== "string" || !value) return null;
+  const ts = Date.parse(value);
+  return Number.isNaN(ts) ? null : ts;
+}
+
+function formatClock(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const mm = String(Math.floor(total / 60)).padStart(2, "0");
+  const ss = String(total % 60).padStart(2, "0");
+  return `${mm}:${ss}`;
 }
 
 export function RunPage({ writeEnabled }: RunPageProps) {
@@ -74,16 +106,13 @@ export function RunPage({ writeEnabled }: RunPageProps) {
   const [events, setEvents] = useState<RunStreamEvent[]>([]);
   const [streamLoading, setStreamLoading] = useState(false);
   const [streamError, setStreamError] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState<Record<number, boolean>>({});
 
-  const [centerTab, setCenterTab] = useState<CenterTab>("evidence");
   const [scrubberIndex, setScrubberIndex] = useState(0);
   const [followLive, setFollowLive] = useState(true);
   const [isPlaying, setIsPlaying] = useState(false);
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
-
-  const eventRefs = useRef<Record<number, HTMLDivElement | null>>({});
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
     let active = true;
@@ -124,7 +153,7 @@ export function RunPage({ writeEnabled }: RunPageProps) {
     loadRuns();
   }, [loadRuns, refreshTick]);
 
-  // Live incident feed via GET /feed SSE — auto-selects new incidents
+  // Live incident feed via GET /feed SSE — auto-selects new incidents.
   useEffect(() => {
     const ctrl = new AbortController();
     streamFeedEvents(
@@ -160,7 +189,7 @@ export function RunPage({ writeEnabled }: RunPageProps) {
       },
       ctrl.signal,
     ).catch(() => {
-      // Ignore abort / offline feed errors; initial getRuns() already populated list
+      // Offline feed: getRuns() already populated the list.
     });
     return () => {
       ctrl.abort();
@@ -188,7 +217,6 @@ export function RunPage({ writeEnabled }: RunPageProps) {
     if (!selectedId) return;
     const ctrl = new AbortController();
     setEvents([]);
-    setExpanded({});
     setStreamError(null);
     setStreamLoading(true);
     setScrubberIndex(0);
@@ -239,21 +267,47 @@ export function RunPage({ writeEnabled }: RunPageProps) {
     };
   }, [isPlaying, events.length]);
 
+  useEffect(() => {
+    if (!streamLoading) return;
+    const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [streamLoading]);
+
   const handleSelectNode = (nodeId: string) => {
-    setSelectedNode(nodeId);
+    setSelectedNode((prev) => (prev === nodeId ? null : nodeId));
     const idx = events.findIndex((ev) => ev.event === "node" && ev.data.node === nodeId);
     if (idx >= 0) {
       setFollowLive(false);
       setIsPlaying(false);
       setScrubberIndex(idx);
-      eventRefs.current[idx]?.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   };
 
   const selectedRun = runs.find((r) => r.id === selectedId) ?? null;
-  const isCacheHit =
-    selectedRun?.status === "CACHE_HIT" || runDetail?.status === "CACHE_HIT";
+  const status = runDetail?.status || selectedRun?.status || "";
+  const isCacheHit = status.toUpperCase() === "CACHE_HIT";
   const maxStep = Math.max(0, events.length - 1);
+
+  const elapsedMs = useMemo(() => {
+    const stamps = events
+      .map((ev) => parseTs(ev.data.ts))
+      .filter((v): v is number => v !== null);
+    const start = stamps.length > 0 ? stamps[0] : parseTs(runDetail?.created_at);
+    if (start === null) return null;
+    const last = stamps.length > 0 ? stamps[stamps.length - 1] : parseTs(runDetail?.updated_at);
+    const end = streamLoading ? Math.max(start, nowMs) : last ?? parseTs(runDetail?.updated_at) ?? start;
+    return Math.max(0, end - start);
+  }, [events, runDetail?.created_at, runDetail?.updated_at, streamLoading, nowMs]);
+
+  const llmCalls = isCacheHit ? 0 : runDetail?.llm_calls ?? 0;
+  const tokens = (runDetail?.prompt_tokens ?? 0) + (runDetail?.completion_tokens ?? 0);
+  const pill = pillFor(status);
+
+  const headline = runDetail?.diagnosis?.root_cause
+    ? String(runDetail.diagnosis.root_cause)
+    : selectedRun
+      ? `CI run ${selectedRun.failure_id ?? selectedRun.id.slice(0, 12)} failed`
+      : "Select an incident";
 
   const selectedNodeEvents = useMemo(() => {
     if (!selectedNode) return [];
@@ -266,63 +320,109 @@ export function RunPage({ writeEnabled }: RunPageProps) {
   }, [events, scrubberIndex, selectedNode]);
 
   const latestNodeEvent =
-    selectedNodeEvents.length > 0
-      ? selectedNodeEvents[selectedNodeEvents.length - 1]
-      : null;
+    selectedNodeEvents.length > 0 ? selectedNodeEvents[selectedNodeEvents.length - 1] : null;
 
   return (
-    <div className="run-layout-3">
-      {/* Zone 1: Left ~280px Live Incident Feed */}
-      <aside className="card feed-sidebar" aria-label="Live incident feed">
-        <div className="card-header">
-          <h2 className="card-title">Incidents</h2>
-          <span className="badge badge-muted num">{runs.length}</span>
-        </div>
+    <div className="run-app">
+      <aside className="run-aside" aria-label="Live incident feed">
+        <h3>
+          <span>Incidents</span>
+          <span className="num">{runs.length}</span>
+        </h3>
         {runsLoading ? (
-          <div className="state-box">Loading incidents...</div>
+          <div className="state-box">Loading incidents…</div>
         ) : runsError ? (
           <div className="state-box state-error">{runsError}</div>
         ) : runs.length === 0 ? (
           <div className="state-box">No incidents recorded yet.</div>
         ) : (
-          <div className="run-list">
-            {runs.map((run) => (
-              <button
-                key={run.id}
-                type="button"
-                className={`run-item${selectedId === run.id ? " selected" : ""}`}
-                onClick={() => setSelectedId(run.id)}
-              >
-                <div className="run-item-top">
-                  <span className="run-id-wrap">
-                    <span className={`status-dot ${statusDotClass(run.status)}`} aria-hidden="true" />
-                    <span className="mono">{run.id.slice(0, 12)}</span>
-                  </span>
-                  <span className="num rel-time" title={run.created}>
-                    {formatRelativeTime(run.created)}
-                  </span>
-                </div>
-                <div className="run-item-meta">
-                  <span className="repo-name">{run.repo || "—"}</span>
-                  <span className={`badge ${statusBadgeClass(run.status)}`}>
-                    {formatStatusLabel(run.status)}
-                  </span>
-                </div>
-                <div className="run-item-meta">
-                  <span className="mono">{run.branch || "—"}</span>
-                  <span className="num">
-                    {run.confidence !== null ? run.confidence.toFixed(2) : "—"}
-                  </span>
-                </div>
-              </button>
-            ))}
-          </div>
+          runs.map((run) => (
+            <button
+              key={run.id}
+              type="button"
+              className={`inc${selectedId === run.id ? " sel" : ""}`}
+              onClick={() => setSelectedId(run.id)}
+            >
+              <div className="r1">
+                <span className={`dot ${dotClass(run.status)}`} aria-hidden="true" />
+                <span className="mono">
+                  {run.failure_id ? `run ${run.failure_id}` : run.id.slice(0, 12)}
+                </span>
+                <span className="t" title={run.created}>
+                  {formatRelativeTime(run.created)}
+                </span>
+              </div>
+              <div className="r2">{incidentLine(run)}</div>
+            </button>
+          ))
         )}
+        <div className="note">
+          Every value on this screen is read from <span className="mono">/feed</span>,{" "}
+          <span className="mono">/runs</span>, <span className="mono">/runs/&#123;id&#125;/events</span>{" "}
+          and <span className="mono">/graph</span>. Nothing is simulated.
+        </div>
       </aside>
 
-      {/* Zone 2: Center Graph Hero + Tabs */}
-      <div className="center-stage">
-        <section className="card" aria-label="Graph canvas and time-travel scrubber">
+      <main className="run-main">
+        <div className="hero">
+          <div>
+            <span className={pill.cls}>
+              <span className="dot" style={{ background: "currentColor" }} aria-hidden="true" />
+              {pill.label}
+            </span>
+            <h1>{headline}</h1>
+            <div className="sub mono">
+              {selectedRun?.repo || runDetail?.repo || "—"}
+              {selectedRun?.failure_id || runDetail?.failure_id
+                ? ` · run ${selectedRun?.failure_id ?? runDetail?.failure_id}`
+                : ""}
+              {runDetail?.pr_branch ? ` · ${runDetail.pr_branch}` : ""}
+            </div>
+            <p className="plain">
+              Aegis watches your CI. When a build fails it <b>finds the cause</b>,{" "}
+              <b>proves it from the log</b>, proposes the <b>smallest fix</b>, asks you, then{" "}
+              <b>opens a PR</b> and checks that CI turns green. It never merges.
+            </p>
+          </div>
+          <div className="stats">
+            <div className="stat">
+              <small>Elapsed</small>
+              <strong>{elapsedMs === null ? "—" : formatClock(elapsedMs)}</strong>
+            </div>
+            <div className="stat">
+              <small>LLM calls</small>
+              <strong>
+                {llmCalls}
+                <span style={{ color: "var(--dim)", fontWeight: 400 }}>/{LLM_BUDGET}</span>
+              </strong>
+            </div>
+            <div className="stat">
+              <small>Tokens</small>
+              <strong>{tokens.toLocaleString()}</strong>
+            </div>
+          </div>
+        </div>
+
+        <section className="card graph" aria-label="Execution graph and time-travel scrubber">
+          <div className="hd">
+            Execution graph
+            <span className="r">
+              <button
+                type="button"
+                className="ghost"
+                disabled={events.length === 0}
+                onClick={() => {
+                  setSelectedNode(null);
+                  setFollowLive(false);
+                  setScrubberIndex(0);
+                  setIsPlaying(events.length > 1);
+                }}
+              >
+                ↻ Replay
+              </button>
+            </span>
+          </div>
+
           <GraphCanvas
             graph={graph}
             graphError={graphError}
@@ -330,11 +430,11 @@ export function RunPage({ writeEnabled }: RunPageProps) {
             scrubberIndex={scrubberIndex}
             isStreaming={streamLoading}
             isCacheHit={isCacheHit}
-            llmCalls={runDetail?.llm_calls ?? 0}
-            startedAt={runDetail?.created_at ?? selectedRun?.created}
             selectedNode={selectedNode}
             onSelectNode={handleSelectNode}
           />
+
+          {streamError ? <div className="state-box state-error">{streamError}</div> : null}
 
           <div className="scrubber-bar" role="region" aria-label="Time-travel scrubber">
             <div className="scrubber-controls">
@@ -356,9 +456,7 @@ export function RunPage({ writeEnabled }: RunPageProps) {
                 disabled={events.length <= 1}
                 onClick={() => {
                   setFollowLive(false);
-                  if (!isPlaying && scrubberIndex >= maxStep) {
-                    setScrubberIndex(0);
-                  }
+                  if (!isPlaying && scrubberIndex >= maxStep) setScrubberIndex(0);
                   setIsPlaying((p) => !p);
                 }}
               >
@@ -378,7 +476,7 @@ export function RunPage({ writeEnabled }: RunPageProps) {
               </button>
               <button
                 type="button"
-                className={`btn-link${followLive ? " active-live" : ""}`}
+                className={`btn-link${followLive ? " active-filter" : ""}`}
                 disabled={events.length === 0}
                 onClick={() => {
                   setIsPlaying(false);
@@ -405,182 +503,78 @@ export function RunPage({ writeEnabled }: RunPageProps) {
               }}
             />
 
-            <span className="num" style={{ fontSize: "12px", color: "var(--text-secondary)" }}>
+            <span className="num" style={{ fontSize: 12, color: "var(--mut)" }}>
               Step {events.length > 0 ? scrubberIndex + 1 : 0} / {events.length}
             </span>
           </div>
+
+          {selectedNode ? (
+            <div className="node-detail">
+              <div className="hd">
+                <span className="mono">{selectedNode}</span>
+                <span className="r">
+                  {nodeDisplayName(selectedNode)}
+                  <button type="button" className="btn-link" onClick={() => setSelectedNode(null)}>
+                    Clear
+                  </button>
+                </span>
+              </div>
+              {selectedNodeEvents.length === 0 ? (
+                <div className="state-box">
+                  No events for <span className="mono">{selectedNode}</span> up to this step.
+                </div>
+              ) : (
+                <>
+                  <div className="kv">
+                    {latestNodeEvent ? (
+                      <>
+                        <b>{String(latestNodeEvent.data.kind ?? latestNodeEvent.event)}</b>{" "}
+                        {String(latestNodeEvent.data.detail ?? "")}
+                        {typeof latestNodeEvent.data.elapsed_ms === "number"
+                          ? ` · ${Math.round(latestNodeEvent.data.elapsed_ms)} ms`
+                          : ""}
+                      </>
+                    ) : null}
+                  </div>
+                  <div style={{ marginTop: 8 }}>
+                    {selectedNodeEvents.map((ev, i) => (
+                      <div key={i} className="inset" style={{ marginBottom: 6 }}>
+                        <pre className="payload-pre" style={{ marginTop: 0 }}>
+                          {JSON.stringify(ev.data, null, 2)}
+                        </pre>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          ) : null}
         </section>
 
-        {/* Center Tabs: Evidence, Patch, Policy, Timeline */}
-        <div className="center-tabs" role="tablist" aria-label="Run inspection views">
-          {(
-            [
-              { id: "evidence", label: "Evidence" },
-              { id: "patch", label: "Patch" },
-              { id: "policy", label: "Policy" },
-              { id: "timeline", label: "Timeline" },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={centerTab === tab.id}
-              className={`center-tab${centerTab === tab.id ? " active" : ""}`}
-              onClick={() => setCenterTab(tab.id)}
-            >
-              {tab.label}
-            </button>
-          ))}
+        <div className="grid2">
+          <RunEvidenceCard
+            runDetail={runDetail}
+            detailError={detailError}
+            events={events}
+            scrubberIndex={scrubberIndex}
+          />
+          <RunPatchCard
+            runDetail={runDetail}
+            detailError={detailError}
+            events={events}
+            scrubberIndex={scrubberIndex}
+          />
         </div>
 
-        {centerTab !== "timeline" ? (
-          selectedId ? (
-            <RunInspector
-              runDetail={runDetail}
-              detailError={detailError}
-              events={events}
-              scrubberIndex={scrubberIndex}
-              writeEnabled={writeEnabled}
-              activeTab={centerTab}
-              onResumed={() => setRefreshTick((t) => t + 1)}
-            />
-          ) : (
-            <div className="state-box">Select an incident to inspect its details.</div>
-          )
-        ) : (
-          <section className="card" aria-label="Run timeline">
-            <div className="card-header">
-              <h2 className="card-title">
-                Timeline {selectedId ? <span className="mono">({selectedId.slice(0, 12)})</span> : null}
-              </h2>
-              {streamLoading ? <span className="badge badge-info">Streaming</span> : null}
-            </div>
-            {!selectedId ? (
-              <div className="state-box">Select a run to inspect its node events.</div>
-            ) : streamError ? (
-              <div className="state-box state-error">{streamError}</div>
-            ) : events.length === 0 && !streamLoading ? (
-              <div className="state-box">No events recorded for this run.</div>
-            ) : (
-              <div className="timeline">
-                {events.map((ev, idx) => {
-                  const nodeName =
-                    ev.event === "node" ? String(ev.data.node ?? "node") : ev.event;
-                  const kind = typeof ev.data.kind === "string" ? ev.data.kind : ev.event;
-                  const detail =
-                    typeof ev.data.detail === "string"
-                      ? ev.data.detail
-                      : typeof ev.data.status === "string"
-                        ? `status=${ev.data.status}`
-                        : "";
-                  const isOpen = Boolean(expanded[idx]);
-                  const isCurrent = idx === scrubberIndex;
-                  const isFuture = idx > scrubberIndex;
-
-                  return (
-                    <div
-                      key={idx}
-                      ref={(el) => {
-                        eventRefs.current[idx] = el;
-                      }}
-                      className={`timeline-node${isCurrent ? " current" : ""}${isFuture ? " future" : ""}`}
-                    >
-                      <div className="timeline-head">
-                        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                          <span className="num" style={{ color: "var(--text-muted)" }}>
-                            #{idx + 1}
-                          </span>
-                          <span className="mono">{nodeName}</span>
-                          <span className="badge badge-muted">{kind}</span>
-                        </div>
-                        <button
-                          type="button"
-                          className="btn-link"
-                          aria-expanded={isOpen}
-                          onClick={() => setExpanded((prev) => ({ ...prev, [idx]: !prev[idx] }))}
-                        >
-                          {isOpen ? "Hide payload" : "Payload"}
-                        </button>
-                      </div>
-                      {detail ? <div className="timeline-detail">{detail}</div> : null}
-                      {isOpen ? (
-                        <pre className="payload-pre">{JSON.stringify(ev.data, null, 2)}</pre>
-                      ) : null}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        )}
-      </div>
-
-      {/* Zone 3: Right Inspector Drawer for Selected Node */}
-      <aside className="card node-drawer" aria-label="Node inspector drawer">
-        <div className="card-header">
-          <h2 className="card-title">Node Inspector</h2>
-          {selectedNode ? (
-            <button
-              type="button"
-              className="btn-link"
-              onClick={() => setSelectedNode(null)}
-            >
-              Clear
-            </button>
-          ) : null}
-        </div>
-
-        {!selectedNode ? (
-          <div className="state-box">
-            Click any node in the graph to inspect its inputs, outputs, and event payload.
-          </div>
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-            <div className="inset">
-              <div className="kv-label">Selected Node</div>
-              <div className="kv-value mono">{selectedNode}</div>
-            </div>
-
-            {selectedNodeEvents.length === 0 ? (
-              <div className="state-box">
-                No events recorded for <span className="mono">{selectedNode}</span> up to this step.
-              </div>
-            ) : (
-              <>
-                {latestNodeEvent ? (
-                  <div className="inset">
-                    <div className="kv-label">Latest Output</div>
-                    <div className="kv-value">
-                      {typeof latestNodeEvent.data.detail === "string" && latestNodeEvent.data.detail
-                        ? latestNodeEvent.data.detail
-                        : String(latestNodeEvent.data.kind ?? latestNodeEvent.event)}
-                    </div>
-                  </div>
-                ) : null}
-
-                {selectedNodeEvents.map((ev, i) => (
-                  <div key={i} className="inset">
-                    <div className="card-header" style={{ marginBottom: "6px" }}>
-                      <span className="badge badge-info">
-                        {String(ev.data.kind ?? ev.event)}
-                      </span>
-                      {typeof ev.data.elapsed_ms === "number" ? (
-                        <span className="num" style={{ fontSize: "12px", color: "var(--text-secondary)" }}>
-                          {Math.round(ev.data.elapsed_ms)}ms
-                        </span>
-                      ) : null}
-                    </div>
-                    <pre className="payload-pre" style={{ marginTop: 0 }}>
-                      {JSON.stringify(ev.data, null, 2)}
-                    </pre>
-                  </div>
-                ))}
-              </>
-            )}
-          </div>
-        )}
-      </aside>
+        <RunGateCard
+          runDetail={runDetail}
+          detailError={detailError}
+          events={events}
+          scrubberIndex={scrubberIndex}
+          writeEnabled={writeEnabled}
+          onResumed={() => setRefreshTick((t) => t + 1)}
+        />
+      </main>
     </div>
   );
 }

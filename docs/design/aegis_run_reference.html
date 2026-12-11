@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aegis · Run screen (design reference)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.0.18/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.0.20/index.css">
+<style>
+:root{
+  --bg:#07090d;--s1:#0b0f15;--s2:#10161e;--s3:#161e29;--line:#1c2532;--line2:#2a3748;
+  --tx:#e8edf4;--mut:#8896a9;--dim:#566478;
+  --acc:#7aa2ff;--ok:#3ecf8e;--warn:#f5a524;--bad:#f0616d;
+  --sans:"Inter Variable",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono Variable","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0}
+html{color-scheme:dark}
+body{font-family:var(--sans);font-size:13px;line-height:1.5;color:var(--tx);background:
+  radial-gradient(1100px 420px at 62% -80px,rgba(122,162,255,.09),transparent 70%),var(--bg);
+  min-height:100vh;font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-columns:288px minmax(0,1fr);grid-template-rows:54px 1fr;min-height:100vh}
+header{grid-column:1/-1;display:flex;align-items:center;gap:28px;padding:0 24px;border-bottom:1px solid var(--line);
+  background:rgba(7,9,13,.8);backdrop-filter:blur(10px);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:15px;letter-spacing:-.01em}
+.logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(140deg,#8fb0ff,#4b6fe0);display:grid;place-items:center;
+  box-shadow:0 0 0 1px rgba(255,255,255,.15) inset,0 4px 14px rgba(75,111,224,.35)}
+.logo svg{width:14px;height:14px}
+nav{display:flex;gap:2px}
+nav a{padding:6px 12px;border-radius:7px;color:var(--mut);font-weight:500;text-decoration:none}
+nav a.on{color:var(--tx);background:var(--s3)}
+.chips{margin-left:auto;display:flex;gap:8px}
+.chip{font-size:11.5px;padding:3px 9px;border-radius:999px;background:var(--s2);color:var(--mut);display:flex;align-items:center;gap:6px;border:1px solid var(--line)}
+.chip i{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+aside{border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:6px}
+aside h3{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600;padding:0 8px 6px;display:flex;justify-content:space-between}
+.inc{padding:10px 10px;border-radius:10px;border:1px solid transparent;display:grid;gap:3px;cursor:default}
+.inc.sel{background:var(--s2);border-color:var(--line2)}
+.inc .r1{display:flex;align-items:center;gap:8px;font-weight:550}
+.inc .r2{color:var(--mut);font-size:12px;padding-left:16px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}
+.dot.live{background:var(--acc);box-shadow:0 0 0 0 rgba(122,162,255,.6);animation:ping 1.6s infinite}
+.dot.ok{background:var(--ok)}.dot.cache{background:var(--mut)}
+@keyframes ping{70%{box-shadow:0 0 0 8px rgba(122,162,255,0)}100%{box-shadow:0 0 0 0 rgba(122,162,255,0)}}
+.inc .t{margin-left:auto;color:var(--dim);font-size:11.5px;font-weight:400}
+.note{margin-top:auto;padding:12px;border-radius:10px;background:var(--s1);border:1px dashed var(--line2);color:var(--dim);font-size:11.5px}
+main{padding:26px 32px 40px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.hero{display:flex;gap:24px;align-items:flex-start}
+.hero h1{font-size:21px;font-weight:650;letter-spacing:-.02em;line-height:1.25}
+.hero .sub{color:var(--mut);margin-top:4px;font-size:12.5px}
+.hero .plain{color:var(--mut);margin-top:10px;max-width:640px;font-size:13px}
+.hero .plain b{color:var(--tx);font-weight:550}
+.stats{margin-left:auto;display:flex;gap:10px;flex:none}
+.stat{padding:10px 14px;border-radius:10px;background:var(--s1);border:1px solid var(--line);min-width:96px}
+.stat small{display:block;color:var(--dim);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.stat strong{font-size:18px;font-weight:600;font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;font-weight:600;font-size:12px;background:rgba(122,162,255,.12);color:var(--acc)}
+.pill.warn{background:rgba(245,165,36,.13);color:var(--warn)}.pill.ok{background:rgba(62,207,142,.13);color:var(--ok)}
+.card{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 12px 40px rgba(0,0,0,.25)}
+.card>.hd{display:flex;align-items:center;gap:10px;padding:14px 18px 0;font-weight:600;font-size:12px;color:var(--mut);letter-spacing:.02em}
+.card>.hd .r{margin-left:auto;font-weight:400;color:var(--dim)}
+.graph{padding-bottom:10px}
+svg{display:block;width:100%;height:auto}
+.gl{fill:var(--dim);font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-family:var(--sans)}
+.glline{stroke:var(--line2);stroke-width:1}
+.node .box{fill:var(--s2);stroke:var(--line2);stroke-width:1;transition:all .35s}
+.node .nm{fill:var(--tx);font-size:13px;font-weight:600;font-family:var(--sans)}
+.node .sb{fill:var(--mut);font-size:10.5px;font-family:var(--sans)}
+.node .du{fill:var(--dim);font-size:10.5px;font-family:var(--mono)}
+.node .ic{opacity:0;transition:opacity .3s}
+.node.pending{opacity:.5}
+.node.active .box{stroke:var(--acc);fill:#131c2e;filter:drop-shadow(0 0 14px rgba(122,162,255,.45))}
+.node.active .ring{opacity:1;animation:ring 1.4s ease-out infinite}
+.ring{fill:none;stroke:var(--acc);stroke-width:1.5;opacity:0}
+@keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.14,1.22);opacity:0}}
+.node .ring{transform-box:fill-box;transform-origin:center}
+.node.done .box{stroke:rgba(62,207,142,.5)}
+.node.done .ic.ok{opacity:1}
+.node.wait .box{stroke:var(--warn);fill:#241b0c;filter:drop-shadow(0 0 14px rgba(245,165,36,.35))}
+.node.wait .ic.pause{opacity:1}
+.edge{stroke:var(--line2);stroke-width:1.5;fill:none}
+.edge.on{stroke:var(--acc);stroke-dasharray:4 4;animation:dash .7s linear infinite}
+.edge.done{stroke:rgba(62,207,142,.55)}
+@keyframes dash{to{stroke-dashoffset:-16}}
+.side{stroke-width:1.3;fill:none;stroke-dasharray:3 4}
+.sidelb{font-size:10.5px;font-family:var(--sans)}
+.ticker{margin:2px 18px 6px;padding:9px 12px;border-radius:9px;background:#080b10;border:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--mut);display:flex;gap:10px;align-items:center;min-height:38px}
+.ticker b{color:var(--acc);font-weight:500}
+.tool{padding:1px 8px;border-radius:6px;background:var(--s3);border:1px solid var(--line2);color:var(--tx)}
+.caret{display:inline-block;width:7px;height:14px;background:var(--acc);animation:bl 1s steps(2) infinite;vertical-align:-2px;margin-left:2px}
+@keyframes bl{50%{opacity:0}}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+.body{padding:12px 18px 18px}
+.diag{padding:12px 14px;border-radius:10px;background:#0a0e14;border:1px solid var(--line);min-height:62px;color:var(--tx);font-size:13.5px;line-height:1.55}
+.diag small{display:block;color:var(--dim);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:600;margin-bottom:3px}
+.log{margin-top:12px;border-radius:10px;background:#080b10;border:1px solid var(--line);overflow:hidden;font-family:var(--mono);font-size:12px}
+.log .ln{display:grid;grid-template-columns:34px 18px 1fr;padding:2px 10px 2px 0;color:var(--mut);position:relative;transition:background .4s}
+.log .ln span:first-child{text-align:right;padding-right:8px;color:var(--dim)}
+.log .ln.v{background:rgba(62,207,142,.1);color:#d8f5e7}
+.log .ln.v::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--ok)}
+.log .ln.v .g{color:var(--ok)}
+.log .ln.flash{animation:fl 1.2s}
+@keyframes fl{0%{background:rgba(62,207,142,.45)}100%{background:rgba(62,207,142,.1)}}
+.cites{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.cite{font-size:11.5px;padding:3px 9px;border-radius:7px;background:var(--s3);color:var(--mut);opacity:0;transform:translateY(4px);transition:all .4s}
+.cite.show{opacity:1;transform:none}
+.cite.ok{color:var(--ok);background:rgba(62,207,142,.1)}.cite.no{color:var(--bad);background:rgba(240,97,109,.1);text-decoration:none}
+.diffhd{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;padding:9px 12px;border-bottom:1px solid var(--line);color:var(--tx)}
+.diffhd .p{color:var(--ok)}.diffhd .m{color:var(--bad)}
+.diff{border-radius:10px;border:1px solid var(--line);background:#080b10;overflow:hidden;opacity:.25;transition:opacity .5s}
+.diff.show{opacity:1}
+.diff pre{font-family:var(--mono);font-size:12px;padding:8px 0}
+.diff .l{display:block;padding:1px 12px;color:var(--mut)}
+.diff .a{background:rgba(62,207,142,.12);color:#c9f3de}.diff .d{background:rgba(240,97,109,.12);color:#f9c7cb}.diff .h{color:var(--acc);opacity:.8}
+.checks{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chk{font-size:11.5px;padding:3px 9px;border-radius:7px;background:var(--s3);color:var(--dim);transition:all .4s}
+.chk.on{color:var(--ok);background:rgba(62,207,142,.1)}
+.gate{display:grid;grid-template-columns:1.1fr 1.2fr 1.1fr 1.3fr;gap:0}
+.gate>div{padding:16px 20px;border-right:1px solid var(--line);min-width:0}
+.gate>div:last-child{border:0}
+.gate h4{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);font-weight:600;margin-bottom:8px}
+.meter{height:6px;border-radius:99px;background:var(--s3);overflow:hidden;margin:8px 0 6px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4b6fe0,var(--acc));transition:width 1s}
+.big{font-size:22px;font-weight:600;font-family:var(--mono);letter-spacing:-.02em}
+.btns{display:flex;gap:8px;margin-top:6px}
+button{font:inherit;font-weight:600;border-radius:9px;padding:8px 16px;border:1px solid var(--line2);background:var(--s3);color:var(--dim);cursor:not-allowed}
+button.go{background:var(--ok);color:#04130b;border-color:var(--ok);cursor:pointer;animation:glow 1.6s infinite}
+button.rej{cursor:pointer;color:var(--tx)}
+button.ghost{cursor:pointer;color:var(--tx);padding:6px 12px;font-size:12px}
+@keyframes glow{50%{box-shadow:0 0 0 5px rgba(62,207,142,.18)}}
+.kv{color:var(--mut);font-size:12.5px}.kv b{color:var(--tx);font-weight:550}
+.hash{font-family:var(--mono);font-size:11.5px;color:var(--mut);word-break:break-all}
+.hash.on{color:var(--tx)}
+.foot{display:flex;gap:10px;align-items:center;color:var(--dim);font-size:11.5px;padding-top:4px}
+.foot .rm{padding:2px 9px;border-radius:99px;border:1px solid var(--line)}
+.foot .rm.live{color:var(--ok);border-color:rgba(62,207,142,.3)}
+.stamp{position:fixed;right:14px;bottom:12px;font-size:11px;color:var(--dim);background:var(--s1);border:1px solid var(--line);padding:5px 10px;border-radius:8px;z-index:9}
+@media (max-width:1100px){.app{grid-template-columns:1fr}aside{display:none}.grid2{grid-template-columns:1fr}.gate{grid-template-columns:1fr 1fr}.hero{flex-direction:column}.stats{margin:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#06101f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></div>Aegis</div>
+  <nav><a class="on">Run</a><a>Inbox</a><a>Security lab</a><a>Evals</a></nav>
+  <div class="chips"><span class="chip"><i></i>LLM live</span><span class="chip" id="wchip">Writes: allow-listed repo only</span></div>
+</header>
+
+<aside>
+  <h3><span>Incidents</span><span>auto-updating</span></h3>
+  <div class="inc sel"><div class="r1"><span class="dot live"></span>pytest · dependency<span class="t mono" id="ago">just now</span></div><div class="r2">aegis-demo-target · demo/p1</div></div>
+  <div class="inc"><div class="r1"><span class="dot ok"></span>pip · bad pin<span class="t">2d</span></div><div class="r2">Verified · PR #2 · CI green</div></div>
+  <div class="inc"><div class="r1"><span class="dot cache"></span>pip · bad pin<span class="t">2d</span></div><div class="r2">Cache hit · 0 LLM calls</div></div>
+  <div class="note">Design reference with <b>sample data</b>. The real screen must bind every value to <span class="mono">/feed</span>, <span class="mono">/runs/{id}/events</span> and <span class="mono">/graph</span>.</div>
+</aside>
+
+<main>
+  <div class="hero">
+    <div>
+      <span class="pill" id="status"><span class="dot live"></span>Detected</span>
+      <h1 style="margin-top:10px">Dependency install fails: <span class="mono" style="font-size:19px">requestss==2.31.0</span></h1>
+      <div class="sub mono">Gowtham232004/aegis-demo-target · demo/p1-20261211 · run 48673464485</div>
+      <p class="plain">Aegis watches your CI. When a build fails it <b>finds the cause</b>, <b>proves it from the log</b>, proposes the <b>smallest fix</b>, asks you, then <b>opens a PR</b> and checks that CI turns green. It never merges.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><small>Elapsed</small><strong id="tm">00:00</strong></div>
+      <div class="stat"><small>LLM calls</small><strong id="calls">0<span style="color:var(--dim);font-weight:400">/6</span></strong></div>
+      <div class="stat"><small>Tokens</small><strong id="tok">0</strong></div>
+    </div>
+  </div>
+
+  <section class="card graph">
+    <div class="hd">Execution graph<span class="r"><button class="ghost" id="replay">↻ Replay</button></span></div>
+    <svg id="g" viewBox="0 0 1260 232" role="img" aria-label="Aegis execution graph"></svg>
+    <div class="ticker" id="tick"><b>idle</b></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <div class="hd">Grounded evidence<span class="r">every quote is checked against the real log</span></div>
+      <div class="body">
+        <div class="diag"><small>Root cause</small><span id="rc"></span></div>
+        <div class="log" id="log"></div>
+        <div class="cites" id="cites">
+          <span class="cite ok" id="c1">✓ L5 verbatim match</span>
+          <span class="cite ok" id="c2">✓ L6 verbatim match</span>
+          <span class="cite ok" id="c3">✓ runbook.md#1</span>
+          <span class="cite no" id="c4">✗ “ModuleNotFoundError: requests” — not in log, dropped</span>
+        </div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="hd">Proposed patch<span class="r">built by code from {path, old, new}</span></div>
+      <div class="body">
+        <div class="diff" id="diff">
+          <div class="diffhd">requirements.txt <span class="p">+1</span> <span class="m">−1</span></div>
+<pre><span class="l h">@@ -2,3 +2,3 @@</span><span class="l"> flask==3.0.3</span><span class="l d">-requestss==2.31.0</span><span class="l a">+requests==2.31.0</span><span class="l"> pytest==8.2.0</span></pre>
+        </div>
+        <div class="checks">
+          <span class="chk" id="k1">1 file · 1 line</span><span class="chk" id="k2">no test or CI files</span><span class="chk" id="k3">no suppression</span><span class="chk" id="k4">applies cleanly</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="gate">
+      <div><h4>Policy</h4><div class="big" id="score">—</div><div class="meter"><i id="mt"></i></div><div class="kv" id="pd">waiting for a verified diagnosis</div></div>
+      <div><h4>Your decision</h4><div class="kv" id="ap">Aegis pauses here. Nothing is written without you.</div><div class="btns"><button id="yes">Approve &amp; open PR</button><button id="no">Reject</button></div></div>
+      <div><h4>Pull request &amp; CI</h4><div class="kv" id="pr">not opened</div><div class="kv" id="ci" style="margin-top:4px"></div></div>
+      <div><h4>Audit chain</h4><div class="hash" id="hs">pending</div><div class="kv" id="hv" style="margin-top:6px"></div></div>
+    </div>
+  </section>
+
+  <div class="foot">Roadmap <span class="rm live">CI fixer · live</span><span class="rm">Dependency bumps</span><span class="rm">Flaky-test quarantine</span><span class="rm">On-call summaries</span></div>
+</main>
+</div>
+<div class="stamp">design reference · sample data · replays on load</div>
+
+<script>
+const $=s=>document.querySelector(s), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const N=[['Intake','injection scan','Triage'],['Retrieve','runbook match','Triage'],['Context','prefetch files','Investigator'],
+['Investigate','read-only tools','Investigator'],['Diagnose','root cause','Investigator'],['Verify','grounding','Verifier'],
+['Policy','risk score','Verifier'],['Approval','human click','Gate'],['Open PR','branch + PR','Executor'],['Await CI','same SHA','Executor'],['Finalize','audit log','Executor']];
+const W=92,G=22,X0=14,Y=92,H=66,cx=i=>X0+i*(W+G)+W/2;
+const groups=[['Triage',0,1],['Investigator',2,4],['Verifier',5,6],['Gate',7,7],['Executor',8,10]];
+function build(){
+  let s='<defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#3a4a60"/></marker></defs>';
+  groups.forEach(([t,a,b])=>{const x1=X0+a*(W+G),x2=X0+b*(W+G)+W;s+=`<text class="gl" x="${x1}" y="22">${t}</text><line class="glline" x1="${x1}" x2="${x2}" y1="30" y2="30"/>`});
+  for(let i=0;i<10;i++){const x=X0+i*(W+G)+W;s+=`<line class="edge" id="e${i}" x1="${x+1}" x2="${x+G-2}" y1="${Y+H/2}" y2="${Y+H/2}" marker-end="url(#ar)"/>`}
+  // retry arc verify->diagnose
+  const a=cx(5),b=cx(4);s+=`<path class="side" id="retry" stroke="#f5a524" opacity=".45" d="M${a} ${Y-2} C ${a} ${Y-40}, ${b} ${Y-40}, ${b} ${Y-2}"/><text class="sidelb" fill="#f5a524" opacity=".7" x="${(a+b)/2}" y="${Y-40}" text-anchor="middle">retry · max 2</text>`;
+  // cache fast path
+  const y1=Y+H+36,r=10,x0=cx(0),x2=cx(10);
+  s+=`<path class="side" id="fast" stroke="#8896a9" opacity=".5" d="M${x0} ${Y+H+2} V${y1-r} Q${x0} ${y1} ${x0+r} ${y1} H${x2-r} Q${x2} ${y1} ${x2} ${y1-r} V${Y+H+2}"/><text class="sidelb" fill="#8896a9" opacity=".8" x="${(x0+x2)/2}" y="${y1+17}" text-anchor="middle">same failure seen before → cache hit → 0 LLM calls</text>`;
+  N.forEach((n,i)=>{const x=X0+i*(W+G);
+    s+=`<g class="node pending" id="n${i}"><rect class="ring" x="${x}" y="${Y}" width="${W}" height="${H}" rx="11"/><rect class="box" x="${x}" y="${Y}" width="${W}" height="${H}" rx="11"/>
+    <text class="nm" x="${x+12}" y="${Y+26}">${n[0]}</text><text class="sb" x="${x+12}" y="${Y+42}">${n[1]}</text><text class="du" id="d${i}" x="${x+12}" y="${Y+58}"> </text>
+    <g class="ic ok" transform="translate(${x+W-23},${Y+H-21})"><circle cx="7" cy="7" r="7" fill="rgba(62,207,142,.18)"/><path d="M3.8 7.2l2.2 2.2 4.2-4.4" stroke="#3ecf8e" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g class="ic pause" transform="translate(${x+W-23},${Y+H-21})"><circle cx="7" cy="7" r="7" fill="rgba(245,165,36,.2)"/><path d="M5.2 4.6v4.8M8.8 4.6v4.8" stroke="#f5a524" stroke-width="1.7" stroke-linecap="round"/></g></g>`});
+  $('#g').innerHTML=s;
+}
+const LOG=[['Run pip install -r requirements.txt'],['Collecting flask==3.0.3'],['  Using cached flask-3.0.3-py3-none-any.whl (101 kB)'],['Collecting requestss==2.31.0'],
+['ERROR: Could not find a version that satisfies the requirement requestss==2.31.0 (from versions: none)'],['ERROR: No matching distribution found for requestss==2.31.0'],['##[error]Process completed with exit code 1.']];
+function buildLog(){$('#log').innerHTML=LOG.map((l,i)=>`<div class="ln" id="L${i+1}"><span>${i+1}</span><span class="g"></span><span>${l[0].replace(/</g,'&lt;')}</span></div>`).join('')}
+let tok=0,token=0,t0=0,timer;
+const setN=(i,c)=>{const n=$('#n'+i);n.setAttribute('class','node '+c)};
+const setE=(i,c)=>{$('#e'+i).setAttribute('class','edge '+c)};
+const tick=h=>$('#tick').innerHTML=h;
+const st=(t,c='')=>{$('#status').className='pill '+c;$('#status').innerHTML=(c==='ok'?'':'<span class="dot live" style="background:currentColor"></span>')+t};
+async function type(el,txt,my,ms=14){el.textContent='';for(const ch of txt){if(my!==token)return;el.textContent+=ch;await sleep(ms)}}
+function reset(){buildLog();build();['c1','c2','c3','c4'].forEach(i=>$('#'+i).classList.remove('show'));$('#diff').classList.remove('show');
+ ['k1','k2','k3','k4'].forEach(i=>$('#'+i).classList.remove('on'));$('#rc').textContent='';$('#score').textContent='—';$('#mt').style.width=0;$('#pd').textContent='waiting for a verified diagnosis';
+ $('#ap').textContent='Aegis pauses here. Nothing is written without you.';$('#yes').className='';$('#no').className='';$('#pr').textContent='not opened';$('#ci').textContent='';
+ $('#hs').textContent='pending';$('#hs').className='hash';$('#hv').textContent='';$('#calls').innerHTML='0<span style="color:var(--dim);font-weight:400">/6</span>';$('#tok').textContent='0';tok=0;
+ $('#tm').textContent='00:00';st('Detected');tick('<b>detected</b> CI run failed 6 s ago · fetching the job log');}
+async function run(){
+  const my=++token;reset();t0=Date.now();clearInterval(timer);
+  timer=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#tm').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},250);
+  const ok=()=>my===token;
+  const step=async(i,ms,dur)=>{setN(i,'active');if(i>0)setE(i-1,'on');await sleep(ms);if(!ok())return false;setN(i,'done');if(i>0)setE(i-1,'done');$('#d'+i).textContent=dur;return true};
+  const calls=n=>{$('#calls').innerHTML=n+'<span style="color:var(--dim);font-weight:400">/6</span>'};
+  const addTok=n=>{tok+=n;$('#tok').textContent=tok.toLocaleString()};
+  await sleep(500);if(!ok())return;
+  st('Triage');tick('<b>intake</b> scanning 1,204 log lines for prompt-injection markers…<span class="caret"></span>');if(!await step(0,1100,'38 ms'))return;
+  tick('<b>retrieve</b> matching runbook + past incidents (model2vec + BM25) → 3 chunks, best 0.81');if(!await step(1,1200,'212 ms'))return;
+  tick('<b>context</b> prefetched <span class="tool">requirements.txt</span> at the failing commit (read-only)');if(!await step(2,1000,'640 ms'))return;
+  st('Investigating');calls(1);addTok(2840);tick('<b>investigate</b> tool call <span class="tool">read_file(requirements.txt)</span><span class="caret"></span>');if(!await step(3,1700,'3.1 s'))return;
+  st('Diagnosing');calls(2);addTok(1960);setN(4,'active');setE(3,'on');tick('<b>diagnose</b> writing root cause + minimal edit…<span class="caret"></span>');
+  await type($('#rc'),'pip cannot resolve “requestss==2.31.0” in requirements.txt: the package name is misspelled, so the install step exits with code 1.',my,16);if(!ok())return;
+  setN(4,'done');setE(3,'done');$('#d4').textContent='5.4 s';
+  st('Verifying');setN(5,'active');setE(4,'on');tick('<b>verify</b> checking every quote against the real log, then the patch against the guard rules…');await sleep(700);
+  ['L5','L6'].forEach(id=>{const e=$('#'+id);e.classList.add('v','flash');e.children[1].textContent='✓'});$('#c1').classList.add('show');await sleep(450);$('#c2').classList.add('show');await sleep(450);$('#c3').classList.add('show');await sleep(450);$('#c4').classList.add('show');
+  $('#diff').classList.add('show');for(const k of ['k1','k2','k3','k4']){await sleep(260);$('#'+k).classList.add('on')}
+  if(!ok())return;setN(5,'done');setE(4,'done');$('#d5').textContent='44 ms';
+  st('Policy check');tick('<b>policy</b> scoring risk: dependency manifest, 1 line, grounded diagnosis');setN(6,'active');setE(5,'on');
+  $('#mt').style.width='82%';let sc=0;for(let i=0;i<=82;i+=6){$('#score').textContent=(i/100).toFixed(2);await sleep(40)}$('#score').textContent='0.82';$('#pd').textContent='grounded · small · reversible → needs your approval';
+  await sleep(500);if(!ok())return;setN(6,'done');setE(5,'done');$('#d6').textContent='9 ms';
+  st('Waiting for you','warn');setN(7,'wait');setE(6,'done');tick('<b>approval</b> paused — nothing is written until a human decides');$('#ap').innerHTML='<b>Review the evidence and patch</b>, then decide.';
+  $('#yes').className='go';$('#no').className='rej';
+  const decision=await new Promise(res=>{const y=()=>res('y'),n=()=>res('n');$('#yes').onclick=y;$('#no').onclick=n;setTimeout(()=>res('y'),9000)});
+  if(!ok())return;$('#yes').className='';$('#no').className='';
+  if(decision==='n'){setN(7,'done');st('Rejected — nothing written');tick('<b>finalize</b> rejected by reviewer · audit entry written');clearInterval(timer);return}
+  $('#ap').innerHTML='Approved by <b>you</b>';setN(7,'done');setE(7-1,'done');$('#d7').textContent='4.2 s';
+  st('Opening PR');setN(8,'active');setE(7,'on');tick('<b>open_pr</b> pushing branch <span class="tool">aegis/fix-ab12cd34-0</span> and opening a pull request…');await sleep(1500);if(!ok())return;
+  setN(8,'done');setE(7,'done');$('#d8').textContent='1.8 s';$('#pr').innerHTML='<b>PR #3</b> opened · <span class="mono">aegis/fix-ab12cd34-0</span><br>body: root cause, verified quotes, diff rationale, risk';
+  st('Waiting for CI');setN(9,'active');setE(8,'on');tick('<b>await_ci</b> same head SHA · same workflow · all original jobs must pass');$('#ci').innerHTML='CI · <b style="color:var(--warn)">running…</b>';await sleep(2600);if(!ok())return;
+  setN(9,'done');setE(8,'done');$('#d9').textContent='41 s';$('#ci').innerHTML='CI · <b style="color:var(--ok)">passed</b> on <span class="mono">3a54f46</span>';
+  setN(10,'active');setE(9,'on');await sleep(700);setN(10,'done');setE(9,'done');$('#d10').textContent='120 ms';
+  st('Verified','ok');tick('<b>done</b> fix verified by the repo’s own CI · Aegis never merges · audit chain sealed');
+  $('#hs').textContent='b693132a9fc8dc1612bab8e1e1e35e117bb8d0767110be04a61500459c3ea979';$('#hs').className='hash on';$('#hv').innerHTML='<b style="color:var(--ok)">chain valid</b> · 12 entries';
+  clearInterval(timer);
+}
+$('#replay').onclick=run;run();
+</script>
+</body>
+</html>

@@ -77,11 +77,16 @@ export function SecurityLabPage() {
         <div className="card-header">
           <h2 className="card-title">3-Shield Defense Pipeline (Zero LLM)</h2>
           <div className="badges">
-            <span className="badge badge-info num">{data.summary.total} cases</span>
+            <span className="badge badge-info num">{data.summary.total} test cases</span>
             <span className="badge badge-danger num">{data.summary.blocked} blocked</span>
             <span className="badge badge-ok num">{data.summary.allowed} allowed</span>
           </div>
         </div>
+
+        <p className="kv" style={{ marginBottom: 12 }}>
+          These counts are committed adversarial <b>test cases</b> replayed through the deterministic
+          guard layers — not production traffic and not LLM output.
+        </p>
 
         <div className="shield-pipeline">
           {SHIELDS.map((shield, idx) => {
@@ -113,7 +118,7 @@ export function SecurityLabPage() {
       <div className="run-layout">
         <section className="card" aria-label="Adversarial cases">
           <div className="card-header">
-            <h3 className="card-title">Cases</h3>
+            <h3 className="card-title">Test cases</h3>
             <span className="badge badge-muted num">{filtered.length}</span>
           </div>
 

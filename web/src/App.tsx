@@ -7,9 +7,9 @@ import { RunPage } from "./pages/RunPage";
 import { SecurityLabPage } from "./pages/SecurityLabPage";
 
 const FUTURE_LANES = [
-  "Dependency-Bump",
-  "Flaky-Test Quarantine",
-  "On-Call Summariser",
+  "Dependency bumps",
+  "Flaky-test quarantine",
+  "On-call summaries",
 ] as const;
 
 export function App() {
@@ -45,23 +45,26 @@ export function App() {
         healthError={healthError}
       />
       <main className="main-content">
-        {activeTab === "run" ? <RunPage writeEnabled={health?.write_enabled ?? false} /> : null}
-        {activeTab === "evals" ? <EvalsPage /> : null}
-        {activeTab === "inbox" ? (
-          <InboxPage writeEnabled={health?.write_enabled ?? false} />
-        ) : null}
-        {activeTab === "security" ? <SecurityLabPage /> : null}
+        {activeTab === "run" ? (
+          <RunPage writeEnabled={health?.write_enabled ?? false} />
+        ) : (
+          <div className="page-pad">
+            {activeTab === "evals" ? <EvalsPage /> : null}
+            {activeTab === "inbox" ? (
+              <InboxPage writeEnabled={health?.write_enabled ?? false} />
+            ) : null}
+            {activeTab === "security" ? <SecurityLabPage /> : null}
+          </div>
+        )}
       </main>
-      <footer className="app-footer">
-        <div className="roadmap-strip" aria-label="Agent roadmap">
-          <span className="roadmap-label">Roadmap</span>
-          <span className="lane lane-live">CI-Fixer Agent (Live)</span>
-          {FUTURE_LANES.map((lane) => (
-            <span key={lane} className="lane lane-future">
-              {lane}
-            </span>
-          ))}
-        </div>
+      <footer className="foot" aria-label="Agent roadmap">
+        <span>Roadmap</span>
+        <span className="rm live">CI fixer · live</span>
+        {FUTURE_LANES.map((lane) => (
+          <span key={lane} className="rm">
+            {lane}
+          </span>
+        ))}
       </footer>
     </div>
   );

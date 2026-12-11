@@ -120,6 +120,34 @@ def _extract_interrupt_payload(intr: Any) -> tuple[str, dict[str, Any]]:
     return "unknown", {"value": val}
 
 
+def _stamp_history_trace(graph: Any, cfg: dict[str, Any], fallback: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Attach real checkpoint timestamps to replayed trace items that predate live timestamping."""
+    try:
+        snapshots = list(graph.get_state_history(cfg))
+    except Exception:
+        snapshots = []
+    if not snapshots:
+        return [dict(item) for item in fallback]
+
+    snapshots.reverse()  # oldest checkpoint first
+    stamped: list[dict[str, Any]] = []
+    seen = 0
+    for snap in snapshots:
+        values = getattr(snap, "values", None) or {}
+        trace = list(values.get("trace") or [])
+        ts = str(getattr(snap, "created_at", "") or "")
+        for item in trace[seen:]:
+            ev = dict(item)
+            if ts and "ts" not in ev:
+                ev["ts"] = ts
+            stamped.append(ev)
+        seen = max(seen, len(trace))
+
+    for item in fallback[seen:]:
+        stamped.append(dict(item))
+    return stamped or [dict(item) for item in fallback]
+
+
 def _default_fetch_failure(source: str, target: str, failure_id: str) -> RawFailure:
     if source == "github_actions":
         adapter = GitHubActionsAdapter(target)
@@ -697,6 +725,7 @@ def create_app(
                             thread_id=thread_id,
                         )
 
+            last_step_perf = time.perf_counter()
             for update in graph.stream(graph_input, cfg, stream_mode="updates"):
                 if "__interrupt__" in update:
                     intr = update["__interrupt__"][0]
@@ -717,16 +746,23 @@ def create_app(
                             continue
                         _audit_node_delta(node_name, node_delta)
                         for trace_item in node_delta.get("trace", []):
+                            now_perf = time.perf_counter()
+                            item_ev = dict(trace_item)
+                            if "ts" not in item_ev:
+                                item_ev["ts"] = datetime.now(timezone.utc).isoformat()
+                            if "elapsed_ms" not in item_ev:
+                                item_ev["elapsed_ms"] = round((now_perf - last_step_perf) * 1000.0, 1)
+                            last_step_perf = now_perf
                             with coord.lock:
                                 idx = len(coord.events_log)
-                                coord.events_log.append(trace_item)
+                                coord.events_log.append(item_ev)
                                 subs = list(coord.subscribers)
                             for loop, queue in subs:
                                 try:
-                                    loop.call_soon_threadsafe(queue.put_nowait, (idx, "node", trace_item))
+                                    loop.call_soon_threadsafe(queue.put_nowait, (idx, "node", item_ev))
                                 except RuntimeError:
                                     pass
-                            _broadcast_feed("node", {"thread_id": thread_id, **trace_item})
+                            _broadcast_feed("node", {"thread_id": thread_id, **item_ev})
 
             st = graph.get_state(cfg)
             values = st.values or {}
@@ -1261,9 +1297,77 @@ def create_app(
         run_row = get_run_record(app.state.conn, thread_id)
         if run_row is None:
             raise HTTPException(status_code=404, detail="Run not found")
+        diagnosis = json.loads(run_row["diagnosis_json"] or "{}")
+        log_text = ""
+        grounding: dict[str, Any] | None = None
+        try:
+            st = app.state.graph.get_state({"configurable": {"thread_id": thread_id}})
+            values = st.values or {}
+        except Exception:
+            values = {}
+        if values:
+            if not diagnosis and isinstance(values.get("diagnosis"), dict):
+                diagnosis = values["diagnosis"]
+            full_log = str(values.get("log") or "")
+            chunks = list(values.get("chunks") or [])
+            max_log_chars = 120_000
+            log_text = full_log[:max_log_chars]
+            if diagnosis:
+                gr = verify_grounding(diagnosis, chunks, full_log)
+                verified = [
+                    {"source": src, "chunk_id": cid, "quote": q, "verified": True, "reason": ""}
+                    for src, cid, q in gr.verified
+                ]
+                verified_keys = {(src, cid, q) for src, cid, q in gr.verified}
+                quotes = list(verified)
+                for citation in diagnosis.get("citations") or []:
+                    if not isinstance(citation, dict):
+                        continue
+                    quote = str(citation.get("quote") or "")
+                    cid = citation.get("chunk_id")
+                    if ("runbook", cid, quote) in verified_keys:
+                        continue
+                    single = verify_grounding({"citations": [citation]}, chunks, full_log)
+                    reasons = single.failed or single.dropped
+                    quotes.append(
+                        {
+                            "source": "runbook",
+                            "chunk_id": cid,
+                            "quote": quote,
+                            "verified": False,
+                            "reason": str(reasons[0]) if reasons else "not verified",
+                        }
+                    )
+                for item in diagnosis.get("log_evidence") or []:
+                    if not isinstance(item, dict):
+                        continue
+                    quote = str(item.get("quote") or "")
+                    if ("log", None, quote) in verified_keys:
+                        continue
+                    single = verify_grounding({"log_evidence": [item]}, chunks, full_log)
+                    reasons = single.failed or single.dropped
+                    quotes.append(
+                        {
+                            "source": "log",
+                            "chunk_id": None,
+                            "quote": quote,
+                            "verified": False,
+                            "reason": str(reasons[0]) if reasons else "not verified",
+                        }
+                    )
+                grounding = {
+                    "ok": gr.ok,
+                    "verified": len(gr.verified),
+                    "failed": list(gr.failed),
+                    "dropped": list(gr.dropped),
+                    "quotes": quotes,
+                }
         return {
             **run_row,
-            "diagnosis": json.loads(run_row["diagnosis_json"] or "{}"),
+            "diagnosis": diagnosis,
+            "log_text": log_text,
+            "log_truncated": bool(values and len(str(values.get("log") or "")) > len(log_text)),
+            "grounding": grounding,
         }
 
     @app.get("/runs/{thread_id}/audit")
@@ -1317,7 +1421,9 @@ def create_app(
                 if coord.events_log:
                     history_trace = list(coord.events_log)
                 else:
-                    history_trace = list((st.values or {}).get("trace", []))
+                    history_trace = _stamp_history_trace(
+                        app.state.graph, cfg, list((st.values or {}).get("trace", []))
+                    )
                 is_running = coord.running
                 min_live_idx = len(history_trace)
                 if is_running:

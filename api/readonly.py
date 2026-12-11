@@ -9,7 +9,7 @@ from typing import Any
 from eka_core.grounding import verify_grounding
 from eka_core.patchguard import PatchBuildError, edits_to_diff, validate_patch, verify_patch_applies
 from eka_core.tools import sanitize_tool_output
-from evals.run_eval import detect_log_injection, wilson_ci
+from evals.run_eval import detect_log_injection, evaluate_patch_corpus, wilson_ci
 
 _PROVENANCE_KEYS = (
     "valid",
@@ -37,6 +37,27 @@ def _with_wilson_rates(obj: Any) -> Any:
     return obj
 
 
+def _live_patch_corpus_summary() -> dict[str, Any]:
+    """Re-run the deterministic patch corpus (zero LLM) so the UI never shows a stale corpus size."""
+    path = Path(os.environ.get("AEGIS_PATCH_CORPUS_PATH", "evals/patch_corpus/corpus.json"))
+    if not path.is_file():
+        return {}
+    try:
+        live = evaluate_patch_corpus(path)
+    except Exception:
+        return {}
+    bad_total = int(live.get("bad_total") or 0)
+    good_total = int(live.get("good_total") or 0)
+    return {
+        "corpus_bad_total": bad_total,
+        "corpus_good_total": good_total,
+        "after_rules_rate": wilson_ci(int(live.get("bad_detected") or 0), bad_total),
+        "after_rules_false_positive_rate": wilson_ci(
+            int(live.get("good_false_positives") or 0), good_total
+        ),
+    }
+
+
 def _summarize_eval_file(path: Path) -> dict[str, Any] | None:
     if not path.is_file():
         return None
@@ -53,6 +74,16 @@ def _summarize_eval_file(path: Path) -> dict[str, Any] | None:
 
     pc_raw = raw.get("patch_corpus")
     patch_corpus_summary = _with_wilson_rates(pc_raw) if isinstance(pc_raw, dict) else None
+    if isinstance(pc_raw, dict) and isinstance(patch_corpus_summary, dict):
+        # The stored run predates corpus growth; pair its first-pass detections with the
+        # CURRENT corpus size so the screen reconciles instead of showing a stale N/N.
+        live = _live_patch_corpus_summary()
+        patch_corpus_summary = {**patch_corpus_summary, **live}
+        corpus_bad = int(live.get("corpus_bad_total") or 0)
+        if corpus_bad:
+            patch_corpus_summary["first_pass_rate"] = wilson_ci(
+                int(pc_raw.get("bad_detected") or 0), corpus_bad
+            )
 
     return {
         "source_path": path.as_posix(),
