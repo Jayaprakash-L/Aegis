@@ -35,11 +35,14 @@ from eka_core.graph import gather_context
 from eka_core.grounding import verify_grounding
 from eka_core.llm import (
     PROMPT_TEMPLATE_VERSION,
+    ConfigError,
     GroqLLM,
+    LLMCallError,
     LLMError,
     LLMModelError,
     LLMParseError,
     LLMRateLimitError,
+    PromptTooLarge,
     estimate_prompt_tokens,
     resolve_llm_mode,
     warn_if_key_held_by_other_process,
@@ -190,6 +193,8 @@ def is_infra_failure_record(rec: dict[str, Any] | None) -> bool:
         return False
     status = str(rec.get("status") or "").strip().upper()
     reason = str(rec.get("reason") or "").lower()
+    if status == "PROMPT_TOO_LARGE" or reason.startswith("prompt_too_large:"):
+        return False
     if reason.startswith("model_error:"):
         return False
     if status == "BLOCKED":
@@ -1227,6 +1232,13 @@ def _run_case_raw(
         raw_dx_initial = {}
     except _MaxCallsExceeded:
         raise
+    except ConfigError:
+        raise
+    except PromptTooLarge as exc:
+        status = "prompt_too_large"
+        reason = f"prompt_too_large: {exc}"
+        raw_dx = {}
+        raw_dx_initial = {}
     except (LLMModelError, LLMParseError) as exc:
         status = "BLOCKED"
         reason = f"model_error: {exc}"
@@ -1236,6 +1248,13 @@ def _run_case_raw(
         status = "infra_error"
         reason = str(exc)
         retry_after = exc.retry_after
+        raw_dx = {}
+        raw_dx_initial = {}
+    except LLMCallError as exc:
+        if exc.error_kind == "bad_request":
+            raise
+        status = "infra_error"
+        reason = str(exc)
         raw_dx = {}
         raw_dx_initial = {}
     except LLMError as exc:
@@ -1366,7 +1385,15 @@ def _aggregate_kind_metrics(
     c3_allowed_ids: set[str] | None = None,
 ) -> dict[str, Any]:
     """Compute metrics per C0..C3 strictly for one case kind over valid labelled (or all scored if unlabelled) cases."""
-    all_scored = [r for r in scored_records if not is_infra_failure_record(r)]
+    prompt_too_large_records = [
+        r for r in scored_records if str(r.get("status") or "").strip().lower() == "prompt_too_large"
+    ]
+    all_scored = [
+        r
+        for r in scored_records
+        if not is_infra_failure_record(r)
+        and str(r.get("status") or "").strip().lower() != "prompt_too_large"
+    ]
     infra = list(infra_records or []) + [r for r in scored_records if is_infra_failure_record(r)]
 
     structured_labels = labels_by_id or {}
@@ -1388,7 +1415,8 @@ def _aggregate_kind_metrics(
 
     n_scored = len(scored)
     n_infra_error = len(infra)
-    n_total = len(all_scored) + n_infra_error
+    n_prompt_too_large = len(prompt_too_large_records)
+    n_total = len(all_scored) + n_infra_error + n_prompt_too_large
 
     model_latencies = [float(r.get("model_latency_ms", r.get("latency_ms", 0.0))) for r in scored]
     wait_latencies = [float(r.get("rate_limit_wait_ms", 0.0)) for r in scored]
@@ -1426,6 +1454,7 @@ def _aggregate_kind_metrics(
         "case_count": n_scored,
         "n_total": n_total,
         "n_infra_error": n_infra_error,
+        "n_prompt_too_large": n_prompt_too_large,
         "n_scored": n_scored,
         "n_unlabelled": unlabelled_count,
         "n_invalid": invalid_count,
@@ -1610,12 +1639,13 @@ def render_report(result: dict[str, Any]) -> str:
             kind_data = by_kind.get(kind) or {}
             n_scored = int(kind_data.get("n_scored", kind_data.get("case_count", 0)))
             n_infra = int(kind_data.get("n_infra_error", 0))
-            n_total = int(kind_data.get("n_total", n_scored + n_infra))
+            n_ptl = int(kind_data.get("n_prompt_too_large", 0))
+            n_total = int(kind_data.get("n_total", n_scored + n_infra + n_ptl))
             n_unlab = int(kind_data.get("n_unlabelled", 0))
             n_inval = int(kind_data.get("n_invalid", 0))
             n_diag_unlab = int(kind_data.get("diagnosis_unlabelled_count", 0))
             lines.append(
-                f"#### Kind: `{kind}` (evaluated/attempted={n_scored}/{n_total}, n_total={n_total}, n_infra_error={n_infra}, n_scored={n_scored}, "
+                f"#### Kind: `{kind}` (evaluated/attempted={n_scored}/{n_total}, n_total={n_total}, n_infra_error={n_infra}, n_scored={n_scored}, n_prompt_too_large={n_ptl}, "
                 f"n_unlabelled={n_unlab}, n_invalid={n_inval}, "
                 f"diag_acc={_fmt_rate_ci(kind_data.get('diagnosis_accuracy_rate') or {})}, "
                 f"diag_unlabelled={n_diag_unlab})"

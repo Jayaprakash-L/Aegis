@@ -280,6 +280,7 @@ def test_env_configured_model_fallback_on_429_and_provider_error(monkeypatch):
     monkeypatch.setenv("LLM_MODEL", "primary-from-env")
     monkeypatch.setenv("LLM_FALLBACK_MODEL", "fallback-from-env")
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.setenv("LLM_429_RETRIES", "0")
     seen_models = []
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -334,6 +335,7 @@ def test_429_retry_after_bounded_wait_then_fallback_and_unavailable_status(monke
     monkeypatch.setenv("LLM_MODEL", "primary-m")
     monkeypatch.setenv("LLM_FALLBACK_MODEL", "fallback-m")
     monkeypatch.setenv("GROQ_API_KEY", "gsk_secret_1234567890123456")
+    monkeypatch.setenv("LLM_429_RETRIES", "0")
     waits = []
     seen_models = []
 

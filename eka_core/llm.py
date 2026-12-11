@@ -69,10 +69,50 @@ class LLMCallError(LLMError):
 
 
 class LLMModelError(LLMCallError):
-    """Raised on HTTP 400-level model/request validation errors (e.g. json_validate_failed)."""
+    """Raised ONLY on HTTP 400 whose body explicitly indicates a model/generation failure."""
 
     def __init__(self, message: str, *, status_code: int | None = 400) -> None:
         super().__init__(message, error_kind="model_error", status_code=status_code)
+
+
+class ConfigError(LLMCallError):
+    """Raised on HTTP 401/403/404 configuration/auth/endpoint errors; aborts immediately."""
+
+    def __init__(self, message: str, *, status_code: int | None = None) -> None:
+        super().__init__(message, error_kind="config_error", status_code=status_code)
+
+
+class PromptTooLarge(LLMCallError):
+    """Raised on HTTP 413 payload/prompt-too-large; tracked as a prompt-budget bug."""
+
+    def __init__(self, message: str, *, status_code: int | None = 413) -> None:
+        super().__init__(message, error_kind="prompt_too_large", status_code=status_code)
+
+
+# Explicit HTTP 400 body patterns (case-insensitive) that indicate a model/generation
+# failure rather than a client request/configuration bug:
+# - json_validate_failed: Groq structured-output JSON schema validation failure
+# - tool_use_failed: provider tool-call generation failure
+# - failed_generation: provider generation failure payload
+# - invalid_tool / invalid tool / tool call validation failed: malformed tool call from model
+# - output schema / json_schema / schema validation failed / does not match schema: schema mismatch
+MODEL_ERROR_400_PATTERNS: tuple[str, ...] = (
+    "json_validate_failed",
+    "tool_use_failed",
+    "failed_generation",
+    "invalid_tool",
+    "invalid tool",
+    "tool call validation failed",
+    "output schema",
+    "json_schema",
+    "schema validation failed",
+    "does not match schema",
+)
+
+
+def _is_model_error_400(body_text: str) -> bool:
+    lower = body_text.lower()
+    return any(pat in lower for pat in MODEL_ERROR_400_PATTERNS)
 
 
 class LLMRateLimitError(LLMCallError):
@@ -472,7 +512,7 @@ class GroqLLM:
         self.max_429_retries = (
             max(0, int(max_429_retries))
             if max_429_retries is not None
-            else max(0, int(os.environ.get("LLM_429_RETRIES", "0")))
+            else max(0, int(os.environ.get("LLM_429_RETRIES", "3")))
         )
         if time_fn is None:
             key_src = (self.api_key or os.environ.get("GROQ_API_KEY", "") or "").strip()
@@ -645,9 +685,31 @@ class GroqLLM:
                     raise LLMRateLimitError(detail, retry_after=retry_after)
                 if resp.status_code >= 400:
                     body_str = _redact_error_text(resp.text[:500])
+                    if resp.status_code in {401, 403, 404}:
+                        raise ConfigError(
+                            f"HTTP {resp.status_code} configuration error: {body_str}",
+                            status_code=resp.status_code,
+                        )
+                    if resp.status_code == 413:
+                        raise PromptTooLarge(
+                            f"HTTP 413 prompt_too_large: {body_str}",
+                            status_code=413,
+                        )
+                    if resp.status_code == 400:
+                        if _is_model_error_400(body_str):
+                            raise LLMModelError(
+                                f"HTTP 400 model error: {body_str}",
+                                status_code=400,
+                            )
+                        raise LLMCallError(
+                            f"HTTP 400 bad request (aborted, not model_error): {body_str}",
+                            error_kind="bad_request",
+                            status_code=400,
+                        )
                     if 400 <= resp.status_code < 500:
-                        raise LLMModelError(
-                            f"HTTP {resp.status_code} model error: {body_str}",
+                        raise LLMCallError(
+                            f"HTTP {resp.status_code} client error: {body_str}",
+                            error_kind="bad_request",
                             status_code=resp.status_code,
                         )
                     raise LLMCallError(

@@ -720,6 +720,7 @@ def test_infra_error_not_cached_or_scored_retries_and_stays_pending(monkeypatch,
     llm1 = GroqLLM(
         mode="live",
         sleep_fn=lambda _s: None,
+        max_429_retries=0,
         http_client=httpx.Client(transport=httpx.MockTransport(handler_with_infra)),
     )
     res1 = run_evaluation(
