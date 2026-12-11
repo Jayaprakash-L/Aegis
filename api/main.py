@@ -9,6 +9,7 @@ import logging
 import os
 import sqlite3
 import threading
+import time
 import uuid
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field, replace
@@ -562,6 +563,8 @@ def create_app(
                         "verified_quotes": verified_quotes,
                         "real_files": notes_files,
                         "allowed_prefixes": getattr(deps, "allowed_prefixes", None),
+                        "base_branch": str(raw.head_branch or "").strip() or None,
+                        "base_sha": str(raw.commit_sha or "").strip() or None,
                         "log_text": log_cur,
                         "confidence": dx_cur.get("confidence") if isinstance(dx_cur, dict) else None,
                         "risk": risk_str,

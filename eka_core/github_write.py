@@ -193,6 +193,40 @@ def create_branch(
     return branch_name, sha
 
 
+def resolve_branch_for_sha(
+    repo: str,
+    base_sha: str,
+    *,
+    headers: dict[str, str],
+    base_url: str,
+    http_client: httpx.Client | None,
+) -> str | None:
+    """Return the first non-Aegis branch whose head is base_sha, or None when unknown."""
+    if not base_sha:
+        return None
+    resp = _request(
+        "GET",
+        f"{base_url}/repos/{repo}/commits/{base_sha}/branches-where-head",
+        headers=headers,
+        http_client=http_client,
+    )
+    if resp.status_code >= 400:
+        return None
+    try:
+        branches = resp.json()
+    except ValueError:
+        return None
+    if not isinstance(branches, list):
+        return None
+    for branch in branches:
+        if not isinstance(branch, dict):
+            continue
+        name = str(branch.get("name") or "").strip()
+        if name and not name.startswith("aegis/"):
+            return name
+    return None
+
+
 def commit_edits(
     repo: str,
     branch_name: str,
@@ -404,6 +438,7 @@ class GitHubPRClient:
         real_files: dict[str, str] | None = None,
         allowed_prefixes: tuple[str, ...] | list[str] | None = None,
         base_branch: str | None = None,
+        base_sha: str | None = None,
     ) -> dict[str, Any]:
         ctx = self.context_provider() if callable(self.context_provider) else {}
         fp = fingerprint or str(ctx.get("fingerprint") or run_id)
@@ -414,7 +449,17 @@ class GitHubPRClient:
         resolved_base_branch = (
             base_branch
             if base_branch is not None
-            else (str(ctx.get("base_branch") or "").strip() or None)
+            else (
+                str(ctx.get("base_branch") or ctx.get("head_branch") or "").strip() or None
+            )
+        )
+        resolved_base_sha = (
+            base_sha
+            if base_sha is not None
+            else (
+                str(ctx.get("base_sha") or ctx.get("head_sha") or ctx.get("commit_sha") or "").strip()
+                or None
+            )
         )
 
         branch = make_branch_name(fp, attempt=attempt)
@@ -448,6 +493,7 @@ class GitHubPRClient:
                 "url": "",
                 "branch": branch,
                 "base": resolved_base_branch or "",
+                "base_sha": resolved_base_sha or "",
                 "head_sha": "",
                 "title": title,
                 "body": body,
@@ -458,10 +504,25 @@ class GitHubPRClient:
             self.dry_run_records.append(record)
             return record
 
+        if not resolved_base_branch and resolved_base_sha:
+            resolved_base_branch = resolve_branch_for_sha(
+                tenant,
+                resolved_base_sha,
+                headers=_headers(self.token),
+                base_url=(self.base_url or os.environ.get("GITHUB_API_URL") or DEFAULT_GITHUB_API_URL).rstrip("/"),
+                http_client=self.http_client,
+            )
+            if not resolved_base_branch:
+                raise GitHubWriteError(
+                    f"Could not resolve a branch for failing head_sha {resolved_base_sha!r}; "
+                    "refusing to assume the default branch"
+                )
+
         _br, _base_sha = create_branch(
             tenant,
             branch,
             base_branch=resolved_base_branch,
+            base_sha=resolved_base_sha,
             token=self.token,
             base_url=self.base_url,
             http_client=self.http_client,

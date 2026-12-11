@@ -38,6 +38,7 @@ def test_github_actions_adapter_lists_failed_runs_and_downloads_logs(monkeypatch
                             "name": "CI",
                             "conclusion": "failure",
                             "head_sha": "sha-fail-1",
+                            "head_branch": "demo/p3-badpin",
                             "created_at": "2026-12-07T11:00:00Z",
                         },
                         {
@@ -84,6 +85,7 @@ def test_github_actions_adapter_lists_failed_runs_and_downloads_logs(monkeypatch
     assert f.failure_id == "102:502"
     assert f.repo == "acme/service"
     assert f.commit_sha == "sha-fail-1"
+    assert f.head_branch == "demo/p3-badpin"
     assert f.step == "Run pytest"
     assert "pytest failed" in f.log
     assert "/repos/acme/service/actions/runs/101/jobs" not in seen_paths

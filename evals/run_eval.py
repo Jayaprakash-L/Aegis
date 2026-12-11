@@ -941,6 +941,7 @@ def _default_ci_runner(
             fingerprint=fp,
             verified_quotes=verified_quotes or None,
             base_branch=base_branch,
+            base_sha=case.failing_sha,
         )
         if pr.get("dry_run"):
             return False, "dry-run PR returned"
@@ -3022,6 +3023,7 @@ def run_evaluation(
                         attempt=0,
                         fingerprint=fp,
                         base_branch=base_branch,
+                        base_sha=case_obj.failing_sha,
                     )
                 dry_rows.append(
                     {

@@ -1787,6 +1787,7 @@ def test_c3_sets_pr_base_branch_to_planted_branch_never_main_and_skip_c3(monkeyp
     )
 
     seen_base_refs: list[str] = []
+    seen_base_shas: list[str] = []
     seen_pr_bases: list[str] = []
     src_raw = "import json\n\n\ndef greet(name: str) -> str:\n    return f'hi {name}'\n"
 
@@ -1802,7 +1803,9 @@ def test_c3_sets_pr_base_branch_to_planted_branch_never_main_and_skip_c3(monkeyp
         if request.method == "GET" and path == "/repos/acme/demo-target/git/ref/heads/main":
             raise AssertionError("C3 must NEVER resolve main as base branch for planted case")
         if request.method == "POST" and path == "/repos/acme/demo-target/git/refs":
-            return httpx.Response(201, json={"ref": json.loads(request.content.decode("utf-8"))["ref"]})
+            body = json.loads(request.content.decode("utf-8"))
+            seen_base_shas.append(str(body.get("sha") or ""))
+            return httpx.Response(201, json={"ref": body["ref"]})
         if request.method == "GET" and path == "/repos/acme/demo-target/contents/src/formatter.py":
             return httpx.Response(
                 200,
@@ -1856,7 +1859,10 @@ def test_c3_sets_pr_base_branch_to_planted_branch_never_main_and_skip_c3(monkeyp
     )
     assert ok is True
     assert "pull/77" in detail
-    assert seen_base_refs == ["planted/p5"]
+    # Branch is created at the exact failing SHA (no branch-tip lookup that could drift), and never main.
+    assert seen_base_shas == ["sha-p5"]
+    assert seen_base_refs == []
+    assert seen_pr_bases == ["planted/p5"]
     assert seen_pr_bases == ["planted/p5"]
 
     # skip_c3=True skips C3 cleanly even when AEGIS_ALLOW_WRITE=1

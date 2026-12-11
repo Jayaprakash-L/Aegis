@@ -28,6 +28,7 @@ class RawFailure:
     workflow_name: str = ""
     workflow_id: str = ""
     job_names: tuple[str, ...] = ()
+    head_branch: str = ""
 
 
 class SourceAdapter(Protocol):
@@ -126,6 +127,7 @@ class GitHubActionsAdapter:
 
             run_id = run["id"]
             commit_sha = str(run.get("head_sha") or "")
+            head_branch = str(run.get("head_branch") or "")
             wf_name = str(run.get("name") or "")
             wf_id = str(run.get("workflow_id") or "")
             jobs_resp = self.tools._get(f"/repos/{self.repo}/actions/runs/{run_id}/jobs")
@@ -152,6 +154,7 @@ class GitHubActionsAdapter:
                             workflow_name=wf_name,
                             workflow_id=wf_id,
                             job_names=all_job_names,
+                            head_branch=head_branch,
                         )
                     )
             else:
@@ -169,6 +172,7 @@ class GitHubActionsAdapter:
                         workflow_name=wf_name,
                         workflow_id=wf_id,
                         job_names=all_job_names,
+                        head_branch=head_branch,
                     )
                 )
         return failures

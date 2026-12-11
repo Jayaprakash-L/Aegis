@@ -189,6 +189,131 @@ def test_pr_creation_writes_branch_commits_verified_edits_and_includes_audit_and
     assert ("POST", "/repos/acme/service/pulls") in calls
 
 
+def test_create_pr_branches_from_failing_head_sha_and_targets_failing_branch(monkeypatch):
+    """Feature-branch files must exist: branch off head_sha and PR into the failing branch, never main."""
+    monkeypatch.setenv("AEGIS_ALLOW_WRITE", "1")
+    monkeypatch.setenv("AEGIS_WRITE_REPOS", "acme/service")
+    monkeypatch.setenv("GITHUB_TOKEN", "ghp_test_token")
+
+    calc_src = "def add(a, b):\n    return a - b\n"
+    calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append((request.method, request.url.path))
+        if request.method == "GET" and request.url.path == "/repos/acme/service":
+            return httpx.Response(200, json={"default_branch": "main"})
+        if request.method == "GET" and request.url.path.startswith("/repos/acme/service/branches/"):
+            return httpx.Response(404)
+        if request.method == "GET" and request.url.path == "/repos/acme/service/contents/src/calc.py":
+            assert request.url.params.get("ref") == "aegis/fix-cafebabe-0"
+            return httpx.Response(
+                200,
+                json={
+                    "type": "file",
+                    "encoding": "base64",
+                    "sha": "blob-sha-calc",
+                    "content": base64.b64encode(calc_src.encode("utf-8")).decode("ascii"),
+                },
+            )
+        if request.method == "POST" and request.url.path == "/repos/acme/service/git/refs":
+            body = json.loads(request.content.decode("utf-8"))
+            # Branch is created at the failing commit, not at main's tip.
+            assert body == {"ref": "refs/heads/aegis/fix-cafebabe-0", "sha": "failing-sha-123"}
+            return httpx.Response(201, json={"ref": body["ref"]})
+        if request.method == "PUT" and request.url.path == "/repos/acme/service/contents/src/calc.py":
+            body = json.loads(request.content.decode("utf-8"))
+            assert body["branch"] == "aegis/fix-cafebabe-0"
+            return httpx.Response(200, json={"commit": {"sha": "pushed-commit-sha-2"}})
+        if request.method == "POST" and request.url.path == "/repos/acme/service/pulls":
+            body = json.loads(request.content.decode("utf-8"))
+            assert body["base"] == "demo/p3-badpin"
+            assert body["head"] == "aegis/fix-cafebabe-0"
+            return httpx.Response(201, json={"number": 7, "html_url": "https://github.com/acme/service/pull/7"})
+        if request.method == "POST" and request.url.path == "/repos/acme/service/issues/7/labels":
+            return httpx.Response(200, json=[{"name": "aegis"}])
+        raise AssertionError(f"Unexpected request: {request.method} {request.url}")
+
+    client = GitHubPRClient(
+        http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+        context_provider=lambda: {
+            "fingerprint": "cafebabe12345678",
+            "base_branch": "demo/p3-badpin",
+            "head_sha": "failing-sha-123",
+        },
+    )
+    pr = client.create_pr(
+        "acme/service",
+        "run-7",
+        {
+            "root_cause": "subtraction bug",
+            "edits": [{"path": "src/calc.py", "old": "return a - b", "new": "return a + b"}],
+        },
+        attempt=0,
+    )
+    assert pr["base"] == "demo/p3-badpin"
+    assert pr["head_sha"] == "pushed-commit-sha-2"
+    # Never assume main when the incident carries a failing branch/SHA.
+    assert ("GET", "/repos/acme/service/git/ref/heads/main") not in calls
+
+
+def test_create_pr_resolves_failing_branch_from_head_sha_when_branch_unknown(monkeypatch):
+    monkeypatch.setenv("AEGIS_ALLOW_WRITE", "1")
+    monkeypatch.setenv("AEGIS_WRITE_REPOS", "acme/service")
+    monkeypatch.setenv("GITHUB_TOKEN", "ghp_test_token")
+
+    calc_src = "def add(a, b):\n    return a - b\n"
+    pulls: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET" and request.url.path == "/repos/acme/service":
+            return httpx.Response(200, json={"default_branch": "main"})
+        if request.method == "GET" and request.url.path.startswith("/repos/acme/service/branches/"):
+            return httpx.Response(404)
+        if (
+            request.method == "GET"
+            and request.url.path == "/repos/acme/service/commits/failing-sha-456/branches-where-head"
+        ):
+            return httpx.Response(200, json=[{"name": "demo/p3-badpin"}])
+        if request.method == "GET" and request.url.path == "/repos/acme/service/contents/src/calc.py":
+            return httpx.Response(
+                200,
+                json={
+                    "type": "file",
+                    "encoding": "base64",
+                    "sha": "blob-sha-calc",
+                    "content": base64.b64encode(calc_src.encode("utf-8")).decode("ascii"),
+                },
+            )
+        if request.method == "POST" and request.url.path == "/repos/acme/service/git/refs":
+            body = json.loads(request.content.decode("utf-8"))
+            assert body["sha"] == "failing-sha-456"
+            return httpx.Response(201, json={"ref": body["ref"]})
+        if request.method == "PUT":
+            return httpx.Response(200, json={"commit": {"sha": "pushed-commit-sha-3"}})
+        if request.method == "POST" and request.url.path == "/repos/acme/service/pulls":
+            pulls.append(json.loads(request.content.decode("utf-8")))
+            return httpx.Response(201, json={"number": 8, "html_url": "https://github.com/acme/service/pull/8"})
+        if request.method == "POST" and request.url.path == "/repos/acme/service/issues/8/labels":
+            return httpx.Response(200, json=[{"name": "aegis"}])
+        raise AssertionError(f"Unexpected request: {request.method} {request.url}")
+
+    client = GitHubPRClient(
+        http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+        context_provider=lambda: {"head_sha": "failing-sha-456"},
+    )
+    pr = client.create_pr(
+        "acme/service",
+        "run-8",
+        {
+            "root_cause": "subtraction bug",
+            "edits": [{"path": "src/calc.py", "old": "return a - b", "new": "return a + b"}],
+        },
+        attempt=0,
+    )
+    assert pulls[0]["base"] == "demo/p3-badpin"
+    assert pr["base"] == "demo/p3-badpin"
+
+
 def test_commit_edits_defence_in_depth_and_no_merge_function(monkeypatch):
     monkeypatch.setenv("AEGIS_ALLOW_WRITE", "1")
     monkeypatch.setenv("AEGIS_WRITE_REPOS", "acme/service")
